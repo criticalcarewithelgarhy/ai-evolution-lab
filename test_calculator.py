@@ -16,6 +16,7 @@ from calculator import (
     saag,
     ttkg,
     adrogue_madias,
+    qtc_fridericia,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -687,3 +688,18 @@ def test_adrogue_madias_d5w_lowers_sodium():
 def test_adrogue_madias_bad_input():
     with pytest.raises(ValueError):
         adrogue_madias(154, 120, 0, "M")
+
+
+def test_qtc_fridericia_hr60():
+    # RR = 1 s -> QTcF = QT
+    assert qtc_fridericia(400, 60) == 400.0
+
+
+def test_qtc_fridericia_tachycardia():
+    # 360 / cbrt(0.6) = 360 / 0.8434 = 426.8 (Bazett gives 464.8)
+    assert qtc_fridericia(360, 100) == 426.8
+
+
+def test_qtc_fridericia_bad_input():
+    with pytest.raises(ValueError):
+        qtc_fridericia(400, 0)

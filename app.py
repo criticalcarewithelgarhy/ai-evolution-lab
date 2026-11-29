@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1133,10 +1133,36 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>QTc Fridericia</h2>
+    <div class="formula">QTcF = QT / ∛(60 / HR)</div>
+    <form method="POST" action="/#qtcf">
+      <input type="hidden" name="calc" value="qtcf">
+      <div class="field"><label>QT interval (ms)</label>
+        <input type="number" step="any" name="qtcf_qt" value="{{ form.qtcf_qt or '' }}" placeholder="360"></div>
+      <div class="field"><label>Heart rate (bpm)</label>
+        <input type="number" step="any" name="qtcf_hr" value="{{ form.qtcf_hr or '' }}" placeholder="100"></div>
+      <div class="field"><label>Sex</label>
+        <select name="qtcf_sex">
+          <option value="M" {% if form.qtcf_sex != 'F' %}selected{% endif %}>Male</option>
+          <option value="F" {% if form.qtcf_sex == 'F' %}selected{% endif %}>Female</option>
+        </select></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.qtcf is defined %}
+    <div class="result" id="qtcf">
+      <span class="val">{{ results.qtcf }}</span><span class="unit">ms</span>
+      <div class="interp {{ results.qtcf_cls }}">{{ results.qtcf_interp }}</div>
+    </div>
+    {% elif results.qtcf_error is defined %}
+    <div class="error">{{ results.qtcf_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0033 · 2026-11-29 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias</span>
+  <span>gen-breadth-0034 · 2026-11-29 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1384,6 +1410,13 @@ def _am_interp(v):
     cls = "crit" if abs(v) > 8 else ("warn" if abs(v) > 4 else "normal")
     return (f"Expected {direction} of {abs(v)} mEq/L per litre — ≈ {litres:.1f} L reaches an 8 mEq/L change; "
             "keep chronic hyponatraemia correction ≤ 8–10 mEq/L per 24 h and recheck Na⁺ every 2–4 h", cls)
+
+
+def _qtcf_interp(v, sex):
+    limit = 470 if sex.lower() in ("f", "female") else 450
+    if v > 500: return f"> 500 ms — high risk of torsades; stop QT-prolonging drugs, replete K⁺ and Mg²⁺", "crit"
+    if v > limit: return f"Prolonged (> {limit} ms) — review QT-prolonging drugs and electrolytes", "warn"
+    return f"Normal (≤ {limit} ms) — Fridericia is more accurate than Bazett at HR > 90 or < 60", "normal"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -1731,6 +1764,14 @@ def index():
             results.update(am=v, am_interp=interp, am_cls=cls)
         except Exception as e:
             results["am_error"] = str(e)
+
+    elif calc == "qtcf":
+        try:
+            v = qtc_fridericia(float(form["qtcf_qt"]), float(form["qtcf_hr"]))
+            interp, cls = _qtcf_interp(v, form.get("qtcf_sex", "M"))
+            results.update(qtcf=v, qtcf_interp=interp, qtcf_cls=cls)
+        except Exception as e:
+            results["qtcf_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

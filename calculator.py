@@ -531,3 +531,17 @@ def adrogue_madias(infusate_na: float, serum_na: float, weight: float, sex: str,
     else:
         factor = 0.5 if female else 0.6
     return round((infusate_na + infusate_k - serum_na) / (weight * factor + 1), 2)
+
+
+def qtc_fridericia(qt_ms: float, heart_rate: float) -> float:
+    """
+    Corrected QT interval (Fridericia) = QT / cbrt(RR), RR = 60 / HR in seconds.
+    QT in ms, heart rate in beats/min; result in ms.
+    Less over-correction than Bazett at high heart rates; preferred for drug QT monitoring.
+    Prolonged: > 450 ms (male) / > 470 ms (female); > 500 ms high torsades risk.
+    """
+    if qt_ms <= 0:
+        raise ValueError("QT interval must be positive")
+    if heart_rate <= 0:
+        raise ValueError("Heart rate must be positive")
+    return round(qt_ms / (60 / heart_rate) ** (1 / 3), 1)

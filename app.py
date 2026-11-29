@@ -9,7 +9,7 @@ a .js file with formula logic, metrics.py will flag it.
 from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
-    albumin_corrected_anion_gap, osmolar_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis,
+    albumin_corrected_anion_gap, osmolar_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation,
     delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, creatinine_clearance, DISCLAIMER,
 )
 
@@ -244,6 +244,29 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.mac_error is defined %}
     <div class="error">{{ results.mac_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Respiratory Acidosis Compensation</h2>
+    <div class="formula">Expected HCO₃⁻ = 24 + 0.1 (acute) / 0.35 (chronic) × (PaCO₂ − 40)</div>
+    <form method="POST" action="/#rac">
+      <input type="hidden" name="calc" value="rac">
+      <div class="field"><label>PaCO₂ (mmHg, &gt; 40)</label>
+        <input type="number" name="rac_paco2" step="0.1" value="{{ form.rac_paco2 or '' }}" placeholder="60"></div>
+      <div class="field"><label>Measured HCO₃⁻ (mEq/L, optional)</label>
+        <input type="number" name="rac_hco3" step="0.1" value="{{ form.rac_hco3 or '' }}" placeholder="28"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.rac is defined %}
+    <div class="result" id="rac">
+      <span class="val">{{ results.rac }}</span><span class="unit">mEq/L expected (acute–chronic)</span>
+      {% if results.rac_interp is defined %}
+      <div class="interp {{ results.rac_cls }}">{{ results.rac_interp }}</div>
+      {% endif %}
+    </div>
+    {% elif results.rac_error is defined %}
+    <div class="error">{{ results.rac_error }}</div>
     {% endif %}
   </div>
 
@@ -1033,7 +1056,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0038 · 2026-11-29 · Added: Metabolic Alkalosis Compensation</span>
+  <span>gen-wild-0039 · 2026-11-29 · Added: Respiratory Acidosis Compensation</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1072,6 +1095,13 @@ def _wf_interp(paco2, low, high):
     if paco2 < low:  return "Below expected — concomitant respiratory alkalosis", "warn"
     if paco2 > high: return "Above expected — concomitant respiratory acidosis", "crit"
     return "Appropriate respiratory compensation", "normal"
+
+def _rac_interp(hco3, acute, chronic):
+    if hco3 < acute - 2:   return "Below acute expected — concomitant metabolic acidosis", "crit"
+    if hco3 <= acute + 2:  return "Consistent with acute respiratory acidosis", "normal"
+    if hco3 < chronic - 2: return "Between acute and chronic — acute-on-chronic or evolving compensation", "warn"
+    if hco3 <= chronic + 2: return "Consistent with chronic (compensated) respiratory acidosis", "normal"
+    return "Above chronic expected — concomitant metabolic alkalosis", "crit"
 
 def _dr_interp(v):
     if v < 0.4:  return "< 0.4 — hyperchloraemic normal AG acidosis", "warn"
@@ -1336,6 +1366,17 @@ def index():
                 results.update(mac_interp=interp, mac_cls=cls)
         except Exception as e:
             results["mac_error"] = str(e)
+
+    elif calc == "rac":
+        try:
+            acute, chronic = respiratory_acidosis_compensation(float(form["rac_paco2"]))
+            results["rac"] = f"{acute}–{chronic}"
+            hco3_str = form.get("rac_hco3", "").strip()
+            if hco3_str:
+                interp, cls = _rac_interp(float(hco3_str), acute, chronic)
+                results.update(rac_interp=interp, rac_cls=cls)
+        except Exception as e:
+            results["rac_error"] = str(e)
 
     elif calc == "dr":
         try:

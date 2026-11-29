@@ -14,6 +14,7 @@ from calculator import (
     corrected_calcium,
     winters_formula,
     expected_paco2_alkalosis,
+    respiratory_acidosis_compensation,
     delta_ratio,
     aa_gradient,
     corrected_sodium,
@@ -162,6 +163,21 @@ def test_expected_paco2_alkalosis_mild():
 def test_expected_paco2_alkalosis_bad_bicarbonate():
     with pytest.raises(ValueError):
         expected_paco2_alkalosis(0)
+
+
+def test_resp_acidosis_compensation_typical():
+    # PaCO2 60 → acute 24 + 2 = 26.0; chronic 24 + 7 = 31.0
+    assert respiratory_acidosis_compensation(60) == (26.0, 31.0)
+
+
+def test_resp_acidosis_compensation_mild():
+    # PaCO2 50 → acute 25.0; chronic 24 + 3.5 = 27.5
+    assert respiratory_acidosis_compensation(50) == (25.0, 27.5)
+
+
+def test_resp_acidosis_compensation_bad_paco2():
+    with pytest.raises(ValueError):
+        respiratory_acidosis_compensation(40)
 
 
 def test_delta_ratio_pure_hagma():

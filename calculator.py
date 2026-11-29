@@ -92,6 +92,19 @@ def expected_paco2_alkalosis(bicarbonate: float) -> tuple:
     return round(centre - 2, 1), round(centre + 2, 1)
 
 
+def respiratory_acidosis_compensation(paco2: float) -> tuple:
+    """
+    Expected HCO3 in respiratory acidosis (PaCO2 > 40 mmHg):
+    acute = 24 + 0.1 × (PaCO2 − 40); chronic (> 3–5 days) = 24 + 0.35 × (PaCO2 − 40).
+    Returns (acute, chronic) expected HCO3 in mEq/L. Measured HCO3 outside this
+    window suggests a concomitant metabolic disorder.
+    """
+    if paco2 <= 40:
+        raise ValueError("PaCO2 must exceed 40 mmHg for respiratory acidosis")
+    delta = paco2 - 40
+    return round(24 + 0.1 * delta, 1), round(24 + 0.35 * delta, 1)
+
+
 def delta_ratio(sodium: float, chloride: float, bicarbonate: float) -> float:
     """
     Delta ratio (delta-delta) = (AG − 12) / (24 − HCO3).

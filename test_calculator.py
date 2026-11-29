@@ -300,3 +300,12 @@ def test_app_underscore_in_number_rejected():
     assert "underscore" in html and "93.3" not in html
     html = client.post("/", data={"calc": "map", "sbp": "120", "dbp": "80"}).get_data(as_text=True)
     assert "93.3" in html
+
+
+def test_app_exponent_notation_rejected():
+    from app import app
+    client = app.test_client()
+    html = client.post("/", data={"calc": "map", "sbp": "1.2e2", "dbp": "80"}).get_data(as_text=True)
+    assert "exponent notation" in html and "93.3" not in html
+    html = client.post("/", data={"calc": "map", "sbp": "120", "dbp": "8E1"}).get_data(as_text=True)
+    assert "exponent notation" in html

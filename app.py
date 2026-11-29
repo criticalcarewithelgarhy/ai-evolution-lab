@@ -221,6 +221,8 @@ def _num(form, key):
         raise ValueError(f"Missing value for {key}")
     if "_" in raw:  # float() silently accepts "1_20" as 120
         raise ValueError(f"Value for {key} contains an underscore — enter digits only")
+    if "e" in raw.lower():  # float() silently accepts "1e2" as 100
+        raise ValueError(f"Value for {key} uses exponent notation — enter a plain decimal number")
     try:
         return float(raw)
     except ValueError:

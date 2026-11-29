@@ -347,3 +347,13 @@ outcome: accepted
 metrics: lines=2361 dead=0
 note: Added urine_output_rate() (volume / (weight × hours), mL/kg/h) with UI card grading KDIGO oliguria < 0.5, < 0.3 and anuria ≥ 12 h; metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0037 tag push.
 ---
+
+---
+gen: wild-0038
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: add metabolic alkalosis compensation
+outcome: accepted
+metrics: lines=2411 dead=0
+note: Added expected_paco2_alkalosis() (0.7 × HCO3 + 21 ± 2) with UI card reusing Winter's interpretation to flag concomitant respiratory acidosis/alkalosis; metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0038 tag push.
+---

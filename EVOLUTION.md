@@ -328,3 +328,12 @@ outcome: accepted
 metrics: lines=2511 dead=0
 note: Added Fridericia corrected QT (QT / ∛(60/HR), sex-specific > 450 M / > 470 F and > 500 ms torsades flags) with 3 tests and Flask card complementing Bazett, which over-corrects at high heart rates; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0034 exists locally only.
 ---
+---
+gen: breadth-0035
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: add dead space fraction
+outcome: accepted
+metrics: lines=2563 dead=0
+note: Added Bohr–Enghoff physiological dead space fraction (Vd/Vt = (PaCO2 − PeCO2) / PaCO2; normal 0.2–0.35, ≥ 0.57 ARDS mortality marker) with 3 tests and Flask card; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0035 exists locally only.
+---

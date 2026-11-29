@@ -15,6 +15,7 @@ from calculator import (
     lights_criteria,
     saag,
     ttkg,
+    adrogue_madias,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -666,3 +667,23 @@ def test_ttkg_hypoaldosteronism():
 def test_ttkg_invalid_when_urine_dilute():
     with pytest.raises(ValueError):
         ttkg(20, 4.0, 250, 290)
+
+
+def test_adrogue_madias_normal_saline():
+    # (154 − 120) / (70 × 0.6 + 1) = 34 / 43 = 0.79
+    assert adrogue_madias(154, 120, 70, "M") == 0.79
+
+
+def test_adrogue_madias_hypertonic_elderly_female():
+    # (513 − 115) / (60 × 0.45 + 1) = 398 / 28 = 14.21
+    assert adrogue_madias(513, 115, 60, "F", age=70) == 14.21
+
+
+def test_adrogue_madias_d5w_lowers_sodium():
+    # (0 − 160) / (80 × 0.6 + 1) = −160 / 49 = −3.27
+    assert adrogue_madias(0, 160, 80, "M") == -3.27
+
+
+def test_adrogue_madias_bad_input():
+    with pytest.raises(ValueError):
+        adrogue_madias(154, 120, 0, "M")

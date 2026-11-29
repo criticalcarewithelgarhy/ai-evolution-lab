@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1099,10 +1099,44 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Adrogue–Madias sodium change</h2>
+    <div class="formula">ΔNa per 1 L = (inf Na + inf K − serum Na) / (TBW + 1)</div>
+    <form method="POST" action="/#am">
+      <input type="hidden" name="calc" value="am">
+      <div class="field"><label>Infusate</label>
+        <select name="am_inf">
+          {% for val, lab in [('513','3% saline (Na 513)'),('154','0.9% saline (Na 154)'),('130','Ringer’s lactate (Na 130, K 4)'),('77','0.45% saline (Na 77)'),('0','5% dextrose (Na 0)')] %}
+          <option value="{{ val }}" {% if form.am_inf == val %}selected{% endif %}>{{ lab }}</option>
+          {% endfor %}
+        </select></div>
+      <div class="field"><label>Serum Na⁺ (mEq/L)</label>
+        <input type="number" step="any" name="am_na" value="{{ form.am_na or '' }}" placeholder="120"></div>
+      <div class="field"><label>Weight (kg)</label>
+        <input type="number" step="any" name="am_wt" value="{{ form.am_wt or '' }}" placeholder="70"></div>
+      <div class="field"><label>Age (years)</label>
+        <input type="number" step="any" name="am_age" value="{{ form.am_age or '' }}" placeholder="40"></div>
+      <div class="field"><label>Sex</label>
+        <select name="am_sex">
+          <option value="M" {% if form.am_sex != 'F' %}selected{% endif %}>Male</option>
+          <option value="F" {% if form.am_sex == 'F' %}selected{% endif %}>Female</option>
+        </select></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.am is defined %}
+    <div class="result" id="am">
+      <span class="val">{{ results.am }}</span><span class="unit">mEq/L per L</span>
+      <div class="interp {{ results.am_cls }}">{{ results.am_interp }}</div>
+    </div>
+    {% elif results.am_error is defined %}
+    <div class="error">{{ results.am_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0032 · 2026-11-28 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG</span>
+  <span>gen-breadth-0033 · 2026-11-29 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1341,6 +1375,15 @@ def _ttkg_interp(v, state):
     if v < 3: return "Low for hypokalaemia (< 3) — kidneys conserving K⁺: GI loss, poor intake or transcellular shift", "normal"
     if v > 7: return "High for hypokalaemia (> 7) — renal K⁺ wasting: hyperaldosteronism, diuretics, Bartter/Gitelman, Mg deficiency", "crit"
     return "Indeterminate (3–7) — interpret with urine Na and acid–base status; note TTKG assumes urine Na > 25 mEq/L", "warn"
+
+
+def _am_interp(v):
+    if v == 0: return "No expected change in serum Na⁺ per litre", "normal"
+    direction = "rise" if v > 0 else "fall"
+    litres = 8 / abs(v)
+    cls = "crit" if abs(v) > 8 else ("warn" if abs(v) > 4 else "normal")
+    return (f"Expected {direction} of {abs(v)} mEq/L per litre — ≈ {litres:.1f} L reaches an 8 mEq/L change; "
+            "keep chronic hyponatraemia correction ≤ 8–10 mEq/L per 24 h and recheck Na⁺ every 2–4 h", cls)
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -1678,6 +1721,16 @@ def index():
             results.update(ttkg=v, ttkg_interp=interp, ttkg_cls=cls)
         except Exception as e:
             results["ttkg_error"] = str(e)
+
+    elif calc == "am":
+        try:
+            inf = form.get("am_inf", "154")
+            v = adrogue_madias(float(inf), float(form["am_na"]), float(form["am_wt"]), form.get("am_sex", "M"),
+                               float(form.get("am_age") or 40), 4.0 if inf == "130" else 0.0)
+            interp, cls = _am_interp(v)
+            results.update(am=v, am_interp=interp, am_cls=cls)
+        except Exception as e:
+            results["am_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

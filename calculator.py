@@ -508,3 +508,26 @@ def ttkg(urine_k: float, plasma_k: float, urine_osm: float, plasma_osm: float) -
     if urine_osm <= plasma_osm:
         raise ValueError("TTKG is only valid when urine osmolality exceeds plasma osmolality")
     return round(urine_k * plasma_osm / (plasma_k * urine_osm), 1)
+
+
+def adrogue_madias(infusate_na: float, serum_na: float, weight: float, sex: str,
+                   age: float = 40, infusate_k: float = 0.0) -> float:
+    """
+    Adrogue–Madias formula — expected change in serum Na after 1 L of infusate.
+    ΔNa = (infusate Na + infusate K − serum Na) / (TBW + 1), TBW = weight × factor.
+    factor: male 0.6 (0.5 if age ≥ 65), female 0.5 (0.45 if age ≥ 65).
+    Sodium/potassium in mEq/L, weight in kg; result in mEq/L per litre infused.
+    Limit correction of chronic hyponatraemia to ≤ 8–10 mEq/L per 24 h (osmotic demyelination risk).
+    """
+    if infusate_na < 0 or infusate_k < 0:
+        raise ValueError("Infusate sodium and potassium must be non-negative")
+    if serum_na <= 0:
+        raise ValueError("Serum sodium must be positive")
+    if weight <= 0:
+        raise ValueError("Weight must be positive")
+    female = sex.lower() in ("f", "female")
+    if age >= 65:
+        factor = 0.45 if female else 0.5
+    else:
+        factor = 0.5 if female else 0.6
+    return round((infusate_na + infusate_k - serum_na) / (weight * factor + 1), 2)

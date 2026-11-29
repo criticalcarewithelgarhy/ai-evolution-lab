@@ -500,70 +500,39 @@ def _opt(f, k):
     return float(f[k]) if f.get(k) else None
 
 
-# calc key -> (compute(form) -> value, interpret(value, form) -> (text, css class))
+# calc key -> (compute(form) -> value, interpret(value, *extras) -> (text, css class), *extras(form))
 CALCS = {
-    "map": (lambda f: mean_arterial_pressure(_n(f, "sbp"), _n(f, "dbp")),
-            lambda v, f: _map_interp(v)),
-    "pf": (lambda f: pf_ratio(_n(f, "pao2"), _n(f, "fio2")),
-           lambda v, f: _pf_interp(v)),
-    "ag": (lambda f: anion_gap(_n(f, "na"), _n(f, "cl"), _n(f, "hco3")),
-           lambda v, f: _ag_interp(v)),
-    "cag": (lambda f: corrected_anion_gap(_n(f, "cag_na"), _n(f, "cag_cl"), _n(f, "cag_hco3"), _n(f, "albumin")),
-            lambda v, f: _cag_interp(v)),
-    "cna": (lambda f: corrected_sodium(_n(f, "cna_na"), _n(f, "glucose")),
-            lambda v, f: _cna_interp(v)),
-    "win": (lambda f: winters_formula(_n(f, "win_hco3")),
-            lambda v, f: _win_interp(v, _opt(f, "win_paco2"))),
-    "dr": (lambda f: delta_ratio(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3")),
-           lambda v, f: _dr_interp(v)),
-    "aa": (lambda f: aa_gradient(_n(f, "aa_pao2"), _n(f, "aa_paco2"), _n(f, "aa_fio2")),
-           lambda v, f: _aa_interp(v, _opt(f, "aa_age"))),
-    "osm": (lambda f: serum_osmolality(_n(f, "osm_na"), _n(f, "osm_glu"), _n(f, "osm_bun")),
-            lambda v, f: _osm_interp(v, _opt(f, "osm_meas"))),
-    "cca": (lambda f: corrected_calcium(_n(f, "cca_ca"), _n(f, "cca_alb")),
-            lambda v, f: _cca_interp(v)),
-    "pbw": (lambda f: predicted_body_weight(_n(f, "pbw_ht"), f.get("pbw_sex", "male")),
-            lambda v, f: _pbw_interp(v)),
-    "si": (lambda f: shock_index(_n(f, "si_hr"), _n(f, "si_sbp")),
-           lambda v, f: _si_interp(v)),
-    "fwd": (lambda f: free_water_deficit(_n(f, "fwd_na"), _n(f, "fwd_wt"), f.get("fwd_sex", "male")),
-            lambda v, f: _fwd_interp(v)),
-    "rox": (lambda f: rox_index(_n(f, "rox_spo2"), _n(f, "rox_fio2"), _n(f, "rox_rr")),
-            lambda v, f: _rox_interp(v)),
-    "qsofa": (lambda f: qsofa_score(_n(f, "qs_rr"), _n(f, "qs_sbp"), f.get("qs_ams") == "yes"),
-              lambda v, f: _qsofa_interp(v)),
-    "dp": (lambda f: driving_pressure(_n(f, "dp_pplat"), _n(f, "dp_peep")),
-           lambda v, f: _dp_interp(v)),
-    "oi": (lambda f: oxygenation_index(_n(f, "oi_fio2"), _n(f, "oi_mpaw"), _n(f, "oi_pao2")),
-           lambda v, f: _oi_interp(v)),
-    "sf": (lambda f: sf_ratio(_n(f, "sf_spo2"), _n(f, "sf_fio2")),
-           lambda v, f: _sf_interp(v, _n(f, "sf_spo2"))),
-    "cst": (lambda f: static_compliance(_n(f, "cst_vt"), _n(f, "cst_pplat"), _n(f, "cst_peep")),
-            lambda v, f: _cst_interp(v)),
-    "rsbi": (lambda f: rsbi(_n(f, "rsbi_rr"), _n(f, "rsbi_vt")),
-             lambda v, f: _rsbi_interp(v)),
-    "qtc": (lambda f: qtc_bazett(_n(f, "qtc_qt"), _n(f, "qtc_hr")),
-            lambda v, f: _qtc_interp(v)),
-    "fena": (lambda f: fractional_excretion_sodium(_n(f, "fena_una"), _n(f, "fena_pna"), _n(f, "fena_ucr"), _n(f, "fena_pcr")),
-             lambda v, f: _fena_interp(v)),
-    "feu": (lambda f: fractional_excretion_urea(_n(f, "feu_uu"), _n(f, "feu_pu"), _n(f, "feu_ucr"), _n(f, "feu_pcr")),
-            lambda v, f: _feu_interp(v)),
-    "vr": (lambda f: ventilatory_ratio(_n(f, "vr_ve"), _n(f, "vr_paco2"), _n(f, "vr_pbw")),
-           lambda v, f: _vr_interp(v)),
-    "pkl": (lambda f: parkland_formula(_n(f, "pkl_wt"), _n(f, "pkl_tbsa")),
-            lambda v, f: _pkl_interp(v)),
-    "bcd": (lambda f: bicarbonate_deficit(_n(f, "bcd_hco3"), _n(f, "bcd_wt")),
-            lambda v, f: _bcd_interp(v)),
-    "cpp": (lambda f: cerebral_perfusion_pressure(_n(f, "cpp_map"), _n(f, "cpp_icp")),
-            lambda v, f: _cpp_interp(v)),
-    "gcs": (lambda f: glasgow_coma_scale(int(f.get("gcs_e", 4)), int(f.get("gcs_v", 5)), int(f.get("gcs_m", 6))),
-            lambda v, f: _gcs_interp(v)),
-    "do2": (lambda f: oxygen_delivery(_n(f, "do2_co"), _n(f, "do2_hb"), _n(f, "do2_sao2"), _n(f, "do2_pao2")),
-            lambda v, f: _do2_interp(v)),
-    "mp": (lambda f: mechanical_power(_n(f, "mp_rr"), _n(f, "mp_vt"), _n(f, "mp_ppeak"), _n(f, "mp_pplat"), _n(f, "mp_peep")),
-           lambda v, f: _mp_interp(v)),
-    "crcl": (lambda f: creatinine_clearance(_n(f, "age"), _n(f, "weight"), _n(f, "creatinine"), f.get("sex", "male")),
-             lambda v, f: _crcl_interp(v)),
+    "map": (lambda f: mean_arterial_pressure(_n(f, "sbp"), _n(f, "dbp")), _map_interp),
+    "pf": (lambda f: pf_ratio(_n(f, "pao2"), _n(f, "fio2")), _pf_interp),
+    "ag": (lambda f: anion_gap(_n(f, "na"), _n(f, "cl"), _n(f, "hco3")), _ag_interp),
+    "cag": (lambda f: corrected_anion_gap(_n(f, "cag_na"), _n(f, "cag_cl"), _n(f, "cag_hco3"), _n(f, "albumin")), _cag_interp),
+    "cna": (lambda f: corrected_sodium(_n(f, "cna_na"), _n(f, "glucose")), _cna_interp),
+    "win": (lambda f: winters_formula(_n(f, "win_hco3")), _win_interp, lambda f: _opt(f, "win_paco2")),
+    "dr": (lambda f: delta_ratio(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3")), _dr_interp),
+    "aa": (lambda f: aa_gradient(_n(f, "aa_pao2"), _n(f, "aa_paco2"), _n(f, "aa_fio2")), _aa_interp, lambda f: _opt(f, "aa_age")),
+    "osm": (lambda f: serum_osmolality(_n(f, "osm_na"), _n(f, "osm_glu"), _n(f, "osm_bun")), _osm_interp, lambda f: _opt(f, "osm_meas")),
+    "cca": (lambda f: corrected_calcium(_n(f, "cca_ca"), _n(f, "cca_alb")), _cca_interp),
+    "pbw": (lambda f: predicted_body_weight(_n(f, "pbw_ht"), f.get("pbw_sex", "male")), _pbw_interp),
+    "si": (lambda f: shock_index(_n(f, "si_hr"), _n(f, "si_sbp")), _si_interp),
+    "fwd": (lambda f: free_water_deficit(_n(f, "fwd_na"), _n(f, "fwd_wt"), f.get("fwd_sex", "male")), _fwd_interp),
+    "rox": (lambda f: rox_index(_n(f, "rox_spo2"), _n(f, "rox_fio2"), _n(f, "rox_rr")), _rox_interp),
+    "qsofa": (lambda f: qsofa_score(_n(f, "qs_rr"), _n(f, "qs_sbp"), f.get("qs_ams") == "yes"), _qsofa_interp),
+    "dp": (lambda f: driving_pressure(_n(f, "dp_pplat"), _n(f, "dp_peep")), _dp_interp),
+    "oi": (lambda f: oxygenation_index(_n(f, "oi_fio2"), _n(f, "oi_mpaw"), _n(f, "oi_pao2")), _oi_interp),
+    "sf": (lambda f: sf_ratio(_n(f, "sf_spo2"), _n(f, "sf_fio2")), _sf_interp, lambda f: _n(f, "sf_spo2")),
+    "cst": (lambda f: static_compliance(_n(f, "cst_vt"), _n(f, "cst_pplat"), _n(f, "cst_peep")), _cst_interp),
+    "rsbi": (lambda f: rsbi(_n(f, "rsbi_rr"), _n(f, "rsbi_vt")), _rsbi_interp),
+    "qtc": (lambda f: qtc_bazett(_n(f, "qtc_qt"), _n(f, "qtc_hr")), _qtc_interp),
+    "fena": (lambda f: fractional_excretion_sodium(_n(f, "fena_una"), _n(f, "fena_pna"), _n(f, "fena_ucr"), _n(f, "fena_pcr")), _fena_interp),
+    "feu": (lambda f: fractional_excretion_urea(_n(f, "feu_uu"), _n(f, "feu_pu"), _n(f, "feu_ucr"), _n(f, "feu_pcr")), _feu_interp),
+    "vr": (lambda f: ventilatory_ratio(_n(f, "vr_ve"), _n(f, "vr_paco2"), _n(f, "vr_pbw")), _vr_interp),
+    "pkl": (lambda f: parkland_formula(_n(f, "pkl_wt"), _n(f, "pkl_tbsa")), _pkl_interp),
+    "bcd": (lambda f: bicarbonate_deficit(_n(f, "bcd_hco3"), _n(f, "bcd_wt")), _bcd_interp),
+    "cpp": (lambda f: cerebral_perfusion_pressure(_n(f, "cpp_map"), _n(f, "cpp_icp")), _cpp_interp),
+    "gcs": (lambda f: glasgow_coma_scale(int(f.get("gcs_e", 4)), int(f.get("gcs_v", 5)), int(f.get("gcs_m", 6))), _gcs_interp),
+    "do2": (lambda f: oxygen_delivery(_n(f, "do2_co"), _n(f, "do2_hb"), _n(f, "do2_sao2"), _n(f, "do2_pao2")), _do2_interp),
+    "mp": (lambda f: mechanical_power(_n(f, "mp_rr"), _n(f, "mp_vt"), _n(f, "mp_ppeak"), _n(f, "mp_pplat"), _n(f, "mp_peep")), _mp_interp),
+    "crcl": (lambda f: creatinine_clearance(_n(f, "age"), _n(f, "weight"), _n(f, "creatinine"), f.get("sex", "male")), _crcl_interp),
 }
 
 
@@ -574,10 +543,10 @@ def index():
     calc = form.get("calc")
 
     if calc in CALCS:
-        compute, interpret = CALCS[calc]
+        compute, interpret, *extras = CALCS[calc]
         try:
             v = compute(form)
-            interp, cls = interpret(v, form)
+            interp, cls = interpret(v, *(x(form) for x in extras))
             results.update({calc: v, f"{calc}_interp": interp, f"{calc}_cls": cls})
         except Exception as e:
             results[f"{calc}_error"] = str(e)

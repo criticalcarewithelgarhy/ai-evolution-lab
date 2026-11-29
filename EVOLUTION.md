@@ -299,3 +299,12 @@ outcome: accepted
 metrics: gen=0029 lines=450 dead=0 cap=1500 headroom=1050
 note: Added glasgow_coma_scale (E 1-4 + V 1-5 + M 1-6, range-validated) with two tests, giving a bedside consciousness score that complements qSOFA's altered-mentation input and flags airway risk at GCS <= 8.
 ---
+---
+gen: 0031
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: add parkland burn formula
+outcome: accepted
+metrics: gen=0030 lines=461 dead=0 cap=1500 headroom=1039
+note: Added parkland_formula (4 mL × kg × %TBSA per 24 h, validated) with two tests, giving burn resuscitation fluid volumes to complement the existing fluid and electrolyte tools.
+---

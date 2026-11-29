@@ -290,3 +290,12 @@ outcome: accepted
 metrics: gen=0028 lines=438 dead=0 cap=1500 headroom=1062
 note: Added corrected_qt (Bazett: QT / sqrt(60 / HR), validated) with two tests, giving a bedside QTc check for drug-induced torsades risk common with ICU antiemetics, antipsychotics and antiarrhythmics.
 ---
+---
+gen: 0030
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: add glasgow coma scale
+outcome: accepted
+metrics: gen=0029 lines=450 dead=0 cap=1500 headroom=1050
+note: Added glasgow_coma_scale (E 1-4 + V 1-5 + M 1-6, range-validated) with two tests, giving a bedside consciousness score that complements qSOFA's altered-mentation input and flags airway risk at GCS <= 8.
+---

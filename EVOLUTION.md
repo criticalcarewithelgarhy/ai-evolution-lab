@@ -237,3 +237,11 @@ idea: pulmonary-vascular-resistance
 outcome: accepted
 metrics: lines=340 dead=-1 cap=1500 headroom=1160
 note: Added pulmonaryVascularResistance (PVR = 80 × (mPAP − PAWP) / CO, dyn·s/cm⁵, rounded to integer, throws if CO <= 0 or PAWP > mPAP) with two tests; four original formulas untouched, oracle 16/16 passing.
+---
+gen: 0029
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: cardiac-power-output
+outcome: accepted
+metrics: lines=351 dead=-1 cap=1500 headroom=1149
+note: Added cardiacPowerOutput (CPO = MAP × CO / 451, W, rounded to 2 dp, throws if CO <= 0 or MAP < 0) with two tests; four original formulas untouched, oracle 16/16 passing.

@@ -340,3 +340,12 @@ outcome: accepted
 metrics: lines=707 dead=0
 note: pf_ratio capped PaO2 at a flat 800 mmHg regardless of FiO2, so a wrong FiO2 (PaO2 300 recorded "on room air") returned a physiologically impossible P/F of 1428.6; the ceiling now scales as 800 × FiO2 (P/F can never exceed ~800 at sea level) with a "check FiO2" error, leaving the 800 cap at FiO2 1.0 and all valid outputs unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0035
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: map-interp-normal-band-label
+outcome: accepted
+metrics: lines=715 dead=0
+note: The MAP interpretation labelled 70–100 mmHg as "Normal (65–100 mmHg)" while flagging 65–69.9 as "Low", so the two bands contradicted each other; the Normal label now reads 70–100 and the Low label states 65–69, with boundary tests, leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

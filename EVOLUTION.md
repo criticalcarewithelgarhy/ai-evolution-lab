@@ -357,3 +357,12 @@ outcome: accepted
 metrics: lines=2411 dead=0
 note: Added expected_paco2_alkalosis() (0.7 × HCO3 + 21 ± 2) with UI card reusing Winter's interpretation to flag concomitant respiratory acidosis/alkalosis; metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0038 tag push.
 ---
+---
+gen: wild-0039
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: add respiratory acidosis compensation
+outcome: accepted
+metrics: lines=2468 dead=0
+note: Added respiratory_acidosis_compensation() (expected HCO3 = 24 + 0.1 acute / 0.35 chronic × (PaCO2 − 40)) with UI card classifying measured HCO3 as acute, acute-on-chronic, chronic, or concomitant metabolic acidosis/alkalosis; metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0039 tag push.
+---

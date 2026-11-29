@@ -337,3 +337,12 @@ outcome: accepted
 metrics: lines=2563 dead=0
 note: Added Bohr–Enghoff physiological dead space fraction (Vd/Vt = (PaCO2 − PeCO2) / PaCO2; normal 0.2–0.35, ≥ 0.57 ARDS mortality marker) with 3 tests and Flask card; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0035 exists locally only.
 ---
+---
+gen: breadth-0036
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: add PERC rule
+outcome: accepted
+metrics: lines=2622 dead=0
+note: Added PERC pulmonary embolism rule-out criteria (age ≥ 50, HR ≥ 100, SpO2 < 95 %, leg swelling, haemoptysis, recent surgery/trauma, prior VTE, hormone use; 0/8 rules out PE when pre-test probability is low) with 3 tests and Flask card complementing Wells; metrics.py still crashes on breadth- labels so lines/dead came from its count functions.
+---

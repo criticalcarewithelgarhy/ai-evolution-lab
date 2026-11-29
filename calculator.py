@@ -259,3 +259,10 @@ def glasgow_coma_scale(eye: int, verbal: int, motor: int) -> int:
     if not (1 <= eye <= 4 and 1 <= verbal <= 5 and 1 <= motor <= 6):
         raise ValueError("GCS components must be E 1-4, V 1-5, M 1-6")
     return int(eye + verbal + motor)
+
+
+def parkland_formula(weight: float, tbsa_percent: float) -> float:
+    """Parkland burn resuscitation (mL/24 h) = 4 * kg * %TBSA; half in first 8 h"""
+    if weight <= 0 or not (0 < tbsa_percent <= 100):
+        raise ValueError("Weight must be positive and %TBSA 0-100")
+    return round(4 * weight * tbsa_percent)

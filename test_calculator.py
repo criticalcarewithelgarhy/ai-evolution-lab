@@ -17,6 +17,7 @@ from calculator import (
     fractional_excretion_urea,
     corrected_qt,
     glasgow_coma_scale,
+    parkland_formula,
     ards_severity,
     winters_formula,
     delta_ratio,
@@ -337,3 +338,13 @@ def test_glasgow_coma_scale():
 def test_glasgow_coma_scale_bad_input():
     with pytest.raises(ValueError):
         glasgow_coma_scale(5, 5, 6)
+
+
+def test_parkland_formula_burn():
+    # 70 kg, 40 % TBSA → 4 × 70 × 40 = 11200 mL / 24 h
+    assert parkland_formula(70, 40) == 11200
+
+
+def test_parkland_formula_bad_tbsa():
+    with pytest.raises(ValueError):
+        parkland_formula(70, 0)

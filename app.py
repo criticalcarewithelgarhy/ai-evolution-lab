@@ -11,7 +11,7 @@ from pathlib import Path
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     corrected_anion_gap, corrected_sodium, creatinine_clearance, winters_formula,
-    delta_ratio, aa_gradient, serum_osmolality, corrected_calcium, predicted_body_weight, shock_index, free_water_deficit, rox_index, qsofa_score, driving_pressure, oxygenation_index, sf_ratio, static_compliance, rsbi, qtc_bazett, fractional_excretion_sodium, fractional_excretion_urea, ventilatory_ratio, parkland_formula, bicarbonate_deficit, cerebral_perfusion_pressure, glasgow_coma_scale, oxygen_delivery, DISCLAIMER,
+    delta_ratio, aa_gradient, serum_osmolality, corrected_calcium, predicted_body_weight, shock_index, free_water_deficit, rox_index, qsofa_score, driving_pressure, oxygenation_index, sf_ratio, static_compliance, rsbi, qtc_bazett, fractional_excretion_sodium, fractional_excretion_urea, ventilatory_ratio, parkland_formula, bicarbonate_deficit, cerebral_perfusion_pressure, glasgow_coma_scale, oxygen_delivery, mechanical_power, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -308,10 +308,18 @@ TEMPLATE = """{% macro result(key, unit="") %}
       {{ num("do2_pao2", "PaO₂ (mmHg)", "100") }}
   {% endcall %}
 
+  {% call card("mp", "Mechanical Power", "MP = 0.098 × RR × V<sub>T</sub> (L) × (P<sub>peak</sub> − ΔP / 2)", "J/min") %}
+      {{ num("mp_rr", "Respiratory Rate (breaths/min)", "20") }}
+      {{ num("mp_vt", "Tidal Volume (mL)", "450") }}
+      {{ num("mp_ppeak", "Peak Pressure (cmH₂O)", "30", "0.1") }}
+      {{ num("mp_pplat", "Plateau Pressure (cmH₂O)", "25", "0.1") }}
+      {{ num("mp_peep", "PEEP (cmH₂O)", "10", "0.1") }}
+  {% endcall %}
+
 </div>
 
 <footer>
-  <span>{{ gen_info }} · Seed: MAP · P/F · Anion Gap · CrCl · Corr AG · Corr Na · Winter's · Δ/Δ · A–a · Osm · Corr Ca · PBW · SI · FWD · ROX · qSOFA · ΔP · OI · S/F · C<sub>stat</sub> · RSBI · QTc · FENa · FEUrea · VR · Parkland · HCO₃⁻ deficit · CPP · GCS · DO₂</span>
+  <span>{{ gen_info }} · Seed: MAP · P/F · Anion Gap · CrCl · Corr AG · Corr Na · Winter's · Δ/Δ · A–a · Osm · Corr Ca · PBW · SI · FWD · ROX · qSOFA · ΔP · OI · S/F · C<sub>stat</sub> · RSBI · QTc · FENa · FEUrea · VR · Parkland · HCO₃⁻ deficit · CPP · GCS · DO₂ · MP</span>
   <span><a href="https://criticalcarewithelgarhy.github.io/ai-evolution-lab/" style="color:var(--muted)">Evolution Dashboard →</a></span>
 </footer>
 </body>
@@ -472,6 +480,11 @@ def _do2_interp(v):
     if v < 900: return "500–900 mL/min — reduced; optimise CO, Hb and oxygenation", "warn"
     return "≥ 900 mL/min — normal range", "normal"
 
+def _mp_interp(v):
+    if v <= 12: return "≤ 12 J/min — within commonly cited safe range", "normal"
+    if v <= 17: return "12–17 J/min — elevated; consider reducing RR, VT or pressures", "warn"
+    return "> 17 J/min — associated with higher mortality and VILI risk", "crit"
+
 def _crcl_interp(v):
     if v < 15:   return "Stage 5 CKD — dialysis range", "crit"
     if v < 30:   return "Stage 4 CKD — severe", "crit"
@@ -547,6 +560,8 @@ CALCS = {
             lambda v, f: _gcs_interp(v)),
     "do2": (lambda f: oxygen_delivery(_n(f, "do2_co"), _n(f, "do2_hb"), _n(f, "do2_sao2"), _n(f, "do2_pao2")),
             lambda v, f: _do2_interp(v)),
+    "mp": (lambda f: mechanical_power(_n(f, "mp_rr"), _n(f, "mp_vt"), _n(f, "mp_ppeak"), _n(f, "mp_pplat"), _n(f, "mp_peep")),
+           lambda v, f: _mp_interp(v)),
     "crcl": (lambda f: creatinine_clearance(_n(f, "age"), _n(f, "weight"), _n(f, "creatinine"), f.get("sex", "male")),
              lambda v, f: _crcl_interp(v)),
 }

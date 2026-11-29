@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    mechanical_power,
     oxygen_delivery,
     fractional_excretion_sodium,
     fractional_excretion_urea,
@@ -509,3 +510,20 @@ def test_do2_bad_inputs():
         oxygen_delivery(0, 15, 98, 100)
     with pytest.raises(ValueError):
         oxygen_delivery(5, 15, 101, 100)
+
+
+def test_mp_typical():
+    # 0.098 × 20 × 0.45 × (30 − 15/2) = 19.845 → 19.8
+    assert mechanical_power(20, 450, 30, 25, 10) == 19.8
+
+
+def test_mp_low():
+    # 0.098 × 14 × 0.4 × (20 − 10/2) = 8.232 → 8.2
+    assert mechanical_power(14, 400, 20, 15, 5) == 8.2
+
+
+def test_mp_bad_inputs():
+    with pytest.raises(ValueError):
+        mechanical_power(20, 0, 30, 25, 10)
+    with pytest.raises(ValueError):
+        mechanical_power(20, 450, 20, 25, 10)

@@ -300,6 +300,16 @@ def oxygen_delivery(cardiac_output: float, hb: float, sao2: float, pao2: float) 
     return round(cardiac_output * (1.34 * hb * sao2 / 100 + 0.003 * pao2) * 10, 1)
 
 
+def mechanical_power(resp_rate: float, tidal_volume: float, peak: float, plateau: float, peep: float) -> float:
+    """
+    Simplified mechanical power (Gattinoni, 2016) = 0.098 × RR × VT(L) × (Ppeak − (Pplat − PEEP) / 2).
+    RR in breaths/min, VT in mL, pressures in cmH2O; result in J/min. > 17 J/min associated with higher mortality.
+    """
+    if resp_rate < 0 or tidal_volume <= 0 or peep < 0 or not (peep <= plateau <= peak):
+        raise ValueError("RR non-negative, VT positive and PEEP <= Pplat <= Ppeak required")
+    return round(0.098 * resp_rate * tidal_volume / 1000 * (peak - (plateau - peep) / 2), 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

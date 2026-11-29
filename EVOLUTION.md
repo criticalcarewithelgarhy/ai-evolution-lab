@@ -253,3 +253,11 @@ idea: rapid-shallow-breathing-index
 outcome: accepted
 metrics: lines=362 dead=-1 cap=1500 headroom=1138
 note: Added rapidShallowBreathingIndex (Yang–Tobin RSBI = RR / Vt[L], breaths/min/L, rounded to integer, throws if Vt <= 0 or RR < 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+---
+gen: 0031
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: bicarbonate-deficit
+outcome: accepted
+metrics: lines=373 dead=-1 cap=1500 headroom=1127
+note: Added bicarbonateDeficit (0.5 × weight[kg] × (target − HCO3), target default 24, mEq, rounded to integer, throws if weight <= 0 or HCO3 > target) with two tests; four original formulas untouched, oracle 16/16 passing.

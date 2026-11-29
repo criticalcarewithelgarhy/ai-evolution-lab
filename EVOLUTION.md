@@ -322,3 +322,12 @@ outcome: accepted
 metrics: lines=692 dead=0
 note: The P/F interpretation labelled a bare ratio as "Severe/Moderate/Mild ARDS", which is clinically invalid (Berlin also requires PEEP ≥ 5 cmH2O, bilateral opacities and onset ≤ 1 week, and the ratio is unreliable off PEEP); it now reports hypoxaemia severity bands with the Berlin qualifier, keeping the inclusive boundaries and leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0033
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: corrected-ag-low-interp-no-hypoalbumin
+outcome: accepted
+metrics: lines=701 dead=0
+note: A low albumin-corrected AG (Na 140, Cl 110, HCO3 26, albumin 5.0 -> 1.5) was labelled "hypoalbuminaemia?" although albumin had already been corrected for; the corrected AG now points to the remaining causes (IgG paraprotein, lithium/bromide, lab error), leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

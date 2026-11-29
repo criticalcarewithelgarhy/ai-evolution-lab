@@ -391,3 +391,15 @@ def test_pf_interp_not_ards_diagnosis(pf):
     text = _pf_interp(pf)[0]
     assert "ARDS" not in text.split(" — ")[0]
     assert ("PEEP" in text) == (pf <= 300)
+
+
+def test_corrected_ag_low_interp_not_hypoalbuminaemia():
+    # A low albumin-corrected AG was labelled "hypoalbuminaemia?" although albumin is already
+    # corrected for (Na 140, Cl 110, HCO3 26, albumin 5.0 -> corrected AG 1.5)
+    from app import _ag_interp, app
+    assert "hypoalbuminaemia" in _ag_interp(4.0)[0]
+    assert "hypoalbuminaemia" not in _ag_interp(4.0, corrected=True)[0]
+    assert _ag_interp(10.0, corrected=True) == _ag_interp(10.0)
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "110",
+        "hco3": "26", "albumin": "5.0"}).get_data(as_text=True)
+    assert "Albumin-corrected AG 1.5 mEq/L — Low (&lt; 8) — paraprotein" in html

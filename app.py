@@ -210,7 +210,10 @@ def _pf_interp(v):
     if v <= 300: return "Mild hypoxaemia (200–300)" + c, "warn"
     return "Normal (> 300)", "normal"
 
-def _ag_interp(v):
+def _ag_interp(v, corrected=False):
+    # A low albumin-CORRECTED AG cannot be hypoalbuminaemia (already corrected for);
+    # point to the remaining causes instead (IgG paraprotein, lithium/bromide, lab error)
+    if v < 8 and corrected: return "Low (< 8) — paraprotein, lithium/bromide or lab error?", "warn"
     if v < 8:    return "Low (< 8) — hypoalbuminaemia?", "warn"
     if v <= 12:  return "Normal (8–12 mEq/L)", "normal"
     if v <= 20:  return "Elevated — high AG acidosis", "warn"
@@ -256,7 +259,7 @@ def index():
             if form.get("albumin", "").strip():
                 c = corrected_anion_gap(float(form["na"]), float(form["cl"]),
                                         float(form["hco3"]), float(form["albumin"]))
-                ci, cc = _ag_interp(c)
+                ci, cc = _ag_interp(c, corrected=True)
                 results.update(ag_corr=c, ag_corr_interp=ci, ag_corr_cls=cc)
         except Exception as e:
             results["ag_error"] = str(e)

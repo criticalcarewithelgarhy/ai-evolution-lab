@@ -338,3 +338,12 @@ outcome: accepted
 metrics: lines=2305 dead=0
 note: Added bicarbonate_deficit() (0.5 × weight × (target − HCO3), default target 24) with UI card suggesting half-deficit initial replacement and recheck; metrics.py still crashes on wild- gen labels (measured via its functions).
 ---
+---
+gen: wild-0037
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: add urine output rate
+outcome: accepted
+metrics: lines=2361 dead=0
+note: Added urine_output_rate() (volume / (weight × hours), mL/kg/h) with UI card grading KDIGO oliguria < 0.5, < 0.3 and anuria ≥ 12 h; metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0037 tag push.
+---

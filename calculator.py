@@ -224,19 +224,24 @@ def bicarbonate_deficit(bicarbonate: float, weight: float, target: float = 24.0)
     return round(0.5 * weight * (target - bicarbonate), 1)
 
 
+def _fractional_excretion(
+    urine_x: float, plasma_x: float, urine_cr: float, plasma_cr: float, name: str
+) -> float:
+    """FEx (%) = (Ux * PCr) / (Px * UCr) * 100"""
+    if min(urine_x, plasma_x, urine_cr, plasma_cr) <= 0:
+        raise ValueError(f"Urine and plasma {name} and creatinine must be positive")
+    return round(urine_x * plasma_cr / (plasma_x * urine_cr) * 100, 2)
+
+
 def fractional_excretion_sodium(
     urine_na: float, plasma_na: float, urine_cr: float, plasma_cr: float
 ) -> float:
     """FENa (%) = (UNa * PCr) / (PNa * UCr) * 100; < 1% prerenal, > 2% intrinsic AKI"""
-    if min(urine_na, plasma_na, urine_cr, plasma_cr) <= 0:
-        raise ValueError("Urine and plasma sodium and creatinine must be positive")
-    return round(urine_na * plasma_cr / (plasma_na * urine_cr) * 100, 2)
+    return _fractional_excretion(urine_na, plasma_na, urine_cr, plasma_cr, "sodium")
 
 
 def fractional_excretion_urea(
     urine_urea: float, plasma_urea: float, urine_cr: float, plasma_cr: float
 ) -> float:
     """FEUrea (%) = (UUrea * PCr) / (PUrea * UCr) * 100; < 35% prerenal, useful on diuretics"""
-    if min(urine_urea, plasma_urea, urine_cr, plasma_cr) <= 0:
-        raise ValueError("Urine and plasma urea and creatinine must be positive")
-    return round(urine_urea * plasma_cr / (plasma_urea * urine_cr) * 100, 2)
+    return _fractional_excretion(urine_urea, plasma_urea, urine_cr, plasma_cr, "urea")

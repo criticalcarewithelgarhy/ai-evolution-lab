@@ -18,6 +18,7 @@ from calculator import (
     adrogue_madias,
     qtc_fridericia,
     dead_space_fraction,
+    perc_rule,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -719,3 +720,17 @@ def test_dead_space_ards_high():
 def test_dead_space_bad_input():
     with pytest.raises(ValueError):
         dead_space_fraction(40, 45)
+
+
+def test_perc_negative():
+    assert perc_rule(35, 80, 98, 0, 0, 0, 0, 0) == 0
+
+
+def test_perc_thresholds_and_flags():
+    # age 50, HR 100, SpO2 94 all count; plus hormone use
+    assert perc_rule(50, 100, 94, 0, 0, 0, 0, 1) == 4
+
+
+def test_perc_bad_input():
+    with pytest.raises(ValueError):
+        perc_rule(40, 80, 98, 2, 0, 0, 0, 0)

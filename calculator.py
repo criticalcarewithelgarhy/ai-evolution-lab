@@ -560,3 +560,20 @@ def dead_space_fraction(paco2: float, peco2: float) -> float:
     if peco2 > paco2:
         raise ValueError("Mixed expired CO2 cannot exceed PaCO2")
     return round((paco2 - peco2) / paco2, 2)
+
+
+def perc_rule(age: float, heart_rate: float, spo2: float, leg_swelling: int, haemoptysis: int,
+              recent_surgery_trauma: int, prior_vte: int, hormone_use: int) -> int:
+    """
+    PERC (Pulmonary Embolism Rule-out Criteria) — count of positive criteria (0–8).
+    Age ≥ 50, HR ≥ 100, SpO2 < 95 % on room air, unilateral leg swelling, haemoptysis,
+    surgery/trauma within 4 weeks, prior PE/DVT, oestrogen/hormone use (flags 0/1).
+    Apply only when pre-test probability is low (< 15 %, e.g. Wells ≤ 4 / gestalt);
+    0 criteria → PE can be ruled out without D-dimer (Kline 2004).
+    """
+    if age < 0 or heart_rate < 0 or not (0 <= spo2 <= 100):
+        raise ValueError("Age and heart rate must be non-negative and SpO2 between 0 and 100")
+    flags = (leg_swelling, haemoptysis, recent_surgery_trauma, prior_vte, hormone_use)
+    if any(f not in (0, 1) for f in flags):
+        raise ValueError("Clinical criteria must be 0 or 1")
+    return int(age >= 50) + int(heart_rate >= 100) + int(spo2 < 95) + sum(flags)

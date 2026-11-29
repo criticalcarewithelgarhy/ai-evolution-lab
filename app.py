@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1180,10 +1180,36 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>PERC rule (PE rule-out)</h2>
+    <div class="formula">Use only if pre-test probability &lt; 15 %; 0 / 8 criteria → no D-dimer needed</div>
+    <form method="POST" action="/#perc">
+      <input type="hidden" name="calc" value="perc">
+      <div class="field"><label>Age (years)</label>
+        <input type="number" step="any" name="perc_age" value="{{ form.perc_age or '' }}" placeholder="35"></div>
+      <div class="field"><label>Heart rate (bpm)</label>
+        <input type="number" step="any" name="perc_hr" value="{{ form.perc_hr or '' }}" placeholder="80"></div>
+      <div class="field"><label>SpO₂ on room air (%)</label>
+        <input type="number" step="any" name="perc_spo2" value="{{ form.perc_spo2 or '' }}" placeholder="98"></div>
+      {% for key, label in [('perc_leg', 'Unilateral leg swelling'), ('perc_haem', 'Haemoptysis'), ('perc_surg', 'Surgery / trauma ≤ 4 weeks'), ('perc_vte', 'Prior PE or DVT'), ('perc_horm', 'Oestrogen / hormone use')] %}
+      <div class="field"><label><input type="checkbox" name="{{ key }}" value="1" {% if form.get(key) %}checked{% endif %}> {{ label }}</label></div>
+      {% endfor %}
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.perc is defined %}
+    <div class="result" id="perc">
+      <span class="val">{{ results.perc }}</span><span class="unit">/ 8 criteria</span>
+      <div class="interp {{ results.perc_cls }}">{{ results.perc_interp }}</div>
+    </div>
+    {% elif results.perc_error is defined %}
+    <div class="error">{{ results.perc_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0034 · 2026-11-29 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF</span>
+  <span>gen-breadth-0036 · 2026-11-29 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1444,6 +1470,11 @@ def _vdvt_interp(v):
     if v >= 0.57: return "Markedly elevated (≥ 0.57) — in ARDS independently associated with higher mortality; consider PE, low cardiac output, overdistension", "crit"
     if v > 0.35: return "Elevated (> 0.35) — increased wasted ventilation: ARDS, PE, COPD, hypovolaemia or high PEEP", "warn"
     return "Normal (≈ 0.2–0.35)", "normal"
+
+
+def _perc_interp(v):
+    if v == 0: return "PERC negative — if pre-test probability is low, PE ruled out (< 2 %) without D-dimer", "normal"
+    return "PERC positive — cannot rule out PE clinically; proceed to D-dimer or imaging per Wells", "warn"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -1807,6 +1838,15 @@ def index():
             results.update(vdvt=v, vdvt_interp=interp, vdvt_cls=cls)
         except Exception as e:
             results["vdvt_error"] = str(e)
+
+    elif calc == "perc":
+        try:
+            v = perc_rule(float(form["perc_age"]), float(form["perc_hr"]), float(form["perc_spo2"]),
+                          *(int(bool(form.get(k))) for k in ("perc_leg", "perc_haem", "perc_surg", "perc_vte", "perc_horm")))
+            interp, cls = _perc_interp(v)
+            results.update(perc=v, perc_interp=interp, perc_cls=cls)
+        except Exception as e:
+            results["perc_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

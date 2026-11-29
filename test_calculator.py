@@ -101,6 +101,15 @@ def test_pf_ratio_implausible_pao2():
     assert pf_ratio(800, 1.0) == 800.0
 
 
+def test_pf_ratio_pao2_exceeds_inspired_oxygen():
+    with pytest.raises(ValueError, match="implausibly high for this FiO2"):
+        pf_ratio(600, 0.5)  # P/F 1200 is physically unattainable
+    with pytest.raises(ValueError, match="implausibly high for this FiO2"):
+        pf_ratio(500, 0.21)
+    assert pf_ratio(400, 0.5) == 800.0
+    assert pf_ratio(160, 0.21) == 761.9
+
+
 def test_pf_ratio_implausible_low_pao2():
     with pytest.raises(ValueError):
         pf_ratio(13, 0.21)  # kPa typed as mmHg

@@ -51,6 +51,8 @@ def pf_ratio(pao2: float, fio2: float) -> float:
         raise ValueError("FiO2 must be between 0 and 1")
     if fio2 < 0.21:
         raise ValueError("FiO2 below 0.21 (room air) is implausible — check for a typo")
+    if pao2 > 800 * fio2:  # P/F above 800 exceeds inspired O2 at sea level
+        raise ValueError("PaO2 is implausibly high for this FiO2 (P/F > 800) — check both values")
     return round(pao2 / fio2, 1)
 
 

@@ -252,3 +252,10 @@ def corrected_qt(qt_ms: float, heart_rate: float) -> float:
     if qt_ms <= 0 or heart_rate <= 0:
         raise ValueError("QT interval and heart rate must be positive")
     return round(qt_ms / (60 / heart_rate) ** 0.5)
+
+
+def glasgow_coma_scale(eye: int, verbal: int, motor: int) -> int:
+    """GCS = E (1-4) + V (1-5) + M (1-6); <= 8 suggests need for airway protection"""
+    if not (1 <= eye <= 4 and 1 <= verbal <= 5 and 1 <= motor <= 6):
+        raise ValueError("GCS components must be E 1-4, V 1-5, M 1-6")
+    return int(eye + verbal + motor)

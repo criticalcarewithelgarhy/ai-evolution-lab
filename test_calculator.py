@@ -16,6 +16,7 @@ from calculator import (
     fractional_excretion_sodium,
     fractional_excretion_urea,
     corrected_qt,
+    glasgow_coma_scale,
     ards_severity,
     winters_formula,
     delta_ratio,
@@ -325,3 +326,14 @@ def test_corrected_qt_bazett():
 def test_corrected_qt_bad_input():
     with pytest.raises(ValueError):
         corrected_qt(400, 0)
+
+
+def test_glasgow_coma_scale():
+    # E4 V5 M6 → 15 (normal); E1 V1 M1 → 3 (minimum)
+    assert glasgow_coma_scale(4, 5, 6) == 15
+    assert glasgow_coma_scale(1, 1, 1) == 3
+
+
+def test_glasgow_coma_scale_bad_input():
+    with pytest.raises(ValueError):
+        glasgow_coma_scale(5, 5, 6)

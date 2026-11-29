@@ -11,7 +11,7 @@ from pathlib import Path
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     corrected_anion_gap, corrected_sodium, creatinine_clearance, winters_formula,
-    delta_ratio, aa_gradient, serum_osmolality, corrected_calcium, predicted_body_weight, shock_index, free_water_deficit, rox_index, qsofa_score, driving_pressure, oxygenation_index, sf_ratio, static_compliance, rsbi, qtc_bazett, fractional_excretion_sodium, fractional_excretion_urea, ventilatory_ratio, parkland_formula, bicarbonate_deficit, cerebral_perfusion_pressure, glasgow_coma_scale, oxygen_delivery, mechanical_power, DISCLAIMER,
+    delta_ratio, aa_gradient, serum_osmolality, corrected_calcium, predicted_body_weight, shock_index, free_water_deficit, rox_index, qsofa_score, driving_pressure, oxygenation_index, sf_ratio, static_compliance, rsbi, qtc_bazett, fractional_excretion_sodium, fractional_excretion_urea, ventilatory_ratio, parkland_formula, bicarbonate_deficit, cerebral_perfusion_pressure, glasgow_coma_scale, oxygen_delivery, mechanical_power, adrogue_madias, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -316,6 +316,13 @@ TEMPLATE = """{% macro result(key, unit="") %}
       {{ num("mp_peep", "PEEP (cmH₂O)", "10", "0.1") }}
   {% endcall %}
 
+  {% call card("am", "Adrogué–Madias Na⁺ Change", "ΔNa⁺ per 1 L = (Infusate Na⁺ − Serum Na⁺) / (TBW + 1)", "mEq/L per L") %}
+      {{ num("am_na", "Serum Sodium Na⁺ (mEq/L)", "120") }}
+      {{ num("am_inf", "Infusate Na⁺ (mEq/L; NS 154, 3% 513, D5W 0)", "154") }}
+      {{ num("am_wt", "Weight (kg)", "70") }}
+      {{ sel("am_sex", "Sex", [("male", "Male"), ("female", "Female")]) }}
+  {% endcall %}
+
 </div>
 
 <footer>
@@ -485,6 +492,11 @@ def _mp_interp(v):
     if v <= 17: return "12–17 J/min — elevated; consider reducing RR, VT or pressures", "warn"
     return "> 17 J/min — associated with higher mortality and VILI risk", "crit"
 
+def _am_interp(v):
+    if abs(v) < 1e-9: return "No expected change in serum Na⁺", "normal"
+    litres = 10 / abs(v)
+    return f"{'Rise' if v > 0 else 'Fall'} of {abs(v):.1f} mEq/L per litre — ~{litres:.1f} L reaches the 10 mEq/L per 24 h limit; recheck Na⁺ often", "warn"
+
 def _crcl_interp(v):
     if v < 15:   return "Stage 5 CKD — dialysis range", "crit"
     if v < 30:   return "Stage 4 CKD — severe", "crit"
@@ -532,6 +544,7 @@ CALCS = {
     "gcs": (lambda f: glasgow_coma_scale(int(f.get("gcs_e", 4)), int(f.get("gcs_v", 5)), int(f.get("gcs_m", 6))), _gcs_interp),
     "do2": (lambda f: oxygen_delivery(_n(f, "do2_co"), _n(f, "do2_hb"), _n(f, "do2_sao2"), _n(f, "do2_pao2")), _do2_interp),
     "mp": (lambda f: mechanical_power(_n(f, "mp_rr"), _n(f, "mp_vt"), _n(f, "mp_ppeak"), _n(f, "mp_pplat"), _n(f, "mp_peep")), _mp_interp),
+    "am": (lambda f: adrogue_madias(_n(f, "am_na"), _n(f, "am_inf"), _n(f, "am_wt"), f.get("am_sex", "male")), _am_interp),
     "crcl": (lambda f: creatinine_clearance(_n(f, "age"), _n(f, "weight"), _n(f, "creatinine"), f.get("sex", "male")), _crcl_interp),
 }
 

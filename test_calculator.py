@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    adrogue_madias,
     mechanical_power,
     oxygen_delivery,
     fractional_excretion_sodium,
@@ -527,3 +528,20 @@ def test_mp_bad_inputs():
         mechanical_power(20, 0, 30, 25, 10)
     with pytest.raises(ValueError):
         mechanical_power(20, 450, 20, 25, 10)
+
+
+def test_am_normal_saline():
+    # Na 120, 0.9% saline (154), 70 kg male: (154 − 120) / (42 + 1) = 0.79 → 0.8
+    assert adrogue_madias(120, 154, 70, "male") == 0.8
+
+
+def test_am_d5w_female():
+    # Na 160, D5W (0), 60 kg female: (0 − 160) / (30 + 1) = −5.16 → −5.2
+    assert adrogue_madias(160, 0, 60, "female") == -5.2
+
+
+def test_am_bad_inputs():
+    with pytest.raises(ValueError):
+        adrogue_madias(140, 154, 0, "male")
+    with pytest.raises(ValueError):
+        adrogue_madias(140, -1, 70, "male")

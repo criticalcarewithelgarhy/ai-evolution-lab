@@ -310,6 +310,18 @@ def mechanical_power(resp_rate: float, tidal_volume: float, peak: float, plateau
     return round(0.098 * resp_rate * tidal_volume / 1000 * (peak - (plateau - peep) / 2), 1)
 
 
+def adrogue_madias(sodium: float, infusate_na: float, weight: float, sex: str) -> float:
+    """
+    Adrogué-Madias: change in serum Na per 1 L infusate = (infusate Na − serum Na) / (TBW + 1),
+    TBW = 0.6 × weight (male) or 0.5 × weight (female). Na in mEq/L, weight in kg; result in mEq/L.
+    Aim for <= 8–10 mEq/L change per 24 h to avoid osmotic demyelination.
+    """
+    if sodium <= 0 or infusate_na < 0 or weight <= 0:
+        raise ValueError("Sodium and weight must be positive, infusate Na non-negative")
+    tbw = weight * (0.5 if sex.lower() in ("f", "female") else 0.6)
+    return round((infusate_na - sodium) / (tbw + 1), 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

@@ -319,3 +319,12 @@ outcome: accepted
 metrics: lines=2454 dead=0
 note: Added Adrogue–Madias expected ΔNa per litre of infusate ((inf Na + inf K − serum Na) / (TBW + 1), age/sex TBW factors) with 4 tests and Flask card offering 3 %, 0.9 %, 0.45 % saline, Ringer's lactate and D5W plus litres-to-8 mEq/L guidance; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0033 exists locally only.
 ---
+---
+gen: breadth-0034
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: add QTc Fridericia
+outcome: accepted
+metrics: lines=2511 dead=0
+note: Added Fridericia corrected QT (QT / ∛(60/HR), sex-specific > 450 M / > 470 F and > 500 ms torsades flags) with 3 tests and Flask card complementing Bazett, which over-corrects at high heart rates; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0034 exists locally only.
+---

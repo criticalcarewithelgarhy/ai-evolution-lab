@@ -329,3 +329,13 @@ outcome: accepted
 metrics: lines=625 dead=0
 note: app.py now rejects form values in exponent notation (Python's float() silently parsed "1.2e2" as 120, and HTML number inputs allow it, so a stray "e" could yield a plausible MAP of 93.3 instead of an error), with a Flask test-client test added; formula outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0034
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: reject-pao2-exceeding-inspired-oxygen
+outcome: accepted
+metrics: lines=634 dead=0
+note: pf_ratio now raises ValueError when PaO2 exceeds 800 × FiO2 (e.g. PaO2 600 on FiO2 0.5, a physically unattainable P/F of 1200 that previously passed both single-field checks), extending the existing 800 mmHg ceiling to every FiO2; valid outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed python -m pip --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

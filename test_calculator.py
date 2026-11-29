@@ -413,3 +413,14 @@ def test_pf_ratio_pao2_exceeds_fio2_ceiling(pao2, fio2):
         pf_ratio(pao2, fio2)
     assert pf_ratio(168, 0.21) == 800.0
     assert pf_ratio(400, 0.5) == 800.0
+
+
+@pytest.mark.parametrize("v,label,cls", [
+    (64.9, "Below target", "crit"), (65.0, "Low (65–69", "warn"), (69.9, "Low (65–69", "warn"),
+    (70.0, "Normal (70–100", "normal"), (100.0, "Normal (70–100", "normal"), (100.1, "Elevated", "warn"),
+])
+def test_map_interp_bands_consistent(v, label, cls):
+    # The Normal label must not claim 65–69.9, which is flagged Low
+    from app import _map_interp
+    text, c = _map_interp(v)
+    assert text.startswith(label) and c == cls

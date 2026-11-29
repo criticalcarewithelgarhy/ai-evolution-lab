@@ -545,3 +545,18 @@ def qtc_fridericia(qt_ms: float, heart_rate: float) -> float:
     if heart_rate <= 0:
         raise ValueError("Heart rate must be positive")
     return round(qt_ms / (60 / heart_rate) ** (1 / 3), 1)
+
+
+def dead_space_fraction(paco2: float, peco2: float) -> float:
+    """
+    Physiological dead space fraction (Bohr–Enghoff) Vd/Vt = (PaCO2 − PeCO2) / PaCO2.
+    PaCO2 = arterial CO2, PeCO2 = mixed expired CO2, both in mmHg; result as fraction 0–1.
+    Normal ≈ 0.2–0.35; ≥ 0.57 in early ARDS is independently associated with mortality (Nuckton 2002).
+    """
+    if paco2 <= 0:
+        raise ValueError("PaCO2 must be positive")
+    if peco2 < 0:
+        raise ValueError("Mixed expired CO2 must be non-negative")
+    if peco2 > paco2:
+        raise ValueError("Mixed expired CO2 cannot exceed PaCO2")
+    return round((paco2 - peco2) / paco2, 2)

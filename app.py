@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1159,6 +1159,27 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Dead space fraction (Vd/Vt)</h2>
+    <div class="formula">Vd/Vt = (PaCO₂ − PeCO₂) / PaCO₂ (Bohr–Enghoff)</div>
+    <form method="POST" action="/#vdvt">
+      <input type="hidden" name="calc" value="vdvt">
+      <div class="field"><label>PaCO₂ (mmHg)</label>
+        <input type="number" step="any" name="vd_pa" value="{{ form.vd_pa or '' }}" placeholder="40"></div>
+      <div class="field"><label>Mixed expired CO₂ PeCO₂ (mmHg)</label>
+        <input type="number" step="any" name="vd_pe" value="{{ form.vd_pe or '' }}" placeholder="28"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.vdvt is defined %}
+    <div class="result" id="vdvt">
+      <span class="val">{{ results.vdvt }}</span><span class="unit">fraction</span>
+      <div class="interp {{ results.vdvt_cls }}">{{ results.vdvt_interp }}</div>
+    </div>
+    {% elif results.vdvt_error is defined %}
+    <div class="error">{{ results.vdvt_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
@@ -1417,6 +1438,12 @@ def _qtcf_interp(v, sex):
     if v > 500: return f"> 500 ms — high risk of torsades; stop QT-prolonging drugs, replete K⁺ and Mg²⁺", "crit"
     if v > limit: return f"Prolonged (> {limit} ms) — review QT-prolonging drugs and electrolytes", "warn"
     return f"Normal (≤ {limit} ms) — Fridericia is more accurate than Bazett at HR > 90 or < 60", "normal"
+
+
+def _vdvt_interp(v):
+    if v >= 0.57: return "Markedly elevated (≥ 0.57) — in ARDS independently associated with higher mortality; consider PE, low cardiac output, overdistension", "crit"
+    if v > 0.35: return "Elevated (> 0.35) — increased wasted ventilation: ARDS, PE, COPD, hypovolaemia or high PEEP", "warn"
+    return "Normal (≈ 0.2–0.35)", "normal"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -1772,6 +1799,14 @@ def index():
             results.update(qtcf=v, qtcf_interp=interp, qtcf_cls=cls)
         except Exception as e:
             results["qtcf_error"] = str(e)
+
+    elif calc == "vdvt":
+        try:
+            v = dead_space_fraction(float(form["vd_pa"]), float(form["vd_pe"]))
+            interp, cls = _vdvt_interp(v)
+            results.update(vdvt=v, vdvt_interp=interp, vdvt_cls=cls)
+        except Exception as e:
+            results["vdvt_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

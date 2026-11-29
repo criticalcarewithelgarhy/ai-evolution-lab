@@ -17,6 +17,7 @@ from calculator import (
     ttkg,
     adrogue_madias,
     qtc_fridericia,
+    dead_space_fraction,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -703,3 +704,18 @@ def test_qtc_fridericia_tachycardia():
 def test_qtc_fridericia_bad_input():
     with pytest.raises(ValueError):
         qtc_fridericia(400, 0)
+
+
+def test_dead_space_normal():
+    # (40 − 28) / 40 = 0.3
+    assert dead_space_fraction(40, 28) == 0.3
+
+
+def test_dead_space_ards_high():
+    # (60 − 24) / 60 = 0.6 (≥ 0.57 high mortality)
+    assert dead_space_fraction(60, 24) == 0.6
+
+
+def test_dead_space_bad_input():
+    with pytest.raises(ValueError):
+        dead_space_fraction(40, 45)

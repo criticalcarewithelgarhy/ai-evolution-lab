@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, corrected_calcium, winters_formula,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -956,6 +956,29 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Urine Output Rate</h2>
+    <div class="formula">UO = volume / (weight × hours)</div>
+    <form method="POST" action="/#uo">
+      <input type="hidden" name="calc" value="uo">
+      <div class="field"><label>Urine Volume (mL)</label>
+        <input type="number" name="uo_vol" value="{{ form.uo_vol or '' }}" placeholder="180"></div>
+      <div class="field"><label>Weight (kg)</label>
+        <input type="number" name="uo_weight" step="0.1" value="{{ form.uo_weight or '' }}" placeholder="70"></div>
+      <div class="field"><label>Collection Period (h)</label>
+        <input type="number" name="uo_hours" step="0.5" value="{{ form.uo_hours or '' }}" placeholder="6"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.uo is defined %}
+    <div class="result" id="uo">
+      <span class="val">{{ results.uo }}</span><span class="unit">mL/kg/h</span>
+      <div class="interp {{ results.uo_cls }}">{{ results.uo_interp }}</div>
+    </div>
+    {% elif results.uo_error is defined %}
+    <div class="error">{{ results.uo_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -987,7 +1010,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0036 · 2026-11-29 · Added: Bicarbonate Deficit</span>
+  <span>gen-wild-0037 · 2026-11-29 · Added: Urine Output Rate</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1197,6 +1220,13 @@ def _lc_interp(v):
 def _bd_interp(v):
     if v <= 0:   return "No deficit — HCO₃⁻ at or above target", "normal"
     return f"Give ≈ {round(v / 2)} mEq (half the deficit) initially, then recheck ABG; 0.5 L/kg underestimates in severe acidosis", "crit" if v > 500 else "warn"
+
+
+def _uo_interp(v, hours):
+    if v == 0 and hours >= 12: return "Anuria ≥ 12 h — KDIGO stage 3 AKI", "crit"
+    if v < 0.3:  return "< 0.3 mL/kg/h — KDIGO stage 3 if sustained ≥ 24 h", "crit"
+    if v < 0.5:  return "< 0.5 mL/kg/h — oliguria; KDIGO stage 1 (6–12 h) / stage 2 (≥ 12 h)", "warn"
+    return "≥ 0.5 mL/kg/h — adequate urine output", "normal"
 
 
 def _crcl_interp(v):
@@ -1556,6 +1586,15 @@ def index():
             results.update(bd=v, bd_interp=interp, bd_cls=cls)
         except Exception as e:
             results["bd_error"] = str(e)
+
+    elif calc == "uo":
+        try:
+            hours = float(form["uo_hours"])
+            v = urine_output_rate(float(form["uo_vol"]), float(form["uo_weight"]), hours)
+            interp, cls = _uo_interp(v, hours)
+            results.update(uo=v, uo_interp=interp, uo_cls=cls)
+        except Exception as e:
+            results["uo_error"] = str(e)
 
     elif calc == "crcl":
         try:

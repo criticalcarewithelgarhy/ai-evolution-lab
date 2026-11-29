@@ -537,6 +537,21 @@ def bicarbonate_deficit(bicarbonate: float, weight: float, target: float = 24) -
     return round(0.5 * weight * (target - bicarbonate), 1)
 
 
+def urine_output_rate(volume_ml: float, weight: float, hours: float) -> float:
+    """
+    Urine output rate (mL/kg/h) = urine volume / (weight × hours).
+    volume in mL, weight in kg, collection period in hours.
+    KDIGO AKI: < 0.5 mL/kg/h for 6–12 h stage 1, ≥ 12 h stage 2; < 0.3 for ≥ 24 h or anuria ≥ 12 h stage 3.
+    """
+    if volume_ml < 0:
+        raise ValueError("Urine volume must be non-negative")
+    if weight <= 0:
+        raise ValueError("Weight must be positive")
+    if hours <= 0:
+        raise ValueError("Collection period must be positive")
+    return round(volume_ml / (weight * hours), 2)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

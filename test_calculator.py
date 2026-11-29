@@ -45,6 +45,7 @@ from calculator import (
     pulse_pressure_variation,
     lactate_clearance,
     bicarbonate_deficit,
+    urine_output_rate,
     creatinine_clearance,
     DISCLAIMER,
 )
@@ -653,3 +654,18 @@ def test_bicarbonate_deficit_custom_target():
 def test_bicarbonate_deficit_bad_weight():
     with pytest.raises(ValueError):
         bicarbonate_deficit(10, 0)
+
+
+def test_urine_output_oliguria():
+    # 180 mL over 6 h in 70 kg → 180 / 420 = 0.4286 → 0.43 mL/kg/h
+    assert urine_output_rate(180, 70, 6) == 0.43
+
+
+def test_urine_output_normal():
+    # 420 mL over 6 h in 70 kg → 1.0 mL/kg/h
+    assert urine_output_rate(420, 70, 6) == 1.0
+
+
+def test_urine_output_bad_hours():
+    with pytest.raises(ValueError):
+        urine_output_rate(100, 70, 0)

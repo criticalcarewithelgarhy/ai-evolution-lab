@@ -344,3 +344,12 @@ outcome: accepted
 metrics: lines=1117 dead=0
 note: Added adrogue_madias() ((infusate Na − serum Na)/(TBW + 1)) with 3 tests and a 32nd app card estimating litres to reach the 10 mEq/L per 24 h correction limit, and refreshed the stale, unclosed footer formula list.
 ---
+---
+gen: 0036
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: extract total body water helper
+outcome: accepted
+metrics: lines=1125 dead=0
+note: Extracted the duplicated sex-based TBW expression (0.6/0.5 × weight) from free_water_deficit() and adrogue_madias() into a shared total_body_water() helper with 2 tests, keeping both formulas' outputs identical; tag gen-0036 was not pushed (git proxy refused tag push).
+---

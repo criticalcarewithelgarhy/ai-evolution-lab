@@ -44,6 +44,7 @@ from calculator import (
     stroke_volume,
     pulse_pressure_variation,
     lactate_clearance,
+    bicarbonate_deficit,
     creatinine_clearance,
     DISCLAIMER,
 )
@@ -637,3 +638,18 @@ def test_lactate_clearance_rising():
 def test_lactate_clearance_bad_initial():
     with pytest.raises(ValueError):
         lactate_clearance(0, 2.0)
+
+
+def test_bicarbonate_deficit_acidosis():
+    # 70 kg, HCO3 10 → 0.5 × 70 × 14 = 490.0 mEq
+    assert bicarbonate_deficit(10, 70) == 490.0
+
+
+def test_bicarbonate_deficit_custom_target():
+    # 80 kg, HCO3 8, target 15 → 0.5 × 80 × 7 = 280.0 mEq
+    assert bicarbonate_deficit(8, 80, 15) == 280.0
+
+
+def test_bicarbonate_deficit_bad_weight():
+    with pytest.raises(ValueError):
+        bicarbonate_deficit(10, 0)

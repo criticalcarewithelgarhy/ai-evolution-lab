@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, corrected_calcium, winters_formula,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -933,6 +933,29 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Bicarbonate Deficit</h2>
+    <div class="formula">HCO₃⁻ deficit = 0.5 × weight × (target − HCO₃⁻)</div>
+    <form method="POST" action="/#bd">
+      <input type="hidden" name="calc" value="bd">
+      <div class="field"><label>Measured HCO₃⁻ (mEq/L)</label>
+        <input type="number" name="bd_hco3" step="0.1" value="{{ form.bd_hco3 or '' }}" placeholder="10"></div>
+      <div class="field"><label>Weight (kg)</label>
+        <input type="number" name="bd_weight" value="{{ form.bd_weight or '' }}" placeholder="70"></div>
+      <div class="field"><label>Target HCO₃⁻ (mEq/L, optional — default 24)</label>
+        <input type="number" name="bd_target" step="0.1" value="{{ form.bd_target or '' }}" placeholder="24"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.bd is defined %}
+    <div class="result" id="bd">
+      <span class="val">{{ results.bd }}</span><span class="unit">mEq</span>
+      <div class="interp {{ results.bd_cls }}">{{ results.bd_interp }}</div>
+    </div>
+    {% elif results.bd_error is defined %}
+    <div class="error">{{ results.bd_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -964,7 +987,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0035 · 2026-11-28 · Added: Adrogué–Madias Sodium Change</span>
+  <span>gen-wild-0036 · 2026-11-29 · Added: Bicarbonate Deficit</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1169,6 +1192,11 @@ def _lc_interp(v):
     if v < 0:    return "< 0% — rising lactate; reassess perfusion and source control", "crit"
     if v < 10:   return "0–10% — inadequate clearance; associated with higher mortality", "warn"
     return "≥ 10% — adequate clearance; associated with improved survival", "normal"
+
+
+def _bd_interp(v):
+    if v <= 0:   return "No deficit — HCO₃⁻ at or above target", "normal"
+    return f"Give ≈ {round(v / 2)} mEq (half the deficit) initially, then recheck ABG; 0.5 L/kg underestimates in severe acidosis", "crit" if v > 500 else "warn"
 
 
 def _crcl_interp(v):
@@ -1517,6 +1545,17 @@ def index():
             results.update(lc=v, lc_interp=interp, lc_cls=cls)
         except Exception as e:
             results["lc_error"] = str(e)
+
+    elif calc == "bd":
+        try:
+            t_str = form.get("bd_target", "").strip()
+            v = bicarbonate_deficit(
+                float(form["bd_hco3"]), float(form["bd_weight"]), float(t_str) if t_str else 24,
+            )
+            interp, cls = _bd_interp(v)
+            results.update(bd=v, bd_interp=interp, bd_cls=cls)
+        except Exception as e:
+            results["bd_error"] = str(e)
 
     elif calc == "crcl":
         try:

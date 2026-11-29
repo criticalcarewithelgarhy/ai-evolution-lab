@@ -524,6 +524,19 @@ def lactate_clearance(initial_lactate: float, repeat_lactate: float) -> float:
     return round((initial_lactate - repeat_lactate) / initial_lactate * 100, 1)
 
 
+def bicarbonate_deficit(bicarbonate: float, weight: float, target: float = 24) -> float:
+    """
+    Bicarbonate deficit (mEq) = 0.5 × weight × (target HCO3 − measured HCO3).
+    weight in kg, bicarbonate in mEq/L; 0.5 L/kg = apparent HCO3 space (rises in severe acidosis).
+    Typically replace only half the deficit initially and recheck blood gas.
+    """
+    if weight <= 0:
+        raise ValueError("Weight must be positive")
+    if bicarbonate < 0 or target <= 0:
+        raise ValueError("Bicarbonate must be non-negative")
+    return round(0.5 * weight * (target - bicarbonate), 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

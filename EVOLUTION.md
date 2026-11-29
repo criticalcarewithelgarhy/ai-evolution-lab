@@ -315,3 +315,13 @@ outcome: accepted
 metrics: lines=1086 dead=0
 note: Added oxygen_delivery() (CO × (1.34 × Hb × SaO2/100 + 0.003 × PaO2) × 10) with 3 tests and a 30th app card flagging < 500 mL/min as critically low and < 900 as reduced, linking haemodynamic and oxygenation cards; tag gen-0032 was not pushed (git proxy refused tag push).
 ---
+
+---
+gen: 0033
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: add mechanical power
+outcome: accepted
+metrics: lines=1117 dead=0
+note: Added mechanical_power() (simplified Gattinoni 2016: 0.098 × RR × VT(L) × (Ppeak − ΔP/2)) with 3 tests and a 31st app card flagging > 17 J/min as associated with higher mortality, unifying the ventilator mechanics cards into one VILI-risk metric.
+---

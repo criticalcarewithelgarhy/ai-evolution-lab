@@ -281,3 +281,12 @@ outcome: accepted
 metrics: gen=0027 lines=426 dead=0 cap=1500 headroom=1074
 note: Factored the shared validation and (Ux*PCr)/(Px*UCr)*100 computation of FENa and FEUrea into a private _fractional_excretion helper, keeping outputs identical.
 ---
+---
+gen: 0029
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: add bazett corrected qt
+outcome: accepted
+metrics: gen=0028 lines=438 dead=0 cap=1500 headroom=1062
+note: Added corrected_qt (Bazett: QT / sqrt(60 / HR), validated) with two tests, giving a bedside QTc check for drug-induced torsades risk common with ICU antiemetics, antipsychotics and antiarrhythmics.
+---

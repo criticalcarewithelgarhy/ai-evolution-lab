@@ -291,3 +291,12 @@ def test_app_decimal_comma_gets_specific_error():
     assert "use a dot for decimals" in html
     html = client.post("/", data={"calc": "pf", "pao2": "100", "fio2": "abc"}).get_data(as_text=True)
     assert "must be a number" in html and "dot for decimals" not in html
+
+
+def test_app_underscore_in_number_rejected():
+    from app import app
+    client = app.test_client()
+    html = client.post("/", data={"calc": "map", "sbp": "1_20", "dbp": "80"}).get_data(as_text=True)
+    assert "underscore" in html and "93.3" not in html
+    html = client.post("/", data={"calc": "map", "sbp": "120", "dbp": "80"}).get_data(as_text=True)
+    assert "93.3" in html

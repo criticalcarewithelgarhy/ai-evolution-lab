@@ -13,6 +13,7 @@ from calculator import (
     osmolar_gap,
     corrected_calcium,
     winters_formula,
+    expected_paco2_alkalosis,
     delta_ratio,
     aa_gradient,
     corrected_sodium,
@@ -146,6 +147,21 @@ def test_winters_formula_typical():
 def test_winters_formula_bad_bicarbonate():
     with pytest.raises(ValueError):
         winters_formula(0)
+
+
+def test_expected_paco2_alkalosis_typical():
+    # HCO3 40 → 0.7×40+21 = 49 → range 47–51
+    assert expected_paco2_alkalosis(40) == (47.0, 51.0)
+
+
+def test_expected_paco2_alkalosis_mild():
+    # HCO3 30 → 0.7×30+21 = 42 → range 40–44
+    assert expected_paco2_alkalosis(30) == (40.0, 44.0)
+
+
+def test_expected_paco2_alkalosis_bad_bicarbonate():
+    with pytest.raises(ValueError):
+        expected_paco2_alkalosis(0)
 
 
 def test_delta_ratio_pure_hagma():

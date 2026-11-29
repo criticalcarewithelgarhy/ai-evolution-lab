@@ -80,6 +80,18 @@ def winters_formula(bicarbonate: float) -> tuple:
     return round(centre - 2, 1), round(centre + 2, 1)
 
 
+def expected_paco2_alkalosis(bicarbonate: float) -> tuple:
+    """
+    Expected PaCO2 in metabolic alkalosis = 0.7 × HCO3 + 21 (± 2) mmHg.
+    Returns (low, high) expected PaCO2 range for compensated metabolic alkalosis.
+    Respiratory compensation rarely raises PaCO2 above ≈ 55 mmHg.
+    """
+    if bicarbonate <= 0:
+        raise ValueError("Bicarbonate must be positive")
+    centre = 0.7 * bicarbonate + 21
+    return round(centre - 2, 1), round(centre + 2, 1)
+
+
 def delta_ratio(sodium: float, chloride: float, bicarbonate: float) -> float:
     """
     Delta ratio (delta-delta) = (AG − 12) / (24 − HCO3).

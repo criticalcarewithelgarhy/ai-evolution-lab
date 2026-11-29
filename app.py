@@ -9,7 +9,7 @@ a .js file with formula logic, metrics.py will flag it.
 from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
-    albumin_corrected_anion_gap, osmolar_gap, corrected_calcium, winters_formula,
+    albumin_corrected_anion_gap, osmolar_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis,
     delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, creatinine_clearance, DISCLAIMER,
 )
 
@@ -221,6 +221,29 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.wf_error is defined %}
     <div class="error">{{ results.wf_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Metabolic Alkalosis Compensation</h2>
+    <div class="formula">Expected PaCO₂ = 0.7 × HCO₃⁻ + 21 (± 2)</div>
+    <form method="POST" action="/#mac">
+      <input type="hidden" name="calc" value="mac">
+      <div class="field"><label>Bicarbonate HCO₃⁻ (mEq/L)</label>
+        <input type="number" name="mac_hco3" step="0.1" value="{{ form.mac_hco3 or '' }}" placeholder="36"></div>
+      <div class="field"><label>Measured PaCO₂ (mmHg, optional)</label>
+        <input type="number" name="mac_paco2" step="0.1" value="{{ form.mac_paco2 or '' }}" placeholder="46"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.mac is defined %}
+    <div class="result" id="mac">
+      <span class="val">{{ results.mac }}</span><span class="unit">mmHg expected</span>
+      {% if results.mac_interp is defined %}
+      <div class="interp {{ results.mac_cls }}">{{ results.mac_interp }}</div>
+      {% endif %}
+    </div>
+    {% elif results.mac_error is defined %}
+    <div class="error">{{ results.mac_error }}</div>
     {% endif %}
   </div>
 
@@ -1010,7 +1033,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0037 · 2026-11-29 · Added: Urine Output Rate</span>
+  <span>gen-wild-0038 · 2026-11-29 · Added: Metabolic Alkalosis Compensation</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1302,6 +1325,17 @@ def index():
                 results.update(wf_interp=interp, wf_cls=cls)
         except Exception as e:
             results["wf_error"] = str(e)
+
+    elif calc == "mac":
+        try:
+            low, high = expected_paco2_alkalosis(float(form["mac_hco3"]))
+            results["mac"] = f"{low}–{high}"
+            paco2_str = form.get("mac_paco2", "").strip()
+            if paco2_str:
+                interp, cls = _wf_interp(float(paco2_str), low, high)
+                results.update(mac_interp=interp, mac_cls=cls)
+        except Exception as e:
+            results["mac_error"] = str(e)
 
     elif calc == "dr":
         try:

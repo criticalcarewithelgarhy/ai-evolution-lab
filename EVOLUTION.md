@@ -329,3 +329,12 @@ outcome: accepted
 metrics: lines=2251 dead=0
 note: Added adrogue_madias() ((infusate Na + K − serum Na)/(TBW + 1), expected ΔNa per 1 L) with UI card showing litres to shift Na by 8 mEq/L and the ≤ 8–10 mEq/L/24 h limit; metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0035 tag push.
 ---
+---
+gen: wild-0036
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: add bicarbonate deficit
+outcome: accepted
+metrics: lines=2305 dead=0
+note: Added bicarbonate_deficit() (0.5 × weight × (target − HCO3), default target 24) with UI card suggesting half-deficit initial replacement and recheck; metrics.py still crashes on wild- gen labels (measured via its functions).
+---

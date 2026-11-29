@@ -325,3 +325,13 @@ outcome: accepted
 metrics: lines=1117 dead=0
 note: Added mechanical_power() (simplified Gattinoni 2016: 0.098 × RR × VT(L) × (Ppeak − ΔP/2)) with 3 tests and a 31st app card flagging > 17 J/min as associated with higher mortality, unifying the ventilator mechanics cards into one VILI-risk metric.
 ---
+
+---
+gen: 0034
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: flatten calcs interpreter table
+outcome: accepted
+metrics: lines=1086 dead=0
+note: Collapsed the 31 two-line CALCS entries in app.py (each wrapping its interpreter in a lambda v, f) into one-liners that pass the interpreter directly plus optional per-form extra-arg extractors, cutting 31 lines with rendered HTML byte-identical across GET and every calculator's success and error paths; tag gen-0034 was not pushed (git proxy refused tag push).
+---

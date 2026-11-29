@@ -424,3 +424,18 @@ def test_map_interp_bands_consistent(v, label, cls):
     from app import _map_interp
     text, c = _map_interp(v)
     assert text.startswith(label) and c == cls
+
+
+@pytest.mark.parametrize("v,label,cls", [
+    (90.0, "Normal (90–129", "normal"), (129.9, "Normal (90–129", "normal"),
+    (130.0, "Augmented renal clearance", "warn"), (187.5, "Augmented renal clearance", "warn"),
+])
+def test_crcl_interp_augmented_renal_clearance(v, label, cls):
+    # CrCl >= 130 (augmented renal clearance) was labelled "Normal", hiding the risk of
+    # subtherapeutic renally cleared antimicrobials (e.g. 18 y, 72 kg, Cr 1.0 -> 122; Cr 0.6 -> 203)
+    from app import _crcl_interp, app
+    text, c = _crcl_interp(v)
+    assert text.startswith(label) and c == cls
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "50", "weight": "150",
+        "creatinine": "1.0", "sex": "male"}).get_data(as_text=True)
+    assert "187.5" in html and "Augmented renal clearance" in html

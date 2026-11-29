@@ -228,7 +228,10 @@ def _crcl_interp(v):
     if v < 30:   return "Severely reduced (15–29 mL/min)", "crit"
     if v < 60:   return "Moderately reduced (30–59 mL/min)", "warn"
     if v < 90:   return "Mildly reduced (60–89 mL/min)", "warn"
-    return "Normal (≥ 90 mL/min)", "normal"
+    # ≥ 130 is augmented renal clearance (common in young septic/trauma ICU patients):
+    # standard beta-lactam/vancomycin doses then give subtherapeutic levels, so not "Normal"
+    if v >= 130: return "Augmented renal clearance (≥ 130 mL/min) — risk of underdosing", "warn"
+    return "Normal (90–129 mL/min)", "normal"
 
 
 @app.route("/", methods=["GET", "POST"])

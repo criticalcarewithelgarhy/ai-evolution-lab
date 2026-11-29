@@ -331,3 +331,12 @@ outcome: accepted
 metrics: lines=701 dead=0
 note: A low albumin-corrected AG (Na 140, Cl 110, HCO3 26, albumin 5.0 -> 1.5) was labelled "hypoalbuminaemia?" although albumin had already been corrected for; the corrected AG now points to the remaining causes (IgG paraprotein, lithium/bromide, lab error), leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0034
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: pf-pao2-fio2-scaled-ceiling
+outcome: accepted
+metrics: lines=707 dead=0
+note: pf_ratio capped PaO2 at a flat 800 mmHg regardless of FiO2, so a wrong FiO2 (PaO2 300 recorded "on room air") returned a physiologically impossible P/F of 1428.6; the ceiling now scales as 800 × FiO2 (P/F can never exceed ~800 at sea level) with a "check FiO2" error, leaving the 800 cap at FiO2 1.0 and all valid outputs unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

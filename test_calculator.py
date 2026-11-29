@@ -403,3 +403,13 @@ def test_corrected_ag_low_interp_not_hypoalbuminaemia():
     html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "110",
         "hco3": "26", "albumin": "5.0"}).get_data(as_text=True)
     assert "Albumin-corrected AG 1.5 mEq/L — Low (&lt; 8) — paraprotein" in html
+
+
+@pytest.mark.parametrize("pao2,fio2", [(300, 0.21), (169, 0.21), (401, 0.5), (850, 1.0)])
+def test_pf_ratio_pao2_exceeds_fio2_ceiling(pao2, fio2):
+    # PaO2 beyond what the FiO2 can deliver (P/F > 800) is a typo or wrong FiO2:
+    # PaO2 300 "on room air" would report an impossible P/F of 1428.6
+    with pytest.raises(ValueError, match="check FiO2"):
+        pf_ratio(pao2, fio2)
+    assert pf_ratio(168, 0.21) == 800.0
+    assert pf_ratio(400, 0.5) == 800.0

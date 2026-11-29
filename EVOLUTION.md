@@ -272,3 +272,12 @@ outcome: accepted
 metrics: gen=0026 lines=423 dead=0 cap=1500 headroom=1077
 note: Added fractional_excretion_urea ((UUrea × PCr)/(PUrea × UCr) × 100, validated) with two tests, giving a prerenal AKI discriminator that stays valid on diuretics to complement gen 0026's FENa.
 ---
+---
+gen: 0028
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: extract fractional excretion helper
+outcome: accepted
+metrics: gen=0027 lines=426 dead=0 cap=1500 headroom=1074
+note: Factored the shared validation and (Ux*PCr)/(Px*UCr)*100 computation of FENa and FEUrea into a private _fractional_excretion helper, keeping outputs identical.
+---

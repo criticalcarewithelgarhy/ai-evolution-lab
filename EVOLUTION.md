@@ -261,3 +261,11 @@ idea: bicarbonate-deficit
 outcome: accepted
 metrics: lines=373 dead=-1 cap=1500 headroom=1127
 note: Added bicarbonateDeficit (0.5 × weight[kg] × (target − HCO3), target default 24, mEq, rounded to integer, throws if weight <= 0 or HCO3 > target) with two tests; four original formulas untouched, oracle 16/16 passing.
+---
+gen: 0032
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: sodium-deficit
+outcome: accepted
+metrics: lines=385 dead=-1 cap=1500 headroom=1115
+note: Added sodiumDeficit (TBW × (target − Na), TBW = 0.6/0.5 × weight by sex, target default 130, mEq, rounded to integer, throws if weight <= 0 or Na > target) with two tests; four original formulas untouched, oracle 16/16 passing.

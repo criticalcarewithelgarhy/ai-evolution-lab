@@ -7,6 +7,7 @@ A generation that breaks any test is rejected entirely.
 import pytest
 from calculator import (
     adrogue_madias,
+    total_body_water,
     mechanical_power,
     oxygen_delivery,
     fractional_excretion_sodium,
@@ -545,3 +546,11 @@ def test_am_bad_inputs():
         adrogue_madias(140, 154, 0, "male")
     with pytest.raises(ValueError):
         adrogue_madias(140, -1, 70, "male")
+
+
+def test_total_body_water_male():
+    assert total_body_water(70, "male") == pytest.approx(42.0)
+
+
+def test_total_body_water_female():
+    assert total_body_water(60, "F") == pytest.approx(30.0)

@@ -125,6 +125,11 @@ def shock_index(heart_rate: float, systolic: float) -> float:
     return round(heart_rate / systolic, 2)
 
 
+def total_body_water(weight: float, sex: str) -> float:
+    """Total body water (L) = 0.6 × weight (male) or 0.5 × weight (female); weight in kg. Unrounded."""
+    return weight * (0.5 if sex.lower() in ("f", "female") else 0.6)
+
+
 def free_water_deficit(sodium: float, weight: float, sex: str) -> float:
     """
     Free water deficit = TBW × (Na / 140 − 1), TBW = 0.6 × weight (male) or 0.5 × weight (female).
@@ -132,7 +137,7 @@ def free_water_deficit(sodium: float, weight: float, sex: str) -> float:
     """
     if sodium <= 0 or weight <= 0:
         raise ValueError("Sodium and weight must be positive")
-    tbw = weight * (0.5 if sex.lower() in ("f", "female") else 0.6)
+    tbw = total_body_water(weight, sex)
     return round(tbw * (sodium / 140 - 1), 1)
 
 
@@ -318,7 +323,7 @@ def adrogue_madias(sodium: float, infusate_na: float, weight: float, sex: str) -
     """
     if sodium <= 0 or infusate_na < 0 or weight <= 0:
         raise ValueError("Sodium and weight must be positive, infusate Na non-negative")
-    tbw = weight * (0.5 if sex.lower() in ("f", "female") else 0.6)
+    tbw = total_body_water(weight, sex)
     return round((infusate_na - sodium) / (tbw + 1), 1)
 
 

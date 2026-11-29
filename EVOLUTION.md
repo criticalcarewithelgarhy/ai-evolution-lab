@@ -245,3 +245,11 @@ idea: cardiac-power-output
 outcome: accepted
 metrics: lines=351 dead=-1 cap=1500 headroom=1149
 note: Added cardiacPowerOutput (CPO = MAP × CO / 451, W, rounded to 2 dp, throws if CO <= 0 or MAP < 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+---
+gen: 0030
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: rapid-shallow-breathing-index
+outcome: accepted
+metrics: lines=362 dead=-1 cap=1500 headroom=1138
+note: Added rapidShallowBreathingIndex (Yang–Tobin RSBI = RR / Vt[L], breaths/min/L, rounded to integer, throws if Vt <= 0 or RR < 0) with two tests; four original formulas untouched, oracle 16/16 passing.

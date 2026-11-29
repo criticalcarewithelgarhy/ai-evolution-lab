@@ -6,6 +6,8 @@ Separation event: if an agent splits the template into templates/ or adds
 a .js file with formula logic, metrics.py will flag it.
 """
 
+import math
+
 from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
@@ -224,11 +226,14 @@ def _num(form, key):
     if "e" in raw.lower():  # float() silently accepts "1e2" as 100
         raise ValueError(f"Value for {key} uses exponent notation — enter a plain decimal number")
     try:
-        return float(raw)
+        v = float(raw)
     except ValueError:
         if "," in raw:
             raise ValueError(f"Value for {key} contains a comma — use a dot for decimals (e.g. 0.5)") from None
         raise ValueError(f"Value for {key} must be a number") from None
+    if not math.isfinite(v):  # float() accepts "nan", "inf", "infinity"
+        raise ValueError(f"Value for {key} must be a finite number, not '{raw}'")
+    return v
 
 
 @app.errorhandler(413)

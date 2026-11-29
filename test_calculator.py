@@ -318,3 +318,13 @@ def test_app_exponent_notation_rejected():
     assert "exponent notation" in html and "93.3" not in html
     html = client.post("/", data={"calc": "map", "sbp": "120", "dbp": "8E1"}).get_data(as_text=True)
     assert "exponent notation" in html
+
+
+def test_app_nan_and_inf_text_named_by_field():
+    from app import app
+    client = app.test_client()
+    for raw in ("nan", "inf", "-Infinity"):
+        html = client.post("/", data={"calc": "pf", "pao2": raw, "fio2": "0.5"}).get_data(as_text=True)
+        assert "Value for pao2 must be a finite number" in html
+    html = client.post("/", data={"calc": "pf", "pao2": "100", "fio2": "0.5"}).get_data(as_text=True)
+    assert "200.0" in html

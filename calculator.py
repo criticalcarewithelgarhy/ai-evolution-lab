@@ -245,3 +245,10 @@ def fractional_excretion_urea(
 ) -> float:
     """FEUrea (%) = (UUrea * PCr) / (PUrea * UCr) * 100; < 35% prerenal, useful on diuretics"""
     return _fractional_excretion(urine_urea, plasma_urea, urine_cr, plasma_cr, "urea")
+
+
+def corrected_qt(qt_ms: float, heart_rate: float) -> float:
+    """Bazett QTc (ms) = QT / sqrt(RR), RR = 60 / HR in s; > 500 ms raises torsades risk"""
+    if qt_ms <= 0 or heart_rate <= 0:
+        raise ValueError("QT interval and heart rate must be positive")
+    return round(qt_ms / (60 / heart_rate) ** 0.5)

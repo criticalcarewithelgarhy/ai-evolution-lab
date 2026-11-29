@@ -15,6 +15,7 @@ from calculator import (
     bicarbonate_deficit,
     fractional_excretion_sodium,
     fractional_excretion_urea,
+    corrected_qt,
     ards_severity,
     winters_formula,
     delta_ratio,
@@ -313,3 +314,14 @@ def test_feurea_prerenal():
 def test_feurea_bad_input():
     with pytest.raises(ValueError):
         fractional_excretion_urea(300, 0, 100, 2.0)
+
+
+def test_corrected_qt_bazett():
+    # QT 400 ms, HR 60 → RR 1.0 s → QTc 400; HR 100 → RR 0.6 s → 400 / 0.7746 = 516
+    assert corrected_qt(400, 60) == 400
+    assert corrected_qt(400, 100) == 516
+
+
+def test_corrected_qt_bad_input():
+    with pytest.raises(ValueError):
+        corrected_qt(400, 0)

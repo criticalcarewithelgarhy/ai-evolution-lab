@@ -309,3 +309,13 @@ outcome: accepted
 metrics: lines=2374 dead=0
 note: Added TTKG ((U_K × P_osm) / (P_K × U_osm), valid only when U_osm > P_osm) with 3 tests and Flask card interpreting hypokalaemia (< 3 extrarenal, > 7 renal wasting) and hyperkalaemia (< 7 hypoaldosteronism); metrics.py still crashes on breadth- labels so lines/dead came from its count functions, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0032 exists locally only.
 ---
+
+---
+gen: breadth-0033
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: add Adrogue-Madias sodium change
+outcome: accepted
+metrics: lines=2454 dead=0
+note: Added Adrogue–Madias expected ΔNa per litre of infusate ((inf Na + inf K − serum Na) / (TBW + 1), age/sex TBW factors) with 4 tests and Flask card offering 3 %, 0.9 %, 0.45 % saline, Ringer's lactate and D5W plus litres-to-8 mEq/L guidance; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0033 exists locally only.
+---

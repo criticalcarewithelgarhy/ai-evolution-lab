@@ -335,3 +335,12 @@ outcome: accepted
 metrics: lines=1086 dead=0
 note: Collapsed the 31 two-line CALCS entries in app.py (each wrapping its interpreter in a lambda v, f) into one-liners that pass the interpreter directly plus optional per-form extra-arg extractors, cutting 31 lines with rendered HTML byte-identical across GET and every calculator's success and error paths; tag gen-0034 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0035
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: add Adrogue-Madias sodium change
+outcome: accepted
+metrics: lines=1117 dead=0
+note: Added adrogue_madias() ((infusate Na − serum Na)/(TBW + 1)) with 3 tests and a 32nd app card estimating litres to reach the 10 mEq/L per 24 h correction limit, and refreshed the stale, unclosed footer formula list.
+---

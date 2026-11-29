@@ -349,3 +349,12 @@ outcome: accepted
 metrics: lines=715 dead=0
 note: The MAP interpretation labelled 70–100 mmHg as "Normal (65–100 mmHg)" while flagging 65–69.9 as "Low", so the two bands contradicted each other; the Normal label now reads 70–100 and the Low label states 65–69, with boundary tests, leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0036
+date: 2026-11-29
+model: claude-sonnet-4-6
+idea: crcl-interp-augmented-renal-clearance
+outcome: accepted
+metrics: lines=727 dead=0
+note: The CrCl interpretation labelled every value ≥ 90 mL/min as "Normal", hiding augmented renal clearance (≥ 130, common in young septic/trauma ICU patients) where standard beta-lactam/vancomycin doses are subtherapeutic; it now flags ≥ 130 as augmented renal clearance with an underdosing warning and Normal reads 90–129, with boundary tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

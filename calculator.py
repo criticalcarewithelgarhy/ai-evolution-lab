@@ -273,3 +273,10 @@ def maintenance_fluid_rate(weight: float) -> float:
     if weight <= 0:
         raise ValueError("Weight must be positive")
     return round(4 * min(weight, 10) + 2 * min(max(weight - 10, 0), 10) + max(weight - 20, 0), 1)
+
+
+def cerebral_perfusion_pressure(systolic: float, diastolic: float, icp: float) -> float:
+    """CPP (mmHg) = MAP - ICP; target 60-70 mmHg in traumatic brain injury"""
+    if icp < 0:
+        raise ValueError("ICP must be non-negative")
+    return round(mean_arterial_pressure(systolic, diastolic) - icp, 1)

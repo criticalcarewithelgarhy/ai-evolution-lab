@@ -19,6 +19,7 @@ from calculator import (
     glasgow_coma_scale,
     parkland_formula,
     maintenance_fluid_rate,
+    cerebral_perfusion_pressure,
     ards_severity,
     winters_formula,
     delta_ratio,
@@ -360,3 +361,13 @@ def test_maintenance_fluid_rate():
 def test_maintenance_fluid_rate_bad_input():
     with pytest.raises(ValueError):
         maintenance_fluid_rate(0)
+
+
+def test_cerebral_perfusion_pressure():
+    # 120/60 → MAP 80; ICP 15 → CPP 65 mmHg
+    assert cerebral_perfusion_pressure(120, 60, 15) == 65.0
+
+
+def test_cerebral_perfusion_pressure_bad_icp():
+    with pytest.raises(ValueError):
+        cerebral_perfusion_pressure(120, 60, -1)

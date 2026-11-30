@@ -168,6 +168,14 @@ def test_anion_gap_implausibly_negative():
     assert anion_gap(140, 120, 30) == -10.0
 
 
+def test_anion_gap_chloride_not_below_sodium():
+    with pytest.raises(ValueError, match="swapped"):
+        anion_gap(120, 125, 2)  # Na/Cl swapped; previously a plausible gap of -7
+    with pytest.raises(ValueError, match="swapped"):
+        anion_gap(110, 110, 3)
+    assert anion_gap(126, 125, 2) == -1.0
+
+
 def test_crcl_male():
     # 50yo, 70kg, Cr 1.0 → 87.5  (Cockcroft-Gault: (90×70)/72)
     assert creatinine_clearance(50, 70, 1.0, "male") == 87.5

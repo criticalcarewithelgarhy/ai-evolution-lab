@@ -462,3 +462,11 @@ def test_corrected_anion_gap_albumin_unit_hint(alb, hint):
     with pytest.raises(ValueError, match=hint):
         corrected_anion_gap(140, 104, 24, alb)
     assert corrected_anion_gap(140, 104, 24, 4.0) == 12.0
+
+
+@pytest.mark.parametrize("fio2, hint", [(21, True), (40, True), (100, True), (1.5, False), (0.1, False), (150, False)])
+def test_pf_ratio_fio2_percent_unit_hint(fio2, hint):
+    with pytest.raises(ValueError) as e:
+        pf_ratio(80, fio2)
+    assert ("divide by 100" in str(e.value)) is hint
+    assert "between 0.21" in str(e.value)

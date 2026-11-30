@@ -36,6 +36,10 @@ def pf_ratio(pao2: float, fio2: float) -> float:
     """P/F ratio = PaO2 / FiO2 (FiO2 as fraction 0-1)"""
     _require_finite(pao2=pao2, fio2=fio2)
     if not (0.21 <= fio2 <= 1.0):
+        if 21 <= fio2 <= 100:
+            # FiO2 as a percentage (40 for 0.40) is the most common unit slip; the bare range
+            # message gave no hint of the fix (and 40 would otherwise imply P/F ÷ 100)
+            raise ValueError("FiO2 must be between 0.21 and 1.0 (percentage entered? divide by 100)")
         raise ValueError("FiO2 must be between 0.21 (room air) and 1.0")
     if pao2 <= 0:
         raise ValueError("PaO2 must be positive")

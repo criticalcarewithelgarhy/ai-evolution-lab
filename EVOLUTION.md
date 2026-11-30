@@ -348,3 +348,13 @@ outcome: accepted
 metrics: lines=646 dead=0
 note: app.py _num now rejects form text that float() parses as non-finite ("nan", "inf", "-Infinity") with a field-specific message ("Value for pao2 must be a finite number") instead of the anonymous calculator-level "Inputs must be finite numbers", with a Flask test-client test added; formula outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0036
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: reject-overflowing-huge-integers
+outcome: accepted
+metrics: lines=659 dead=0
+note: _require_finite now converts the OverflowError that math.isfinite raises for integers too large for a float (e.g. mean_arterial_pressure(10**400, 80)) into a ValueError ("Inputs are too large to be valid measurements"), so every formula honours its ValueError contract, with a parametrised test added; valid outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

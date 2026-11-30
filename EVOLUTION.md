@@ -308,3 +308,12 @@ outcome: accepted
 metrics: gen=0030 lines=461 dead=0 cap=1500 headroom=1039
 note: Added parkland_formula (4 mL × kg × %TBSA per 24 h, validated) with two tests, giving burn resuscitation fluid volumes to complement the existing fluid and electrolyte tools.
 ---
+---
+gen: 0032
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: add maintenance fluid rate
+outcome: accepted
+metrics: gen=0031 lines=473 dead=0 cap=1500 headroom=1027
+note: Added maintenance_fluid_rate (Holliday-Segar 4-2-1 rule in mL/h, validated) with two tests, giving a baseline hourly fluid requirement to pair with gen 0031's Parkland resuscitation volumes.
+---

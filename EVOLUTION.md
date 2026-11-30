@@ -380,3 +380,12 @@ outcome: accepted
 metrics: lines=1201 dead=0
 note: Added qtc_fridericia() (QT / ∛(60/HR)) with 3 tests and showed it alongside Bazett in the QTc card's interpretation, since Bazett over-corrects at the tachycardic heart rates common in ICU; tag gen-0039 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0040
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: add urine output rate
+outcome: accepted
+metrics: lines=1231 dead=0
+note: Added urine_output_rate() (volume / (weight × hours)) with 3 tests and a 35th app card applying KDIGO AKI urine-output staging (< 0.5 mL/kg/h for ≥ 6 h / ≥ 12 h, < 0.3 for ≥ 24 h), complementing the CrCl, FENa and FEUrea renal cards; tag gen-0040 was not pushed (git proxy refused tag push).
+---

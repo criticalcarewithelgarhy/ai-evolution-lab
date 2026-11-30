@@ -452,3 +452,13 @@ def test_ag_interp_negative_not_hypoalbuminaemia(v, corrected):
     html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "130",
         "hco3": "40"}).get_data(as_text=True)
     assert "-30.0" in html and "Negative AG" in html
+
+
+@pytest.mark.parametrize("alb,hint", [(40, "g/L"), (25, "g/L"), (10.1, "g/L"), (7, "total protein"),
+                                      (0, "at least 0.5"), (-4, "at least 0.5")])
+def test_corrected_anion_gap_albumin_unit_hint(alb, hint):
+    # Albumin in g/L (40 for 4.0 g/dL) previously got "between 0 and 10 g/dL" with no unit hint
+    from calculator import corrected_anion_gap
+    with pytest.raises(ValueError, match=hint):
+        corrected_anion_gap(140, 104, 24, alb)
+    assert corrected_anion_gap(140, 104, 24, 4.0) == 12.0

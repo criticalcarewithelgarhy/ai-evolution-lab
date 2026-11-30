@@ -84,8 +84,6 @@ def corrected_anion_gap(
     Hypoalbuminaemia lowers the measured AG and can mask a high-AG acidosis.
     """
     _require_finite(albumin=albumin)
-    if not (0 < albumin <= 10):
-        raise ValueError("Albumin must be between 0 and 10 g/dL")
     if albumin < 0.5:
         # Below any survivable recorded value (~0.6 g/dL); almost always a decimal-slip typo
         # (0.4 for 4.0 adds a false +9 mEq/L, inventing a high-AG acidosis)
@@ -93,6 +91,10 @@ def corrected_anion_gap(
     if albumin > 6.0:
         # Above any recorded value (~5.5-6 g/dL even in haemoconcentration); usually total
         # protein (~7 g/dL) entered as albumin, a false -7.5 mEq/L that masks a high-AG acidosis
+        if albumin > 10:
+            # Values of 10-60 are albumin in g/L (normal 35-50), the most common unit slip;
+            # the old "between 0 and 10 g/dL" message gave no hint of the fix
+            raise ValueError("Albumin must not exceed 6.0 g/dL (g/L entered? divide by 10)")
         raise ValueError("Albumin must not exceed 6.0 g/dL (total protein entered?)")
     anion_gap(sodium, chloride, bicarbonate)  # reuse electrolyte validation
     ag = sodium - (chloride + bicarbonate)

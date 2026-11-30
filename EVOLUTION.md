@@ -326,3 +326,12 @@ outcome: accepted
 metrics: gen=0032 lines=484 dead=0 cap=1500 headroom=1016
 note: Added cerebral_perfusion_pressure (MAP − ICP, reusing mean_arterial_pressure validation, ICP non-negative) with two tests, giving a neuro-ICU perfusion target alongside the existing haemodynamic tools.
 ---
+---
+gen: 0034
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: add arterial oxygen content
+outcome: accepted
+metrics: gen=0033 lines=495 dead=0 cap=1500 headroom=1005
+note: Added arterial_oxygen_content (1.34 × Hb × SaO2/100 + 0.003 × PaO2, validated) with two tests, quantifying oxygen-carrying capacity to complement the oxygenation tools.
+---

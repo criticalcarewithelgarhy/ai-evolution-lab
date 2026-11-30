@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1229,10 +1229,33 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Static compliance</h2>
+    <div class="formula">Cstat = Vt / (Pplat − PEEP)</div>
+    <form method="POST" action="/#cs">
+      <input type="hidden" name="calc" value="cs">
+      <div class="field"><label>Tidal volume (mL)</label>
+        <input type="number" step="any" name="cs_vt" value="{{ form.cs_vt or '' }}" placeholder="500"></div>
+      <div class="field"><label>Plateau pressure (cmH₂O)</label>
+        <input type="number" step="any" name="cs_pplat" value="{{ form.cs_pplat or '' }}" placeholder="15"></div>
+      <div class="field"><label>PEEP (cmH₂O)</label>
+        <input type="number" step="any" name="cs_peep" value="{{ form.cs_peep or '' }}" placeholder="5"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.cs is defined %}
+    <div class="result" id="cs">
+      <span class="val">{{ results.cs }}</span><span class="unit">mL/cmH₂O</span>
+      <div class="interp {{ results.cs_cls }}">{{ results.cs_interp }}</div>
+    </div>
+    {% elif results.cs_error is defined %}
+    <div class="error">{{ results.cs_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0037 · 2026-11-30 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit</span>
+  <span>gen-breadth-0038 · 2026-11-30 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1504,6 +1527,12 @@ def _bd_interp(v):
     if v <= 0: return "No deficit — measured HCO₃⁻ at or above target; alkali not indicated", "normal"
     amps = round(v / 50, 1)
     return f"≈ {amps} × 50 mEq ampoules — give ~half ({round(v / 2)} mEq) over 3–4 h, recheck ABG; benefit mainly if pH < 7.1–7.2 or AKI (BICAR-ICU)", "warn"
+
+
+def _cs_interp(v):
+    if v < 40: return "Low compliance — stiff respiratory system (ARDS, fibrosis, oedema, chest wall/abdominal restriction); favour low Vt and limit ΔP", "crit"
+    if v < 50: return "Mildly reduced compliance — reassess PEEP, Vt and causes of restriction", "warn"
+    return "Normal compliance (≈ 50–100 mL/cmH₂O in ventilated adults)", "normal"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -1884,6 +1913,14 @@ def index():
             results.update(bd=v, bd_interp=interp, bd_cls=cls)
         except Exception as e:
             results["bd_error"] = str(e)
+
+    elif calc == "cs":
+        try:
+            v = static_compliance(float(form["cs_vt"]), float(form["cs_pplat"]), float(form["cs_peep"]))
+            interp, cls = _cs_interp(v)
+            results.update(cs=v, cs_interp=interp, cs_cls=cls)
+        except Exception as e:
+            results["cs_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

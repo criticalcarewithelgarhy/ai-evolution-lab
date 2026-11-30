@@ -592,3 +592,18 @@ def bicarbonate_deficit(bicarbonate: float, weight: float, target: float = 24.0)
     if target <= 0:
         raise ValueError("Target bicarbonate must be positive")
     return round(0.5 * weight * (target - bicarbonate), 1)
+
+
+def static_compliance(tidal_volume_ml: float, plateau_pressure: float, peep: float) -> float:
+    """
+    Static respiratory system compliance Cstat = Vt / (Pplat − PEEP).
+    Vt in mL, pressures in cmH2O; result in mL/cmH2O.
+    Normal ≈ 50–100 mL/cmH2O in ventilated adults; < 40 suggests stiff lungs/chest wall (ARDS, fibrosis).
+    """
+    if tidal_volume_ml <= 0:
+        raise ValueError("Tidal volume must be positive")
+    if peep < 0:
+        raise ValueError("PEEP must be non-negative")
+    if plateau_pressure <= peep:
+        raise ValueError("Plateau pressure must exceed PEEP")
+    return round(tidal_volume_ml / (plateau_pressure - peep), 1)

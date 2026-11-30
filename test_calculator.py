@@ -20,6 +20,7 @@ from calculator import (
     dead_space_fraction,
     perc_rule,
     bicarbonate_deficit,
+    static_compliance,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -750,3 +751,18 @@ def test_bicarb_deficit_custom_target():
 def test_bicarb_deficit_bad_weight():
     with pytest.raises(ValueError):
         bicarbonate_deficit(10, 0)
+
+
+def test_static_compliance_normal():
+    # 500 / (15 − 5) = 50.0 mL/cmH2O
+    assert static_compliance(500, 15, 5) == 50.0
+
+
+def test_static_compliance_ards():
+    # 420 / (30 − 12) = 23.3 mL/cmH2O
+    assert static_compliance(420, 30, 12) == 23.3
+
+
+def test_static_compliance_bad_input():
+    with pytest.raises(ValueError):
+        static_compliance(500, 5, 5)

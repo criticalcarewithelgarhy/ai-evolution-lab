@@ -266,3 +266,10 @@ def parkland_formula(weight: float, tbsa_percent: float) -> float:
     if weight <= 0 or not (0 < tbsa_percent <= 100):
         raise ValueError("Weight must be positive and %TBSA 0-100")
     return round(4 * weight * tbsa_percent)
+
+
+def maintenance_fluid_rate(weight: float) -> float:
+    """Holliday-Segar 4-2-1 rule (mL/h): 4 for first 10 kg, 2 for next 10, 1 per kg beyond"""
+    if weight <= 0:
+        raise ValueError("Weight must be positive")
+    return round(4 * min(weight, 10) + 2 * min(max(weight - 10, 0), 10) + max(weight - 20, 0), 1)

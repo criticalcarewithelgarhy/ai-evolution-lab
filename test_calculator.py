@@ -18,6 +18,7 @@ from calculator import (
     corrected_qt,
     glasgow_coma_scale,
     parkland_formula,
+    maintenance_fluid_rate,
     ards_severity,
     winters_formula,
     delta_ratio,
@@ -348,3 +349,14 @@ def test_parkland_formula_burn():
 def test_parkland_formula_bad_tbsa():
     with pytest.raises(ValueError):
         parkland_formula(70, 0)
+
+
+def test_maintenance_fluid_rate():
+    # 70 kg → 40 + 20 + 50 = 110 mL/h; 15 kg → 40 + 10 = 50 mL/h
+    assert maintenance_fluid_rate(70) == 110.0
+    assert maintenance_fluid_rate(15) == 50.0
+
+
+def test_maintenance_fluid_rate_bad_input():
+    with pytest.raises(ValueError):
+        maintenance_fluid_rate(0)

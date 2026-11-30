@@ -335,3 +335,12 @@ outcome: accepted
 metrics: gen=0033 lines=495 dead=0 cap=1500 headroom=1005
 note: Added arterial_oxygen_content (1.34 × Hb × SaO2/100 + 0.003 × PaO2, validated) with two tests, quantifying oxygen-carrying capacity to complement the oxygenation tools.
 ---
+---
+gen: 0035
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: add oxygen delivery
+outcome: accepted
+metrics: gen=0034 lines=506 dead=0 cap=1500 headroom=994
+note: Added oxygen_delivery (DO2 = CaO2 × CO × 10, reusing arterial_oxygen_content, cardiac output validated) with two tests, turning gen 0034's oxygen content into whole-body oxygen delivery for shock assessment.
+---

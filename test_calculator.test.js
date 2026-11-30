@@ -3,7 +3,7 @@
  * The oracle (test_oracle.test.js) is the locked reference.
  */
 
-const { meanArterialPressure, pfRatio, anionGap, correctedAnionGap, deltaRatio, wintersExpectedPco2, serumOsmolality, osmolalGap, correctedSodium, sfRatio, aaGradient, shockIndex, correctedCalcium, freeWaterDeficit, roxIndex, oxygenationIndex, idealBodyWeight, protectiveTidalVolume, drivingPressure, staticCompliance, mechanicalPower, ventilatoryRatio, deadSpaceFraction, arterialOxygenContent, oxygenDelivery, oxygenExtractionRatio, oxygenConsumption, bodySurfaceArea, cardiacIndex, systemicVascularResistance, pulmonaryVascularResistance, cardiacPowerOutput, rapidShallowBreathingIndex, bicarbonateDeficit, sodiumDeficit, creatinineClearance, DISCLAIMER } =
+const { meanArterialPressure, pfRatio, anionGap, correctedAnionGap, deltaRatio, wintersExpectedPco2, serumOsmolality, osmolalGap, correctedSodium, sfRatio, aaGradient, shockIndex, correctedCalcium, freeWaterDeficit, roxIndex, oxygenationIndex, idealBodyWeight, protectiveTidalVolume, drivingPressure, staticCompliance, mechanicalPower, ventilatoryRatio, deadSpaceFraction, arterialOxygenContent, oxygenDelivery, oxygenExtractionRatio, oxygenConsumption, bodySurfaceArea, cardiacIndex, systemicVascularResistance, pulmonaryVascularResistance, cardiacPowerOutput, rapidShallowBreathingIndex, bicarbonateDeficit, sodiumDeficit, parklandFluid, creatinineClearance, DISCLAIMER } =
     require("./calculator");
 
 test("MAP typical", () => {
@@ -328,6 +328,15 @@ test("sodium deficit male hyponatraemia", () => {
 
 test("sodium deficit Na above target", () => {
     expect(() => sodiumDeficit(135, 70, "male")).toThrow();
+});
+
+test("Parkland formula 70 kg 40% TBSA", () => {
+    // 4 × 70 × 40 = 11200 mL; first 8 h = 5600
+    expect(parklandFluid(70, 40)).toEqual({ total: 11200, first8h: 5600 });
+});
+
+test("Parkland formula bad TBSA", () => {
+    expect(() => parklandFluid(70, 120)).toThrow();
 });
 
 test("CrCl male", () => {

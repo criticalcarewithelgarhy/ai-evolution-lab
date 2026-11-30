@@ -21,6 +21,7 @@ from calculator import (
     perc_rule,
     bicarbonate_deficit,
     static_compliance,
+    mechanical_power,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -766,3 +767,18 @@ def test_static_compliance_ards():
 def test_static_compliance_bad_input():
     with pytest.raises(ValueError):
         static_compliance(500, 5, 5)
+
+
+def test_mechanical_power_typical():
+    # 0.098 × 20 × 0.5 × (25 − 0.5 × (20 − 5)) = 0.98 × 17.5 = 17.15 -> 17.1 (float rounding)
+    assert mechanical_power(20, 500, 25, 20, 5) == 17.1
+
+
+def test_mechanical_power_protective():
+    # 0.098 × 15 × 0.4 × (20 − 0.5 × (15 − 5)) = 0.588 × 15 = 8.82 -> 8.8
+    assert mechanical_power(15, 400, 20, 15, 5) == 8.8
+
+
+def test_mechanical_power_bad_pressures():
+    with pytest.raises(ValueError):
+        mechanical_power(20, 500, 18, 20, 5)

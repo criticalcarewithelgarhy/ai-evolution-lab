@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1252,10 +1252,37 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Mechanical power</h2>
+    <div class="formula">MP = 0.098 × RR × Vt(L) × (Ppeak − ½ (Pplat − PEEP))</div>
+    <form method="POST" action="/#mp">
+      <input type="hidden" name="calc" value="mp">
+      <div class="field"><label>Respiratory rate (/min)</label>
+        <input type="number" step="any" name="mp_rr" value="{{ form.mp_rr or '' }}" placeholder="20"></div>
+      <div class="field"><label>Tidal volume (mL)</label>
+        <input type="number" step="any" name="mp_vt" value="{{ form.mp_vt or '' }}" placeholder="450"></div>
+      <div class="field"><label>Peak pressure (cmH₂O)</label>
+        <input type="number" step="any" name="mp_ppeak" value="{{ form.mp_ppeak or '' }}" placeholder="25"></div>
+      <div class="field"><label>Plateau pressure (cmH₂O)</label>
+        <input type="number" step="any" name="mp_pplat" value="{{ form.mp_pplat or '' }}" placeholder="20"></div>
+      <div class="field"><label>PEEP (cmH₂O)</label>
+        <input type="number" step="any" name="mp_peep" value="{{ form.mp_peep or '' }}" placeholder="5"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.mp is defined %}
+    <div class="result" id="mp">
+      <span class="val">{{ results.mp }}</span><span class="unit">J/min</span>
+      <div class="interp {{ results.mp_cls }}">{{ results.mp_interp }}</div>
+    </div>
+    {% elif results.mp_error is defined %}
+    <div class="error">{{ results.mp_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0038 · 2026-11-30 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat</span>
+  <span>gen-breadth-0039 · 2026-11-30 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1533,6 +1560,12 @@ def _cs_interp(v):
     if v < 40: return "Low compliance — stiff respiratory system (ARDS, fibrosis, oedema, chest wall/abdominal restriction); favour low Vt and limit ΔP", "crit"
     if v < 50: return "Mildly reduced compliance — reassess PEEP, Vt and causes of restriction", "warn"
     return "Normal compliance (≈ 50–100 mL/cmH₂O in ventilated adults)", "normal"
+
+
+def _mp_interp(v):
+    if v > 17: return "High (> 17 J/min) — associated with increased mortality; reduce RR, Vt or ΔP where feasible", "crit"
+    if v > 12: return "Moderately elevated (12–17 J/min) — consider lung-protective adjustments", "warn"
+    return "Within commonly targeted range (≤ 12 J/min)", "normal"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -1921,6 +1954,15 @@ def index():
             results.update(cs=v, cs_interp=interp, cs_cls=cls)
         except Exception as e:
             results["cs_error"] = str(e)
+
+    elif calc == "mp":
+        try:
+            v = mechanical_power(float(form["mp_rr"]), float(form["mp_vt"]), float(form["mp_ppeak"]),
+                                 float(form["mp_pplat"]), float(form["mp_peep"]))
+            interp, cls = _mp_interp(v)
+            results.update(mp=v, mp_interp=interp, mp_cls=cls)
+        except Exception as e:
+            results["mp_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

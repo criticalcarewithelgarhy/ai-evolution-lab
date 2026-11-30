@@ -607,3 +607,23 @@ def static_compliance(tidal_volume_ml: float, plateau_pressure: float, peep: flo
     if plateau_pressure <= peep:
         raise ValueError("Plateau pressure must exceed PEEP")
     return round(tidal_volume_ml / (plateau_pressure - peep), 1)
+
+
+def mechanical_power(resp_rate: float, tidal_volume_ml: float, peak_pressure: float,
+                     plateau_pressure: float, peep: float) -> float:
+    """
+    Mechanical power of ventilation — simplified Gattinoni equation (volume control).
+    MP = 0.098 × RR × Vt(L) × (Ppeak − ½ × (Pplat − PEEP)).
+    RR in breaths/min, Vt in mL, pressures in cmH2O; result in J/min.
+    > 17 J/min is associated with higher ICU mortality (Serpa Neto 2018).
+    """
+    if resp_rate <= 0:
+        raise ValueError("Respiratory rate must be positive")
+    if tidal_volume_ml <= 0:
+        raise ValueError("Tidal volume must be positive")
+    if peep < 0:
+        raise ValueError("PEEP must be non-negative")
+    if not (peep <= plateau_pressure <= peak_pressure):
+        raise ValueError("Pressures must satisfy PEEP ≤ plateau ≤ peak")
+    return round(0.098 * resp_rate * tidal_volume_ml / 1000
+                 * (peak_pressure - 0.5 * (plateau_pressure - peep)), 1)

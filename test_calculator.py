@@ -8,6 +8,7 @@ import pytest
 from calculator import (
     adrogue_madias,
     cardiac_index,
+    oxygen_extraction_ratio,
     total_body_water,
     mechanical_power,
     oxygen_delivery,
@@ -572,3 +573,20 @@ def test_ci_bad_inputs():
         cardiac_index(5, 0, 70)
     with pytest.raises(ValueError):
         cardiac_index(-1, 170, 70)
+
+
+def test_o2er_normal():
+    # (98 − 70) / 98 × 100 = 28.57 → 28.6
+    assert oxygen_extraction_ratio(98, 70) == 28.6
+
+
+def test_o2er_high():
+    # (95 − 50) / 95 × 100 = 47.37 → 47.4
+    assert oxygen_extraction_ratio(95, 50) == 47.4
+
+
+def test_o2er_bad_inputs():
+    with pytest.raises(ValueError):
+        oxygen_extraction_ratio(0, 0)
+    with pytest.raises(ValueError):
+        oxygen_extraction_ratio(90, 95)

@@ -337,6 +337,16 @@ def cardiac_index(cardiac_output: float, height_cm: float, weight: float) -> flo
     return round(cardiac_output / (height_cm * weight / 3600) ** 0.5, 2)
 
 
+def oxygen_extraction_ratio(sao2: float, svo2: float) -> float:
+    """
+    O2 extraction ratio (%) = (SaO2 − SvO2) / SaO2 × 100 (SvO2 or ScvO2). Saturations in %.
+    Normal ~25–30%; > 40% suggests inadequate O2 delivery; < 20% may reflect impaired extraction (e.g. sepsis).
+    """
+    if not (0 < sao2 <= 100) or not (0 <= svo2 <= sao2):
+        raise ValueError("SaO2 must be 0-100% and SvO2 between 0 and SaO2")
+    return round((sao2 - svo2) / sao2 * 100, 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

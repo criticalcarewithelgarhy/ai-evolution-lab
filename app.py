@@ -11,7 +11,7 @@ from pathlib import Path
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     corrected_anion_gap, corrected_sodium, creatinine_clearance, winters_formula,
-    delta_ratio, aa_gradient, serum_osmolality, corrected_calcium, predicted_body_weight, shock_index, free_water_deficit, rox_index, qsofa_score, driving_pressure, oxygenation_index, sf_ratio, static_compliance, rsbi, qtc_bazett, fractional_excretion_sodium, fractional_excretion_urea, ventilatory_ratio, parkland_formula, bicarbonate_deficit, cerebral_perfusion_pressure, glasgow_coma_scale, oxygen_delivery, mechanical_power, adrogue_madias, cardiac_index, DISCLAIMER,
+    delta_ratio, aa_gradient, serum_osmolality, corrected_calcium, predicted_body_weight, shock_index, free_water_deficit, rox_index, qsofa_score, driving_pressure, oxygenation_index, sf_ratio, static_compliance, rsbi, qtc_bazett, fractional_excretion_sodium, fractional_excretion_urea, ventilatory_ratio, parkland_formula, bicarbonate_deficit, cerebral_perfusion_pressure, glasgow_coma_scale, oxygen_delivery, mechanical_power, adrogue_madias, cardiac_index, oxygen_extraction_ratio, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -328,10 +328,15 @@ TEMPLATE = """{% macro result(key, unit="") %}
       {{ num("ci_ht", "Height (cm)", "170", "0.1") }}
       {{ num("ci_wt", "Weight (kg)", "70", "0.1") }}
   {% endcall %}
+
+  {% call card("o2er", "O₂ Extraction Ratio", "O₂ER = (SaO₂ − SvO₂) / SaO₂ × 100", "%") %}
+      {{ num("o2er_sao2", "SaO₂ (%)", "98", "0.1") }}
+      {{ num("o2er_svo2", "SvO₂ / ScvO₂ (%)", "70", "0.1") }}
+  {% endcall %}
 </div>
 
 <footer>
-  <span>{{ gen_info }} · Seed: MAP · P/F · Anion Gap · CrCl · Corr AG · Corr Na · Winter's · Δ/Δ · A–a · Osm · Corr Ca · PBW · SI · FWD · ROX · qSOFA · ΔP · OI · S/F · C<sub>stat</sub> · RSBI · QTc · FENa · FEUrea · VR · Parkland · HCO₃⁻ deficit · CPP · GCS · DO₂ · MP</span>
+  <span>{{ gen_info }} · Seed: MAP · P/F · Anion Gap · CrCl · Corr AG · Corr Na · Winter's · Δ/Δ · A–a · Osm · Corr Ca · PBW · SI · FWD · ROX · qSOFA · ΔP · OI · S/F · C<sub>stat</sub> · RSBI · QTc · FENa · FEUrea · VR · Parkland · HCO₃⁻ deficit · CPP · GCS · DO₂ · MP · ΔNa⁺ · CI · O₂ER</span>
   <span><a href="https://criticalcarewithelgarhy.github.io/ai-evolution-lab/" style="color:var(--muted)">Evolution Dashboard →</a></span>
 </footer>
 </body>
@@ -508,6 +513,12 @@ def _ci_interp(v):
     if v <= 4:  return "2.5–4.0 L/min/m² — normal", "normal"
     return "> 4.0 L/min/m² — high output (e.g. sepsis, anaemia, inotropes)", "warn"
 
+def _o2er_interp(v):
+    if v < 20:  return "< 20% — low extraction; consider impaired O₂ utilisation (e.g. sepsis, shunt)", "warn"
+    if v <= 30: return "20–30% — normal extraction", "normal"
+    if v <= 40: return "30–40% — increased extraction; check DO₂ (CO, Hb, SaO₂)", "warn"
+    return "> 40% — supply-dependent range; risk of tissue hypoxia", "crit"
+
 
 def _crcl_interp(v):
     if v < 15:   return "Stage 5 CKD — dialysis range", "crit"
@@ -558,6 +569,7 @@ CALCS = {
     "mp": (lambda f: mechanical_power(_n(f, "mp_rr"), _n(f, "mp_vt"), _n(f, "mp_ppeak"), _n(f, "mp_pplat"), _n(f, "mp_peep")), _mp_interp),
     "am": (lambda f: adrogue_madias(_n(f, "am_na"), _n(f, "am_inf"), _n(f, "am_wt"), f.get("am_sex", "male")), _am_interp),
     "ci": (lambda f: cardiac_index(_n(f, "ci_co"), _n(f, "ci_ht"), _n(f, "ci_wt")), _ci_interp),
+    "o2er": (lambda f: oxygen_extraction_ratio(_n(f, "o2er_sao2"), _n(f, "o2er_svo2")), _o2er_interp),
     "crcl": (lambda f: creatinine_clearance(_n(f, "age"), _n(f, "weight"), _n(f, "creatinine"), f.get("sex", "male")), _crcl_interp),
 }
 

@@ -362,3 +362,12 @@ outcome: accepted
 metrics: lines=1154 dead=0
 note: Added cardiac_index() (CO / Mosteller BSA √(height × weight / 3600)) with 3 tests and a 33rd app card flagging < 2.5 L/min/m² as low output and < 1.8 as cardiogenic shock range, complementing the DO2 haemodynamic card; tag gen-0037 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0038
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: add oxygen extraction ratio
+outcome: accepted
+metrics: lines=1182 dead=0
+note: Added oxygen_extraction_ratio() ((SaO2 − SvO2) / SaO2 × 100) with 3 tests and a 34th app card flagging > 40% as supply-dependent and < 20% as impaired extraction, complementing the DO2 and cardiac index cards, and brought the footer formula list up to date; tag gen-0038 was not pushed (git proxy refused tag push).
+---

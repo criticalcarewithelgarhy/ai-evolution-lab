@@ -349,3 +349,13 @@ def test_app_non_ascii_digits_rejected():
         assert "non-ASCII" in html and "93.3" not in html
     html = client.post("/", data={"calc": "map", "sbp": "120", "dbp": "80"}).get_data(as_text=True)
     assert "93.3" in html
+
+
+def test_app_overlong_form_values_rejected():
+    from app import app
+    client = app.test_client()
+    for raw in ("0000000000120", "1" * 5000):
+        html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
+        assert "too long" in html and "93.3" not in html
+    html = client.post("/", data={"calc": "map", "sbp": "120.00000000", "dbp": "80"}).get_data(as_text=True)
+    assert "93.3" in html

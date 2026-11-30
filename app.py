@@ -221,6 +221,8 @@ def _num(form, key):
     raw = (form.get(key) or "").strip()
     if not raw:
         raise ValueError(f"Missing value for {key}")
+    if len(raw) > 12:  # "0000000000120" parses as 120; huge strings get echoed back
+        raise ValueError(f"Value for {key} is too long — enter at most 12 characters")
     if not raw.isascii():  # float() silently accepts "١٢٠" or fullwidth "１２０" as 120
         raise ValueError(f"Value for {key} contains non-ASCII characters — enter plain digits 0-9")
     if "_" in raw:  # float() silently accepts "1_20" as 120

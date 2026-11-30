@@ -161,7 +161,11 @@ def crcl_dosing_weight(weight: float, height_cm: float, sex: str, ndigits=1) -> 
         # extra-digit weight was otherwise returned as a plausible "actual"/"adjusted" weight
         raise ValueError("Weight must be between 20 and 650 kg")
     if not (100 <= height_cm <= 250):
-        raise ValueError("Height must be between 100 and 250 cm")
+        # Metres (1.75) and inches (69) are the common unit slips; the bare range message
+        # gave no hint, so the weight-adjusted CrCl was silently dropped instead of corrected
+        hint = (" (metres entered? multiply by 100)" if 1.0 <= height_cm <= 2.5 else
+                " (inches entered? multiply by 2.54)" if 40 <= height_cm < 100 else "")
+        raise ValueError("Height must be between 100 and 250 cm" + hint)
     sex_key = str(sex).strip().lower()
     if sex_key not in ("m", "male", "f", "female"):
         raise ValueError("Sex must be 'male' or 'female'")

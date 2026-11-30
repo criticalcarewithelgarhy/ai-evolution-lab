@@ -470,3 +470,18 @@ def test_pf_ratio_fio2_percent_unit_hint(fio2, hint):
         pf_ratio(80, fio2)
     assert ("divide by 100" in str(e.value)) is hint
     assert "between 0.21" in str(e.value)
+
+
+@pytest.mark.parametrize("h,hint", [(1.75, "metres"), (2.5, "metres"), (69, "inches"),
+                                    (40, "inches"), (39, None), (300, None)])
+def test_crcl_dosing_weight_height_unit_hint(h, hint):
+    # Height in metres (1.75) or inches (69) was rejected with no hint of the fix
+    from calculator import crcl_dosing_weight
+    with pytest.raises(ValueError) as e:
+        crcl_dosing_weight(70, h, "male")
+    msg = str(e.value)
+    if hint:
+        assert hint in msg
+    else:
+        assert "entered?" not in msg
+    assert crcl_dosing_weight(80, 177.8, "male") == (73.0, "ideal")

@@ -269,3 +269,12 @@ idea: sodium-deficit
 outcome: accepted
 metrics: lines=385 dead=-1 cap=1500 headroom=1115
 note: Added sodiumDeficit (TBW × (target − Na), TBW = 0.6/0.5 × weight by sex, target default 130, mEq, rounded to integer, throws if weight <= 0 or Na > target) with two tests; four original formulas untouched, oracle 16/16 passing.
+
+---
+gen: 0033
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: parkland-formula
+outcome: accepted
+metrics: lines=397 dead=-1 cap=1500 headroom=1103
+note: Added parklandFluid (Parkland burn resuscitation 4 × weight[kg] × %TBSA mL/24 h, returns {total, first8h} rounded to integer, throws if weight <= 0 or TBSA outside (0, 100]) with two tests; four original formulas untouched, oracle 16/16 passing.

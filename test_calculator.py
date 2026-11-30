@@ -36,6 +36,7 @@ from calculator import (
     static_compliance,
     rsbi,
     qtc_bazett,
+    qtc_fridericia,
     ventilatory_ratio,
     parkland_formula,
     bicarbonate_deficit,
@@ -590,3 +591,20 @@ def test_o2er_bad_inputs():
         oxygen_extraction_ratio(0, 0)
     with pytest.raises(ValueError):
         oxygen_extraction_ratio(90, 95)
+
+
+def test_qtc_fridericia_hr60_equals_qt():
+    # RR = 1 s at HR 60, so QTc = QT
+    assert qtc_fridericia(400, 60) == 400.0
+
+
+def test_qtc_fridericia_tachycardia():
+    # HR 120: RR 0.5 s, cbrt(0.5) = 0.7937; 320 / 0.7937 = 403.2 (Bazett would give 452.5)
+    assert qtc_fridericia(320, 120) == 403.2
+
+
+def test_qtc_fridericia_bad_inputs():
+    with pytest.raises(ValueError):
+        qtc_fridericia(0, 60)
+    with pytest.raises(ValueError):
+        qtc_fridericia(400, 0)

@@ -226,6 +226,16 @@ def qtc_bazett(qt_ms: float, heart_rate: float) -> float:
     return round(qt_ms / (60 / heart_rate) ** 0.5, 1)
 
 
+
+def qtc_fridericia(qt_ms: float, heart_rate: float) -> float:
+    """
+    Fridericia corrected QT = QT / cbrt(RR), RR = 60 / HR in seconds. QT in ms, HR in bpm; result in ms.
+    Less over-correction than Bazett at high heart rates (common in ICU tachycardia).
+    """
+    if qt_ms <= 0 or heart_rate <= 0:
+        raise ValueError("QT and HR must be positive")
+    return round(qt_ms / (60 / heart_rate) ** (1 / 3), 1)
+
 def fractional_excretion_sodium(urine_na: float, plasma_na: float, urine_cr: float, plasma_cr: float) -> float:
     """
     FENa (%) = (UNa × PCr) / (PNa × UCr) × 100. Na in mEq/L, Cr in mg/dL (same units urine/plasma).

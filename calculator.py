@@ -590,6 +590,22 @@ def urine_output_rate(volume_ml: float, weight: float, hours: float) -> float:
     return round(volume_ml / (weight * hours), 2)
 
 
+def strong_ion_difference(
+    sodium: float, potassium: float, chloride: float,
+    ionised_calcium: float = 0, magnesium: float = 0, lactate: float = 0,
+) -> float:
+    """
+    Apparent strong ion difference (SIDa, Stewart) =
+    Na + K + 2 × iCa + 2 × Mg − Cl − lactate (mEq/L).
+    Na/K/Cl in mEq/L; ionised calcium, magnesium and lactate in mmol/L (divalent ×2).
+    Normal ≈ 40–44 mEq/L; low SIDa = strong-ion (e.g. hyperchloraemic) metabolic acidosis.
+    """
+    if min(sodium, potassium, chloride, ionised_calcium, magnesium, lactate) < 0:
+        raise ValueError("Electrolytes must be non-negative")
+    sid = sodium + potassium + 2 * ionised_calcium + 2 * magnesium - chloride - lactate
+    return round(sid, 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

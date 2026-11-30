@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1048,6 +1048,35 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Strong Ion Difference (Stewart)</h2>
+    <div class="formula">SIDa = Na + K + 2·iCa + 2·Mg − Cl − lactate</div>
+    <form method="POST" action="/#sid">
+      <input type="hidden" name="calc" value="sid">
+      <div class="field"><label>Sodium (mEq/L)</label>
+        <input type="number" name="sid_na" step="0.1" value="{{ form.sid_na or '' }}" placeholder="140"></div>
+      <div class="field"><label>Potassium (mEq/L)</label>
+        <input type="number" name="sid_k" step="0.1" value="{{ form.sid_k or '' }}" placeholder="4"></div>
+      <div class="field"><label>Chloride (mEq/L)</label>
+        <input type="number" name="sid_cl" step="0.1" value="{{ form.sid_cl or '' }}" placeholder="104"></div>
+      <div class="field"><label>Ionised Calcium (mmol/L, optional)</label>
+        <input type="number" name="sid_ca" step="0.01" value="{{ form.sid_ca or '' }}" placeholder="1.2"></div>
+      <div class="field"><label>Magnesium (mmol/L, optional)</label>
+        <input type="number" name="sid_mg" step="0.01" value="{{ form.sid_mg or '' }}" placeholder="0.9"></div>
+      <div class="field"><label>Lactate (mmol/L, optional)</label>
+        <input type="number" name="sid_lac" step="0.1" value="{{ form.sid_lac or '' }}" placeholder="1"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.sid is defined %}
+    <div class="result" id="sid">
+      <span class="val">{{ results.sid }}</span><span class="unit">mEq/L</span>
+      <div class="interp {{ results.sid_cls }}">{{ results.sid_interp }}</div>
+    </div>
+    {% elif results.sid_error is defined %}
+    <div class="error">{{ results.sid_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -1079,7 +1108,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0039 · 2026-11-29 · Added: Respiratory Acidosis Compensation</span>
+  <span>gen-wild-0041 · 2026-11-30 · Added: Strong Ion Difference</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1310,6 +1339,13 @@ def _uo_interp(v, hours):
     if v < 0.3:  return "< 0.3 mL/kg/h — KDIGO stage 3 if sustained ≥ 24 h", "crit"
     if v < 0.5:  return "< 0.5 mL/kg/h — oliguria; KDIGO stage 1 (6–12 h) / stage 2 (≥ 12 h)", "warn"
     return "≥ 0.5 mL/kg/h — adequate urine output", "normal"
+
+
+def _sid_interp(v):
+    if v < 35:   return "< 35 mEq/L — marked strong-ion acidosis (e.g. hyperchloraemia, unmeasured anions excluded)", "crit"
+    if v < 38:   return "35–38 mEq/L — low SID; strong-ion metabolic acidosis", "warn"
+    if v <= 46:  return "38–46 mEq/L — within normal range (≈ 40–44)", "normal"
+    return "> 46 mEq/L — high SID; strong-ion metabolic alkalosis (e.g. hypochloraemia)", "warn"
 
 
 def _crcl_interp(v):
@@ -1711,6 +1747,18 @@ def index():
             results.update(uo=v, uo_interp=interp, uo_cls=cls)
         except Exception as e:
             results["uo_error"] = str(e)
+
+    elif calc == "sid":
+        try:
+            opt = lambda k: float(form.get(k, "").strip() or 0)
+            v = strong_ion_difference(
+                float(form["sid_na"]), float(form["sid_k"]), float(form["sid_cl"]),
+                opt("sid_ca"), opt("sid_mg"), opt("sid_lac"),
+            )
+            interp, cls = _sid_interp(v)
+            results.update(sid=v, sid_interp=interp, sid_cls=cls)
+        except Exception as e:
+            results["sid_error"] = str(e)
 
     elif calc == "crcl":
         try:

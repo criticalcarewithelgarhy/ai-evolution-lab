@@ -49,6 +49,7 @@ from calculator import (
     lactate_clearance,
     bicarbonate_deficit,
     urine_output_rate,
+    strong_ion_difference,
     creatinine_clearance,
     DISCLAIMER,
 )
@@ -717,3 +718,18 @@ def test_urine_output_normal():
 def test_urine_output_bad_hours():
     with pytest.raises(ValueError):
         urine_output_rate(100, 70, 0)
+
+
+def test_sid_normal():
+    # Na 140, K 4, iCa 1.2, Mg 0.9, Cl 104, lactate 1 → 144 + 2.4 + 1.8 − 105 = 43.2
+    assert strong_ion_difference(140, 4, 104, 1.2, 0.9, 1) == 43.2
+
+
+def test_sid_hyperchloraemic():
+    # Na 140, K 4, Cl 118, no divalents/lactate → 26.0
+    assert strong_ion_difference(140, 4, 118) == 26.0
+
+
+def test_sid_bad_input():
+    with pytest.raises(ValueError):
+        strong_ion_difference(140, -1, 104)

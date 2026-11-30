@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1077,6 +1077,33 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Strong Ion Gap (Stewart)</h2>
+    <div class="formula">SIG = SIDa − (HCO3 + Alb·(0.123·pH − 0.631) + Pi·(0.309·pH − 0.469))</div>
+    <form method="POST" action="/#sig">
+      <input type="hidden" name="calc" value="sig">
+      <div class="field"><label>SIDa (mEq/L)</label>
+        <input type="number" name="sig_sida" step="0.1" value="{{ form.sig_sida or '' }}" placeholder="42"></div>
+      <div class="field"><label>Bicarbonate (mEq/L)</label>
+        <input type="number" name="sig_hco3" step="0.1" value="{{ form.sig_hco3 or '' }}" placeholder="24"></div>
+      <div class="field"><label>Albumin (g/dL)</label>
+        <input type="number" name="sig_alb" step="0.1" value="{{ form.sig_alb or '' }}" placeholder="4.0"></div>
+      <div class="field"><label>Phosphate (mmol/L)</label>
+        <input type="number" name="sig_phos" step="0.01" value="{{ form.sig_phos or '' }}" placeholder="1.0"></div>
+      <div class="field"><label>pH</label>
+        <input type="number" name="sig_ph" step="0.01" value="{{ form.sig_ph or '' }}" placeholder="7.40"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.sig is defined %}
+    <div class="result" id="sig">
+      <span class="val">{{ results.sig }}</span><span class="unit">mEq/L</span>
+      <div class="interp {{ results.sig_cls }}">{{ results.sig_interp }}</div>
+    </div>
+    {% elif results.sig_error is defined %}
+    <div class="error">{{ results.sig_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -1346,6 +1373,13 @@ def _sid_interp(v):
     if v < 38:   return "35–38 mEq/L — low SID; strong-ion metabolic acidosis", "warn"
     if v <= 46:  return "38–46 mEq/L — within normal range (≈ 40–44)", "normal"
     return "> 46 mEq/L — high SID; strong-ion metabolic alkalosis (e.g. hypochloraemia)", "warn"
+
+
+def _sig_interp(v):
+    if v < -2:   return "< −2 mEq/L — negative SIG; check for unmeasured cations or measurement error", "warn"
+    if v <= 2:   return "−2 to 2 mEq/L — no significant unmeasured anions", "normal"
+    if v <= 5:   return "2–5 mEq/L — mildly elevated; unmeasured anions present", "warn"
+    return "> 5 mEq/L — elevated; significant unmeasured anions (ketones, toxins, uraemic acids)", "crit"
 
 
 def _crcl_interp(v):
@@ -1759,6 +1793,17 @@ def index():
             results.update(sid=v, sid_interp=interp, sid_cls=cls)
         except Exception as e:
             results["sid_error"] = str(e)
+
+    elif calc == "sig":
+        try:
+            v = strong_ion_gap(
+                float(form["sig_sida"]), float(form["sig_hco3"]), float(form["sig_alb"]),
+                float(form["sig_phos"]), float(form["sig_ph"]),
+            )
+            interp, cls = _sig_interp(v)
+            results.update(sig=v, sig_interp=interp, sig_cls=cls)
+        except Exception as e:
+            results["sig_error"] = str(e)
 
     elif calc == "crcl":
         try:

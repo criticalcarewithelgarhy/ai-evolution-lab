@@ -50,6 +50,7 @@ from calculator import (
     bicarbonate_deficit,
     urine_output_rate,
     strong_ion_difference,
+    strong_ion_gap,
     creatinine_clearance,
     DISCLAIMER,
 )
@@ -733,3 +734,19 @@ def test_sid_hyperchloraemic():
 def test_sid_bad_input():
     with pytest.raises(ValueError):
         strong_ion_difference(140, -1, 104)
+
+
+def test_sig_unmeasured_anions():
+    # SIDe = 24 + 40 × (0.123×7.4 − 0.631) + 1 × (0.309×7.4 − 0.469)
+    #      = 24 + 11.168 + 1.8176 = 36.9856 → SIG = 43.2 − 36.9856 = 6.2
+    assert strong_ion_gap(43.2, 24, 4.0, 1.0, 7.4) == 6.2
+
+
+def test_sig_normal():
+    # SIDa 38, same SIDe 36.9856 → 1.0
+    assert strong_ion_gap(38, 24, 4.0, 1.0, 7.4) == 1.0
+
+
+def test_sig_bad_ph():
+    with pytest.raises(ValueError):
+        strong_ion_gap(40, 24, 4.0, 1.0, 9.0)

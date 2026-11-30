@@ -606,6 +606,23 @@ def strong_ion_difference(
     return round(sid, 1)
 
 
+def strong_ion_gap(
+    sida: float, bicarbonate: float, albumin: float, phosphate: float, ph: float
+) -> float:
+    """
+    Strong ion gap (SIG, Stewart / Figge–Fencl) = SIDa − SIDe (mEq/L).
+    SIDe = HCO3 + albumin(g/L) × (0.123 × pH − 0.631) + phosphate(mmol/L) × (0.309 × pH − 0.469).
+    albumin in g/dL (×10 → g/L), phosphate in mmol/L, HCO3 in mEq/L.
+    Normal ≈ 0–2 mEq/L; > 2 suggests unmeasured anions (e.g. ketones, toxins), independent of albumin.
+    """
+    if bicarbonate < 0 or albumin < 0 or phosphate < 0:
+        raise ValueError("Bicarbonate, albumin and phosphate must be non-negative")
+    if not (6.5 <= ph <= 8.0):
+        raise ValueError("pH must be between 6.5 and 8.0")
+    side = bicarbonate + albumin * 10 * (0.123 * ph - 0.631) + phosphate * (0.309 * ph - 0.469)
+    return round(sida - side, 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

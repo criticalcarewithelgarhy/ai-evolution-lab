@@ -364,3 +364,13 @@ outcome: accepted
 metrics: lines=2730 dead=0
 note: Added static respiratory system compliance (Cstat = Vt / (Pplat − PEEP); < 40 low, 40–50 mildly reduced, ≥ 50 normal mL/cmH2O) with 3 tests and Flask card complementing driving pressure; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0038 exists locally only.
 ---
+
+---
+gen: breadth-0039
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: add mechanical power
+outcome: accepted
+metrics: lines=2794 dead=0
+note: Added simplified Gattinoni mechanical power (0.098 × RR × Vt(L) × (Ppeak − ½ (Pplat − PEEP)); > 17 J/min high-mortality flag, 12–17 moderate) with 3 tests and Flask card complementing driving pressure and static compliance; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0039 exists locally only.
+---

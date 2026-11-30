@@ -19,6 +19,7 @@ from calculator import (
     qtc_fridericia,
     dead_space_fraction,
     perc_rule,
+    bicarbonate_deficit,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -734,3 +735,18 @@ def test_perc_thresholds_and_flags():
 def test_perc_bad_input():
     with pytest.raises(ValueError):
         perc_rule(40, 80, 98, 2, 0, 0, 0, 0)
+
+
+def test_bicarb_deficit_typical():
+    # 0.5 × 70 × (24 − 10) = 490.0 mEq
+    assert bicarbonate_deficit(10, 70) == 490.0
+
+
+def test_bicarb_deficit_custom_target():
+    # 0.5 × 80 × (15 − 6) = 360.0 mEq
+    assert bicarbonate_deficit(6, 80, target=15) == 360.0
+
+
+def test_bicarb_deficit_bad_weight():
+    with pytest.raises(ValueError):
+        bicarbonate_deficit(10, 0)

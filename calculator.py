@@ -577,3 +577,18 @@ def perc_rule(age: float, heart_rate: float, spo2: float, leg_swelling: int, hae
     if any(f not in (0, 1) for f in flags):
         raise ValueError("Clinical criteria must be 0 or 1")
     return int(age >= 50) + int(heart_rate >= 100) + int(spo2 < 95) + sum(flags)
+
+
+def bicarbonate_deficit(bicarbonate: float, weight: float, target: float = 24.0) -> float:
+    """
+    Bicarbonate deficit = 0.5 × weight × (target HCO3 − measured HCO3).
+    0.5 L/kg approximates the apparent bicarbonate space (larger in severe acidosis).
+    HCO3 in mEq/L, weight in kg; result in mEq. Typically replace ~half over 3–4 h, then reassess ABG.
+    """
+    if bicarbonate < 0:
+        raise ValueError("Bicarbonate must be non-negative")
+    if weight <= 0:
+        raise ValueError("Weight must be positive")
+    if target <= 0:
+        raise ValueError("Target bicarbonate must be positive")
+    return round(0.5 * weight * (target - bicarbonate), 1)

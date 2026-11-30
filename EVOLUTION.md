@@ -371,3 +371,12 @@ outcome: accepted
 metrics: lines=1182 dead=0
 note: Added oxygen_extraction_ratio() ((SaO2 − SvO2) / SaO2 × 100) with 3 tests and a 34th app card flagging > 40% as supply-dependent and < 20% as impaired extraction, complementing the DO2 and cardiac index cards, and brought the footer formula list up to date; tag gen-0038 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0039
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: add Fridericia QTc
+outcome: accepted
+metrics: lines=1201 dead=0
+note: Added qtc_fridericia() (QT / ∛(60/HR)) with 3 tests and showed it alongside Bazett in the QTc card's interpretation, since Bazett over-corrects at the tachycardic heart rates common in ICU; tag gen-0039 was not pushed (git proxy refused tag push).
+---

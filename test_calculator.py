@@ -328,3 +328,14 @@ def test_app_nan_and_inf_text_named_by_field():
         assert "Value for pao2 must be a finite number" in html
     html = client.post("/", data={"calc": "pf", "pao2": "100", "fio2": "0.5"}).get_data(as_text=True)
     assert "200.0" in html
+
+
+@pytest.mark.parametrize("call", [
+    lambda: mean_arterial_pressure(10**400, 80),
+    lambda: pf_ratio(100, -10**400),
+    lambda: anion_gap(140, 104, 10**400),
+    lambda: creatinine_clearance(10**400, 70, 1.0, "male"),
+])
+def test_huge_integers_raise_valueerror_not_overflow(call):
+    with pytest.raises(ValueError, match="too large"):
+        call()

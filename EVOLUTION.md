@@ -355,3 +355,12 @@ outcome: accepted
 metrics: lines=2676 dead=0
 note: Added bicarbonate deficit (0.5 × weight × (target − measured HCO3), default target 24 mEq/L) with 3 tests and Flask card giving 50 mEq ampoule count and half-replacement guidance; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0037 exists locally only.
 ---
+---
+gen: breadth-0038
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: add static compliance
+outcome: accepted
+metrics: lines=2730 dead=0
+note: Added static respiratory system compliance (Cstat = Vt / (Pplat − PEEP); < 40 low, 40–50 mildly reduced, ≥ 50 normal mL/cmH2O) with 3 tests and Flask card complementing driving pressure; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0038 exists locally only.
+---

@@ -375,3 +375,12 @@ outcome: accepted
 metrics: lines=2525 dead=0
 note: Added respiratory_alkalosis_compensation() (expected HCO3 = 24 − 0.2 acute / 0.4 chronic × (40 − PaCO2)) with UI card classifying measured HCO3 as acute, evolving, chronic, or concomitant metabolic alkalosis/acidosis, completing the four primary compensation rules; metrics.py still crashes on wild- gen labels (measured via its functions) and the gen-wild-0040 tag push could not be confirmed through the git proxy.
 ---
+---
+gen: wild-0041
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: add strong ion difference
+outcome: accepted
+metrics: lines=2591 dead=0
+note: Added strong_ion_difference() (Stewart SIDa = Na + K + 2·iCa + 2·Mg − Cl − lactate, divalents/lactate optional in mmol/L) with UI card grading < 35 marked, 35–38 low (strong-ion acidosis), 38–46 normal, > 46 high (alkalosis); metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0041 tag push.
+---

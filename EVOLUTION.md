@@ -358,3 +358,13 @@ outcome: accepted
 metrics: lines=727 dead=0
 note: The CrCl interpretation labelled every value ≥ 90 mL/min as "Normal", hiding augmented renal clearance (≥ 130, common in young septic/trauma ICU patients) where standard beta-lactam/vancomycin doses are subtherapeutic; it now flags ≥ 130 as augmented renal clearance with an underdosing warning and Normal reads 90–129, with boundary tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0037
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: ag-negative-not-hypoalbuminaemia
+outcome: accepted
+metrics: lines=737 dead=0
+note: A negative anion gap (Na 140, Cl 130, HCO3 40 -> -30) was labelled "Low — hypoalbuminaemia?", although even albumin 0 lowers the AG by only ~10 mEq/L; negative raw or corrected AGs are now flagged crit as a lab/entry error or bromide/iodide interference, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

@@ -7,6 +7,7 @@ A generation that breaks any test is rejected entirely.
 import pytest
 from calculator import (
     adrogue_madias,
+    cardiac_index,
     total_body_water,
     mechanical_power,
     oxygen_delivery,
@@ -554,3 +555,20 @@ def test_total_body_water_male():
 
 def test_total_body_water_female():
     assert total_body_water(60, "F") == pytest.approx(30.0)
+
+
+def test_ci_typical():
+    # BSA = sqrt(170 × 70 / 3600) ≈ 1.818 m²; CI = 5 / 1.818 ≈ 2.75
+    assert cardiac_index(5, 170, 70) == 2.75
+
+
+def test_ci_low_output():
+    # BSA = sqrt(180 × 90 / 3600) = 2.121 m²; CI = 3.5 / 2.121 ≈ 1.65
+    assert cardiac_index(3.5, 180, 90) == 1.65
+
+
+def test_ci_bad_inputs():
+    with pytest.raises(ValueError):
+        cardiac_index(5, 0, 70)
+    with pytest.raises(ValueError):
+        cardiac_index(-1, 170, 70)

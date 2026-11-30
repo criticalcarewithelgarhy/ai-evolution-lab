@@ -327,6 +327,16 @@ def adrogue_madias(sodium: float, infusate_na: float, weight: float, sex: str) -
     return round((infusate_na - sodium) / (tbw + 1), 1)
 
 
+def cardiac_index(cardiac_output: float, height_cm: float, weight: float) -> float:
+    """
+    Cardiac index = CO / BSA, BSA (Mosteller) = sqrt(height × weight / 3600).
+    CO in L/min, height in cm, weight in kg; result in L/min/m². Normal ~2.5–4.0; < 2.2 suggests low output.
+    """
+    if cardiac_output < 0 or height_cm <= 0 or weight <= 0:
+        raise ValueError("CO must be non-negative, height and weight positive")
+    return round(cardiac_output / (height_cm * weight / 3600) ** 0.5, 2)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

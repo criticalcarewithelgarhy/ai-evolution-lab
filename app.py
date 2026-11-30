@@ -11,7 +11,7 @@ from pathlib import Path
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     corrected_anion_gap, corrected_sodium, creatinine_clearance, winters_formula,
-    delta_ratio, aa_gradient, serum_osmolality, corrected_calcium, predicted_body_weight, shock_index, free_water_deficit, rox_index, qsofa_score, driving_pressure, oxygenation_index, sf_ratio, static_compliance, rsbi, qtc_bazett, fractional_excretion_sodium, fractional_excretion_urea, ventilatory_ratio, parkland_formula, bicarbonate_deficit, cerebral_perfusion_pressure, glasgow_coma_scale, oxygen_delivery, mechanical_power, adrogue_madias, DISCLAIMER,
+    delta_ratio, aa_gradient, serum_osmolality, corrected_calcium, predicted_body_weight, shock_index, free_water_deficit, rox_index, qsofa_score, driving_pressure, oxygenation_index, sf_ratio, static_compliance, rsbi, qtc_bazett, fractional_excretion_sodium, fractional_excretion_urea, ventilatory_ratio, parkland_formula, bicarbonate_deficit, cerebral_perfusion_pressure, glasgow_coma_scale, oxygen_delivery, mechanical_power, adrogue_madias, cardiac_index, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -323,6 +323,11 @@ TEMPLATE = """{% macro result(key, unit="") %}
       {{ sel("am_sex", "Sex", [("male", "Male"), ("female", "Female")]) }}
   {% endcall %}
 
+  {% call card("ci", "Cardiac Index", "CI = CO / BSA; BSA (Mosteller) = √(Height × Weight / 3600)", "L/min/m²") %}
+      {{ num("ci_co", "Cardiac Output (L/min)", "5", "0.1") }}
+      {{ num("ci_ht", "Height (cm)", "170", "0.1") }}
+      {{ num("ci_wt", "Weight (kg)", "70", "0.1") }}
+  {% endcall %}
 </div>
 
 <footer>
@@ -497,6 +502,13 @@ def _am_interp(v):
     litres = 10 / abs(v)
     return f"{'Rise' if v > 0 else 'Fall'} of {abs(v):.1f} mEq/L per litre — ~{litres:.1f} L reaches the 10 mEq/L per 24 h limit; recheck Na⁺ often", "warn"
 
+def _ci_interp(v):
+    if v < 1.8: return "< 1.8 L/min/m² — cardiogenic shock range", "crit"
+    if v < 2.5: return "1.8–2.5 L/min/m² — low output; assess preload, contractility, afterload", "warn"
+    if v <= 4:  return "2.5–4.0 L/min/m² — normal", "normal"
+    return "> 4.0 L/min/m² — high output (e.g. sepsis, anaemia, inotropes)", "warn"
+
+
 def _crcl_interp(v):
     if v < 15:   return "Stage 5 CKD — dialysis range", "crit"
     if v < 30:   return "Stage 4 CKD — severe", "crit"
@@ -545,6 +557,7 @@ CALCS = {
     "do2": (lambda f: oxygen_delivery(_n(f, "do2_co"), _n(f, "do2_hb"), _n(f, "do2_sao2"), _n(f, "do2_pao2")), _do2_interp),
     "mp": (lambda f: mechanical_power(_n(f, "mp_rr"), _n(f, "mp_vt"), _n(f, "mp_ppeak"), _n(f, "mp_pplat"), _n(f, "mp_peep")), _mp_interp),
     "am": (lambda f: adrogue_madias(_n(f, "am_na"), _n(f, "am_inf"), _n(f, "am_wt"), f.get("am_sex", "male")), _am_interp),
+    "ci": (lambda f: cardiac_index(_n(f, "ci_co"), _n(f, "ci_ht"), _n(f, "ci_wt")), _ci_interp),
     "crcl": (lambda f: creatinine_clearance(_n(f, "age"), _n(f, "weight"), _n(f, "creatinine"), f.get("sex", "male")), _crcl_interp),
 }
 

@@ -21,6 +21,7 @@ from calculator import (
     maintenance_fluid_rate,
     cerebral_perfusion_pressure,
     arterial_oxygen_content,
+    oxygen_delivery,
     ards_severity,
     winters_formula,
     delta_ratio,
@@ -382,3 +383,13 @@ def test_arterial_oxygen_content():
 def test_arterial_oxygen_content_bad_sao2():
     with pytest.raises(ValueError):
         arterial_oxygen_content(15, 110, 100)
+
+
+def test_oxygen_delivery():
+    # CaO2 20.0 (Hb 15, SaO2 98, PaO2 100), CO 5 L/min → 20.0 × 5 × 10 = 1000 mL/min
+    assert oxygen_delivery(15, 98, 100, 5) == 1000
+
+
+def test_oxygen_delivery_bad_cardiac_output():
+    with pytest.raises(ValueError):
+        oxygen_delivery(15, 98, 100, 0)

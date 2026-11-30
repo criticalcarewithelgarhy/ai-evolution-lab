@@ -287,3 +287,10 @@ def arterial_oxygen_content(hemoglobin: float, sao2: float, pao2: float) -> floa
     if hemoglobin <= 0 or pao2 <= 0 or not (0 < sao2 <= 100):
         raise ValueError("Hb and PaO2 must be positive and SaO2 0-100")
     return round(1.34 * hemoglobin * sao2 / 100 + 0.003 * pao2, 1)
+
+
+def oxygen_delivery(hemoglobin: float, sao2: float, pao2: float, cardiac_output: float) -> float:
+    """DO2 (mL O2/min) = CaO2 * CO (L/min) * 10; normal ~1000 mL/min"""
+    if cardiac_output <= 0:
+        raise ValueError("Cardiac output must be positive")
+    return round(arterial_oxygen_content(hemoglobin, sao2, pao2) * cardiac_output * 10)

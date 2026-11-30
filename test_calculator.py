@@ -20,6 +20,7 @@ from calculator import (
     parkland_formula,
     maintenance_fluid_rate,
     cerebral_perfusion_pressure,
+    arterial_oxygen_content,
     ards_severity,
     winters_formula,
     delta_ratio,
@@ -371,3 +372,13 @@ def test_cerebral_perfusion_pressure():
 def test_cerebral_perfusion_pressure_bad_icp():
     with pytest.raises(ValueError):
         cerebral_perfusion_pressure(120, 60, -1)
+
+
+def test_arterial_oxygen_content():
+    # Hb 15, SaO2 98 %, PaO2 100 → 1.34 × 15 × 0.98 + 0.3 = 19.998 → 20.0 mL/dL
+    assert arterial_oxygen_content(15, 98, 100) == 20.0
+
+
+def test_arterial_oxygen_content_bad_sao2():
+    with pytest.raises(ValueError):
+        arterial_oxygen_content(15, 110, 100)

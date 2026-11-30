@@ -280,3 +280,10 @@ def cerebral_perfusion_pressure(systolic: float, diastolic: float, icp: float) -
     if icp < 0:
         raise ValueError("ICP must be non-negative")
     return round(mean_arterial_pressure(systolic, diastolic) - icp, 1)
+
+
+def arterial_oxygen_content(hemoglobin: float, sao2: float, pao2: float) -> float:
+    """CaO2 (mL O2/dL) = 1.34 * Hb * SaO2 / 100 + 0.003 * PaO2; Hb g/dL, SaO2 %"""
+    if hemoglobin <= 0 or pao2 <= 0 or not (0 < sao2 <= 100):
+        raise ValueError("Hb and PaO2 must be positive and SaO2 0-100")
+    return round(1.34 * hemoglobin * sao2 / 100 + 0.003 * pao2, 1)

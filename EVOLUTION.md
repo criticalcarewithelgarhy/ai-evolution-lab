@@ -287,3 +287,12 @@ idea: qtc-bazett
 outcome: accepted
 metrics: lines=408 dead=-1 cap=1500 headroom=1092
 note: Added qtcBazett (QTc = QT[ms] / √(60/HR), ms, rounded to integer, throws if HR <= 0 or QT <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+
+---
+gen: 0035
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: qtc-fridericia
+outcome: accepted
+metrics: lines=419 dead=-1 cap=1500 headroom=1081
+note: Added qtcFridericia (QTc = QT[ms] / ∛(60/HR), ms, rounded to integer, throws if HR <= 0 or QT <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.

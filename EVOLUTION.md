@@ -296,3 +296,12 @@ idea: qtc-fridericia
 outcome: accepted
 metrics: lines=419 dead=-1 cap=1500 headroom=1081
 note: Added qtcFridericia (QTc = QT[ms] / ∛(60/HR), ms, rounded to integer, throws if HR <= 0 or QT <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+
+---
+gen: 0036
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: fractional-excretion-sodium
+outcome: accepted
+metrics: lines=430 dead=-1 cap=1500 headroom=1070
+note: Added fractionalExcretionSodium (FENa = (UNa × PCr) / (PNa × UCr) × 100, %, rounded to 2 dp, throws if PNa or UCr <= 0 or UNa/PCr < 0) with two tests; four original formulas untouched, oracle 16/16 passing.

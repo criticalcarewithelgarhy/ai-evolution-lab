@@ -353,3 +353,12 @@ outcome: accepted
 metrics: lines=1125 dead=0
 note: Extracted the duplicated sex-based TBW expression (0.6/0.5 × weight) from free_water_deficit() and adrogue_madias() into a shared total_body_water() helper with 2 tests, keeping both formulas' outputs identical; tag gen-0036 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0037
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: add cardiac index
+outcome: accepted
+metrics: lines=1154 dead=0
+note: Added cardiac_index() (CO / Mosteller BSA √(height × weight / 3600)) with 3 tests and a 33rd app card flagging < 2.5 L/min/m² as low output and < 1.8 as cardiogenic shock range, complementing the DO2 haemodynamic card; tag gen-0037 was not pushed (git proxy refused tag push).
+---

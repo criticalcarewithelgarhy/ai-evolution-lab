@@ -357,6 +357,16 @@ def oxygen_extraction_ratio(sao2: float, svo2: float) -> float:
     return round((sao2 - svo2) / sao2 * 100, 1)
 
 
+def urine_output_rate(volume_ml: float, weight: float, hours: float) -> float:
+    """
+    Urine output rate (mL/kg/h) = volume / (weight × hours). Volume in mL, weight in kg, hours > 0.
+    KDIGO AKI urine criteria: < 0.5 mL/kg/h for 6–12 h (stage 1), >= 12 h (stage 2); < 0.3 for >= 24 h (stage 3).
+    """
+    if volume_ml < 0 or weight <= 0 or hours <= 0:
+        raise ValueError("Volume must be non-negative, weight and hours positive")
+    return round(volume_ml / (weight * hours), 2)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

@@ -9,6 +9,7 @@ from calculator import (
     adrogue_madias,
     cardiac_index,
     oxygen_extraction_ratio,
+    urine_output_rate,
     total_body_water,
     mechanical_power,
     oxygen_delivery,
@@ -608,3 +609,20 @@ def test_qtc_fridericia_bad_inputs():
         qtc_fridericia(0, 60)
     with pytest.raises(ValueError):
         qtc_fridericia(400, 0)
+
+
+def test_uo_adequate():
+    # 420 / (70 × 6) = 1.0
+    assert urine_output_rate(420, 70, 6) == 1.0
+
+
+def test_uo_oliguria():
+    # 180 / (80 × 6) = 0.375 → 0.38
+    assert urine_output_rate(180, 80, 6) == 0.38
+
+
+def test_uo_bad_inputs():
+    with pytest.raises(ValueError):
+        urine_output_rate(100, 0, 6)
+    with pytest.raises(ValueError):
+        urine_output_rate(100, 70, 0)

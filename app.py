@@ -221,6 +221,8 @@ def _num(form, key):
     raw = (form.get(key) or "").strip()
     if not raw:
         raise ValueError(f"Missing value for {key}")
+    if not raw.isascii():  # float() silently accepts "١٢٠" or fullwidth "１２０" as 120
+        raise ValueError(f"Value for {key} contains non-ASCII characters — enter plain digits 0-9")
     if "_" in raw:  # float() silently accepts "1_20" as 120
         raise ValueError(f"Value for {key} contains an underscore — enter digits only")
     if "e" in raw.lower():  # float() silently accepts "1e2" as 100

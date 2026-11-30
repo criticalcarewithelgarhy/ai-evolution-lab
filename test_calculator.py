@@ -339,3 +339,13 @@ def test_app_nan_and_inf_text_named_by_field():
 def test_huge_integers_raise_valueerror_not_overflow(call):
     with pytest.raises(ValueError, match="too large"):
         call()
+
+
+def test_app_non_ascii_digits_rejected():
+    from app import app
+    client = app.test_client()
+    for raw in ("١٢٠", "１２０"):  # Arabic-Indic and fullwidth 120
+        html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
+        assert "non-ASCII" in html and "93.3" not in html
+    html = client.post("/", data={"calc": "map", "sbp": "120", "dbp": "80"}).get_data(as_text=True)
+    assert "93.3" in html

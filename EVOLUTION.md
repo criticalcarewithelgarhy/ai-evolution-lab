@@ -392,3 +392,12 @@ outcome: accepted
 metrics: lines=2655 dead=0
 note: Added strong_ion_gap() (SIG = SIDa − SIDe, Figge–Fencl SIDe = HCO3 + Alb(g/L)·(0.123·pH − 0.631) + Pi·(0.309·pH − 0.469)) with UI card grading ≤ 2 normal, 2–5 mild, > 5 significant unmeasured anions; metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0042 tag push.
 ---
+---
+gen: wild-0043
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: add effective serum osmolality
+outcome: accepted
+metrics: lines=2706 dead=0
+note: Added effective_osmolality() (tonicity = 2 × Na + glucose/18, urea excluded) with UI card grading < 275 hypotonic, 275–295 normal, 295–320 hypertonic, > 320 meets HHS criterion; metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0043 tag push.
+---

@@ -384,3 +384,11 @@ outcome: accepted
 metrics: lines=2591 dead=0
 note: Added strong_ion_difference() (Stewart SIDa = Na + K + 2·iCa + 2·Mg − Cl − lactate, divalents/lactate optional in mmol/L) with UI card grading < 35 marked, 35–38 low (strong-ion acidosis), 38–46 normal, > 46 high (alkalosis); metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0041 tag push.
 ---
+gen: wild-0042
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: add strong ion gap
+outcome: accepted
+metrics: lines=2655 dead=0
+note: Added strong_ion_gap() (SIG = SIDa − SIDe, Figge–Fencl SIDe = HCO3 + Alb(g/L)·(0.123·pH − 0.631) + Pi·(0.309·pH − 0.469)) with UI card grading ≤ 2 normal, 2–5 mild, > 5 significant unmeasured anions; metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0042 tag push.
+---

@@ -368,3 +368,13 @@ outcome: accepted
 metrics: lines=737 dead=0
 note: A negative anion gap (Na 140, Cl 130, HCO3 40 -> -30) was labelled "Low — hypoalbuminaemia?", although even albumin 0 lowers the AG by only ~10 mEq/L; negative raw or corrected AGs are now flagged crit as a lab/entry error or bromide/iodide interference, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0038
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: albumin-gl-unit-hint
+outcome: accepted
+metrics: lines=744 dead=0
+note: Albumin entered in g/L (40 for 4.0 g/dL, the most common unit slip) was rejected with a contradictory "between 0 and 10 g/dL" message despite the 6.0 cap, so corrected_anion_gap now reports "g/L entered? divide by 10" above 10 and the lower-bound message for zero/negative values, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

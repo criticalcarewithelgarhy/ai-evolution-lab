@@ -376,3 +376,12 @@ outcome: accepted
 metrics: lines=679 dead=0
 note: app.py _num now rejects form values longer than 12 characters (float() silently parsed "0000000000120" as 120, and a 5000-digit string overflowed to inf and was echoed back whole in the error message), with a Flask test-client test added; formula outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine). 
 ---
+---
+gen: robust-0039
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: reject-chloride-not-below-sodium
+outcome: accepted
+metrics: lines=687 dead=0
+note: anion_gap now raises ValueError when chloride ≥ sodium (physiologically impossible; e.g. swapped Na/Cl fields 120/125 with HCO₃⁻ 2 previously returned a plausible-looking gap of -7), with a "fields swapped?" message and a test added; valid outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

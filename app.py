@@ -215,6 +215,9 @@ def _pf_interp(v):
 def _ag_interp(v, corrected=False):
     # A low albumin-CORRECTED AG cannot be hypoalbuminaemia (already corrected for);
     # point to the remaining causes instead (IgG paraprotein, lithium/bromide, lab error)
+    # Even albumin 0 lowers the AG by only ~10 mEq/L (2.5 per g/dL), so a NEGATIVE AG cannot be
+    # hypoalbuminaemia: it is a lab/entry error or bromide/iodide (spurious hyperchloraemia)
+    if v < 0:    return "Negative AG — not explained by hypoalbuminaemia; recheck values (bromide/iodide, lab error?)", "crit"
     if v < 8 and corrected: return "Low (< 8) — paraprotein, lithium/bromide or lab error?", "warn"
     if v < 8:    return "Low (< 8) — hypoalbuminaemia?", "warn"
     if v <= 12:  return "Normal (8–12 mEq/L)", "normal"

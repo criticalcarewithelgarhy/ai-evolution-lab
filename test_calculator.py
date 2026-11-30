@@ -439,3 +439,16 @@ def test_crcl_interp_augmented_renal_clearance(v, label, cls):
     html = app.test_client().post("/", data={"calc": "crcl", "age": "50", "weight": "150",
         "creatinine": "1.0", "sex": "male"}).get_data(as_text=True)
     assert "187.5" in html and "Augmented renal clearance" in html
+
+
+@pytest.mark.parametrize("v,corrected", [(-0.1, False), (-30.0, False), (-5.0, True)])
+def test_ag_interp_negative_not_hypoalbuminaemia(v, corrected):
+    # Hypoalbuminaemia lowers the AG by at most ~10 mEq/L, so a negative AG (Na 140, Cl 130,
+    # HCO3 40 -> -30) was wrongly labelled "hypoalbuminaemia?" instead of an entry/lab error
+    from app import _ag_interp, app
+    text, c = _ag_interp(v, corrected)
+    assert text.startswith("Negative AG") and "recheck" in text and c == "crit"
+    assert _ag_interp(0.0)[0].startswith("Low") and "hypoalbuminaemia" in _ag_interp(0.0)[0]
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "130",
+        "hco3": "40"}).get_data(as_text=True)
+    assert "-30.0" in html and "Negative AG" in html

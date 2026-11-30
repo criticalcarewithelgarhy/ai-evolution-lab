@@ -388,3 +388,13 @@ outcome: accepted
 metrics: lines=752 dead=0
 note: FiO2 entered as a percentage (40 for 0.40, the most common unit slip) was rejected with a bare "between 0.21 and 1.0" message giving no hint of the fix, so pf_ratio now adds "percentage entered? divide by 100" for values 21–100, with tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0040
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: height-unit-hint
+outcome: accepted
+metrics: lines=766 dead=0
+note: Height entered in metres (1.75) or inches (69), the common unit slips, was rejected by crcl_dosing_weight with a bare "between 100 and 250 cm" message, so the obesity-adjusted CrCl was lost instead of corrected; it now adds "metres entered? multiply by 100" for 1.0–2.5 and "inches entered? multiply by 2.54" for 40–99, with tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

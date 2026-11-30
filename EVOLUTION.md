@@ -378,3 +378,13 @@ outcome: accepted
 metrics: lines=744 dead=0
 note: Albumin entered in g/L (40 for 4.0 g/dL, the most common unit slip) was rejected with a contradictory "between 0 and 10 g/dL" message despite the 6.0 cap, so corrected_anion_gap now reports "g/L entered? divide by 10" above 10 and the lower-bound message for zero/negative values, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0039
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: fio2-percent-unit-hint
+outcome: accepted
+metrics: lines=752 dead=0
+note: FiO2 entered as a percentage (40 for 0.40, the most common unit slip) was rejected with a bare "between 0.21 and 1.0" message giving no hint of the fix, so pf_ratio now adds "percentage entered? divide by 100" for values 21–100, with tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

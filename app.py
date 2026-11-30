@@ -9,7 +9,7 @@ a .js file with formula logic, metrics.py will flag it.
 from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
-    albumin_corrected_anion_gap, osmolar_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation,
+    albumin_corrected_anion_gap, osmolar_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
     delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, creatinine_clearance, DISCLAIMER,
 )
 
@@ -267,6 +267,29 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.rac_error is defined %}
     <div class="error">{{ results.rac_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Respiratory Alkalosis Compensation</h2>
+    <div class="formula">Expected HCO₃⁻ = 24 − 0.2 (acute) / 0.4 (chronic) × (40 − PaCO₂)</div>
+    <form method="POST" action="/#ralk">
+      <input type="hidden" name="calc" value="ralk">
+      <div class="field"><label>PaCO₂ (mmHg, &lt; 40)</label>
+        <input type="number" name="ralk_paco2" step="0.1" value="{{ form.ralk_paco2 or '' }}" placeholder="25"></div>
+      <div class="field"><label>Measured HCO₃⁻ (mEq/L, optional)</label>
+        <input type="number" name="ralk_hco3" step="0.1" value="{{ form.ralk_hco3 or '' }}" placeholder="20"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.ralk is defined %}
+    <div class="result" id="ralk">
+      <span class="val">{{ results.ralk }}</span><span class="unit">mEq/L expected (acute–chronic)</span>
+      {% if results.ralk_interp is defined %}
+      <div class="interp {{ results.ralk_cls }}">{{ results.ralk_interp }}</div>
+      {% endif %}
+    </div>
+    {% elif results.ralk_error is defined %}
+    <div class="error">{{ results.ralk_error }}</div>
     {% endif %}
   </div>
 
@@ -1103,6 +1126,13 @@ def _rac_interp(hco3, acute, chronic):
     if hco3 <= chronic + 2: return "Consistent with chronic (compensated) respiratory acidosis", "normal"
     return "Above chronic expected — concomitant metabolic alkalosis", "crit"
 
+def _ralk_interp(hco3, acute, chronic):
+    if hco3 > acute + 2:    return "Above acute expected — concomitant metabolic alkalosis", "crit"
+    if hco3 >= acute - 2:   return "Consistent with acute respiratory alkalosis", "normal"
+    if hco3 > chronic + 2:  return "Between acute and chronic — evolving renal compensation", "warn"
+    if hco3 >= chronic - 2: return "Consistent with chronic (compensated) respiratory alkalosis", "normal"
+    return "Below chronic expected — concomitant metabolic acidosis", "crit"
+
 def _dr_interp(v):
     if v < 0.4:  return "< 0.4 — hyperchloraemic normal AG acidosis", "warn"
     if v < 0.8:  return "0.4–0.8 — mixed high AG + normal AG acidosis", "warn"
@@ -1377,6 +1407,17 @@ def index():
                 results.update(rac_interp=interp, rac_cls=cls)
         except Exception as e:
             results["rac_error"] = str(e)
+
+    elif calc == "ralk":
+        try:
+            acute, chronic = respiratory_alkalosis_compensation(float(form["ralk_paco2"]))
+            results["ralk"] = f"{acute}–{chronic}"
+            hco3_str = form.get("ralk_hco3", "").strip()
+            if hco3_str:
+                interp, cls = _ralk_interp(float(hco3_str), acute, chronic)
+                results.update(ralk_interp=interp, ralk_cls=cls)
+        except Exception as e:
+            results["ralk_error"] = str(e)
 
     elif calc == "dr":
         try:

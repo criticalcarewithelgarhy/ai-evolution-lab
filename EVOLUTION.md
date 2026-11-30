@@ -317,3 +317,12 @@ outcome: accepted
 metrics: gen=0031 lines=473 dead=0 cap=1500 headroom=1027
 note: Added maintenance_fluid_rate (Holliday-Segar 4-2-1 rule in mL/h, validated) with two tests, giving a baseline hourly fluid requirement to pair with gen 0031's Parkland resuscitation volumes.
 ---
+---
+gen: 0033
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: add cerebral perfusion pressure
+outcome: accepted
+metrics: gen=0032 lines=484 dead=0 cap=1500 headroom=1016
+note: Added cerebral_perfusion_pressure (MAP − ICP, reusing mean_arterial_pressure validation, ICP non-negative) with two tests, giving a neuro-ICU perfusion target alongside the existing haemodynamic tools.
+---

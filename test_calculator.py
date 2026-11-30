@@ -22,6 +22,7 @@ from calculator import (
     bicarbonate_deficit,
     static_compliance,
     mechanical_power,
+    cerebral_perfusion_pressure,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -782,3 +783,18 @@ def test_mechanical_power_protective():
 def test_mechanical_power_bad_pressures():
     with pytest.raises(ValueError):
         mechanical_power(20, 500, 18, 20, 5)
+
+
+def test_cpp_normal():
+    # 85 − 15 = 70.0 mmHg
+    assert cerebral_perfusion_pressure(85, 15) == 70.0
+
+
+def test_cpp_raised_icp():
+    # 75.5 − 30 = 45.5 mmHg (ischaemia risk)
+    assert cerebral_perfusion_pressure(75.5, 30) == 45.5
+
+
+def test_cpp_bad_input():
+    with pytest.raises(ValueError):
+        cerebral_perfusion_pressure(80, -1)

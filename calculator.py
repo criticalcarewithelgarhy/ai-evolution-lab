@@ -627,3 +627,16 @@ def mechanical_power(resp_rate: float, tidal_volume_ml: float, peak_pressure: fl
         raise ValueError("Pressures must satisfy PEEP ≤ plateau ≤ peak")
     return round(0.098 * resp_rate * tidal_volume_ml / 1000
                  * (peak_pressure - 0.5 * (plateau_pressure - peep)), 1)
+
+
+def cerebral_perfusion_pressure(map_mmhg: float, icp: float) -> float:
+    """
+    Cerebral perfusion pressure CPP = MAP − ICP, both in mmHg.
+    Brain Trauma Foundation (2016) target in severe TBI: CPP 60–70 mmHg; treat ICP > 22 mmHg.
+    CPP < 50 mmHg risks cerebral ischaemia; > 70 mmHg with aggressive support risks ARDS.
+    """
+    if map_mmhg <= 0:
+        raise ValueError("MAP must be positive")
+    if icp < 0:
+        raise ValueError("ICP must be non-negative")
+    return round(map_mmhg - icp, 1)

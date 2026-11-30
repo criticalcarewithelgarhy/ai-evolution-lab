@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1279,6 +1279,27 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Cerebral perfusion pressure</h2>
+    <div class="formula">CPP = MAP − ICP</div>
+    <form method="POST" action="/#cpp">
+      <input type="hidden" name="calc" value="cpp">
+      <div class="field"><label>MAP (mmHg)</label>
+        <input type="number" step="any" name="cpp_map" value="{{ form.cpp_map or '' }}" placeholder="85"></div>
+      <div class="field"><label>ICP (mmHg)</label>
+        <input type="number" step="any" name="cpp_icp" value="{{ form.cpp_icp or '' }}" placeholder="15"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.cpp is defined %}
+    <div class="result" id="cpp">
+      <span class="val">{{ results.cpp }}</span><span class="unit">mmHg</span>
+      <div class="interp {{ results.cpp_cls }}">{{ results.cpp_interp }}</div>
+    </div>
+    {% elif results.cpp_error is defined %}
+    <div class="error">{{ results.cpp_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
@@ -1566,6 +1587,13 @@ def _mp_interp(v):
     if v > 17: return "High (> 17 J/min) — associated with increased mortality; reduce RR, Vt or ΔP where feasible", "crit"
     if v > 12: return "Moderately elevated (12–17 J/min) — consider lung-protective adjustments", "warn"
     return "Within commonly targeted range (≤ 12 J/min)", "normal"
+
+
+def _cpp_interp(v):
+    if v < 50: return "Critically low (< 50 mmHg) — cerebral ischaemia risk; raise MAP and/or lower ICP urgently", "crit"
+    if v < 60: return "Below TBI target (60–70 mmHg) — optimise MAP, treat raised ICP", "warn"
+    if v <= 70: return "Within Brain Trauma Foundation target (60–70 mmHg)", "normal"
+    return "Above target (> 70 mmHg) — avoid aggressive fluid/vasopressor use (ARDS risk) unless autoregulation-guided", "warn"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -1963,6 +1991,14 @@ def index():
             results.update(mp=v, mp_interp=interp, mp_cls=cls)
         except Exception as e:
             results["mp_error"] = str(e)
+
+    elif calc == "cpp":
+        try:
+            v = cerebral_perfusion_pressure(float(form["cpp_map"]), float(form["cpp_icp"]))
+            interp, cls = _cpp_interp(v)
+            results.update(cpp=v, cpp_interp=interp, cpp_cls=cls)
+        except Exception as e:
+            results["cpp_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

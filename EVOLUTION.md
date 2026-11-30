@@ -367,3 +367,12 @@ outcome: accepted
 metrics: lines=669 dead=0
 note: app.py _num now rejects form values containing non-ASCII characters (Python's float() silently parsed Arabic-Indic "١٢٠" and fullwidth "１２０" as 120, so pasted or IME-typed digits bypassed every text-level guard), with a Flask test-client test added; formula outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0038
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: reject-overlong-form-values
+outcome: accepted
+metrics: lines=679 dead=0
+note: app.py _num now rejects form values longer than 12 characters (float() silently parsed "0000000000120" as 120, and a 5000-digit string overflowed to inf and was echoed back whole in the error message), with a Flask test-client test added; formula outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine). 
+---

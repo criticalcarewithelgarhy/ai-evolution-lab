@@ -56,6 +56,19 @@ def osmolar_gap(
     return round(measured_osmolality - calc, 1)
 
 
+def effective_osmolality(sodium: float, glucose: float) -> float:
+    """
+    Effective serum osmolality (tonicity, mOsm/kg) = 2 × Na + glucose / 18.
+    sodium in mEq/L, glucose in mg/dL; urea excluded as it crosses cell membranes freely.
+    Normal ≈ 275–295; > 320 mOsm/kg is a diagnostic criterion for hyperosmolar hyperglycaemic state (HHS).
+    """
+    if sodium <= 0:
+        raise ValueError("Sodium must be positive")
+    if glucose < 0:
+        raise ValueError("Glucose must be non-negative")
+    return round(2 * sodium + glucose / 18, 1)
+
+
 def corrected_calcium(calcium: float, albumin: float) -> float:
     """
     Corrected calcium for hypoalbuminaemia.

@@ -11,6 +11,7 @@ from calculator import (
     anion_gap,
     albumin_corrected_anion_gap,
     osmolar_gap,
+    effective_osmolality,
     corrected_calcium,
     winters_formula,
     expected_paco2_alkalosis,
@@ -750,3 +751,18 @@ def test_sig_normal():
 def test_sig_bad_ph():
     with pytest.raises(ValueError):
         strong_ion_gap(40, 24, 4.0, 1.0, 9.0)
+
+
+def test_effective_osm_normal():
+    # Na 140, glucose 90 → 280 + 5 = 285.0
+    assert effective_osmolality(140, 90) == 285.0
+
+
+def test_effective_osm_hhs():
+    # Na 145, glucose 900 → 290 + 50 = 340.0 (HHS range)
+    assert effective_osmolality(145, 900) == 340.0
+
+
+def test_effective_osm_bad_glucose():
+    with pytest.raises(ValueError):
+        effective_osmolality(140, -1)

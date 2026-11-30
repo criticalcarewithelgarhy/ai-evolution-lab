@@ -9,7 +9,7 @@ a .js file with formula logic, metrics.py will flag it.
 from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
-    albumin_corrected_anion_gap, osmolar_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
+    albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
     delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, creatinine_clearance, DISCLAIMER,
 )
 
@@ -1104,6 +1104,27 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Effective Osmolality (Tonicity)</h2>
+    <div class="formula">Eff. Osm = 2 × Na + Glucose / 18</div>
+    <form method="POST" action="/#eosm">
+      <input type="hidden" name="calc" value="eosm">
+      <div class="field"><label>Sodium (mEq/L)</label>
+        <input type="number" name="eosm_na" step="0.1" value="{{ form.eosm_na or '' }}" placeholder="140"></div>
+      <div class="field"><label>Glucose (mg/dL)</label>
+        <input type="number" name="eosm_glucose" step="1" value="{{ form.eosm_glucose or '' }}" placeholder="90"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.eosm is defined %}
+    <div class="result" id="eosm">
+      <span class="val">{{ results.eosm }}</span><span class="unit">mOsm/kg</span>
+      <div class="interp {{ results.eosm_cls }}">{{ results.eosm_interp }}</div>
+    </div>
+    {% elif results.eosm_error is defined %}
+    <div class="error">{{ results.eosm_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -1380,6 +1401,13 @@ def _sig_interp(v):
     if v <= 2:   return "−2 to 2 mEq/L — no significant unmeasured anions", "normal"
     if v <= 5:   return "2–5 mEq/L — mildly elevated; unmeasured anions present", "warn"
     return "> 5 mEq/L — elevated; significant unmeasured anions (ketones, toxins, uraemic acids)", "crit"
+
+
+def _eosm_interp(v):
+    if v < 275:  return "< 275 mOsm/kg — hypotonic; risk of cerebral oedema", "warn"
+    if v <= 295: return "275–295 mOsm/kg — normal tonicity", "normal"
+    if v <= 320: return "295–320 mOsm/kg — hypertonic", "warn"
+    return "> 320 mOsm/kg — marked hypertonicity; meets HHS osmolality criterion, risk of obtundation", "crit"
 
 
 def _crcl_interp(v):
@@ -1804,6 +1832,14 @@ def index():
             results.update(sig=v, sig_interp=interp, sig_cls=cls)
         except Exception as e:
             results["sig_error"] = str(e)
+
+    elif calc == "eosm":
+        try:
+            v = effective_osmolality(float(form["eosm_na"]), float(form["eosm_glucose"]))
+            interp, cls = _eosm_interp(v)
+            results.update(eosm=v, eosm_interp=interp, eosm_cls=cls)
+        except Exception as e:
+            results["eosm_error"] = str(e)
 
     elif calc == "crcl":
         try:

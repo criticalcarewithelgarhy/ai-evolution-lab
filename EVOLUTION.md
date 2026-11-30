@@ -358,3 +358,12 @@ outcome: accepted
 metrics: lines=659 dead=0
 note: _require_finite now converts the OverflowError that math.isfinite raises for integers too large for a float (e.g. mean_arterial_pressure(10**400, 80)) into a ValueError ("Inputs are too large to be valid measurements"), so every formula honours its ValueError contract, with a parametrised test added; valid outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0037
+date: 2026-11-30
+model: claude-sonnet-4-6
+idea: reject-non-ascii-digit-form-input
+outcome: accepted
+metrics: lines=669 dead=0
+note: app.py _num now rejects form values containing non-ASCII characters (Python's float() silently parsed Arabic-Indic "١٢٠" and fullwidth "１２０" as 120, so pasted or IME-typed digits bypassed every text-level guard), with a Flask test-client test added; formula outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

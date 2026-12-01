@@ -14,6 +14,11 @@ def _is_female(sex: str) -> bool:
     return sex_lower in ("f", "female")
 
 
+def _total_body_water(weight: float, sex: str) -> float:
+    """TBW (L) = 0.6 * kg (male) or 0.5 * kg (female)"""
+    return (0.5 if _is_female(sex) else 0.6) * weight
+
+
 def _check_fio2(fio2: float) -> None:
     """Validate FiO2 as a fraction in (0, 1]."""
     if not (0 < fio2 <= 1):
@@ -118,8 +123,7 @@ def free_water_deficit(sodium: float, weight: float, sex: str) -> float:
     """FWD (L) = TBW * (Na / 140 - 1); TBW = 0.6 * kg (male) or 0.5 * kg (female)"""
     if sodium <= 0 or weight <= 0:
         raise ValueError("Sodium and weight must be positive")
-    tbw = (0.5 if _is_female(sex) else 0.6) * weight
-    return round(tbw * (sodium / 140 - 1), 1)
+    return round(_total_body_water(weight, sex) * (sodium / 140 - 1), 1)
 
 
 def corrected_calcium(calcium: float, albumin: float) -> float:
@@ -307,5 +311,4 @@ def adrogue_madias(sodium: float, infusate_sodium: float, weight: float, sex: st
     """Change in serum Na (mEq/L) per 1 L infusate = (infusate Na - Na) / (TBW + 1)"""
     if sodium <= 0 or infusate_sodium < 0 or weight <= 0:
         raise ValueError("Sodium and weight must be positive and infusate Na non-negative")
-    tbw = (0.5 if _is_female(sex) else 0.6) * weight
-    return round((infusate_sodium - sodium) / (tbw + 1), 1)
+    return round((infusate_sodium - sodium) / (_total_body_water(weight, sex) + 1), 1)

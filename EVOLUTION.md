@@ -412,3 +412,12 @@ outcome: accepted
 metrics: lines=3029 dead=0
 note: Added systemic oxygen delivery (DO2 = CaO2 × CO × 10 mL/min; < 500 critical, < 900 reduced, ≈ 900–1100 normal) with 3 tests and Flask card building on CaO2, and refreshed the footer to list CaO₂/DO₂; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0043 exists locally only.
 ---
+---
+gen: breadth-0044
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: add oxygen extraction ratio
+outcome: accepted
+metrics: lines=3082 dead=0
+note: Added oxygen extraction ratio (O2ER = (SaO2 − SvO2) / SaO2 × 100; > 40 % markedly raised, > 30 % raised, < 20 % impaired extraction, 20–30 % normal) with 3 tests and Flask card complementing CaO2/DO2; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0044 exists locally only.
+---

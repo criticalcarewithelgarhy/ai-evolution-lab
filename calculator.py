@@ -41,6 +41,11 @@ def pf_ratio(pao2: float, fio2: float) -> float:
             # FiO2 as a percentage (40 for 0.40) is the most common unit slip; the bare range
             # message gave no hint of the fix (and 40 would otherwise imply P/F ÷ 100)
             raise ValueError("FiO2 must be between 0.21 and 1.0 (percentage entered? divide by 100)")
+        if 1 < fio2 <= 15:
+            # O2 flow in L/min (2 L nasal cannula, 10 L mask) is the other common slip; bare
+            # range message gave no hint, and flow -> FiO2 is device-dependent, so ask for FiO2
+            raise ValueError("FiO2 must be between 0.21 and 1.0 (O2 flow in L/min entered? "
+                             "enter FiO2 as a fraction)")
         raise ValueError("FiO2 must be between 0.21 (room air) and 1.0")
     if pao2 <= 0:
         raise ValueError("PaO2 must be positive")

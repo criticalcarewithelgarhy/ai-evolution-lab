@@ -506,3 +506,11 @@ def test_corrected_anion_gap_exact_half_up_rounding(alb, expected):
     from calculator import corrected_anion_gap
     assert corrected_anion_gap(140, 104, 24, alb) == expected
     assert corrected_anion_gap(140.5, 104.2, 24.1, 3.1) == 14.5
+
+
+@pytest.mark.parametrize("fio2, hint", [(2, True), (15, True), (1.01, True), (16, False), (0.1, False)])
+def test_pf_ratio_fio2_o2_flow_unit_hint(fio2, hint):
+    with pytest.raises(ValueError) as e:
+        pf_ratio(80, fio2)
+    assert ("L/min" in str(e.value)) == hint
+    assert pf_ratio(80, 0.4) == 200.0 and pf_ratio(80, 1.0) == 80.0

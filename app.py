@@ -252,6 +252,8 @@ def index():
     results = {}
     form = request.form if request.method == "POST" else {}
     calc = form.get("calc")
+    if request.method == "POST" and len(form.getlist("calc")) > 1:
+        calc = None  # "calc=map&calc=pf" silently ran the first calculator
 
     if calc == "map":
         try:
@@ -291,7 +293,9 @@ def index():
             results["crcl_error"] = str(e)
 
     elif request.method == "POST":
-        results["calc_error"] = "Unknown or missing calculator selection"
+        results["calc_error"] = ("Calculator selection was submitted more than once"
+                                 if len(form.getlist("calc")) > 1
+                                 else "Unknown or missing calculator selection")
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

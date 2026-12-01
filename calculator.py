@@ -696,3 +696,18 @@ def oxygen_delivery(hemoglobin: float, sao2: float, pao2: float, cardiac_output:
         raise ValueError("PaO2 must be non-negative")
     cao2 = 1.34 * hemoglobin * sao2 / 100 + 0.003 * pao2
     return round(cao2 * cardiac_output * 10, 1)
+
+
+def oxygen_extraction_ratio(sao2: float, svo2: float) -> float:
+    """
+    Oxygen extraction ratio O2ER = (SaO2 − SvO2) / SaO2 × 100 (percent).
+    Simplified form ignoring dissolved O2 (equal Hb assumed); ScvO2 may substitute for SvO2.
+    Normal ≈ 20–30 %; > 30–40 % suggests inadequate DO2; < 20 % suggests impaired extraction.
+    """
+    if not (0 < sao2 <= 100):
+        raise ValueError("SaO2 must be between 0 and 100 %")
+    if not (0 <= svo2 <= 100):
+        raise ValueError("SvO2 must be between 0 and 100 %")
+    if svo2 > sao2:
+        raise ValueError("SvO2 cannot exceed SaO2")
+    return round((sao2 - svo2) / sao2 * 100, 1)

@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    oxygen_extraction_ratio,
     oxygen_delivery,
     arterial_oxygen_content,
     has_bled,
@@ -846,3 +847,18 @@ def test_do2_anaemia_low_output():
 def test_do2_bad_input():
     with pytest.raises(ValueError):
         oxygen_delivery(12, 98, 90, 0)
+
+
+def test_o2er_normal():
+    # (98 − 73) / 98 × 100 = 25.51 -> 25.5 %
+    assert oxygen_extraction_ratio(98, 73) == 25.5
+
+
+def test_o2er_high_extraction():
+    # (95 − 50) / 95 × 100 = 47.37 -> 47.4 %
+    assert oxygen_extraction_ratio(95, 50) == 47.4
+
+
+def test_o2er_bad_input():
+    with pytest.raises(ValueError):
+        oxygen_extraction_ratio(90, 95)

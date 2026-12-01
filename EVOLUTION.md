@@ -314,3 +314,12 @@ idea: fractional-excretion-urea
 outcome: accepted
 metrics: lines=441 dead=-1 cap=1500 headroom=1059
 note: Added fractionalExcretionUrea (FEUrea = (UUrea × PCr) / (PUrea × UCr) × 100, %, rounded to 2 dp, throws if PUrea or UCr <= 0 or UUrea/PCr < 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+
+---
+gen: 0038
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: qtc-framingham
+outcome: accepted
+metrics: lines=460 dead=-1 cap=1500 headroom=1040
+note: Added qtcFramingham (QTc = QT[ms] + 154 × (1 − 60/HR), ms, rounded to integer, throws if HR <= 0 or QT <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0038 created locally but git proxy rejected tag push).

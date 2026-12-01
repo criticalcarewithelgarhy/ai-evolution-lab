@@ -496,3 +496,13 @@ def test_pf_ratio_pao2_kpa_unit_hint(pao2, hint):
     assert ("kPa entered?" in str(e.value)) is hint
     assert "at least 15 mmHg" in str(e.value)
     assert pf_ratio(90, 0.21) == 428.6
+
+
+@pytest.mark.parametrize("alb,expected", [(3.1, 14.3), (3.3, 13.8), (2.9, 14.8), (1.7, 17.8),
+                                          (3.7, 12.8), (2.5, 15.8), (4.0, 12.0), (0.5, 20.8)])
+def test_corrected_anion_gap_exact_half_up_rounding(alb, expected):
+    # Binary floats made 2.5 * (4.0 - 3.1) = 2.2499999 and round() is half-even, so
+    # AG 12 + albumin 3.1 reported 14.2 instead of 14.25 -> 14.3
+    from calculator import corrected_anion_gap
+    assert corrected_anion_gap(140, 104, 24, alb) == expected
+    assert corrected_anion_gap(140.5, 104.2, 24.1, 3.1) == 14.5

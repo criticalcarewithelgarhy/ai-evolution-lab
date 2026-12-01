@@ -6,6 +6,7 @@ Four formulas: MAP, P/F ratio, anion gap, creatinine clearance (Cockcroft-Gault)
 DISCLAIMER = "EXPERIMENTAL — NOT FOR CLINICAL USE"
 
 import math
+from decimal import Decimal, ROUND_HALF_UP
 
 
 def _require_finite(**values: float) -> None:
@@ -104,8 +105,12 @@ def corrected_anion_gap(
             raise ValueError("Albumin must not exceed 6.0 g/dL (g/L entered? divide by 10)")
         raise ValueError("Albumin must not exceed 6.0 g/dL (total protein entered?)")
     anion_gap(sodium, chloride, bicarbonate)  # reuse electrolyte validation
-    ag = sodium - (chloride + bicarbonate)
-    return round(ag + 2.5 * (4.0 - albumin), 1)
+    # Exact decimal arithmetic, rounded half-up like lab reports: in binary floats
+    # 2.5 * (4.0 - 3.1) = 2.2499999..., and round() is half-even, so AG 12 + albumin 3.1
+    # reported 14.2 instead of 14.25 -> 14.3 (every .x5 result could round the wrong way)
+    d = lambda x: Decimal(repr(float(x)))
+    c = d(sodium) - d(chloride) - d(bicarbonate) + Decimal("2.5") * (Decimal("4.0") - d(albumin))
+    return float(c.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
 
 
 def creatinine_clearance(

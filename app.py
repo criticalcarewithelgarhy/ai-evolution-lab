@@ -9,7 +9,7 @@ a .js file with formula logic, metrics.py will flag it.
 from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
-    albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
+    albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
     delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, creatinine_clearance, DISCLAIMER,
 )
 
@@ -1125,6 +1125,29 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Urine Anion Gap</h2>
+    <div class="formula">UAG = U_Na + U_K − U_Cl</div>
+    <form method="POST" action="/#uag">
+      <input type="hidden" name="calc" value="uag">
+      <div class="field"><label>Urine Sodium (mEq/L)</label>
+        <input type="number" name="uag_na" step="0.1" value="{{ form.uag_na or '' }}" placeholder="40"></div>
+      <div class="field"><label>Urine Potassium (mEq/L)</label>
+        <input type="number" name="uag_k" step="0.1" value="{{ form.uag_k or '' }}" placeholder="20"></div>
+      <div class="field"><label>Urine Chloride (mEq/L)</label>
+        <input type="number" name="uag_cl" step="0.1" value="{{ form.uag_cl or '' }}" placeholder="90"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.uag is defined %}
+    <div class="result" id="uag">
+      <span class="val">{{ results.uag }}</span><span class="unit">mEq/L</span>
+      <div class="interp {{ results.uag_cls }}">{{ results.uag_interp }}</div>
+    </div>
+    {% elif results.uag_error is defined %}
+    <div class="error">{{ results.uag_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -1401,6 +1424,12 @@ def _sig_interp(v):
     if v <= 2:   return "−2 to 2 mEq/L — no significant unmeasured anions", "normal"
     if v <= 5:   return "2–5 mEq/L — mildly elevated; unmeasured anions present", "warn"
     return "> 5 mEq/L — elevated; significant unmeasured anions (ketones, toxins, uraemic acids)", "crit"
+
+
+def _uag_interp(v, una):
+    if una < 20: return "Urine Na < 20 mEq/L — UAG unreliable (volume depletion limits distal Na delivery)", "warn"
+    if v < 0:    return "Negative — appropriate NH₄⁺ excretion; suggests GI bicarbonate loss (e.g. diarrhoea)", "normal"
+    return "Positive — impaired NH₄⁺ excretion; suggests distal RTA if NAGMA present", "crit"
 
 
 def _eosm_interp(v):
@@ -1840,6 +1869,15 @@ def index():
             results.update(eosm=v, eosm_interp=interp, eosm_cls=cls)
         except Exception as e:
             results["eosm_error"] = str(e)
+
+    elif calc == "uag":
+        try:
+            una = float(form["uag_na"])
+            v = urine_anion_gap(una, float(form["uag_k"]), float(form["uag_cl"]))
+            interp, cls = _uag_interp(v, una)
+            results.update(uag=v, uag_interp=interp, uag_cls=cls)
+        except Exception as e:
+            results["uag_error"] = str(e)
 
     elif calc == "crcl":
         try:

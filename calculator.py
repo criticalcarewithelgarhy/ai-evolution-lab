@@ -636,6 +636,18 @@ def strong_ion_gap(
     return round(sida - side, 1)
 
 
+def urine_anion_gap(urine_sodium: float, urine_potassium: float, urine_chloride: float) -> float:
+    """
+    Urine anion gap (UAG, mEq/L) = urine Na + urine K − urine Cl.
+    Indirect marker of urinary NH4+ excretion in normal anion gap metabolic acidosis:
+    negative (≈ −20 to −50) suggests appropriate NH4+ excretion (GI bicarbonate loss);
+    positive suggests impaired renal acidification (distal RTA). Unreliable if urine Na < 20.
+    """
+    if min(urine_sodium, urine_potassium, urine_chloride) < 0:
+        raise ValueError("Urine electrolytes must be non-negative")
+    return round(urine_sodium + urine_potassium - urine_chloride, 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

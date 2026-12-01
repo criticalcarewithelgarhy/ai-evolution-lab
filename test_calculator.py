@@ -12,6 +12,7 @@ from calculator import (
     albumin_corrected_anion_gap,
     osmolar_gap,
     effective_osmolality,
+    urine_anion_gap,
     corrected_calcium,
     winters_formula,
     expected_paco2_alkalosis,
@@ -766,3 +767,18 @@ def test_effective_osm_hhs():
 def test_effective_osm_bad_glucose():
     with pytest.raises(ValueError):
         effective_osmolality(140, -1)
+
+
+def test_uag_negative_gi_loss():
+    # UNa 40 + UK 20 − UCl 90 → −30.0 (appropriate NH4+ excretion, e.g. diarrhoea)
+    assert urine_anion_gap(40, 20, 90) == -30.0
+
+
+def test_uag_positive_rta():
+    # UNa 60 + UK 30 − UCl 70 → 20.0 (impaired acidification, distal RTA)
+    assert urine_anion_gap(60, 30, 70) == 20.0
+
+
+def test_uag_bad_input():
+    with pytest.raises(ValueError):
+        urine_anion_gap(40, -1, 90)

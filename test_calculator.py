@@ -22,6 +22,7 @@ from calculator import (
     cerebral_perfusion_pressure,
     arterial_oxygen_content,
     oxygen_delivery,
+    urine_output_rate,
     ards_severity,
     winters_formula,
     delta_ratio,
@@ -393,3 +394,13 @@ def test_oxygen_delivery():
 def test_oxygen_delivery_bad_cardiac_output():
     with pytest.raises(ValueError):
         oxygen_delivery(15, 98, 100, 0)
+
+
+def test_urine_output_rate_oliguria():
+    # 180 mL over 6 h in 70 kg → 180 / 70 / 6 = 0.43 mL/kg/h (KDIGO stage 1)
+    assert urine_output_rate(180, 70, 6) == 0.43
+
+
+def test_urine_output_rate_bad_hours():
+    with pytest.raises(ValueError):
+        urine_output_rate(180, 70, 0)

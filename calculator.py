@@ -294,3 +294,10 @@ def oxygen_delivery(hemoglobin: float, sao2: float, pao2: float, cardiac_output:
     if cardiac_output <= 0:
         raise ValueError("Cardiac output must be positive")
     return round(arterial_oxygen_content(hemoglobin, sao2, pao2) * cardiac_output * 10)
+
+
+def urine_output_rate(volume_ml: float, weight: float, hours: float) -> float:
+    """Urine output (mL/kg/h) = volume / kg / hours; < 0.5 for >= 6 h meets KDIGO AKI"""
+    if volume_ml < 0 or weight <= 0 or hours <= 0:
+        raise ValueError("Volume must be non-negative and weight and hours positive")
+    return round(volume_ml / weight / hours, 2)

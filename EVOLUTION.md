@@ -332,3 +332,12 @@ idea: qtc-hodges
 outcome: accepted
 metrics: lines=463 dead=-1 cap=1500 headroom=1037
 note: Added qtcHodges (QTc = QT[ms] + 1.75 × (HR − 60), ms, rounded to integer, throws if HR <= 0 or QT <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+
+---
+gen: 0040
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: strong-ion-difference
+outcome: accepted
+metrics: lines=473 dead=-1 cap=1500 headroom=1027
+note: Added strongIonDifference (apparent SID = (Na + K) − (Cl + lactate), lactate default 0, mEq/L, rounded to 1 dp, throws if any ion < 0) with two tests; four original formulas untouched, oracle 16/16 passing.

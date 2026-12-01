@@ -23,6 +23,7 @@ from calculator import (
     arterial_oxygen_content,
     oxygen_delivery,
     urine_output_rate,
+    adrogue_madias,
     ards_severity,
     winters_formula,
     delta_ratio,
@@ -404,3 +405,13 @@ def test_urine_output_rate_oliguria():
 def test_urine_output_rate_bad_hours():
     with pytest.raises(ValueError):
         urine_output_rate(180, 70, 0)
+
+
+def test_adrogue_madias_hypernatraemia():
+    # Na 160, 70 kg male, 1 L D5W (Na 0) → TBW 42; (0 − 160) / 43 = −3.7 mEq/L
+    assert adrogue_madias(160, 0, 70, "male") == -3.7
+
+
+def test_adrogue_madias_bad_weight():
+    with pytest.raises(ValueError):
+        adrogue_madias(160, 0, 0, "male")

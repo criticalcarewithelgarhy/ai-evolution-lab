@@ -301,3 +301,11 @@ def urine_output_rate(volume_ml: float, weight: float, hours: float) -> float:
     if volume_ml < 0 or weight <= 0 or hours <= 0:
         raise ValueError("Volume must be non-negative and weight and hours positive")
     return round(volume_ml / weight / hours, 2)
+
+
+def adrogue_madias(sodium: float, infusate_sodium: float, weight: float, sex: str) -> float:
+    """Change in serum Na (mEq/L) per 1 L infusate = (infusate Na - Na) / (TBW + 1)"""
+    if sodium <= 0 or infusate_sodium < 0 or weight <= 0:
+        raise ValueError("Sodium and weight must be positive and infusate Na non-negative")
+    tbw = (0.5 if _is_female(sex) else 0.6) * weight
+    return round((infusate_sodium - sodium) / (tbw + 1), 1)

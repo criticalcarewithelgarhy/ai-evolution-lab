@@ -389,3 +389,12 @@ outcome: accepted
 metrics: lines=1231 dead=0
 note: Added urine_output_rate() (volume / (weight × hours)) with 3 tests and a 35th app card applying KDIGO AKI urine-output staging (< 0.5 mL/kg/h for ≥ 6 h / ≥ 12 h, < 0.3 for ≥ 24 h), complementing the CrCl, FENa and FEUrea renal cards; tag gen-0040 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0041
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: add lactate clearance
+outcome: accepted
+metrics: lines=1258 dead=0
+note: Added lactate_clearance() ((initial − repeat) / initial × 100, Nguyen 2004) with 3 tests and a 36th app card flagging < 10% as inadequate and rising lactate as critical, complementing the DO2 and O2ER perfusion cards; tag gen-0041 was not pushed (git proxy refused tag push).
+---

@@ -403,3 +403,12 @@ metrics: lines=2968 dead=0
 note: Added arterial oxygen content (CaO2 = 1.34 × Hb × SaO2 + 0.003 × PaO2; < 12 severely reduced, < 16 reduced, 16–22 mL/dL normal) with 3 tests and Flask card highlighting anaemia's dominance over PaO2 in O2 delivery; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0042 exists locally only.
 
 ---
+---
+gen: breadth-0043
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: add oxygen delivery
+outcome: accepted
+metrics: lines=3029 dead=0
+note: Added systemic oxygen delivery (DO2 = CaO2 × CO × 10 mL/min; < 500 critical, < 900 reduced, ≈ 900–1100 normal) with 3 tests and Flask card building on CaO2, and refreshed the footer to list CaO₂/DO₂; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0043 exists locally only.
+---

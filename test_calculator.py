@@ -485,3 +485,14 @@ def test_crcl_dosing_weight_height_unit_hint(h, hint):
     else:
         assert "entered?" not in msg
     assert crcl_dosing_weight(80, 177.8, "male") == (73.0, "ideal")
+
+
+@pytest.mark.parametrize("pao2,hint", [(12, True), (8, True), (2, True), (14.9, True),
+                                       (1.5, False), (1, False)])
+def test_pf_ratio_pao2_kpa_unit_hint(pao2, hint):
+    # PaO2 in kPa (12 for 90 mmHg) was rejected with a bare "at least 15 mmHg" and no hint
+    with pytest.raises(ValueError) as e:
+        pf_ratio(pao2, 0.21)
+    assert ("kPa entered?" in str(e.value)) is hint
+    assert "at least 15 mmHg" in str(e.value)
+    assert pf_ratio(90, 0.21) == 428.6

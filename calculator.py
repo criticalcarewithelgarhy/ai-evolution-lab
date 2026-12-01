@@ -46,7 +46,10 @@ def pf_ratio(pao2: float, fio2: float) -> float:
     if pao2 < 15:
         # Below the lowest recorded arterial PaO2 in a conscious human (~19 mmHg, Everest);
         # almost always a dropped-digit typo (8 for 80 reports P/F 38, a false severe ARDS)
-        raise ValueError("PaO2 must be at least 15 mmHg")
+        # PaO2 in kPa (normal 10-13.3, hypoxaemic 6-8; UK/EU blood-gas units) is the common unit
+        # slip and lands here; the bare message gave no hint, so the P/F was lost, not corrected
+        hint = " (kPa entered? multiply by 7.5)" if pao2 >= 2 else ""
+        raise ValueError("PaO2 must be at least 15 mmHg" + hint)
     if pao2 > 800 * fio2:
         # Alveolar gas equation caps PaO2 near 670 mmHg on 100% O2 at sea level and scales
         # with FiO2 (~100 on room air), so P/F can never exceed ~800. Above it is an extra-digit

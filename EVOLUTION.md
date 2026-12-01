@@ -419,3 +419,12 @@ outcome: accepted
 metrics: lines=2827 dead=0
 note: Added transtubular_potassium_gradient() ((U_K/P_K)/(U_osm/P_osm)) with UI card interpreting by plasma K (hypokalaemia < 3 conservation / > 7 renal wasting; hyperkalaemia < 7 suspected hypoaldosteronism) and flagging U_osm ≤ P_osm as invalid, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0045 tag push.
 ---
+---
+gen: wild-0046
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: add electrolyte free water clearance
+outcome: accepted
+metrics: lines=2894 dead=0
+note: Added electrolyte_free_water_clearance() (V × (1 − (U_Na + U_K)/P_Na), L) with UI card reading positive as free water loss (Na will rise) and negative as retention (Na will fall, e.g. SIADH), escalated when already hyper/hyponatraemic; metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0046 tag push.
+---

@@ -417,3 +417,13 @@ outcome: accepted
 metrics: lines=783 dead=0
 note: corrected_anion_gap misrounded exact .x5 results because binary floats made 2.5 × (4.0 − 3.1) = 2.2499999 and round() is half-even (AG 12 + albumin 3.1 reported 14.2 instead of 14.25 → 14.3); it now uses exact Decimal arithmetic rounded half-up like lab reports, with tests, leaving the raw AG and MAP/P/F/CrCl output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0043
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: fio2-o2-flow-unit-hint
+outcome: accepted
+metrics: lines=792 dead=0
+note: O2 flow in L/min (2 L nasal cannula, 10 L mask) entered as FiO2, the other common FiO2 slip, was rejected by pf_ratio with a bare "between 0.21 and 1.0" message so the P/F was lost instead of corrected; values above 1 up to 15 now add "O2 flow in L/min entered? enter FiO2 as a fraction" (no flow-to-FiO2 guess, since that is device-dependent), with tests, leaving all P/F numerical output unchanged.
+---

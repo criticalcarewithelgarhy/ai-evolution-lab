@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    oxygen_delivery,
     arterial_oxygen_content,
     has_bled,
     meld_na,
@@ -830,3 +831,18 @@ def test_cao2_anaemia():
 def test_cao2_bad_input():
     with pytest.raises(ValueError):
         arterial_oxygen_content(12, 101, 90)
+
+
+def test_do2_normal():
+    # CaO2 19.998 × 5 L/min × 10 = 999.9 mL/min
+    assert oxygen_delivery(15, 98, 100, 5) == 999.9
+
+
+def test_do2_anaemia_low_output():
+    # CaO2 (1.34 × 8 × 0.95 + 0.24) = 10.424 × 4 × 10 = 416.96 -> 417.0 mL/min
+    assert oxygen_delivery(8, 95, 80, 4) == 417.0
+
+
+def test_do2_bad_input():
+    with pytest.raises(ValueError):
+        oxygen_delivery(12, 98, 90, 0)

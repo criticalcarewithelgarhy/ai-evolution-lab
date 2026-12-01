@@ -677,3 +677,22 @@ def arterial_oxygen_content(hemoglobin: float, sao2: float, pao2: float) -> floa
     if pao2 < 0:
         raise ValueError("PaO2 must be non-negative")
     return round(1.34 * hemoglobin * sao2 / 100 + 0.003 * pao2, 1)
+
+
+def oxygen_delivery(hemoglobin: float, sao2: float, pao2: float, cardiac_output: float) -> float:
+    """
+    Systemic oxygen delivery DO2 = CaO2 × CO × 10.
+    CaO2 = (1.34 × Hb × SaO2) + (0.003 × PaO2); Hb in g/dL, SaO2 percent, PaO2 mmHg.
+    Cardiac output in L/min; the ×10 converts mL/dL to mL/L. Result in mL O2/min.
+    Normal ≈ 900–1100 mL/min in a resting adult (DO2I ≈ 500–600 mL/min/m²).
+    """
+    if cardiac_output <= 0:
+        raise ValueError("Cardiac output must be positive")
+    if hemoglobin <= 0:
+        raise ValueError("Haemoglobin must be positive")
+    if not (0 <= sao2 <= 100):
+        raise ValueError("SaO2 must be between 0 and 100 %")
+    if pao2 < 0:
+        raise ValueError("PaO2 must be non-negative")
+    cao2 = 1.34 * hemoglobin * sao2 / 100 + 0.003 * pao2
+    return round(cao2 * cardiac_output * 10, 1)

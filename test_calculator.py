@@ -367,3 +367,12 @@ def test_app_overlong_form_values_rejected():
         assert "too long" in html and "93.3" not in html
     html = client.post("/", data={"calc": "map", "sbp": "120.00000000", "dbp": "80"}).get_data(as_text=True)
     assert "93.3" in html
+
+
+def test_app_duplicate_form_fields_rejected():
+    from app import app
+    client = app.test_client()
+    html = client.post("/", data={"calc": "map", "sbp": ["120", "150"], "dbp": "80"}).get_data(as_text=True)
+    assert "more than once" in html and "93.3" not in html
+    html = client.post("/", data={"calc": "map", "sbp": "120", "dbp": "80"}).get_data(as_text=True)
+    assert "93.3" in html

@@ -218,6 +218,8 @@ def _crcl_interp(v):
 
 def _num(form, key):
     """Parse a form field, giving a clear message for blank or non-numeric input."""
+    if len(form.getlist(key)) > 1:  # "sbp=120&sbp=80" silently used the first value
+        raise ValueError(f"Value for {key} was submitted more than once — send a single value")
     raw = (form.get(key) or "").strip()
     if not raw:
         raise ValueError(f"Missing value for {key}")

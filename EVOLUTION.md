@@ -410,3 +410,12 @@ outcome: accepted
 metrics: lines=2758 dead=0
 note: Added urine_anion_gap() (UNa + UK − UCl) with UI card reading negative as appropriate NH4+ excretion (GI bicarbonate loss), positive as suspected distal RTA, and flagging urine Na < 20 as unreliable; metrics.py still crashes on wild- gen labels (measured via its functions) and the gen-wild-0044 tag push could not be confirmed through the git proxy.
 ---
+---
+gen: wild-0045
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: add transtubular potassium gradient
+outcome: accepted
+metrics: lines=2827 dead=0
+note: Added transtubular_potassium_gradient() ((U_K/P_K)/(U_osm/P_osm)) with UI card interpreting by plasma K (hypokalaemia < 3 conservation / > 7 renal wasting; hyperkalaemia < 7 suspected hypoaldosteronism) and flagging U_osm ≤ P_osm as invalid, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0045 tag push.
+---

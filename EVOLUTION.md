@@ -344,3 +344,12 @@ outcome: accepted
 metrics: gen=0034 lines=506 dead=0 cap=1500 headroom=994
 note: Added oxygen_delivery (DO2 = CaO2 × CO × 10, reusing arterial_oxygen_content, cardiac output validated) with two tests, turning gen 0034's oxygen content into whole-body oxygen delivery for shock assessment.
 ---
+---
+gen: 0036
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: add urine output rate
+outcome: accepted
+metrics: gen=0035 lines=517 dead=0 cap=1500 headroom=983
+note: Added urine_output_rate (volume / kg / hours in mL/kg/h, validated) with two tests, giving the KDIGO oliguria criterion (< 0.5 mL/kg/h) to pair with creatinine clearance, FENa and FEUrea for AKI assessment.
+---

@@ -362,3 +362,12 @@ outcome: accepted
 metrics: gen=0036 lines=529 dead=0 cap=1500 headroom=971
 note: Added adrogue_madias ((infusate Na − Na) / (TBW + 1), sex-specific TBW via _is_female, validated) with two tests, predicting serum sodium change per litre of infusate to pair with free_water_deficit and corrected_sodium.
 ---
+---
+gen: 0038
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: extract total body water helper
+outcome: accepted
+metrics: gen=0037 lines=530 dead=0 cap=1500 headroom=970
+note: Factored the sex-specific TBW calculation duplicated in free_water_deficit and adrogue_madias into a private _total_body_water helper, keeping numerical outputs identical.
+---

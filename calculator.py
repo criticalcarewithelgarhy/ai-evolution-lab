@@ -662,3 +662,18 @@ def sodium_deficit(sodium: float, weight: float, sex: str, age: float = 40,
     else:
         factor = 0.5 if female else 0.6
     return round(weight * factor * (target - sodium), 1)
+
+
+def arterial_oxygen_content(hemoglobin: float, sao2: float, pao2: float) -> float:
+    """
+    Arterial oxygen content CaO2 = (1.34 × Hb × SaO2) + (0.003 × PaO2).
+    Hb in g/dL, SaO2 as percent (0–100), PaO2 in mmHg; result in mL O2/dL blood.
+    Normal ≈ 16–22 mL/dL; anaemia lowers CaO2 far more than a modest fall in PaO2.
+    """
+    if hemoglobin <= 0:
+        raise ValueError("Haemoglobin must be positive")
+    if not (0 <= sao2 <= 100):
+        raise ValueError("SaO2 must be between 0 and 100 %")
+    if pao2 < 0:
+        raise ValueError("PaO2 must be non-negative")
+    return round(1.34 * hemoglobin * sao2 / 100 + 0.003 * pao2, 1)

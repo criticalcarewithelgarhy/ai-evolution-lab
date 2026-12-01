@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    arterial_oxygen_content,
     has_bled,
     meld_na,
     child_pugh,
@@ -814,3 +815,18 @@ def test_sodium_deficit_elderly_female():
 def test_sodium_deficit_bad_input():
     with pytest.raises(ValueError):
         sodium_deficit(120, 0, "M")
+
+
+def test_cao2_normal():
+    # 1.34 × 15 × 0.98 + 0.003 × 100 = 19.698 + 0.3 = 19.998 -> 20.0 mL/dL
+    assert arterial_oxygen_content(15, 98, 100) == 20.0
+
+
+def test_cao2_anaemia():
+    # 1.34 × 7 × 0.95 + 0.003 × 80 = 8.911 + 0.24 = 9.151 -> 9.2 mL/dL
+    assert arterial_oxygen_content(7, 95, 80) == 9.2
+
+
+def test_cao2_bad_input():
+    with pytest.raises(ValueError):
+        arterial_oxygen_content(12, 101, 90)

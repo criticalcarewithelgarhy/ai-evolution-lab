@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1330,6 +1330,29 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Arterial oxygen content</h2>
+    <div class="formula">CaO2 = 1.34 × Hb × SaO2 + 0.003 × PaO2</div>
+    <form method="POST" action="/#cao2">
+      <input type="hidden" name="calc" value="cao2">
+      <div class="field"><label>Haemoglobin (g/dL)</label>
+        <input type="number" step="any" name="cao2_hb" value="{{ form.cao2_hb or '' }}" placeholder="15"></div>
+      <div class="field"><label>SaO2 (%)</label>
+        <input type="number" step="any" name="cao2_sao2" value="{{ form.cao2_sao2 or '' }}" placeholder="98"></div>
+      <div class="field"><label>PaO2 (mmHg)</label>
+        <input type="number" step="any" name="cao2_pao2" value="{{ form.cao2_pao2 or '' }}" placeholder="100"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.cao2 is defined %}
+    <div class="result" id="cao2">
+      <span class="val">{{ results.cao2 }}</span><span class="unit">mL O2/dL</span>
+      <div class="interp {{ results.cao2_cls }}">{{ results.cao2_interp }}</div>
+    </div>
+    {% elif results.cao2_error is defined %}
+    <div class="error">{{ results.cao2_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
@@ -1630,6 +1653,12 @@ def _nad_interp(v):
     if v <= 0: return "No deficit — serum Na at or above target", "normal"
     return (f"≈ {round(v / 513 * 1000)} mL of 3 % saline (513 mEq/L) replaces the full deficit — "
             "give gradually; limit correction to ≤ 8–10 mEq/L per 24 h and recheck Na every 2–4 h"), "warn"
+
+
+def _cao2_interp(v):
+    if v < 12: return "Severely reduced (< 12 mL/dL) — oxygen delivery at risk; check Hb and SaO2, consider transfusion/O2", "crit"
+    if v < 16: return "Reduced (< 16 mL/dL) — usually anaemia or desaturation", "warn"
+    return "Normal (≈ 16–22 mL/dL)", "normal"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -2044,6 +2073,14 @@ def index():
             results.update(nad=v, nad_interp=interp, nad_cls=cls)
         except Exception as e:
             results["nad_error"] = str(e)
+
+    elif calc == "cao2":
+        try:
+            v = arterial_oxygen_content(float(form["cao2_hb"]), float(form["cao2_sao2"]), float(form["cao2_pao2"]))
+            interp, cls = _cao2_interp(v)
+            results.update(cao2=v, cao2_interp=interp, cao2_cls=cls)
+        except Exception as e:
+            results["cao2_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

@@ -412,3 +412,12 @@ outcome: accepted
 metrics: lines=718 dead=0
 note: app.py now rejects a POST with the calc field submitted more than once (e.g. "calc=map&calc=pf" silently ran only the MAP calculator and returned 93.3 with no warning), showing "Calculator selection was submitted more than once", with a Flask test-client test added; formula outputs unchanged; lines now 718, close to the 720 delete-before-add threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0043
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: reject-implausibly-wide-pulse-pressure
+outcome: accepted
+metrics: lines=724 dead=0
+note: mean_arterial_pressure now raises ValueError when systolic − diastolic exceeds 200 mmHg (e.g. 280/20, a likely typo for 180/20 or 280/120, which previously returned a bogus MAP of 106.7), complementing gen-0027's narrow-pulse-pressure guard, with a test added; valid outputs unchanged; lines now 724, past the 720 delete-before-add threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

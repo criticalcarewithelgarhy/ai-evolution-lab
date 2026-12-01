@@ -427,3 +427,13 @@ outcome: accepted
 metrics: lines=792 dead=0
 note: O2 flow in L/min (2 L nasal cannula, 10 L mask) entered as FiO2, the other common FiO2 slip, was rejected by pf_ratio with a bare "between 0.21 and 1.0" message so the P/F was lost instead of corrected; values above 1 up to 15 now add "O2 flow in L/min entered? enter FiO2 as a fraction" (no flow-to-FiO2 guess, since that is device-dependent), with tests, leaving all P/F numerical output unchanged.
 ---
+
+---
+gen: accuracy-0044
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: show-correction-input-errors
+outcome: accepted
+metrics: lines=806 dead=0
+note: An invalid optional input (albumin 40 g/L or 7 = total protein; height 1.75 m) was silently swallowed because the template only showed the error when no raw result existed, so the user saw the raw AG/CrCl with no correction and never saw the unit hint; the error now renders alongside the raw result, with app tests, leaving all numerical output unchanged.
+---

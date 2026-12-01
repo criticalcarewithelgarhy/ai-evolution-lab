@@ -323,3 +323,12 @@ idea: qtc-framingham
 outcome: accepted
 metrics: lines=460 dead=-1 cap=1500 headroom=1040
 note: Added qtcFramingham (QTc = QT[ms] + 154 × (1 − 60/HR), ms, rounded to integer, throws if HR <= 0 or QT <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0038 created locally but git proxy rejected tag push).
+
+---
+gen: 0039
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: qtc-hodges
+outcome: accepted
+metrics: lines=463 dead=-1 cap=1500 headroom=1037
+note: Added qtcHodges (QTc = QT[ms] + 1.75 × (HR − 60), ms, rounded to integer, throws if HR <= 0 or QT <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.

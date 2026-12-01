@@ -37,6 +37,8 @@ def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
         raise ValueError("Diastolic above 200 mmHg is implausible — check for a typo")
     if systolic - diastolic < 5:
         raise ValueError("Pulse pressure below 5 mmHg is implausible — check for a typo")
+    if systolic - diastolic > 200:  # e.g. 280/20, likely a typo for 180/20 or 280/120
+        raise ValueError("Pulse pressure above 200 mmHg is implausible — check for a typo")
     return round(diastolic + (systolic - diastolic) / 3, 1)
 
 

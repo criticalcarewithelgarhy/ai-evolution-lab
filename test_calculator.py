@@ -396,3 +396,9 @@ def test_app_duplicate_calc_field_rejected():
     assert "selection was submitted more than once" in html and "93.3" not in html
     html = client.post("/", data={"calc": "map", "sbp": "120", "dbp": "80"}).get_data(as_text=True)
     assert "93.3" in html
+
+
+def test_map_implausibly_wide_pulse_pressure():
+    with pytest.raises(ValueError, match="above 200"):
+        mean_arterial_pressure(280, 20)  # e.g. typo for 180/20 or 280/120
+    assert mean_arterial_pressure(250, 50) == 116.7

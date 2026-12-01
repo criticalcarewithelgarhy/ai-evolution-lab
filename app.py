@@ -279,6 +279,8 @@ def index():
 
     elif calc == "crcl":
         try:
+            if len(form.getlist("sex")) > 1:  # "sex=male&sex=female" silently used the first
+                raise ValueError("Value for sex was submitted more than once — send a single value")
             v = creatinine_clearance(
                 _num(form, "age"), _num(form, "weight"),
                 _num(form, "creatinine"), form.get("sex"),

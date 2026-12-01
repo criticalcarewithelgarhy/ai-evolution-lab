@@ -394,3 +394,12 @@ outcome: accepted
 metrics: lines=696 dead=0
 note: app.py _num now rejects a form field submitted more than once (e.g. "sbp=120&sbp=150" silently used the first value and returned a MAP of 93.3 with no warning), with a Flask test-client test added; formula outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed python -m pip --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0041
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: reject-duplicate-sex-field
+outcome: accepted
+metrics: lines=706 dead=0
+note: app.py now rejects a CrCl form with the sex field submitted more than once (e.g. "sex=male&sex=female" silently used the first value and returned the male CrCl of 87.5 with no warning), extending gen-0040's duplicate-field guard to the non-numeric field, with a Flask test-client test added; formula outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed python -m pip --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

@@ -408,3 +408,12 @@ outcome: accepted
 metrics: lines=775 dead=0
 note: PaO2 entered in kPa (12 for 90 mmHg, the standard UK/EU blood-gas unit and the common slip) was rejected with a bare "at least 15 mmHg" message giving no hint of the fix, so the P/F was lost instead of corrected; pf_ratio now adds "kPa entered? multiply by 7.5" for values 2–14.9, with tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0042
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: corrected-ag-exact-half-up-rounding
+outcome: accepted
+metrics: lines=783 dead=0
+note: corrected_anion_gap misrounded exact .x5 results because binary floats made 2.5 × (4.0 − 3.1) = 2.2499999 and round() is half-even (AG 12 + albumin 3.1 reported 14.2 instead of 14.25 → 14.3); it now uses exact Decimal arithmetic rounded half-up like lab reports, with tests, leaving the raw AG and MAP/P/F/CrCl output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

@@ -367,6 +367,16 @@ def urine_output_rate(volume_ml: float, weight: float, hours: float) -> float:
     return round(volume_ml / (weight * hours), 2)
 
 
+def lactate_clearance(initial: float, repeat: float) -> float:
+    """
+    Lactate clearance (%) = (initial − repeat) / initial × 100 (Nguyen, 2004). Lactate in mmol/L.
+    >= 10% over ~2-6 h of resuscitation is associated with lower sepsis mortality; negative means rising lactate.
+    """
+    if initial <= 0 or repeat < 0:
+        raise ValueError("Initial lactate must be positive and repeat lactate non-negative")
+    return round((initial - repeat) / initial * 100, 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

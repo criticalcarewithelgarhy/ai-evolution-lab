@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    lactate_clearance,
     adrogue_madias,
     cardiac_index,
     oxygen_extraction_ratio,
@@ -626,3 +627,20 @@ def test_uo_bad_inputs():
         urine_output_rate(100, 0, 6)
     with pytest.raises(ValueError):
         urine_output_rate(100, 70, 0)
+
+
+def test_lactate_clearance_adequate():
+    # (4.0 − 3.0) / 4.0 × 100 = 25.0
+    assert lactate_clearance(4.0, 3.0) == 25.0
+
+
+def test_lactate_clearance_rising():
+    # (2.0 − 3.0) / 2.0 × 100 = −50.0
+    assert lactate_clearance(2.0, 3.0) == -50.0
+
+
+def test_lactate_clearance_bad_inputs():
+    with pytest.raises(ValueError):
+        lactate_clearance(0, 1.0)
+    with pytest.raises(ValueError):
+        lactate_clearance(2.0, -1)

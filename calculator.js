@@ -251,6 +251,13 @@ function qtcFramingham(qt, hr) {
     return Math.round(qt + 154 * (1 - 60 / hr));
 }
 
+function qtcHodges(qt, hr) {
+    // Hodges-corrected QT (ms): QT[ms] + 1.75 × (HR − 60) — linear in HR, least HR-dependent of the common corrections
+    if (hr <= 0) throw new Error("HR must be > 0");
+    if (qt <= 0) throw new Error("QT must be > 0");
+    return Math.round(qt + 1.75 * (hr - 60));
+}
+
 function fractionalExcretionSodium(una, pcr, pna, ucr) {
     // FENa (%): (UNa × PCr) / (PNa × UCr) × 100 — < 1% suggests prerenal AKI, > 2% intrinsic (unreliable on diuretics)
     if (pna <= 0 || ucr <= 0) throw new Error("PNa and UCr must be > 0");
@@ -272,4 +279,4 @@ function creatinineClearance(age, weight, creatinine, sex) {
     return Math.round(adjusted * 10) / 10;
 }
 
-module.exports = { DISCLAIMER, meanArterialPressure, pfRatio, anionGap, correctedAnionGap, deltaRatio, wintersExpectedPco2, serumOsmolality, osmolalGap, correctedSodium, sfRatio, aaGradient, shockIndex, correctedCalcium, freeWaterDeficit, roxIndex, oxygenationIndex, idealBodyWeight, protectiveTidalVolume, drivingPressure, staticCompliance, mechanicalPower, ventilatoryRatio, deadSpaceFraction, arterialOxygenContent, oxygenDelivery, oxygenExtractionRatio, oxygenConsumption, bodySurfaceArea, cardiacIndex, systemicVascularResistance, pulmonaryVascularResistance, cardiacPowerOutput, rapidShallowBreathingIndex, bicarbonateDeficit, sodiumDeficit, parklandFluid, qtcBazett, qtcFridericia, qtcFramingham, fractionalExcretionSodium, fractionalExcretionUrea, creatinineClearance };
+module.exports = { DISCLAIMER, meanArterialPressure, pfRatio, anionGap, correctedAnionGap, deltaRatio, wintersExpectedPco2, serumOsmolality, osmolalGap, correctedSodium, sfRatio, aaGradient, shockIndex, correctedCalcium, freeWaterDeficit, roxIndex, oxygenationIndex, idealBodyWeight, protectiveTidalVolume, drivingPressure, staticCompliance, mechanicalPower, ventilatoryRatio, deadSpaceFraction, arterialOxygenContent, oxygenDelivery, oxygenExtractionRatio, oxygenConsumption, bodySurfaceArea, cardiacIndex, systemicVascularResistance, pulmonaryVascularResistance, cardiacPowerOutput, rapidShallowBreathingIndex, bicarbonateDeficit, sodiumDeficit, parklandFluid, qtcBazett, qtcFridericia, qtcFramingham, qtcHodges, fractionalExcretionSodium, fractionalExcretionUrea, creatinineClearance };

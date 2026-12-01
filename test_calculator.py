@@ -6,7 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
-    lactate_clearance, dead_space_fraction, henderson_hasselbalch_ph,
+    lactate_clearance, dead_space_fraction, henderson_hasselbalch_ph, strong_ion_difference,
     adrogue_madias,
     cardiac_index,
     oxygen_extraction_ratio,
@@ -678,3 +678,20 @@ def test_henderson_hasselbalch_bad_inputs():
         henderson_hasselbalch_ph(0, 40)
     with pytest.raises(ValueError):
         henderson_hasselbalch_ph(24, 0)
+
+
+def test_strong_ion_difference_normal():
+    # 140 + 4 − 104 − 0 = 40
+    assert strong_ion_difference(140, 4, 104) == 40.0
+
+
+def test_strong_ion_difference_low():
+    # 138 + 4.2 − 112 − 3.5 = 26.7
+    assert strong_ion_difference(138, 4.2, 112, 3.5) == 26.7
+
+
+def test_strong_ion_difference_bad_inputs():
+    with pytest.raises(ValueError):
+        strong_ion_difference(0, 4, 104)
+    with pytest.raises(ValueError):
+        strong_ion_difference(140, 4, 104, -1)

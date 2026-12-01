@@ -399,6 +399,16 @@ def henderson_hasselbalch_ph(bicarbonate: float, paco2: float) -> float:
     return round(6.1 + math.log10(bicarbonate / (0.03 * paco2)), 2)
 
 
+def strong_ion_difference(sodium: float, potassium: float, chloride: float, lactate: float = 0) -> float:
+    """
+    Apparent strong ion difference (Stewart) SIDa = Na + K − Cl − lactate (simplified; Ca/Mg omitted). All in mEq/L.
+    Normal ~38–42; low SID indicates strong-ion (e.g. hyperchloraemic) metabolic acidosis.
+    """
+    if sodium <= 0 or potassium < 0 or chloride < 0 or lactate < 0:
+        raise ValueError("Sodium must be positive; K, Cl and lactate non-negative")
+    return round(sodium + potassium - chloride - lactate, 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

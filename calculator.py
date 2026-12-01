@@ -648,6 +648,26 @@ def urine_anion_gap(urine_sodium: float, urine_potassium: float, urine_chloride:
     return round(urine_sodium + urine_potassium - urine_chloride, 1)
 
 
+def transtubular_potassium_gradient(
+    urine_potassium: float, plasma_potassium: float,
+    urine_osmolality: float, plasma_osmolality: float,
+) -> float:
+    """
+    Transtubular potassium gradient (TTKG) = (U_K / P_K) / (U_osm / P_osm).
+    Potassium in mEq/L, osmolality in mOsm/kg. Estimates cortical collecting duct K+ secretion.
+    Hypokalaemia: < 3 appropriate renal conservation (extrarenal loss), > 7 renal K+ wasting.
+    Hyperkalaemia: < 7 suggests hypoaldosteronism / impaired secretion.
+    Valid only when U_osm > P_osm and urine Na > 25 mEq/L.
+    """
+    if urine_potassium < 0:
+        raise ValueError("Urine potassium must be non-negative")
+    if plasma_potassium <= 0:
+        raise ValueError("Plasma potassium must be positive")
+    if urine_osmolality <= 0 or plasma_osmolality <= 0:
+        raise ValueError("Osmolality must be positive")
+    return round((urine_potassium / plasma_potassium) / (urine_osmolality / plasma_osmolality), 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

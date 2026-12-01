@@ -53,6 +53,7 @@ from calculator import (
     urine_output_rate,
     strong_ion_difference,
     strong_ion_gap,
+    transtubular_potassium_gradient,
     creatinine_clearance,
     DISCLAIMER,
 )
@@ -782,3 +783,18 @@ def test_uag_positive_rta():
 def test_uag_bad_input():
     with pytest.raises(ValueError):
         urine_anion_gap(40, -1, 90)
+
+
+def test_ttkg_renal_wasting():
+    # UK 40, PK 3.0, Uosm 600, Posm 290 → 13.33 / 2.069 = 6.44 → 6.4
+    assert transtubular_potassium_gradient(40, 3.0, 600, 290) == 6.4
+
+
+def test_ttkg_hypoaldosteronism():
+    # UK 20, PK 6.5, Uosm 450, Posm 300 → 3.077 / 1.5 = 2.05 → 2.1
+    assert transtubular_potassium_gradient(20, 6.5, 450, 300) == 2.1
+
+
+def test_ttkg_bad_plasma_k():
+    with pytest.raises(ValueError):
+        transtubular_potassium_gradient(40, 0, 600, 290)

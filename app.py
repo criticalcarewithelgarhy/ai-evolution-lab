@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1148,6 +1148,32 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Transtubular K⁺ Gradient</h2>
+    <div class="formula">TTKG = (U_K / P_K) / (U_osm / P_osm)</div>
+    <form method="POST" action="/#ttkg">
+      <input type="hidden" name="calc" value="ttkg">
+      <div class="field"><label>Urine Potassium (mEq/L)</label>
+        <input type="number" name="ttkg_uk" step="0.1" value="{{ form.ttkg_uk or '' }}" placeholder="40"></div>
+      <div class="field"><label>Plasma Potassium (mEq/L)</label>
+        <input type="number" name="ttkg_pk" step="0.1" value="{{ form.ttkg_pk or '' }}" placeholder="3.0"></div>
+      <div class="field"><label>Urine Osmolality (mOsm/kg)</label>
+        <input type="number" name="ttkg_uosm" value="{{ form.ttkg_uosm or '' }}" placeholder="600"></div>
+      <div class="field"><label>Plasma Osmolality (mOsm/kg)</label>
+        <input type="number" name="ttkg_posm" value="{{ form.ttkg_posm or '' }}" placeholder="290"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.ttkg is defined %}
+    <div class="result" id="ttkg">
+      <span class="val">{{ results.ttkg }}</span>
+      <div class="interp {{ results.ttkg_cls }}">{{ results.ttkg_interp }}</div>
+      <div class="interp">Valid only if U_osm &gt; P_osm and urine Na &gt; 25 mEq/L</div>
+    </div>
+    {% elif results.ttkg_error is defined %}
+    <div class="error">{{ results.ttkg_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -1179,7 +1205,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0041 · 2026-11-30 · Added: Strong Ion Difference</span>
+  <span>gen-wild-0045 · 2026-12-01 · Added: Transtubular K⁺ Gradient</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1437,6 +1463,18 @@ def _eosm_interp(v):
     if v <= 295: return "275–295 mOsm/kg — normal tonicity", "normal"
     if v <= 320: return "295–320 mOsm/kg — hypertonic", "warn"
     return "> 320 mOsm/kg — marked hypertonicity; meets HHS osmolality criterion, risk of obtundation", "crit"
+
+
+def _ttkg_interp(v, pk, uosm, posm):
+    note = " (U_osm ≤ P_osm — TTKG not valid)" if uosm <= posm else ""
+    if pk < 3.5:
+        if v < 3: return "< 3 with hypokalaemia — appropriate renal K⁺ conservation; extrarenal loss" + note, "normal"
+        if v > 7: return "> 7 with hypokalaemia — renal K⁺ wasting (mineralocorticoid excess, diuretics)" + note, "crit"
+        return "3–7 with hypokalaemia — indeterminate" + note, "warn"
+    if pk > 5.0:
+        if v < 7: return "< 7 with hyperkalaemia — impaired K⁺ secretion; suspect hypoaldosteronism" + note, "crit"
+        return "≥ 7 with hyperkalaemia — appropriate renal K⁺ excretion" + note, "normal"
+    return "Normokalaemia — TTKG ≈ 8–9 on a normal diet" + note, "normal"
 
 
 def _crcl_interp(v):
@@ -1878,6 +1916,15 @@ def index():
             results.update(uag=v, uag_interp=interp, uag_cls=cls)
         except Exception as e:
             results["uag_error"] = str(e)
+
+    elif calc == "ttkg":
+        try:
+            pk, uosm, posm = float(form["ttkg_pk"]), float(form["ttkg_uosm"]), float(form["ttkg_posm"])
+            v = transtubular_potassium_gradient(float(form["ttkg_uk"]), pk, uosm, posm)
+            interp, cls = _ttkg_interp(v, pk, uosm, posm)
+            results.update(ttkg=v, ttkg_interp=interp, ttkg_cls=cls)
+        except Exception as e:
+            results["ttkg_error"] = str(e)
 
     elif calc == "crcl":
         try:

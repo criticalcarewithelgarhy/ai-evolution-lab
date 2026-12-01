@@ -398,3 +398,12 @@ outcome: accepted
 metrics: lines=1258 dead=0
 note: Added lactate_clearance() ((initial − repeat) / initial × 100, Nguyen 2004) with 3 tests and a 36th app card flagging < 10% as inadequate and rising lactate as critical, complementing the DO2 and O2ER perfusion cards; tag gen-0041 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0042
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: add dead space fraction
+outcome: accepted
+metrics: lines=1284 dead=0
+note: Added dead_space_fraction() (Bohr–Enghoff VD/VT = (PaCO2 − PECO2) / PaCO2) with 3 tests and a 37th app card flagging > 0.35 as increased and ≥ 0.57 as associated with higher ARDS mortality, complementing the ventilatory ratio card; tag gen-0042 was not pushed (git proxy refused tag push).
+---

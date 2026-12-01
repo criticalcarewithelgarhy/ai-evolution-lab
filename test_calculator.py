@@ -54,6 +54,7 @@ from calculator import (
     strong_ion_difference,
     strong_ion_gap,
     transtubular_potassium_gradient,
+    electrolyte_free_water_clearance,
     creatinine_clearance,
     DISCLAIMER,
 )
@@ -798,3 +799,18 @@ def test_ttkg_hypoaldosteronism():
 def test_ttkg_bad_plasma_k():
     with pytest.raises(ValueError):
         transtubular_potassium_gradient(40, 0, 600, 290)
+
+
+def test_efwc_free_water_loss():
+    # V 2 L, UNa 50 + UK 30 = 80, PNa 160 → 2 × (1 − 0.5) = 1.0 L lost (Na will rise)
+    assert electrolyte_free_water_clearance(2, 50, 30, 160) == 1.0
+
+
+def test_efwc_free_water_retention():
+    # V 1.5 L, UNa 120 + UK 60 = 180, PNa 120 → 1.5 × (1 − 1.5) = −0.75 L retained (Na will fall)
+    assert electrolyte_free_water_clearance(1.5, 120, 60, 120) == -0.75
+
+
+def test_efwc_bad_plasma_na():
+    with pytest.raises(ValueError):
+        electrolyte_free_water_clearance(2, 50, 30, 0)

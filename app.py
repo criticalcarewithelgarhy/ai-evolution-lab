@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1174,6 +1174,32 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Electrolyte-Free Water Clearance</h2>
+    <div class="formula">EFWC = V × (1 − (U_Na + U_K) / P_Na)</div>
+    <form method="POST" action="/#efwc">
+      <input type="hidden" name="calc" value="efwc">
+      <div class="field"><label>Urine Volume (L, e.g. per 24 h)</label>
+        <input type="number" name="efwc_v" step="0.01" value="{{ form.efwc_v or '' }}" placeholder="2.0"></div>
+      <div class="field"><label>Urine Sodium (mEq/L)</label>
+        <input type="number" name="efwc_una" step="0.1" value="{{ form.efwc_una or '' }}" placeholder="50"></div>
+      <div class="field"><label>Urine Potassium (mEq/L)</label>
+        <input type="number" name="efwc_uk" step="0.1" value="{{ form.efwc_uk or '' }}" placeholder="30"></div>
+      <div class="field"><label>Plasma Sodium (mEq/L)</label>
+        <input type="number" name="efwc_pna" step="0.1" value="{{ form.efwc_pna or '' }}" placeholder="140"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.efwc is defined %}
+    <div class="result" id="efwc">
+      <span class="val">{{ results.efwc }}</span><span class="unit">L</span>
+      <div class="interp {{ results.efwc_cls }}">{{ results.efwc_interp }}</div>
+      <div class="interp">Ignores insensible losses and intake — account for these in the net water balance</div>
+    </div>
+    {% elif results.efwc_error is defined %}
+    <div class="error">{{ results.efwc_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -1205,7 +1231,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0045 · 2026-12-01 · Added: Transtubular K⁺ Gradient</span>
+  <span>gen-wild-0046 · 2026-12-01 · Added: Electrolyte-Free Water Clearance</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1475,6 +1501,16 @@ def _ttkg_interp(v, pk, uosm, posm):
         if v < 7: return "< 7 with hyperkalaemia — impaired K⁺ secretion; suspect hypoaldosteronism" + note, "crit"
         return "≥ 7 with hyperkalaemia — appropriate renal K⁺ excretion" + note, "normal"
     return "Normokalaemia — TTKG ≈ 8–9 on a normal diet" + note, "normal"
+
+
+def _efwc_interp(v, pna):
+    if v > 0:
+        cls = "crit" if pna > 145 else "warn"
+        return "Positive — net electrolyte-free water loss in urine; serum Na will rise without free water replacement", cls
+    if v < 0:
+        cls = "crit" if pna < 135 else "warn"
+        return "Negative — urine is hypertonic to plasma; free water retained, serum Na will fall (e.g. SIADH)", cls
+    return "Zero — urine electrolyte-isotonic to plasma; no net effect on serum Na", "normal"
 
 
 def _crcl_interp(v):
@@ -1925,6 +1961,17 @@ def index():
             results.update(ttkg=v, ttkg_interp=interp, ttkg_cls=cls)
         except Exception as e:
             results["ttkg_error"] = str(e)
+
+    elif calc == "efwc":
+        try:
+            pna = float(form["efwc_pna"])
+            v = electrolyte_free_water_clearance(
+                float(form["efwc_v"]), float(form["efwc_una"]), float(form["efwc_uk"]), pna,
+            )
+            interp, cls = _efwc_interp(v, pna)
+            results.update(efwc=v, efwc_interp=interp, efwc_cls=cls)
+        except Exception as e:
+            results["efwc_error"] = str(e)
 
     elif calc == "crcl":
         try:

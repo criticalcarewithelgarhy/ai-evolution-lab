@@ -668,6 +668,24 @@ def transtubular_potassium_gradient(
     return round((urine_potassium / plasma_potassium) / (urine_osmolality / plasma_osmolality), 1)
 
 
+def electrolyte_free_water_clearance(
+    urine_volume: float, urine_sodium: float, urine_potassium: float, plasma_sodium: float,
+) -> float:
+    """
+    Electrolyte-free water clearance (EFWC, L) = V × (1 − (U_Na + U_K) / P_Na).
+    urine_volume in L (over the collection period, typically 24 h), electrolytes in mEq/L.
+    Positive = net free water loss (raises serum Na); negative = free water retention (lowers serum Na).
+    Better than classic free water clearance (osmolality-based) for predicting sodium trajectory.
+    """
+    if urine_volume < 0:
+        raise ValueError("Urine volume must be non-negative")
+    if urine_sodium < 0 or urine_potassium < 0:
+        raise ValueError("Urine electrolytes must be non-negative")
+    if plasma_sodium <= 0:
+        raise ValueError("Plasma sodium must be positive")
+    return round(urine_volume * (1 - (urine_sodium + urine_potassium) / plasma_sodium), 2)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

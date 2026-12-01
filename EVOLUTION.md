@@ -403,3 +403,12 @@ outcome: accepted
 metrics: lines=706 dead=0
 note: app.py now rejects a CrCl form with the sex field submitted more than once (e.g. "sex=male&sex=female" silently used the first value and returned the male CrCl of 87.5 with no warning), extending gen-0040's duplicate-field guard to the non-numeric field, with a Flask test-client test added; formula outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed python -m pip --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0042
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: reject-duplicate-calc-field
+outcome: accepted
+metrics: lines=718 dead=0
+note: app.py now rejects a POST with the calc field submitted more than once (e.g. "calc=map&calc=pf" silently ran only the MAP calculator and returned 93.3 with no warning), showing "Calculator selection was submitted more than once", with a Flask test-client test added; formula outputs unchanged; lines now 718, close to the 720 delete-before-add threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

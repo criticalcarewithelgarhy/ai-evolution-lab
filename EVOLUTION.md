@@ -305,3 +305,12 @@ idea: fractional-excretion-sodium
 outcome: accepted
 metrics: lines=430 dead=-1 cap=1500 headroom=1070
 note: Added fractionalExcretionSodium (FENa = (UNa × PCr) / (PNa × UCr) × 100, %, rounded to 2 dp, throws if PNa or UCr <= 0 or UNa/PCr < 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+
+---
+gen: 0037
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: fractional-excretion-urea
+outcome: accepted
+metrics: lines=441 dead=-1 cap=1500 headroom=1059
+note: Added fractionalExcretionUrea (FEUrea = (UUrea × PCr) / (PUrea × UCr) × 100, %, rounded to 2 dp, throws if PUrea or UCr <= 0 or UUrea/PCr < 0) with two tests; four original formulas untouched, oracle 16/16 passing.

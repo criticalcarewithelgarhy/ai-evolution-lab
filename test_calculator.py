@@ -514,3 +514,17 @@ def test_pf_ratio_fio2_o2_flow_unit_hint(fio2, hint):
         pf_ratio(80, fio2)
     assert ("L/min" in str(e.value)) == hint
     assert pf_ratio(80, 0.4) == 200.0 and pf_ratio(80, 1.0) == 80.0
+
+
+@pytest.mark.parametrize("data,hint,raw", [
+    ({"calc": "ag", "na": "140", "cl": "104", "hco3": "24", "albumin": "40"}, "g/L entered?", "12.0"),
+    ({"calc": "ag", "na": "140", "cl": "104", "hco3": "24", "albumin": "7"}, "total protein", "12.0"),
+    ({"calc": "crcl", "age": "50", "weight": "150", "creatinine": "1.0", "sex": "male",
+      "height": "1.75"}, "metres entered?", "187.5"),
+])
+def test_app_shows_optional_input_error_with_raw_result(data, hint, raw):
+    # An invalid albumin/height was silently swallowed: the raw result showed with no corrected
+    # value and no error, so the user never learned the correction was dropped (or the unit fix)
+    from app import app
+    html = app.test_client().post("/", data=data).get_data(as_text=True)
+    assert raw in html and hint in html and 'class="error"' in html

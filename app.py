@@ -146,7 +146,9 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.ag_corr_cls }}">Albumin-corrected AG {{ results.ag_corr }} mEq/L — {{ results.ag_corr_interp }}</div>
       {% endif %}
     </div>
-    {% elif results.ag_error is defined %}
+    {% endif %}
+    {# a bad optional input (albumin/height) must not vanish silently behind the raw result #}
+    {% if results.ag_error is defined %}
     <div class="error">{{ results.ag_error }}</div>
     {% endif %}
   </div>
@@ -180,7 +182,9 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.crcl_adj_cls }}">Using {{ results.crcl_basis }} body weight {{ results.crcl_wt }} kg: CrCl {{ results.crcl_adj }} mL/min — {{ results.crcl_adj_interp }}</div>
       {% endif %}
     </div>
-    {% elif results.crcl_error is defined %}
+    {% endif %}
+    {# a bad optional input (albumin/height) must not vanish silently behind the raw result #}
+    {% if results.crcl_error is defined %}
     <div class="error">{{ results.crcl_error }}</div>
     {% endif %}
   </div>

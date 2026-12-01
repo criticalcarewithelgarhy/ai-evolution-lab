@@ -385,3 +385,12 @@ outcome: accepted
 metrics: lines=687 dead=0
 note: anion_gap now raises ValueError when chloride ≥ sodium (physiologically impossible; e.g. swapped Na/Cl fields 120/125 with HCO₃⁻ 2 previously returned a plausible-looking gap of -7), with a "fields swapped?" message and a test added; valid outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0040
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: reject-duplicate-form-fields
+outcome: accepted
+metrics: lines=696 dead=0
+note: app.py _num now rejects a form field submitted more than once (e.g. "sbp=120&sbp=150" silently used the first value and returned a MAP of 93.3 with no warning), with a Flask test-client test added; formula outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed python -m pip --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

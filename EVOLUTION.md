@@ -428,3 +428,12 @@ outcome: accepted
 metrics: lines=2894 dead=0
 note: Added electrolyte_free_water_clearance() (V × (1 − (U_Na + U_K)/P_Na), L) with UI card reading positive as free water loss (Na will rise) and negative as retention (Na will fall, e.g. SIADH), escalated when already hyper/hyponatraemic; metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0046 tag push.
 ---
+---
+gen: wild-0047
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: add urine osmolal gap
+outcome: accepted
+metrics: lines=2959 dead=0
+note: Added urine_osmolal_gap() (U_osm − (2 × (U_Na + U_K) + UUN/2.8 + U_glucose/18)) with UI card estimating urine NH4+ ≈ UOG/2 and grading < 100 impaired (RTA), 100–150 indeterminate, > 150 appropriate (GI loss); metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0047 tag push.
+---

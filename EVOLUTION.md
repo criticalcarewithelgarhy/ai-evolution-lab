@@ -401,3 +401,12 @@ outcome: accepted
 metrics: lines=2706 dead=0
 note: Added effective_osmolality() (tonicity = 2 × Na + glucose/18, urea excluded) with UI card grading < 275 hypotonic, 275–295 normal, 295–320 hypertonic, > 320 meets HHS criterion; metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0043 tag push.
 ---
+---
+gen: wild-0044
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: add urine anion gap
+outcome: accepted
+metrics: lines=2758 dead=0
+note: Added urine_anion_gap() (UNa + UK − UCl) with UI card reading negative as appropriate NH4+ excretion (GI bicarbonate loss), positive as suspected distal RTA, and flagging urine Na < 20 as unreliable; metrics.py still crashes on wild- gen labels (measured via its functions) and the gen-wild-0044 tag push could not be confirmed through the git proxy.
+---

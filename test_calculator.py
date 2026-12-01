@@ -23,6 +23,7 @@ from calculator import (
     static_compliance,
     mechanical_power,
     cerebral_perfusion_pressure,
+    sodium_deficit,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -798,3 +799,18 @@ def test_cpp_raised_icp():
 def test_cpp_bad_input():
     with pytest.raises(ValueError):
         cerebral_perfusion_pressure(80, -1)
+
+
+def test_sodium_deficit_male():
+    # 0.6 × 70 × (130 − 120) = 420.0 mEq
+    assert sodium_deficit(120, 70, "M") == 420.0
+
+
+def test_sodium_deficit_elderly_female():
+    # 0.45 × 60 × (130 − 118) = 324.0 mEq
+    assert sodium_deficit(118, 60, "F", age=70) == 324.0
+
+
+def test_sodium_deficit_bad_input():
+    with pytest.raises(ValueError):
+        sodium_deficit(120, 0, "M")

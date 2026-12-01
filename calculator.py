@@ -640,3 +640,25 @@ def cerebral_perfusion_pressure(map_mmhg: float, icp: float) -> float:
     if icp < 0:
         raise ValueError("ICP must be non-negative")
     return round(map_mmhg - icp, 1)
+
+
+def sodium_deficit(sodium: float, weight: float, sex: str, age: float = 40,
+                   target: float = 130.0) -> float:
+    """
+    Sodium deficit in hyponatraemia = TBW × (target Na − measured Na).
+    TBW = weight × factor; male 0.6 (0.5 if age ≥ 65), female 0.5 (0.45 if age ≥ 65).
+    Sodium in mEq/L, weight in kg; result in mEq. Default target 130 mEq/L.
+    Replace cautiously: limit chronic correction to ≤ 8–10 mEq/L per 24 h.
+    """
+    if sodium <= 0:
+        raise ValueError("Sodium must be positive")
+    if weight <= 0:
+        raise ValueError("Weight must be positive")
+    if target <= 0:
+        raise ValueError("Target sodium must be positive")
+    female = sex.lower() in ("f", "female")
+    if age >= 65:
+        factor = 0.45 if female else 0.5
+    else:
+        factor = 0.5 if female else 0.6
+    return round(weight * factor * (target - sodium), 1)

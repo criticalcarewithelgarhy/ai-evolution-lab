@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1300,10 +1300,40 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Sodium deficit</h2>
+    <div class="formula">Na deficit = TBW × (target Na − measured Na)</div>
+    <form method="POST" action="/#nad">
+      <input type="hidden" name="calc" value="nad">
+      <div class="field"><label>Serum Na (mEq/L)</label>
+        <input type="number" step="any" name="nad_na" value="{{ form.nad_na or '' }}" placeholder="120"></div>
+      <div class="field"><label>Weight (kg)</label>
+        <input type="number" step="any" name="nad_wt" value="{{ form.nad_wt or '' }}" placeholder="70"></div>
+      <div class="field"><label>Sex</label>
+        <select name="nad_sex">
+          <option value="M" {% if form.nad_sex != 'F' %}selected{% endif %}>Male</option>
+          <option value="F" {% if form.nad_sex == 'F' %}selected{% endif %}>Female</option>
+        </select></div>
+      <div class="field"><label>Age (years)</label>
+        <input type="number" step="any" name="nad_age" value="{{ form.nad_age or '' }}" placeholder="40"></div>
+      <div class="field"><label>Target Na (mEq/L)</label>
+        <input type="number" step="any" name="nad_target" value="{{ form.nad_target or '' }}" placeholder="130"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.nad is defined %}
+    <div class="result" id="nad">
+      <span class="val">{{ results.nad }}</span><span class="unit">mEq</span>
+      <div class="interp {{ results.nad_cls }}">{{ results.nad_interp }}</div>
+    </div>
+    {% elif results.nad_error is defined %}
+    <div class="error">{{ results.nad_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0039 · 2026-11-30 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power</span>
+  <span>gen-breadth-0041 · 2026-12-01 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1594,6 +1624,12 @@ def _cpp_interp(v):
     if v < 60: return "Below TBI target (60–70 mmHg) — optimise MAP, treat raised ICP", "warn"
     if v <= 70: return "Within Brain Trauma Foundation target (60–70 mmHg)", "normal"
     return "Above target (> 70 mmHg) — avoid aggressive fluid/vasopressor use (ARDS risk) unless autoregulation-guided", "warn"
+
+
+def _nad_interp(v):
+    if v <= 0: return "No deficit — serum Na at or above target", "normal"
+    return (f"≈ {round(v / 513 * 1000)} mL of 3 % saline (513 mEq/L) replaces the full deficit — "
+            "give gradually; limit correction to ≤ 8–10 mEq/L per 24 h and recheck Na every 2–4 h"), "warn"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -1999,6 +2035,15 @@ def index():
             results.update(cpp=v, cpp_interp=interp, cpp_cls=cls)
         except Exception as e:
             results["cpp_error"] = str(e)
+
+    elif calc == "nad":
+        try:
+            v = sodium_deficit(float(form["nad_na"]), float(form["nad_wt"]), form.get("nad_sex", "M"),
+                               float(form.get("nad_age") or 40), float(form.get("nad_target") or 130))
+            interp, cls = _nad_interp(v)
+            results.update(nad=v, nad_interp=interp, nad_cls=cls)
+        except Exception as e:
+            results["nad_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

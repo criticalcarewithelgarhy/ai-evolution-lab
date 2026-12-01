@@ -648,6 +648,24 @@ def urine_anion_gap(urine_sodium: float, urine_potassium: float, urine_chloride:
     return round(urine_sodium + urine_potassium - urine_chloride, 1)
 
 
+def urine_osmolal_gap(
+    urine_osmolality: float, urine_sodium: float, urine_potassium: float,
+    urine_urea: float, urine_glucose: float = 0,
+) -> float:
+    """
+    Urine osmolal gap (UOG, mOsm/kg) = measured U_osm − (2 × (U_Na + U_K) + U_urea / 2.8 + U_glucose / 18).
+    Electrolytes in mEq/L, urine urea nitrogen and glucose in mg/dL.
+    Estimated urine NH4+ ≈ UOG / 2. In NAGMA, UOG < 100 suggests impaired NH4+ excretion (RTA);
+    > 150 appropriate renal response (GI loss). More reliable than urine anion gap with unmeasured anions.
+    """
+    if urine_osmolality <= 0:
+        raise ValueError("Urine osmolality must be positive")
+    if min(urine_sodium, urine_potassium, urine_urea, urine_glucose) < 0:
+        raise ValueError("Urine solutes must be non-negative")
+    calc = 2 * (urine_sodium + urine_potassium) + urine_urea / 2.8 + urine_glucose / 18
+    return round(urine_osmolality - calc, 1)
+
+
 def transtubular_potassium_gradient(
     urine_potassium: float, plasma_potassium: float,
     urine_osmolality: float, plasma_osmolality: float,

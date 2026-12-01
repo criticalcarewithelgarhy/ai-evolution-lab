@@ -9,7 +9,7 @@ a .js file with formula logic, metrics.py will flag it.
 from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
-    albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
+    albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
     delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, creatinine_clearance, DISCLAIMER,
 )
 
@@ -1148,6 +1148,34 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Urine Osmolal Gap</h2>
+    <div class="formula">UOG = U_osm − (2 × (U_Na + U_K) + U_urea/2.8 + U_glucose/18)</div>
+    <form method="POST" action="/#uog">
+      <input type="hidden" name="calc" value="uog">
+      <div class="field"><label>Urine Osmolality (mOsm/kg)</label>
+        <input type="number" name="uog_osm" value="{{ form.uog_osm or '' }}" placeholder="600"></div>
+      <div class="field"><label>Urine Sodium (mEq/L)</label>
+        <input type="number" name="uog_na" step="0.1" value="{{ form.uog_na or '' }}" placeholder="40"></div>
+      <div class="field"><label>Urine Potassium (mEq/L)</label>
+        <input type="number" name="uog_k" step="0.1" value="{{ form.uog_k or '' }}" placeholder="30"></div>
+      <div class="field"><label>Urine Urea Nitrogen (mg/dL)</label>
+        <input type="number" name="uog_urea" value="{{ form.uog_urea or '' }}" placeholder="560"></div>
+      <div class="field"><label>Urine Glucose (mg/dL, optional)</label>
+        <input type="number" name="uog_glucose" value="{{ form.uog_glucose or '' }}" placeholder="0"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.uog is defined %}
+    <div class="result" id="uog">
+      <span class="val">{{ results.uog }}</span><span class="unit">mOsm/kg</span>
+      <div class="interp {{ results.uog_cls }}">{{ results.uog_interp }}</div>
+      <div class="interp">Estimated urine NH₄⁺ ≈ {{ results.uog_nh4 }} mmol/L (UOG / 2)</div>
+    </div>
+    {% elif results.uog_error is defined %}
+    <div class="error">{{ results.uog_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Transtubular K⁺ Gradient</h2>
     <div class="formula">TTKG = (U_K / P_K) / (U_osm / P_osm)</div>
     <form method="POST" action="/#ttkg">
@@ -1231,7 +1259,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0046 · 2026-12-01 · Added: Electrolyte-Free Water Clearance</span>
+  <span>gen-wild-0047 · 2026-12-01 · Added: Urine Osmolal Gap</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1489,6 +1517,12 @@ def _eosm_interp(v):
     if v <= 295: return "275–295 mOsm/kg — normal tonicity", "normal"
     if v <= 320: return "295–320 mOsm/kg — hypertonic", "warn"
     return "> 320 mOsm/kg — marked hypertonicity; meets HHS osmolality criterion, risk of obtundation", "crit"
+
+
+def _uog_interp(v):
+    if v < 100:  return "< 100 mOsm/kg — low NH₄⁺ excretion; in NAGMA suggests renal tubular acidosis", "crit"
+    if v <= 150: return "100–150 mOsm/kg — indeterminate NH₄⁺ excretion", "warn"
+    return "> 150 mOsm/kg — appropriate NH₄⁺ excretion; in NAGMA suggests extrarenal (GI) bicarbonate loss", "normal"
 
 
 def _ttkg_interp(v, pk, uosm, posm):
@@ -1952,6 +1986,17 @@ def index():
             results.update(uag=v, uag_interp=interp, uag_cls=cls)
         except Exception as e:
             results["uag_error"] = str(e)
+
+    elif calc == "uog":
+        try:
+            v = urine_osmolal_gap(
+                float(form["uog_osm"]), float(form["uog_na"]), float(form["uog_k"]),
+                float(form["uog_urea"]), float(form.get("uog_glucose", "").strip() or 0),
+            )
+            interp, cls = _uog_interp(v)
+            results.update(uog=v, uog_nh4=round(v / 2, 1), uog_interp=interp, uog_cls=cls)
+        except Exception as e:
+            results["uog_error"] = str(e)
 
     elif calc == "ttkg":
         try:

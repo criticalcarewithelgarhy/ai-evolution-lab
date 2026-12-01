@@ -13,6 +13,7 @@ from calculator import (
     osmolar_gap,
     effective_osmolality,
     urine_anion_gap,
+    urine_osmolal_gap,
     corrected_calcium,
     winters_formula,
     expected_paco2_alkalosis,
@@ -814,3 +815,18 @@ def test_efwc_free_water_retention():
 def test_efwc_bad_plasma_na():
     with pytest.raises(ValueError):
         electrolyte_free_water_clearance(2, 50, 30, 0)
+
+
+def test_uog_appropriate_nh4():
+    # Uosm 600, UNa 40, UK 30, UUN 560, no glucose → 600 − (140 + 200) = 260.0 (NH4+ ≈ 130)
+    assert urine_osmolal_gap(600, 40, 30, 560) == 260.0
+
+
+def test_uog_impaired_nh4_rta():
+    # Uosm 400, UNa 60, UK 30, UUN 504, glucose 90 → 400 − (180 + 180 + 5) = 35.0
+    assert urine_osmolal_gap(400, 60, 30, 504, 90) == 35.0
+
+
+def test_uog_bad_osmolality():
+    with pytest.raises(ValueError):
+        urine_osmolal_gap(0, 40, 30, 560)

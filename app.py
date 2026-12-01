@@ -11,7 +11,7 @@ from pathlib import Path
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     corrected_anion_gap, corrected_sodium, creatinine_clearance, winters_formula,
-    delta_ratio, aa_gradient, serum_osmolality, corrected_calcium, predicted_body_weight, shock_index, free_water_deficit, rox_index, qsofa_score, driving_pressure, oxygenation_index, sf_ratio, static_compliance, rsbi, qtc_bazett, qtc_fridericia, fractional_excretion_sodium, fractional_excretion_urea, ventilatory_ratio, parkland_formula, bicarbonate_deficit, cerebral_perfusion_pressure, glasgow_coma_scale, oxygen_delivery, mechanical_power, adrogue_madias, cardiac_index, oxygen_extraction_ratio, urine_output_rate, lactate_clearance, dead_space_fraction, DISCLAIMER,
+    delta_ratio, aa_gradient, serum_osmolality, corrected_calcium, predicted_body_weight, shock_index, free_water_deficit, rox_index, qsofa_score, driving_pressure, oxygenation_index, sf_ratio, static_compliance, rsbi, qtc_bazett, qtc_fridericia, fractional_excretion_sodium, fractional_excretion_urea, ventilatory_ratio, parkland_formula, bicarbonate_deficit, cerebral_perfusion_pressure, glasgow_coma_scale, oxygen_delivery, mechanical_power, adrogue_madias, cardiac_index, oxygen_extraction_ratio, urine_output_rate, lactate_clearance, dead_space_fraction, henderson_hasselbalch_ph, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -349,10 +349,16 @@ TEMPLATE = """{% macro result(key, unit="") %}
       {{ num("vdvt_paco2", "PaCO₂ (mmHg)", "45") }}
       {{ num("vdvt_peco2", "Mixed Expired PECO₂ (mmHg)", "20") }}
   {% endcall %}
+
+  {% call card("hh", "Henderson–Hasselbalch pH", "pH = 6.1 + log₁₀(HCO₃⁻ / (0.03 × PaCO₂))") %}
+      {{ num("hh_hco3", "Bicarbonate HCO₃⁻ (mEq/L)", "24", "0.1") }}
+      {{ num("hh_paco2", "PaCO₂ (mmHg)", "40", "0.1") }}
+      {{ num("hh_ph", "Measured pH (optional)", "7.40", "0.01") }}
+  {% endcall %}
 </div>
 
 <footer>
-  <span>{{ gen_info }} · Seed: MAP · P/F · Anion Gap · CrCl · Corr AG · Corr Na · Winter's · Δ/Δ · A–a · Osm · Corr Ca · PBW · SI · FWD · ROX · qSOFA · ΔP · OI · S/F · C<sub>stat</sub> · RSBI · QTc · FENa · FEUrea · VR · Parkland · HCO₃⁻ deficit · CPP · GCS · DO₂ · MP · ΔNa⁺ · CI · O₂ER · UO · Lactate clearance · V<sub>D</sub>/V<sub>T</sub></span>
+  <span>{{ gen_info }} · Seed: MAP · P/F · Anion Gap · CrCl · Corr AG · Corr Na · Winter's · Δ/Δ · A–a · Osm · Corr Ca · PBW · SI · FWD · ROX · qSOFA · ΔP · OI · S/F · C<sub>stat</sub> · RSBI · QTc · FENa · FEUrea · VR · Parkland · HCO₃⁻ deficit · CPP · GCS · DO₂ · MP · ΔNa⁺ · CI · O₂ER · UO · Lactate clearance · V<sub>D</sub>/V<sub>T</sub> · H–H pH</span>
   <span><a href="https://criticalcarewithelgarhy.github.io/ai-evolution-lab/" style="color:var(--muted)">Evolution Dashboard →</a></span>
 </footer>
 </body>
@@ -553,6 +559,13 @@ def _vdvt_interp(v):
     if v < 0.57:  return "0.35–0.57 — increased dead space (e.g. ARDS, PE, low cardiac output)", "warn"
     return "≥ 0.57 — markedly increased; associated with higher ARDS mortality", "crit"
 
+def _hh_interp(v, measured):
+    if measured is not None and abs(v - measured) > 0.05:
+        return f"Differs from measured pH {measured:.2f} by > 0.05 — ABG internally inconsistent, recheck sample", "crit"
+    if v < 7.35: return "< 7.35 — acidaemia", "crit" if v < 7.2 else "warn"
+    if v <= 7.45: return "7.35–7.45 — normal pH" + (" (consistent with measured)" if measured is not None else ""), "normal"
+    return "> 7.45 — alkalaemia", "crit" if v > 7.55 else "warn"
+
 
 def _crcl_interp(v):
     if v < 15:   return "Stage 5 CKD — dialysis range", "crit"
@@ -607,6 +620,7 @@ CALCS = {
     "uo": (lambda f: urine_output_rate(_n(f, "uo_vol"), _n(f, "uo_wt"), _n(f, "uo_hr")), _uo_interp, lambda f: _n(f, "uo_hr")),
     "lac": (lambda f: lactate_clearance(_n(f, "lac_init"), _n(f, "lac_rep")), _lac_interp),
     "vdvt": (lambda f: dead_space_fraction(_n(f, "vdvt_paco2"), _n(f, "vdvt_peco2")), _vdvt_interp),
+    "hh": (lambda f: henderson_hasselbalch_ph(_n(f, "hh_hco3"), _n(f, "hh_paco2")), _hh_interp, lambda f: _opt(f, "hh_ph")),
     "crcl": (lambda f: creatinine_clearance(_n(f, "age"), _n(f, "weight"), _n(f, "creatinine"), f.get("sex", "male")), _crcl_interp),
 }
 

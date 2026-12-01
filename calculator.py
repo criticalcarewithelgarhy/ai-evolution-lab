@@ -3,6 +3,8 @@ ICU Calculator — generation 0 seed.
 Four formulas: MAP, P/F ratio, anion gap, creatinine clearance (Cockcroft-Gault).
 """
 
+import math
+
 DISCLAIMER = "EXPERIMENTAL — NOT FOR CLINICAL USE"
 
 
@@ -385,6 +387,16 @@ def dead_space_fraction(paco2: float, peco2: float) -> float:
     if paco2 <= 0 or not (0 <= peco2 <= paco2):
         raise ValueError("PaCO2 must be positive and PECO2 between 0 and PaCO2")
     return round((paco2 - peco2) / paco2, 2)
+
+
+def henderson_hasselbalch_ph(bicarbonate: float, paco2: float) -> float:
+    """
+    Henderson–Hasselbalch pH = 6.1 + log10(HCO3 / (0.03 × PaCO2)). HCO3 in mEq/L, PaCO2 in mmHg.
+    A calculated pH differing from measured pH by > 0.05 suggests an internally inconsistent ABG.
+    """
+    if bicarbonate <= 0 or paco2 <= 0:
+        raise ValueError("Bicarbonate and PaCO2 must be positive")
+    return round(6.1 + math.log10(bicarbonate / (0.03 * paco2)), 2)
 
 
 def creatinine_clearance(

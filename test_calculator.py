@@ -6,7 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
-    lactate_clearance, dead_space_fraction,
+    lactate_clearance, dead_space_fraction, henderson_hasselbalch_ph,
     adrogue_madias,
     cardiac_index,
     oxygen_extraction_ratio,
@@ -661,3 +661,20 @@ def test_dead_space_fraction_bad_inputs():
         dead_space_fraction(0, 0)
     with pytest.raises(ValueError):
         dead_space_fraction(40, 45)
+
+
+def test_henderson_hasselbalch_normal():
+    # 6.1 + log10(24 / (0.03 × 40)) = 6.1 + log10(20) = 7.40
+    assert henderson_hasselbalch_ph(24, 40) == 7.4
+
+
+def test_henderson_hasselbalch_acidosis():
+    # 6.1 + log10(12 / (0.03 × 26)) = 6.1 + log10(15.385) = 7.29
+    assert henderson_hasselbalch_ph(12, 26) == 7.29
+
+
+def test_henderson_hasselbalch_bad_inputs():
+    with pytest.raises(ValueError):
+        henderson_hasselbalch_ph(0, 40)
+    with pytest.raises(ValueError):
+        henderson_hasselbalch_ph(24, 0)

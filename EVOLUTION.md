@@ -398,3 +398,13 @@ outcome: accepted
 metrics: lines=766 dead=0
 note: Height entered in metres (1.75) or inches (69), the common unit slips, was rejected by crcl_dosing_weight with a bare "between 100 and 250 cm" message, so the obesity-adjusted CrCl was lost instead of corrected; it now adds "metres entered? multiply by 100" for 1.0–2.5 and "inches entered? multiply by 2.54" for 40–99, with tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0041
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: pao2-kpa-unit-hint
+outcome: accepted
+metrics: lines=775 dead=0
+note: PaO2 entered in kPa (12 for 90 mmHg, the standard UK/EU blood-gas unit and the common slip) was rejected with a bare "at least 15 mmHg" message giving no hint of the fix, so the P/F was lost instead of corrected; pf_ratio now adds "kPa entered? multiply by 7.5" for values 2–14.9, with tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

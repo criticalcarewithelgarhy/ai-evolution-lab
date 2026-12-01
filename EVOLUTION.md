@@ -353,3 +353,12 @@ outcome: accepted
 metrics: gen=0035 lines=517 dead=0 cap=1500 headroom=983
 note: Added urine_output_rate (volume / kg / hours in mL/kg/h, validated) with two tests, giving the KDIGO oliguria criterion (< 0.5 mL/kg/h) to pair with creatinine clearance, FENa and FEUrea for AKI assessment.
 ---
+---
+gen: 0037
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: add adrogue-madias sodium change
+outcome: accepted
+metrics: gen=0036 lines=529 dead=0 cap=1500 headroom=971
+note: Added adrogue_madias ((infusate Na − Na) / (TBW + 1), sex-specific TBW via _is_female, validated) with two tests, predicting serum sodium change per litre of infusate to pair with free_water_deficit and corrected_sodium.
+---

@@ -416,3 +416,13 @@ outcome: accepted
 metrics: lines=1314 dead=0
 note: Added henderson_hasselbalch_ph() (6.1 + log10(HCO3 / (0.03 × PaCO2))) with 3 tests and a 38th app card that grades acidaemia/alkalaemia and, given an optional measured pH, flags a > 0.05 discrepancy as an internally inconsistent ABG, complementing the acid-base cards; tag gen-0043 was not pushed (git proxy refused tag push).
 ---
+
+---
+gen: 0044
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: add strong ion difference
+outcome: accepted
+metrics: lines=1343 dead=0
+note: Added strong_ion_difference() (simplified Stewart SIDa = Na + K − Cl − lactate) with 3 tests and a 39th app card flagging < 38 mEq/L as strong-ion acidosis and > 44 as strong-ion alkalosis, complementing the anion gap and Henderson–Hasselbalch acid-base cards; tag gen-0044 was not pushed (git proxy refused tag push).
+---

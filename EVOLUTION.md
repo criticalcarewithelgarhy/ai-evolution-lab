@@ -392,3 +392,14 @@ outcome: accepted
 metrics: lines=2914 dead=0
 note: Added hyponatraemia sodium deficit (TBW × (target − measured Na), age/sex TBW factors, default target 130 mEq/L) with 3 tests and Flask card giving 3 % saline volume and ≤ 8–10 mEq/L/24 h correction guidance; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0041 exists locally only.
 ---
+
+---
+gen: breadth-0042
+date: 2026-12-01
+model: claude-sonnet-4-6
+idea: add arterial oxygen content
+outcome: accepted
+metrics: lines=2968 dead=0
+note: Added arterial oxygen content (CaO2 = 1.34 × Hb × SaO2 + 0.003 × PaO2; < 12 severely reduced, < 16 reduced, 16–22 mL/dL normal) with 3 tests and Flask card highlighting anaemia's dominance over PaO2 in O2 delivery; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0042 exists locally only.
+
+---

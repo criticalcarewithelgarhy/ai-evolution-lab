@@ -6,7 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
-    lactate_clearance,
+    lactate_clearance, dead_space_fraction,
     adrogue_madias,
     cardiac_index,
     oxygen_extraction_ratio,
@@ -644,3 +644,20 @@ def test_lactate_clearance_bad_inputs():
         lactate_clearance(0, 1.0)
     with pytest.raises(ValueError):
         lactate_clearance(2.0, -1)
+
+
+def test_dead_space_fraction_normal():
+    # (40 − 28) / 40 = 0.3
+    assert dead_space_fraction(40, 28) == 0.3
+
+
+def test_dead_space_fraction_high():
+    # (50 − 20) / 50 = 0.6
+    assert dead_space_fraction(50, 20) == 0.6
+
+
+def test_dead_space_fraction_bad_inputs():
+    with pytest.raises(ValueError):
+        dead_space_fraction(0, 0)
+    with pytest.raises(ValueError):
+        dead_space_fraction(40, 45)

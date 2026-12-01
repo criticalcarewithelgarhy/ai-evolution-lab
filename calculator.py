@@ -377,6 +377,16 @@ def lactate_clearance(initial: float, repeat: float) -> float:
     return round((initial - repeat) / initial * 100, 1)
 
 
+def dead_space_fraction(paco2: float, peco2: float) -> float:
+    """
+    Physiological dead-space fraction (Bohr–Enghoff) VD/VT = (PaCO2 − PECO2) / PaCO2. Pressures in mmHg.
+    PECO2 is mixed expired CO2 (volumetric capnography). Normal ~0.2–0.35; >= 0.57 early in ARDS predicts higher mortality.
+    """
+    if paco2 <= 0 or not (0 <= peco2 <= paco2):
+        raise ValueError("PaCO2 must be positive and PECO2 between 0 and PaCO2")
+    return round((paco2 - peco2) / paco2, 2)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

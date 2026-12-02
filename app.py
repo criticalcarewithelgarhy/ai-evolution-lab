@@ -203,6 +203,7 @@ def _pf_interp(v):
     return "Normal (≥ 300)", "normal"
 
 def _ag_interp(v):
+    if v < 0:    return "Negative gap — suspect lab error (e.g. bromide, lithium, paraproteins)", "crit"
     if v < 8:    return "Low (< 8) — hypoalbuminaemia?", "warn"
     if v <= 12:  return "Normal (8–12 mEq/L)", "normal"
     if v <= 20:  return "Elevated — high AG acidosis", "warn"

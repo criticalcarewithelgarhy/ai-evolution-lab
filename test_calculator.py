@@ -408,3 +408,12 @@ def test_crcl_implausibly_high_result_rejected():
     with pytest.raises(ValueError, match="above 1000"):
         creatinine_clearance(18, 400, 0.1, "male")  # each input passes; CrCl 6778 cannot
     assert creatinine_clearance(50, 72, 0.1, "male") == 900.0
+
+
+def test_app_negative_anion_gap_flagged_not_hypoalbuminaemia():
+    from app import app
+    client = app.test_client()
+    html = client.post("/", data={"calc": "ag", "na": "140", "cl": "120", "hco3": "30"}).get_data(as_text=True)
+    assert "-10.0" in html and "Negative gap" in html and "hypoalbuminaemia" not in html
+    html = client.post("/", data={"calc": "ag", "na": "140", "cl": "108", "hco3": "26"}).get_data(as_text=True)
+    assert "6.0" in html and "hypoalbuminaemia" in html

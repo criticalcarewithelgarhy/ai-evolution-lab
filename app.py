@@ -6,6 +6,7 @@ Separation event: if an agent splits the template into templates/ or adds
 a .js file with formula logic, metrics.py will flag it.
 """
 
+import re
 from flask import Flask, request, render_template_string
 from pathlib import Path
 from calculator import (
@@ -20,20 +21,11 @@ app = Flask(__name__)
 def _current_gen_info():
     try:
         text = Path("EVOLUTION.md").read_text(encoding="utf-8")
-        blocks = [b.strip() for b in text.split("---") if b.strip()]
-        entries = []
-        for b in blocks:
-            def _get(k):
-                import re
-                m = re.search(rf"^{k}:\s*(.+)", b, re.M)
-                return m.group(1).strip() if m else None
-            g = _get("gen")
-            if g and g.isdigit():
-                entries.append((int(g), _get("date") or ""))
+        entries = re.findall(r"^gen:\s*(\d+)\s*$(?:\s*^date:\s*(.+?)\s*$)?", text, re.M)
         if entries:
-            g, d = max(entries, key=lambda x: x[0])
-            return f"gen-{g:04d} · {d}"
-    except Exception:
+            g, d = max(entries, key=lambda e: int(e[0]))
+            return f"gen-{int(g):04d} · {d}"
+    except OSError:
         pass
     return "gen-0000"
 

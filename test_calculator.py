@@ -31,6 +31,7 @@ from calculator import (
     driving_pressure,
     static_compliance,
     oxygenation_index,
+    oxygen_saturation_index,
     mechanical_power,
     fractional_excretion_sodium,
     fractional_excretion_urea,
@@ -830,3 +831,18 @@ def test_uog_impaired_nh4_rta():
 def test_uog_bad_osmolality():
     with pytest.raises(ValueError):
         urine_osmolal_gap(0, 40, 30, 560)
+
+
+def test_osi_mild():
+    # FiO2 0.4, MAWP 12, SpO2 92 → 480 / 92 = 5.22 → 5.2
+    assert oxygen_saturation_index(0.4, 12, 92) == 5.2
+
+
+def test_osi_severe():
+    # FiO2 1.0, MAWP 20, SpO2 88 → 2000 / 88 = 22.73 → 22.7
+    assert oxygen_saturation_index(1.0, 20, 88) == 22.7
+
+
+def test_osi_bad_spo2():
+    with pytest.raises(ValueError):
+        oxygen_saturation_index(0.5, 15, 0)

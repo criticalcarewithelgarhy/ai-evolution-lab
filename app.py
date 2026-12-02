@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -553,6 +553,29 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.oi_error is defined %}
     <div class="error">{{ results.oi_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Oxygen Saturation Index</h2>
+    <div class="formula">OSI = FiO₂ × MAWP × 100 / SpO₂</div>
+    <form method="POST" action="/#osi">
+      <input type="hidden" name="calc" value="osi">
+      <div class="field"><label>FiO₂ (0.21 – 1.0)</label>
+        <input type="number" name="osi_fio2" step="0.01" value="{{ form.osi_fio2 or '' }}" placeholder="0.6"></div>
+      <div class="field"><label>Mean Airway Pressure (cmH₂O)</label>
+        <input type="number" name="osi_mawp" step="0.5" value="{{ form.osi_mawp or '' }}" placeholder="15"></div>
+      <div class="field"><label>SpO₂ (%, ≤ 97 for validity)</label>
+        <input type="number" name="osi_spo2" value="{{ form.osi_spo2 or '' }}" placeholder="92"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.osi is defined %}
+    <div class="result" id="osi">
+      <span class="val">{{ results.osi }}</span>
+      <div class="interp {{ results.osi_cls }}">{{ results.osi_interp }}</div>
+    </div>
+    {% elif results.osi_error is defined %}
+    <div class="error">{{ results.osi_error }}</div>
     {% endif %}
   </div>
 
@@ -1259,7 +1282,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0047 · 2026-12-01 · Added: Urine Osmolal Gap</span>
+  <span>gen-wild-0048 · 2026-12-02 · Added: Oxygen Saturation Index</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1369,6 +1392,13 @@ def _oi_interp(v):
     if v < 15:   return "< 15 — mild hypoxaemia", "normal"
     if v <= 25:  return "15–25 — moderate hypoxaemic respiratory failure", "warn"
     return "> 25 — severe; consider rescue therapies (prone, ECMO referral)", "crit"
+
+def _osi_interp(v, spo2):
+    note = " (SpO₂ > 97% — OSI unreliable, titrate FiO₂ down)" if spo2 > 97 else ""
+    if v < 5:    return "< 5 — below PARDS threshold" + note, "normal"
+    if v < 7.5:  return "5–7.5 — mild PARDS range (PALICC 2015)" + note, "warn"
+    if v < 12.3: return "7.5–12.3 — moderate PARDS range" + note, "warn"
+    return "≥ 12.3 — severe PARDS range; consider rescue therapies" + note, "crit"
 
 def _sf_interp(v, spo2):
     note = " (SpO₂ > 97% — S/F unreliable, titrate FiO₂ down)" if spo2 > 97 else ""
@@ -1748,6 +1778,15 @@ def index():
             results.update(oi=v, oi_interp=interp, oi_cls=cls)
         except Exception as e:
             results["oi_error"] = str(e)
+
+    elif calc == "osi":
+        try:
+            spo2 = float(form["osi_spo2"])
+            v = oxygen_saturation_index(float(form["osi_fio2"]), float(form["osi_mawp"]), spo2)
+            interp, cls = _osi_interp(v, spo2)
+            results.update(osi=v, osi_interp=interp, osi_cls=cls)
+        except Exception as e:
+            results["osi_error"] = str(e)
 
     elif calc == "sf":
         try:

@@ -297,6 +297,22 @@ def oxygenation_index(fio2: float, mean_airway_pressure: float, pao2: float) -> 
     return round(fio2 * mean_airway_pressure * 100 / pao2, 1)
 
 
+def oxygen_saturation_index(fio2: float, mean_airway_pressure: float, spo2: float) -> float:
+    """
+    Oxygen saturation index (OSI) = (FiO2 × mean airway pressure × 100) / SpO2.
+    FiO2 as fraction 0-1, mean airway pressure in cmH2O, SpO2 in % (0-100).
+    Non-invasive OI surrogate (PALICC 2015): 5–7.5 mild, 7.5–12.3 moderate, ≥ 12.3 severe PARDS.
+    Only reliable when SpO2 ≤ 97%.
+    """
+    if not (0 < fio2 <= 1):
+        raise ValueError("FiO2 must be between 0 and 1")
+    if mean_airway_pressure < 0:
+        raise ValueError("Mean airway pressure must be non-negative")
+    if not (0 < spo2 <= 100):
+        raise ValueError("SpO2 must be between 0 and 100")
+    return round(fio2 * mean_airway_pressure * 100 / spo2, 1)
+
+
 def mechanical_power(
     resp_rate: float, tidal_volume: float, peak: float, plateau: float, peep: float
 ) -> float:

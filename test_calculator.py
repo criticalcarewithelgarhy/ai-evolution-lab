@@ -528,3 +528,18 @@ def test_app_shows_optional_input_error_with_raw_result(data, hint, raw):
     from app import app
     html = app.test_client().post("/", data=data).get_data(as_text=True)
     assert raw in html and hint in html and 'class="error"' in html
+
+
+def test_app_crcl_sex_not_silently_male():
+    # The sex select defaulted to Male and a missing sex fell back to "male", so a woman whose
+    # sex was never chosen got the male CrCl (87.5 instead of 74.4, ~18% overestimate)
+    from app import app
+    c = app.test_client()
+    html = c.get("/").get_data(as_text=True)
+    assert '<select name="sex" required>' in html and 'value="" disabled selected' in html
+    html = c.post("/", data={"calc": "crcl", "age": "50", "weight": "70",
+                             "creatinine": "1.0"}).get_data(as_text=True)
+    assert "87.5" not in html and "Sex must be" in html
+    html = c.post("/", data={"calc": "crcl", "age": "50", "weight": "70", "creatinine": "1.0",
+                             "sex": "female"}).get_data(as_text=True)
+    assert "74.4" in html and 'value="female" selected' in html

@@ -167,7 +167,9 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="field"><label>Height (cm, optional — weight-adjusted CrCl)</label>
         <input type="number" step="any" name="height" value="{{ form.height or '' }}" placeholder="170"></div>
       <div class="field"><label>Sex</label>
-        <select name="sex">
+        {# no silent Male default: female CG is x0.85, so an unchosen sex overstated CrCl ~18% #}
+        <select name="sex" required>
+          <option value="" disabled {% if not form.sex %}selected{% endif %}>Select…</option>
           <option value="male" {% if form.sex == 'male' %}selected{% endif %}>Male</option>
           <option value="female" {% if form.sex == 'female' %}selected{% endif %}>Female</option>
         </select>
@@ -280,16 +282,16 @@ def index():
         try:
             v = creatinine_clearance(
                 float(form["age"]), float(form["weight"]),
-                float(form["creatinine"]), form.get("sex", "male"),
+                float(form["creatinine"]), form.get("sex", ""),
             )
             interp, cls = _crcl_interp(v)
             results.update(crcl=v, crcl_interp=interp, crcl_cls=cls)
             if form.get("height", "").strip():
                 exact, basis = crcl_dosing_weight(float(form["weight"]), float(form["height"]),
-                                                  form.get("sex", "male"), ndigits=None)
+                                                  form.get("sex", ""), ndigits=None)
                 wt = round(exact, 1)  # display only; CrCl uses the unrounded weight
                 a = creatinine_clearance(float(form["age"]), exact,
-                                         float(form["creatinine"]), form.get("sex", "male"))
+                                         float(form["creatinine"]), form.get("sex", ""))
                 ai, ac = _crcl_interp(a)
                 results.update(crcl_adj=a, crcl_adj_interp=ai, crcl_adj_cls=ac,
                                crcl_basis=basis, crcl_wt=wt)

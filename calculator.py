@@ -23,8 +23,6 @@ def _require_finite(*values: float) -> None:
 def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
     """MAP = DBP + 1/3 (SBP - DBP)"""
     _require_finite(systolic, diastolic)
-    if systolic <= 0 or diastolic < 0:
-        raise ValueError("Blood pressure values must be positive")
     if systolic <= diastolic:
         raise ValueError("Systolic must be greater than diastolic")
     if systolic > 300:
@@ -45,8 +43,6 @@ def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
 def pf_ratio(pao2: float, fio2: float) -> float:
     """P/F ratio = PaO2 / FiO2 (FiO2 as fraction 0-1)"""
     _require_finite(pao2, fio2)
-    if pao2 <= 0:
-        raise ValueError("PaO2 must be positive")
     if pao2 < 20:
         raise ValueError("PaO2 below 20 mmHg is implausible — was it entered in kPa?")
     if pao2 > 800:
@@ -65,8 +61,6 @@ def pf_ratio(pao2: float, fio2: float) -> float:
 def anion_gap(sodium: float, chloride: float, bicarbonate: float) -> float:
     """AG = Na - (Cl + HCO3)"""
     _require_finite(sodium, chloride, bicarbonate)
-    if sodium <= 0 or chloride <= 0 or bicarbonate < 0:
-        raise ValueError("Electrolyte values must be positive")
     if not (90 <= sodium <= 200):
         raise ValueError("Sodium outside 90–200 mEq/L is implausible — check for a typo")
     if not (50 <= chloride <= 160):
@@ -91,20 +85,14 @@ def creatinine_clearance(
     weight in kg, creatinine in mg/dL.
     """
     _require_finite(age, weight, creatinine)
-    if creatinine <= 0:
-        raise ValueError("Creatinine must be positive")
     if creatinine < 0.1:
         raise ValueError("Creatinine below 0.1 mg/dL is implausible — check for a misplaced decimal")
     if creatinine > 30:
         raise ValueError("Creatinine above 30 mg/dL is implausible — was it entered in µmol/L?")
-    if weight <= 0:
-        raise ValueError("Weight must be positive")
     if weight < 20:
         raise ValueError("Weight below 20 kg is implausible for an adult — check for a typo")
     if weight > 400:
         raise ValueError("Weight above 400 kg is implausible — was it entered in grams or pounds?")
-    if not (0 <= age < 140):
-        raise ValueError("Age must be between 0 and 140 years")
     if age < 18:
         raise ValueError("Cockcroft-Gault is validated only for adults (age ≥ 18) — use a paediatric formula")
     if age > 120:
@@ -115,4 +103,6 @@ def creatinine_clearance(
     result = ((140 - age) * weight) / (72 * creatinine)
     if sex_key in ("f", "female"):
         result *= 0.85
+    if result > 1000:  # e.g. age 18, 400 kg, Cr 0.1 → 6778: inputs individually pass, combo cannot
+        raise ValueError("CrCl above 1000 mL/min is implausible — check weight and creatinine")
     return round(result, 1)

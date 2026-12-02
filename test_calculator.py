@@ -402,3 +402,9 @@ def test_map_implausibly_wide_pulse_pressure():
     with pytest.raises(ValueError, match="above 200"):
         mean_arterial_pressure(280, 20)  # e.g. typo for 180/20 or 280/120
     assert mean_arterial_pressure(250, 50) == 116.7
+
+
+def test_crcl_implausibly_high_result_rejected():
+    with pytest.raises(ValueError, match="above 1000"):
+        creatinine_clearance(18, 400, 0.1, "male")  # each input passes; CrCl 6778 cannot
+    assert creatinine_clearance(50, 72, 0.1, "male") == 900.0

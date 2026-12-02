@@ -465,3 +465,13 @@ outcome: accepted
 metrics: lines=840 dead=0
 note: Height entered in feet (5.75, or 5.9 meaning 5'9", the US slip) was rejected by crcl_dosing_weight with a bare "between 100 and 250 cm" message, so the obesity-adjusted CrCl was lost instead of corrected; values 3–8 now add "feet entered? cm = ft × 30.48 + in × 2.54" (both factors, since 5.9 × 30.48 misreads 5'9"), with tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0048
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: ag-interp-acidosis-needs-low-hco3
+outcome: accepted
+metrics: lines=852 dead=0
+note: An AG of 12–20 was labelled "high AG acidosis" regardless of bicarbonate, so Na 140, Cl 94, HCO3 30 (AG 16) was called an acidosis although HCO3 is not low; with HCO3 ≥ 22 the raw and corrected AG now read "not a simple acidosis; mixed metabolic alkalosis?", with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

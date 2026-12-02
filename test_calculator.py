@@ -558,3 +558,14 @@ def test_crcl_interp_implausibly_high(v, label, cls):
     html = app.test_client().post("/", data={"calc": "crcl", "age": "40", "weight": "70",
         "creatinine": "0.15", "sex": "male"}).get_data(as_text=True)
     assert "648.1" in html and "Implausibly high" in html and "mmol/L" in html
+
+
+@pytest.mark.parametrize("h,hint", [(5.75, True), (5.9, True), (3, True), (8, True),
+                                    (2.9, False), (8.1, False)])
+def test_crcl_dosing_weight_height_feet_unit_hint(h, hint):
+    # Height in feet (5.75, or 5.9 for 5'9") was rejected with no hint of the fix
+    from calculator import crcl_dosing_weight
+    with pytest.raises(ValueError) as e:
+        crcl_dosing_weight(70, h, "male")
+    assert ("feet entered?" in str(e.value)) is hint
+    assert "between 100 and 250 cm" in str(e.value)

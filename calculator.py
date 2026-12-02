@@ -176,7 +176,10 @@ def crcl_dosing_weight(weight: float, height_cm: float, sex: str, ndigits=1) -> 
     if not (100 <= height_cm <= 250):
         # Metres (1.75) and inches (69) are the common unit slips; the bare range message
         # gave no hint, so the weight-adjusted CrCl was silently dropped instead of corrected
+        # Feet (5.75, or 5.9 meaning 5'9") is the US slip; 5.9 x 30.48 would misread 5'9", so
+        # give both factors (ft x 30.48 + in x 2.54) rather than one multiplier
         hint = (" (metres entered? multiply by 100)" if 1.0 <= height_cm <= 2.5 else
+                " (feet entered? cm = ft × 30.48 + in × 2.54)" if 3 <= height_cm <= 8 else
                 " (inches entered? multiply by 2.54)" if 40 <= height_cm < 100 else "")
         raise ValueError("Height must be between 100 and 250 cm" + hint)
     sex_key = str(sex).strip().lower()

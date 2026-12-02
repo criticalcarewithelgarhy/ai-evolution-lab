@@ -11,7 +11,7 @@ from pathlib import Path
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     corrected_anion_gap, corrected_sodium, creatinine_clearance, winters_formula,
-    delta_ratio, aa_gradient, serum_osmolality, corrected_calcium, predicted_body_weight, shock_index, free_water_deficit, rox_index, qsofa_score, driving_pressure, oxygenation_index, sf_ratio, static_compliance, rsbi, qtc_bazett, qtc_fridericia, fractional_excretion_sodium, fractional_excretion_urea, ventilatory_ratio, parkland_formula, bicarbonate_deficit, cerebral_perfusion_pressure, glasgow_coma_scale, oxygen_delivery, mechanical_power, adrogue_madias, cardiac_index, oxygen_extraction_ratio, urine_output_rate, lactate_clearance, dead_space_fraction, henderson_hasselbalch_ph, strong_ion_difference, systemic_vascular_resistance, DISCLAIMER,
+    delta_ratio, aa_gradient, serum_osmolality, corrected_calcium, predicted_body_weight, shock_index, free_water_deficit, rox_index, qsofa_score, driving_pressure, oxygenation_index, sf_ratio, static_compliance, rsbi, qtc_bazett, qtc_fridericia, fractional_excretion_sodium, fractional_excretion_urea, ventilatory_ratio, parkland_formula, bicarbonate_deficit, cerebral_perfusion_pressure, glasgow_coma_scale, oxygen_delivery, mechanical_power, adrogue_madias, cardiac_index, oxygen_extraction_ratio, urine_output_rate, lactate_clearance, dead_space_fraction, henderson_hasselbalch_ph, strong_ion_difference, systemic_vascular_resistance, pulmonary_vascular_resistance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -368,10 +368,16 @@ TEMPLATE = """{% macro result(key, unit="") %}
       {{ num("svr_cvp", "CVP (mmHg)", "8") }}
       {{ num("svr_co", "Cardiac Output (L/min)", "5.0", "0.1") }}
   {% endcall %}
+
+  {% call card("pvr", "Pulmonary Vascular Resistance", "PVR = 80 × (mPAP − PAWP) / CO", "dyn·s·cm⁻⁵") %}
+      {{ num("pvr_mpap", "Mean PA Pressure (mmHg)", "25") }}
+      {{ num("pvr_pawp", "PA Wedge Pressure (mmHg)", "12") }}
+      {{ num("pvr_co", "Cardiac Output (L/min)", "5.0", "0.1") }}
+  {% endcall %}
 </div>
 
 <footer>
-  <span>{{ gen_info }} · Seed: MAP · P/F · Anion Gap · CrCl · Corr AG · Corr Na · Winter's · Δ/Δ · A–a · Osm · Corr Ca · PBW · SI · FWD · ROX · qSOFA · ΔP · OI · S/F · C<sub>stat</sub> · RSBI · QTc · FENa · FEUrea · VR · Parkland · HCO₃⁻ deficit · CPP · GCS · DO₂ · MP · ΔNa⁺ · CI · O₂ER · UO · Lactate clearance · V<sub>D</sub>/V<sub>T</sub> · H–H pH · SID · SVR</span>
+  <span>{{ gen_info }} · Seed: MAP · P/F · Anion Gap · CrCl · Corr AG · Corr Na · Winter's · Δ/Δ · A–a · Osm · Corr Ca · PBW · SI · FWD · ROX · qSOFA · ΔP · OI · S/F · C<sub>stat</sub> · RSBI · QTc · FENa · FEUrea · VR · Parkland · HCO₃⁻ deficit · CPP · GCS · DO₂ · MP · ΔNa⁺ · CI · O₂ER · UO · Lactate clearance · V<sub>D</sub>/V<sub>T</sub> · H–H pH · SID · SVR · PVR</span>
   <span><a href="https://criticalcarewithelgarhy.github.io/ai-evolution-lab/" style="color:var(--muted)">Evolution Dashboard →</a></span>
 </footer>
 </body>
@@ -592,6 +598,12 @@ def _svr_interp(v):
     if v <= 1600: return "1200–1600 — raised; vasoconstriction (e.g. hypovolaemia, low output)", "warn"
     return "> 1600 — markedly raised; consider cardiogenic shock or excess vasopressor", "crit"
 
+def _pvr_interp(v):
+    wu = f" ({v / 80:.1f} Wood units)"
+    if v <= 240: return "≤ 240 — normal" + wu, "normal"
+    if v <= 400: return "240–400 — raised; pre-capillary pulmonary hypertension if mPAP > 20" + wu, "warn"
+    return "> 400 — markedly raised; RV afterload risk, avoid hypoxia/hypercapnia/acidosis" + wu, "crit"
+
 
 def _crcl_interp(v):
     if v < 15:   return "Stage 5 CKD — dialysis range", "crit"
@@ -649,6 +661,7 @@ CALCS = {
     "hh": (lambda f: henderson_hasselbalch_ph(_n(f, "hh_hco3"), _n(f, "hh_paco2")), _hh_interp, lambda f: _opt(f, "hh_ph")),
     "sid": (lambda f: strong_ion_difference(_n(f, "sid_na"), _n(f, "sid_k"), _n(f, "sid_cl"), _opt(f, "sid_lac") or 0), _sid_interp),
     "svr": (lambda f: systemic_vascular_resistance(_n(f, "svr_map"), _n(f, "svr_cvp"), _n(f, "svr_co")), _svr_interp),
+    "pvr": (lambda f: pulmonary_vascular_resistance(_n(f, "pvr_mpap"), _n(f, "pvr_pawp"), _n(f, "pvr_co")), _pvr_interp),
     "crcl": (lambda f: creatinine_clearance(_n(f, "age"), _n(f, "weight"), _n(f, "creatinine"), f.get("sex", "male")), _crcl_interp),
 }
 

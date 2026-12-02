@@ -218,7 +218,7 @@ def _pf_interp(v):
     if v <= 300: return "Mild hypoxaemia (200–300)" + c, "warn"
     return "Normal (> 300)", "normal"
 
-def _ag_interp(v, corrected=False):
+def _ag_interp(v, corrected=False, hco3=None):
     # A low albumin-CORRECTED AG cannot be hypoalbuminaemia (already corrected for);
     # point to the remaining causes instead (IgG paraprotein, lithium/bromide, lab error)
     # Even albumin 0 lowers the AG by only ~10 mEq/L (2.5 per g/dL), so a NEGATIVE AG cannot be
@@ -227,6 +227,10 @@ def _ag_interp(v, corrected=False):
     if v < 8 and corrected: return "Low (< 8) — paraprotein, lithium/bromide or lab error?", "warn"
     if v < 8:    return "Low (< 8) — hypoalbuminaemia?", "warn"
     if v <= 12:  return "Normal (8–12 mEq/L)", "normal"
+    # A mildly raised AG with HCO3 >= 22 is not a simple high-AG acidosis (e.g. AG 16, HCO3 30):
+    # it means a mixed high-AG acidosis + metabolic alkalosis, or AG rise from alkalaemia/lab error
+    if v <= 20 and hco3 is not None and hco3 >= 22:
+        return "Elevated AG but HCO₃ ≥ 22 — not a simple acidosis; mixed metabolic alkalosis?", "warn"
     if v <= 20:  return "Elevated — high AG acidosis", "warn"
     return "Markedly elevated", "crit"
 
@@ -271,12 +275,12 @@ def index():
     elif calc == "ag":
         try:
             v = anion_gap(float(form["na"]), float(form["cl"]), float(form["hco3"]))
-            interp, cls = _ag_interp(v)
+            interp, cls = _ag_interp(v, hco3=float(form["hco3"]))
             results.update(ag=v, ag_interp=interp, ag_cls=cls)
             if form.get("albumin", "").strip():
                 c = corrected_anion_gap(float(form["na"]), float(form["cl"]),
                                         float(form["hco3"]), float(form["albumin"]))
-                ci, cc = _ag_interp(c, corrected=True)
+                ci, cc = _ag_interp(c, corrected=True, hco3=float(form["hco3"]))
                 results.update(ag_corr=c, ag_corr_interp=ci, ag_corr_cls=cc)
         except Exception as e:
             results["ag_error"] = str(e)

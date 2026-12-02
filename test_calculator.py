@@ -569,3 +569,17 @@ def test_crcl_dosing_weight_height_feet_unit_hint(h, hint):
         crcl_dosing_weight(70, h, "male")
     assert ("feet entered?" in str(e.value)) is hint
     assert "between 100 and 250 cm" in str(e.value)
+
+
+@pytest.mark.parametrize("v,hco3,acidosis", [(16.0, 30, False), (16.0, 22, False), (16.0, 21.9, True),
+                                             (16.0, None, True), (20.0, 26, False)])
+def test_ag_interp_elevated_needs_low_hco3_for_acidosis(v, hco3, acidosis):
+    # AG 16 with HCO3 30 was labelled "high AG acidosis" although HCO3 is not low: that is a
+    # mixed acidosis + metabolic alkalosis (or AG rise from alkalaemia), not a simple acidosis
+    from app import _ag_interp, app
+    text, c = _ag_interp(v, hco3=hco3)
+    assert ("high AG acidosis" in text) is acidosis and c == "warn"
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "94",
+        "hco3": "30"}).get_data(as_text=True)
+    assert "16.0" in html and "mixed metabolic alkalosis" in html
+    assert _ag_interp(25.0, hco3=30)[1] == "crit"

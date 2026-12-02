@@ -456,3 +456,13 @@ outcome: accepted
 metrics: lines=3080 dead=0
 note: Added sodium_deficit() (TBW × (target − Na), TBW 0.6 M / 0.5 F, default target 135) with UI card converting the deficit to mL of 3% saline (513 mEq/L) and reiterating the ≤ 8–10 mEq/L per 24 h limit; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0049 tag push could not be confirmed through the git proxy.
 ---
+
+---
+gen: wild-0050
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: add parkland burn formula
+outcome: accepted
+metrics: lines=3143 dead=0
+note: Added parkland_formula() (4 mL × kg × %TBSA over 24 h) with UI card splitting half over the first 8 h and half over the next 16 h, adjusting the hourly rate for optional hours-since-burn and reminding to titrate to 0.5 mL/kg/h urine output; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0050 tag push could not be confirmed through the git proxy.
+---

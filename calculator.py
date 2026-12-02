@@ -312,3 +312,10 @@ def adrogue_madias(sodium: float, infusate_sodium: float, weight: float, sex: st
     if sodium <= 0 or infusate_sodium < 0 or weight <= 0:
         raise ValueError("Sodium and weight must be positive and infusate Na non-negative")
     return round((infusate_sodium - sodium) / (_total_body_water(weight, sex) + 1), 1)
+
+
+def oxygen_extraction_ratio(sao2: float, svo2: float) -> float:
+    """O2ER (%) = (SaO2 - SvO2) / SaO2 * 100; normal ~25%, > 30% suggests inadequate DO2"""
+    if not (0 < svo2 <= sao2 <= 100):
+        raise ValueError("Saturations must satisfy 0 < SvO2 <= SaO2 <= 100")
+    return round((sao2 - svo2) / sao2 * 100, 1)

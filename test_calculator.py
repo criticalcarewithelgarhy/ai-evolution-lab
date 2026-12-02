@@ -24,6 +24,7 @@ from calculator import (
     oxygen_delivery,
     urine_output_rate,
     adrogue_madias,
+    oxygen_extraction_ratio,
     ards_severity,
     winters_formula,
     delta_ratio,
@@ -415,3 +416,13 @@ def test_adrogue_madias_hypernatraemia():
 def test_adrogue_madias_bad_weight():
     with pytest.raises(ValueError):
         adrogue_madias(160, 0, 0, "male")
+
+
+def test_oxygen_extraction_ratio():
+    # SaO2 98 %, SvO2 70 % → (98 − 70) / 98 × 100 = 28.6 %
+    assert oxygen_extraction_ratio(98, 70) == 28.6
+
+
+def test_oxygen_extraction_ratio_bad_input():
+    with pytest.raises(ValueError):
+        oxygen_extraction_ratio(70, 98)

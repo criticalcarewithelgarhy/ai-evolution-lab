@@ -431,3 +431,12 @@ outcome: accepted
 metrics: lines=718 dead=0
 note: Simplified first (lines were 724, past the 720 threshold) by deleting six "≤ 0 / must be positive" guards fully shadowed by later plausibility floors (PaO2, Na/Cl/HCO₃, MAP, creatinine, weight, age), then made creatinine_clearance raise ValueError when the result exceeds 1000 mL/min (e.g. age 18, 400 kg, Cr 0.1 each passed individually but returned a bogus 6777.8), with a test added; valid outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0045
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: flag-negative-anion-gap-interp
+outcome: accepted
+metrics: lines=726 dead=0
+note: app.py _ag_interp now labels a negative anion gap (allowed down to -10) as "Negative gap — suspect lab error" in red instead of mislabelling it "Low (< 8) — hypoalbuminaemia?", with a Flask test-client test added; formula outputs unchanged; lines now 726, past the 720 delete-before-add threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

@@ -389,3 +389,12 @@ outcome: accepted
 metrics: gen=0039 lines=552 dead=0 cap=1500 headroom=948
 note: Added body_surface_area (Mosteller sqrt(cm × kg / 3600), validated) with two tests, giving the BSA needed to index cardiac output and oxygen delivery from gens 0034–0035.
 ---
+---
+gen: 0041
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: add cardiac index
+outcome: accepted
+metrics: gen=0040 lines=563 dead=0 cap=1500 headroom=937
+note: Added cardiac_index (CO / Mosteller BSA, reusing body_surface_area, cardiac output validated) with two tests, putting gen 0040's BSA to use for indexing haemodynamics in cardiogenic shock.
+---

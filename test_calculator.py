@@ -7,6 +7,7 @@ A generation that breaks any test is rejected entirely.
 import pytest
 from calculator import (
     body_surface_area,
+    cardiac_index,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -437,3 +438,13 @@ def test_body_surface_area():
 def test_body_surface_area_bad_height():
     with pytest.raises(ValueError):
         body_surface_area(0, 80)
+
+
+def test_cardiac_index():
+    # CO 5 L/min, 180 cm, 80 kg → BSA 2.0 m²; 5 / 2.0 = 2.5 L/min/m²
+    assert cardiac_index(5, 180, 80) == 2.5
+
+
+def test_cardiac_index_bad_cardiac_output():
+    with pytest.raises(ValueError):
+        cardiac_index(0, 180, 80)

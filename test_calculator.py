@@ -543,3 +543,18 @@ def test_app_crcl_sex_not_silently_male():
     html = c.post("/", data={"calc": "crcl", "age": "50", "weight": "70", "creatinine": "1.0",
                              "sex": "female"}).get_data(as_text=True)
     assert "74.4" in html and 'value="female" selected' in html
+
+
+@pytest.mark.parametrize("v,label,cls", [
+    (250.0, "Augmented renal clearance", "warn"), (250.1, "Implausibly high", "crit"),
+    (650.0, "Implausibly high", "crit"),
+])
+def test_crcl_interp_implausibly_high(v, label, cls):
+    # CrCl > 250 was labelled augmented renal clearance, hiding a creatinine unit slip
+    # (0.15 mmol/L entered as mg/dL -> CrCl ~650) or CG overestimation at very low creatinine
+    from app import _crcl_interp, app
+    text, c = _crcl_interp(v)
+    assert text.startswith(label) and c == cls
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "40", "weight": "70",
+        "creatinine": "0.15", "sex": "male"}).get_data(as_text=True)
+    assert "648.1" in html and "Implausibly high" in html and "mmol/L" in html

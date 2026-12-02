@@ -239,6 +239,9 @@ def _crcl_interp(v):
     if v < 90:   return "Mildly reduced (60–89 mL/min)", "warn"
     # ≥ 130 is augmented renal clearance (common in young septic/trauma ICU patients):
     # standard beta-lactam/vancomycin doses then give subtherapeutic levels, so not "Normal"
+    # > 250 exceeds even reported augmented clearance; CG overestimates at very low creatinine
+    # and creatinine in mmol/L read as mg/dL (0.15 -> 1.7 mg/dL) gives CrCl ~650, i.e. overdosing
+    if v > 250:  return "Implausibly high (> 250 mL/min) — check creatinine units (mmol/L?); CG overestimates at very low creatinine", "crit"
     if v >= 130: return "Augmented renal clearance (≥ 130 mL/min) — risk of underdosing", "warn"
     return "Normal (90–129 mL/min)", "normal"
 

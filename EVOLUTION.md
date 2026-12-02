@@ -430,3 +430,13 @@ outcome: accepted
 metrics: lines=3140 dead=0
 note: Added reverse-Fick systemic oxygen consumption (VO2 = CO × 1.34 × Hb × (SaO2 − SvO2) × 10; < 150 low, 150–300 normal, > 300 mL/min hypermetabolic) with 3 tests and Flask card completing the CaO2/DO2/O2ER oxygen-transport set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0045 exists locally only.
 ---
+
+---
+gen: breadth-0046
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: add pulse pressure variation
+outcome: accepted
+metrics: lines=3191 dead=0
+note: Added pulse pressure variation (PPV = (PPmax − PPmin) / mean PP × 100; > 13 % fluid responsive, 9–13 % grey zone, < 9 % unlikely, valid only with controlled ventilation, Vt ≥ 8 mL/kg and sinus rhythm) with 3 tests and Flask card, opening a fluid-responsiveness category; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0046 exists locally only.
+---

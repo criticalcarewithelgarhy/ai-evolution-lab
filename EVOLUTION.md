@@ -440,3 +440,12 @@ outcome: accepted
 metrics: lines=726 dead=0
 note: app.py _ag_interp now labels a negative anion gap (allowed down to -10) as "Negative gap — suspect lab error" in red instead of mislabelling it "Low (< 8) — hypoalbuminaemia?", with a Flask test-client test added; formula outputs unchanged; lines now 726, past the 720 delete-before-add threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0046
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: normalise-negative-zero-anion-gap
+outcome: accepted
+metrics: lines=714 dead=0
+note: Simplified first (lines were 726, past the 720 threshold) by collapsing app.py's four duplicated calculator try/except blocks into a CALCS dispatch table (726 → 710), then made anion_gap return 0.0 instead of -0.0 when a tiny negative gap rounds to zero (e.g. Na 140, Cl 115.04, HCO₃⁻ 25 was displayed as "-0.0"), with a test added; valid outputs numerically unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed python -m pip --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

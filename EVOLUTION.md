@@ -446,3 +446,13 @@ outcome: accepted
 metrics: lines=3017 dead=0
 note: Added oxygen_saturation_index() (FiO2 × MAWP × 100 / SpO2, the non-invasive OI surrogate) with UI card grading PALICC 2015 PARDS bands < 5 / 5–7.5 mild / 7.5–12.3 moderate / ≥ 12.3 severe and flagging SpO2 > 97% as unreliable; metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0048 tag push.
 ---
+
+---
+gen: wild-0049
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: add sodium deficit
+outcome: accepted
+metrics: lines=3080 dead=0
+note: Added sodium_deficit() (TBW × (target − Na), TBW 0.6 M / 0.5 F, default target 135) with UI card converting the deficit to mL of 3% saline (513 mEq/L) and reiterating the ≤ 8–10 mEq/L per 24 h limit; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0049 tag push could not be confirmed through the git proxy.
+---

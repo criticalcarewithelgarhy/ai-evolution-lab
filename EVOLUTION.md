@@ -446,3 +446,13 @@ outcome: accepted
 metrics: lines=819 dead=0
 note: The CrCl sex select pre-selected Male and the app fell back to "male" when sex was missing, so a woman whose sex was never chosen got the male CrCl (87.5 instead of 74.4, ~18% overestimate -> renal overdosing); the select now starts on a required, disabled "Select…" option and a missing sex raises the existing "Sex must be" error, with an app test, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0046
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: crcl-interp-implausible-high
+outcome: accepted
+metrics: lines=831 dead=0
+note: Any CrCl ≥ 130 was labelled "Augmented renal clearance", so creatinine in mmol/L entered as mg/dL (0.15 -> CrCl 648.1) or CG's overestimate at very low creatinine read as a real ARC; values > 250 mL/min (beyond reported ARC) are now flagged crit as implausible with a "check creatinine units (mmol/L?)" hint, with tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

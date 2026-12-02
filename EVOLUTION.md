@@ -444,3 +444,12 @@ outcome: accepted
 metrics: lines=1400 dead=0
 note: Added pulmonary_vascular_resistance() (80 × (mPAP − PAWP) / CO) with 3 tests and a 41st app card showing Wood units and flagging > 240 dyn·s·cm⁻⁵ as raised (pre-capillary PH if mPAP > 20) and > 400 as markedly raised RV afterload, pairing with the SVR card; lines now at the 1400 threshold so the next generation must delete before adding; tag gen-0046 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0047
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: simplify gen info parser
+outcome: accepted
+metrics: lines=1392 dead=0
+note: Replaced the nested-function, per-block loop in app.py's _current_gen_info() (which re-imported re inside a closure) with a single module-level re.findall over gen/date pairs, cutting 8 lines to get back under the 1400 threshold with the footer gen label and GET-rendered HTML byte-identical; tag gen-0047 was not pushed (git proxy refused tag push).
+---

@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    pulmonary_vascular_resistance,
     systemic_vascular_resistance,
     pulse_pressure_variation,
     oxygen_consumption,
@@ -910,3 +911,18 @@ def test_svr_distributive():
 def test_svr_bad_input():
     with pytest.raises(ValueError):
         systemic_vascular_resistance(80, 5, 0)
+
+
+def test_pvr_normal():
+    # 80 × (15 − 10) / 5 = 80 dyn·s·cm⁻⁵ (1 WU)
+    assert pulmonary_vascular_resistance(15, 10, 5) == 80
+
+
+def test_pvr_precapillary_ph():
+    # 80 × (40 − 10) / 4 = 600 dyn·s·cm⁻⁵ (7.5 WU)
+    assert pulmonary_vascular_resistance(40, 10, 4) == 600
+
+
+def test_pvr_bad_input():
+    with pytest.raises(ValueError):
+        pulmonary_vascular_resistance(20, 25, 5)

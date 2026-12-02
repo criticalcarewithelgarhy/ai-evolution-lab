@@ -759,3 +759,21 @@ def systemic_vascular_resistance(map_mmhg: float, cvp: float, cardiac_output: fl
     if cvp >= map_mmhg:
         raise ValueError("CVP must be below MAP")
     return int(round(80 * (map_mmhg - cvp) / cardiac_output))
+
+
+def pulmonary_vascular_resistance(mpap: float, pawp: float, cardiac_output: float) -> int:
+    """
+    Pulmonary vascular resistance PVR = 80 × (mPAP − PAWP) / CO.
+    Mean PA pressure and PA wedge pressure in mmHg, cardiac output in L/min; result in dyn·s·cm⁻⁵
+    (divide by 80 for Wood units). Normal < 160 (≤ 2 WU); > 2 WU with mPAP > 20 mmHg and
+    PAWP ≤ 15 mmHg defines pre-capillary pulmonary hypertension (ESC/ERS 2022).
+    """
+    if cardiac_output <= 0:
+        raise ValueError("Cardiac output must be positive")
+    if mpap <= 0:
+        raise ValueError("Mean PA pressure must be positive")
+    if pawp < 0:
+        raise ValueError("PAWP must be non-negative")
+    if pawp >= mpap:
+        raise ValueError("PAWP must be below mean PA pressure")
+    return int(round(80 * (mpap - pawp) / cardiac_output))

@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1468,10 +1468,33 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Pulmonary vascular resistance (PVR)</h2>
+    <div class="formula">PVR = 80 × (mPAP − PAWP) / CO</div>
+    <form method="POST" action="/#pvr">
+      <input type="hidden" name="calc" value="pvr">
+      <div class="field"><label>Mean PA pressure (mmHg)</label>
+        <input type="number" step="any" name="pvr_mpap" value="{{ form.pvr_mpap or '' }}" placeholder="18"></div>
+      <div class="field"><label>PA wedge pressure (mmHg)</label>
+        <input type="number" step="any" name="pvr_pawp" value="{{ form.pvr_pawp or '' }}" placeholder="10"></div>
+      <div class="field"><label>Cardiac output (L/min)</label>
+        <input type="number" step="any" name="pvr_co" value="{{ form.pvr_co or '' }}" placeholder="5"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.pvr is defined %}
+    <div class="result" id="pvr">
+      <span class="val">{{ results.pvr }}</span><span class="unit">dyn·s·cm⁻⁵ ({{ results.pvr_wu }} WU)</span>
+      <div class="interp {{ results.pvr_cls }}">{{ results.pvr_interp }}</div>
+    </div>
+    {% elif results.pvr_error is defined %}
+    <div class="error">{{ results.pvr_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0047 · 2026-12-02 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR</span>
+  <span>gen-breadth-0048 · 2026-12-02 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1805,6 +1828,12 @@ def _svr_interp(v):
     if v < 800: return "Low (< 800) — vasodilatory/distributive state (sepsis, anaphylaxis, liver failure); consider vasopressor", "warn"
     if v <= 1200: return "Normal (≈ 800–1200 dyn·s·cm⁻⁵)", "normal"
     return "High (> 1200) — vasoconstriction: cardiogenic or hypovolaemic shock, hypothermia, vasopressor excess", "warn"
+
+
+def _pvr_interp(v):
+    if v < 160: return "Normal (≤ 2 WU, < 160 dyn·s·cm⁻⁵)", "normal"
+    if v <= 400: return "Raised (2–5 WU) — pre-capillary PH if mPAP > 20 and PAWP ≤ 15 mmHg; check hypoxia, PE, ARDS", "warn"
+    return "Severely raised (> 5 WU) — significant pulmonary vascular disease; RV failure risk", "warn"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -2269,6 +2298,14 @@ def index():
             results.update(svr=v, svr_interp=interp, svr_cls=cls)
         except Exception as e:
             results["svr_error"] = str(e)
+
+    elif calc == "pvr":
+        try:
+            v = pulmonary_vascular_resistance(float(form["pvr_mpap"]), float(form["pvr_pawp"]), float(form["pvr_co"]))
+            interp, cls = _pvr_interp(v)
+            results.update(pvr=v, pvr_wu=round(v / 80, 1), pvr_interp=interp, pvr_cls=cls)
+        except Exception as e:
+            results["pvr_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

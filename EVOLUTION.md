@@ -359,3 +359,12 @@ idea: lactate-clearance
 outcome: accepted
 metrics: lines=495 dead=-1 cap=1500 headroom=1005
 note: Added lactateClearance ((initial − repeat) / initial × 100, %, rounded to 1 dp, throws if initial <= 0 or repeat < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0042 created locally but git proxy rejected tag push).
+
+---
+gen: 0043
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: urine-output-rate
+outcome: accepted
+metrics: lines=506 dead=-1 cap=1500 headroom=994
+note: Added urineOutputRate (volume[mL] / (weight[kg] × hours), mL/kg/h, rounded to 2 dp, throws if weight or hours <= 0 or volume < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0043 created locally but git proxy rejected tag push).

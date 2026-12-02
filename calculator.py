@@ -741,3 +741,21 @@ def pulse_pressure_variation(pp_max: float, pp_min: float) -> float:
     if pp_max < pp_min:
         raise ValueError("Maximum pulse pressure must be at least the minimum")
     return round((pp_max - pp_min) / ((pp_max + pp_min) / 2) * 100, 1)
+
+
+def systemic_vascular_resistance(map_mmhg: float, cvp: float, cardiac_output: float) -> int:
+    """
+    Systemic vascular resistance SVR = 80 × (MAP − CVP) / CO.
+    MAP and CVP in mmHg, cardiac output in L/min; result in dyn·s·cm⁻⁵ (80 converts Wood units).
+    Normal ≈ 800–1200 dyn·s·cm⁻⁵; low in distributive (septic, anaphylactic) shock,
+    high in cardiogenic/hypovolaemic shock or vasopressor excess. Index to BSA for SVRI.
+    """
+    if cardiac_output <= 0:
+        raise ValueError("Cardiac output must be positive")
+    if map_mmhg <= 0:
+        raise ValueError("MAP must be positive")
+    if cvp < 0:
+        raise ValueError("CVP must be non-negative")
+    if cvp >= map_mmhg:
+        raise ValueError("CVP must be below MAP")
+    return int(round(80 * (map_mmhg - cvp) / cardiac_output))

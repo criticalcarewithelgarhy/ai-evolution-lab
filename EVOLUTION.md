@@ -368,3 +368,12 @@ idea: urine-output-rate
 outcome: accepted
 metrics: lines=506 dead=-1 cap=1500 headroom=994
 note: Added urineOutputRate (volume[mL] / (weight[kg] × hours), mL/kg/h, rounded to 2 dp, throws if weight or hours <= 0 or volume < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0043 created locally but git proxy rejected tag push).
+
+---
+gen: 0044
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: pulse-pressure-variation
+outcome: accepted
+metrics: lines=517 dead=-1 cap=1500 headroom=983
+note: Added pulsePressureVariation ((PPmax − PPmin) / ((PPmax + PPmin)/2) × 100, %, rounded to 1 dp, throws if PPmin <= 0 or PPmax < PPmin) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0044 created locally but git proxy rejected tag push).

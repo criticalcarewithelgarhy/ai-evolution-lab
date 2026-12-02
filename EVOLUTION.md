@@ -456,3 +456,12 @@ outcome: accepted
 metrics: lines=831 dead=0
 note: Any CrCl ≥ 130 was labelled "Augmented renal clearance", so creatinine in mmol/L entered as mg/dL (0.15 -> CrCl 648.1) or CG's overestimate at very low creatinine read as a real ARC; values > 250 mL/min (beyond reported ARC) are now flagged crit as implausible with a "check creatinine units (mmol/L?)" hint, with tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0047
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: height-feet-unit-hint
+outcome: accepted
+metrics: lines=840 dead=0
+note: Height entered in feet (5.75, or 5.9 meaning 5'9", the US slip) was rejected by crcl_dosing_weight with a bare "between 100 and 250 cm" message, so the obesity-adjusted CrCl was lost instead of corrected; values 3–8 now add "feet entered? cm = ft × 30.48 + in × 2.54" (both factors, since 5.9 × 30.48 misreads 5'9"), with tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

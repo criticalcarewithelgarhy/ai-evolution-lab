@@ -371,3 +371,12 @@ outcome: accepted
 metrics: gen=0037 lines=530 dead=0 cap=1500 headroom=970
 note: Factored the sex-specific TBW calculation duplicated in free_water_deficit and adrogue_madias into a private _total_body_water helper, keeping numerical outputs identical.
 ---
+---
+gen: 0039
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: add oxygen extraction ratio
+outcome: accepted
+metrics: gen=0038 lines=541 dead=0 cap=1500 headroom=959
+note: Added oxygen_extraction_ratio ((SaO2 − SvO2) / SaO2 × 100, validated 0 < SvO2 <= SaO2 <= 100) with two tests, pairing with gen 0034–0035 oxygen content and delivery to flag inadequate DO2 in shock.
+---

@@ -437,3 +437,12 @@ outcome: accepted
 metrics: lines=806 dead=0
 note: An invalid optional input (albumin 40 g/L or 7 = total protein; height 1.75 m) was silently swallowed because the template only showed the error when no raw result existed, so the user saw the raw AG/CrCl with no correction and never saw the unit hint; the error now renders alongside the raw result, with app tests, leaving all numerical output unchanged.
 ---
+---
+gen: accuracy-0045
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: crcl-sex-no-silent-male-default
+outcome: accepted
+metrics: lines=819 dead=0
+note: The CrCl sex select pre-selected Male and the app fell back to "male" when sex was missing, so a woman whose sex was never chosen got the male CrCl (87.5 instead of 74.4, ~18% overestimate -> renal overdosing); the select now starts on a required, disabled "Select…" option and a missing sex raises the existing "Sex must be" error, with an app test, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

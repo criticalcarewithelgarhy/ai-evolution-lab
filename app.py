@@ -243,6 +243,14 @@ def _num(form, key):
     return v
 
 
+CALCS = {  # calc id -> (formula, numeric form fields, interpretation)
+    "map": (mean_arterial_pressure, ("sbp", "dbp"), _map_interp),
+    "pf": (pf_ratio, ("pao2", "fio2"), _pf_interp),
+    "ag": (anion_gap, ("na", "cl", "hco3"), _ag_interp),
+    "crcl": (creatinine_clearance, ("age", "weight", "creatinine"), _crcl_interp),
+}
+
+
 @app.errorhandler(413)
 def too_large(_e):
     return "Request too large — form submissions are limited to 16 KB", 413
@@ -256,42 +264,17 @@ def index():
     if request.method == "POST" and len(form.getlist("calc")) > 1:
         calc = None  # "calc=map&calc=pf" silently ran the first calculator
 
-    if calc == "map":
+    if calc in CALCS:
+        fn, keys, interp_fn = CALCS[calc]
         try:
-            v = mean_arterial_pressure(_num(form, "sbp"), _num(form, "dbp"))
-            interp, cls = _map_interp(v)
-            results.update(map=v, map_interp=interp, map_cls=cls)
-        except Exception as e:
-            results["map_error"] = str(e)
-
-    elif calc == "pf":
-        try:
-            v = pf_ratio(_num(form, "pao2"), _num(form, "fio2"))
-            interp, cls = _pf_interp(v)
-            results.update(pf=v, pf_interp=interp, pf_cls=cls)
-        except Exception as e:
-            results["pf_error"] = str(e)
-
-    elif calc == "ag":
-        try:
-            v = anion_gap(_num(form, "na"), _num(form, "cl"), _num(form, "hco3"))
-            interp, cls = _ag_interp(v)
-            results.update(ag=v, ag_interp=interp, ag_cls=cls)
-        except Exception as e:
-            results["ag_error"] = str(e)
-
-    elif calc == "crcl":
-        try:
-            if len(form.getlist("sex")) > 1:  # "sex=male&sex=female" silently used the first
+            if calc == "crcl" and len(form.getlist("sex")) > 1:  # "sex=male&sex=female" used the first
                 raise ValueError("Value for sex was submitted more than once — send a single value")
-            v = creatinine_clearance(
-                _num(form, "age"), _num(form, "weight"),
-                _num(form, "creatinine"), form.get("sex"),
-            )
-            interp, cls = _crcl_interp(v)
-            results.update(crcl=v, crcl_interp=interp, crcl_cls=cls)
+            args = [_num(form, k) for k in keys] + ([form.get("sex")] if calc == "crcl" else [])
+            v = fn(*args)
+            interp, cls = interp_fn(v)
+            results.update({calc: v, f"{calc}_interp": interp, f"{calc}_cls": cls})
         except Exception as e:
-            results["crcl_error"] = str(e)
+            results[f"{calc}_error"] = str(e)
 
     elif request.method == "POST":
         results["calc_error"] = ("Calculator selection was submitted more than once"

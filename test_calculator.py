@@ -417,3 +417,9 @@ def test_app_negative_anion_gap_flagged_not_hypoalbuminaemia():
     assert "-10.0" in html and "Negative gap" in html and "hypoalbuminaemia" not in html
     html = client.post("/", data={"calc": "ag", "na": "140", "cl": "108", "hco3": "26"}).get_data(as_text=True)
     assert "6.0" in html and "hypoalbuminaemia" in html
+
+
+def test_anion_gap_never_returns_negative_zero():
+    import math
+    v = anion_gap(140, 115.04, 25)  # true gap -0.04 previously rounded to -0.0, shown as "-0.0"
+    assert v == 0.0 and math.copysign(1, v) == 1.0

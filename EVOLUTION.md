@@ -341,3 +341,12 @@ idea: strong-ion-difference
 outcome: accepted
 metrics: lines=473 dead=-1 cap=1500 headroom=1027
 note: Added strongIonDifference (apparent SID = (Na + K) − (Cl + lactate), lactate default 0, mEq/L, rounded to 1 dp, throws if any ion < 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+
+---
+gen: 0041
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: cerebral-perfusion-pressure
+outcome: accepted
+metrics: lines=484 dead=-1 cap=1500 headroom=1016
+note: Added cerebralPerfusionPressure (CPP = MAP − ICP, mmHg, rounded to 1 dp, throws if MAP or ICP < 0 or ICP > MAP) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0041 created locally but git proxy rejected tag push).

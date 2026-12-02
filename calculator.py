@@ -727,3 +727,17 @@ def oxygen_consumption(hemoglobin: float, sao2: float, svo2: float, cardiac_outp
     if not (0 <= svo2 <= sao2 <= 100):
         raise ValueError("Require 0 ≤ SvO2 ≤ SaO2 ≤ 100 %")
     return round(1.34 * hemoglobin * (sao2 - svo2) / 100 * cardiac_output * 10, 1)
+
+
+def pulse_pressure_variation(pp_max: float, pp_min: float) -> float:
+    """
+    Pulse pressure variation PPV = (PPmax − PPmin) / ((PPmax + PPmin) / 2) × 100.
+    Pulse pressures in mmHg over one respiratory cycle; result in percent.
+    Predicts fluid responsiveness only in sedated, controlled ventilation (Vt ≥ 8 mL/kg),
+    sinus rhythm and closed chest: > 13 % responsive, < 9 % unlikely, 9–13 % grey zone (Cannesson 2011).
+    """
+    if pp_min <= 0:
+        raise ValueError("Minimum pulse pressure must be positive")
+    if pp_max < pp_min:
+        raise ValueError("Maximum pulse pressure must be at least the minimum")
+    return round((pp_max - pp_min) / ((pp_max + pp_min) / 2) * 100, 1)

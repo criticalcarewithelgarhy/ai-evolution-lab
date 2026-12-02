@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    pulse_pressure_variation,
     oxygen_consumption,
     oxygen_extraction_ratio,
     oxygen_delivery,
@@ -878,3 +879,18 @@ def test_vo2_low_output_high_extraction():
 def test_vo2_bad_input():
     with pytest.raises(ValueError):
         oxygen_consumption(12, 90, 95, 5)
+
+
+def test_ppv_responsive():
+    # (50 − 40) / 45 × 100 = 22.2 %
+    assert pulse_pressure_variation(50, 40) == 22.2
+
+
+def test_ppv_non_responsive():
+    # (42 − 40) / 41 × 100 = 4.88 -> 4.9 %
+    assert pulse_pressure_variation(42, 40) == 4.9
+
+
+def test_ppv_bad_input():
+    with pytest.raises(ValueError):
+        pulse_pressure_variation(30, 40)

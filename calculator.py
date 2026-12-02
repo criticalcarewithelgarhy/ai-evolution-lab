@@ -319,3 +319,10 @@ def oxygen_extraction_ratio(sao2: float, svo2: float) -> float:
     if not (0 < svo2 <= sao2 <= 100):
         raise ValueError("Saturations must satisfy 0 < SvO2 <= SaO2 <= 100")
     return round((sao2 - svo2) / sao2 * 100, 1)
+
+
+def body_surface_area(height_cm: float, weight: float) -> float:
+    """Mosteller BSA (m^2) = sqrt(height_cm * kg / 3600); used to index cardiac output"""
+    if height_cm <= 0 or weight <= 0:
+        raise ValueError("Height and weight must be positive")
+    return round((height_cm * weight / 3600) ** 0.5, 2)

@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    body_surface_area,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -426,3 +427,13 @@ def test_oxygen_extraction_ratio():
 def test_oxygen_extraction_ratio_bad_input():
     with pytest.raises(ValueError):
         oxygen_extraction_ratio(70, 98)
+
+
+def test_body_surface_area():
+    # 180 cm, 80 kg → sqrt(180 × 80 / 3600) = sqrt(4) = 2.0 m²
+    assert body_surface_area(180, 80) == 2.0
+
+
+def test_body_surface_area_bad_height():
+    with pytest.raises(ValueError):
+        body_surface_area(0, 80)

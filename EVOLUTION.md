@@ -380,3 +380,12 @@ outcome: accepted
 metrics: gen=0038 lines=541 dead=0 cap=1500 headroom=959
 note: Added oxygen_extraction_ratio ((SaO2 − SvO2) / SaO2 × 100, validated 0 < SvO2 <= SaO2 <= 100) with two tests, pairing with gen 0034–0035 oxygen content and delivery to flag inadequate DO2 in shock.
 ---
+---
+gen: 0040
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: add body surface area
+outcome: accepted
+metrics: gen=0039 lines=552 dead=0 cap=1500 headroom=948
+note: Added body_surface_area (Mosteller sqrt(cm × kg / 3600), validated) with two tests, giving the BSA needed to index cardiac output and oxygen delivery from gens 0034–0035.
+---

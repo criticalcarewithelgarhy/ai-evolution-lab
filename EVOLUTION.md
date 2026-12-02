@@ -440,3 +440,13 @@ outcome: accepted
 metrics: lines=3191 dead=0
 note: Added pulse pressure variation (PPV = (PPmax − PPmin) / mean PP × 100; > 13 % fluid responsive, 9–13 % grey zone, < 9 % unlikely, valid only with controlled ventilation, Vt ≥ 8 mL/kg and sinus rhythm) with 3 tests and Flask card, opening a fluid-responsiveness category; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0046 exists locally only.
 ---
+
+---
+gen: breadth-0047
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: add systemic vascular resistance
+outcome: accepted
+metrics: lines=3248 dead=0
+note: Added systemic vascular resistance (SVR = 80 × (MAP − CVP) / CO; < 800 distributive, 800–1200 normal, > 1200 dyn·s·cm⁻⁵ cardiogenic/hypovolaemic or vasoconstricted) with 3 tests and Flask card extending the haemodynamic set beyond PPV; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0047 exists locally only.
+---

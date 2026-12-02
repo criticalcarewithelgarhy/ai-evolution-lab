@@ -24,6 +24,7 @@ from calculator import (
     corrected_sodium,
     free_water_deficit,
     adrogue_madias,
+    sodium_deficit,
     ideal_body_weight,
     shock_index,
     rox_index,
@@ -846,3 +847,18 @@ def test_osi_severe():
 def test_osi_bad_spo2():
     with pytest.raises(ValueError):
         oxygen_saturation_index(0.5, 15, 0)
+
+
+def test_sodium_deficit_male():
+    # 70 kg male, Na 120, target 135 → TBW 42 × 15 = 630.0 mEq
+    assert sodium_deficit(120, 70, "male") == 630.0
+
+
+def test_sodium_deficit_female_custom_target():
+    # 60 kg female, Na 118, target 126 → TBW 30 × 8 = 240.0 mEq
+    assert sodium_deficit(118, 60, "female", 126) == 240.0
+
+
+def test_sodium_deficit_bad_weight():
+    with pytest.raises(ValueError):
+        sodium_deficit(120, 0, "male")

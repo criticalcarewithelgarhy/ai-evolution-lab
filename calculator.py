@@ -204,6 +204,21 @@ def adrogue_madias(
     return round((infusate_sodium + infusate_potassium - serum_sodium) / (tbw + 1), 1)
 
 
+def sodium_deficit(sodium: float, weight: float, sex: str, target: float = 135) -> float:
+    """
+    Sodium deficit (mEq) = TBW × (target Na − measured Na).
+    TBW = weight × 0.6 (male) or 0.5 (female). weight in kg, sodium in mEq/L.
+    Hyponatraemia: correct chronic cases by ≤ 8–10 mEq/L per 24 h (osmotic demyelination risk).
+    3% saline contains 513 mEq Na per litre.
+    """
+    if weight <= 0:
+        raise ValueError("Weight must be positive")
+    if sodium <= 0 or target <= 0:
+        raise ValueError("Sodium must be positive")
+    tbw = weight * (0.5 if sex.lower() in ("f", "female") else 0.6)
+    return round(tbw * (target - sodium), 1)
+
+
 def ideal_body_weight(height_cm: float, sex: str) -> float:
     """
     Ideal body weight (Devine): 50 kg (male) or 45.5 kg (female)

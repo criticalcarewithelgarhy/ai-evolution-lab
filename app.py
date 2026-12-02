@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -386,6 +386,35 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.fwd_error is defined %}
     <div class="error">{{ results.fwd_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Sodium Deficit</h2>
+    <div class="formula">Na deficit = TBW × (target Na⁺ − Na⁺), TBW = wt × 0.6 (M) / 0.5 (F)</div>
+    <form method="POST" action="/#nad">
+      <input type="hidden" name="calc" value="nad">
+      <div class="field"><label>Sodium Na⁺ (mEq/L)</label>
+        <input type="number" name="nad_na" step="0.1" value="{{ form.nad_na or '' }}" placeholder="120"></div>
+      <div class="field"><label>Weight (kg)</label>
+        <input type="number" name="nad_weight" step="0.1" value="{{ form.nad_weight or '' }}" placeholder="70"></div>
+      <div class="field"><label>Sex</label>
+        <select name="nad_sex">
+          <option value="male" {% if form.nad_sex == 'male' %}selected{% endif %}>Male</option>
+          <option value="female" {% if form.nad_sex == 'female' %}selected{% endif %}>Female</option>
+        </select>
+      </div>
+      <div class="field"><label>Target Na⁺ (mEq/L, optional — default 135)</label>
+        <input type="number" name="nad_target" step="0.1" value="{{ form.nad_target or '' }}" placeholder="135"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.nad is defined %}
+    <div class="result" id="nad">
+      <span class="val">{{ results.nad }}</span><span class="unit">mEq Na⁺</span>
+      <div class="interp {{ results.nad_cls }}">{{ results.nad_interp }}</div>
+    </div>
+    {% elif results.nad_error is defined %}
+    <div class="error">{{ results.nad_error }}</div>
     {% endif %}
   </div>
 
@@ -1282,7 +1311,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0048 · 2026-12-02 · Added: Oxygen Saturation Index</span>
+  <span>gen-wild-0049 · 2026-12-02 · Added: Sodium Deficit</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1363,6 +1392,12 @@ def _am_interp(v):
     litres = round(8 / abs(v), 1)
     msg = f"≈ {litres} L to change Na by 8 mEq/L — limit to ≤ 8–10 mEq/L per 24 h; recheck Na often"
     return msg, "crit" if abs(v) > 8 else "warn" if abs(v) > 4 else "normal"
+
+def _nad_interp(v, na, target):
+    if v <= 0:   return "No sodium deficit (Na at or above target)", "normal"
+    ml = round(v / 513 * 1000)
+    msg = f"≈ {ml} mL of 3% saline (513 mEq/L) to replace — correct ≤ 8–10 mEq/L per 24 h; recheck Na often"
+    return msg, "crit" if na < 120 or target - na > 10 else "warn"
 
 def _ibw_interp(v):
     if v <= 0: return "Height too low for Devine formula", "warn"
@@ -1718,6 +1753,16 @@ def index():
             results.update(fwd=v, fwd_interp=interp, fwd_cls=cls)
         except Exception as e:
             results["fwd_error"] = str(e)
+
+    elif calc == "nad":
+        try:
+            na, t_str = float(form["nad_na"]), form.get("nad_target", "").strip()
+            target = float(t_str) if t_str else 135
+            v = sodium_deficit(na, float(form["nad_weight"]), form.get("nad_sex", "male"), target)
+            interp, cls = _nad_interp(v, na, target)
+            results.update(nad=v, nad_interp=interp, nad_cls=cls)
+        except Exception as e:
+            results["nad_error"] = str(e)
 
     elif calc == "am":
         try:

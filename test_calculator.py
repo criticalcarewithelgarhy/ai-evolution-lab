@@ -6,7 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
-    lactate_clearance, dead_space_fraction, henderson_hasselbalch_ph, strong_ion_difference,
+    lactate_clearance, dead_space_fraction, henderson_hasselbalch_ph, strong_ion_difference, systemic_vascular_resistance,
     adrogue_madias,
     cardiac_index,
     oxygen_extraction_ratio,
@@ -695,3 +695,20 @@ def test_strong_ion_difference_bad_inputs():
         strong_ion_difference(0, 4, 104)
     with pytest.raises(ValueError):
         strong_ion_difference(140, 4, 104, -1)
+
+
+def test_svr_normal():
+    # 80 × (85 − 8) / 5 = 1232
+    assert systemic_vascular_resistance(85, 8, 5) == 1232
+
+
+def test_svr_low_septic():
+    # 80 × (60 − 10) / 8 = 500
+    assert systemic_vascular_resistance(60, 10, 8) == 500
+
+
+def test_svr_bad_inputs():
+    with pytest.raises(ValueError):
+        systemic_vascular_resistance(85, 8, 0)
+    with pytest.raises(ValueError):
+        systemic_vascular_resistance(5, 8, 5)

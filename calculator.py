@@ -409,6 +409,16 @@ def strong_ion_difference(sodium: float, potassium: float, chloride: float, lact
     return round(sodium + potassium - chloride - lactate, 1)
 
 
+def systemic_vascular_resistance(map_mmhg: float, cvp: float, cardiac_output: float) -> int:
+    """
+    Systemic vascular resistance = 80 × (MAP − CVP) / CO. Pressures in mmHg, CO in L/min; result in dyn·s·cm⁻⁵.
+    Normal ~800–1200; low in vasodilatory (e.g. septic) shock, high in cardiogenic/hypovolaemic shock.
+    """
+    if cardiac_output <= 0 or cvp < 0 or map_mmhg < cvp:
+        raise ValueError("CO must be positive, CVP non-negative and MAP >= CVP")
+    return int(round(80 * (map_mmhg - cvp) / cardiac_output))
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

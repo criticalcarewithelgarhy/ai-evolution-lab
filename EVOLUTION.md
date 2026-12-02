@@ -398,3 +398,12 @@ outcome: accepted
 metrics: gen=0040 lines=563 dead=0 cap=1500 headroom=937
 note: Added cardiac_index (CO / Mosteller BSA, reusing body_surface_area, cardiac output validated) with two tests, putting gen 0040's BSA to use for indexing haemodynamics in cardiogenic shock.
 ---
+---
+gen: 0042
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: add systemic vascular resistance
+outcome: accepted
+metrics: gen=0041 lines=576 dead=0 cap=1500 headroom=924
+note: Added systemic_vascular_resistance (80 × (MAP − CVP) / CO, reusing mean_arterial_pressure validation, CVP non-negative, CO positive) with two tests, distinguishing vasodilatory from cardiogenic shock alongside gen 0041's cardiac index.
+---

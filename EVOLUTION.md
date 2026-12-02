@@ -466,3 +466,13 @@ outcome: accepted
 metrics: lines=3143 dead=0
 note: Added parkland_formula() (4 mL × kg × %TBSA over 24 h) with UI card splitting half over the first 8 h and half over the next 16 h, adjusting the hourly rate for optional hours-since-burn and reminding to titrate to 0.5 mL/kg/h urine output; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0050 tag push could not be confirmed through the git proxy.
 ---
+
+---
+gen: wild-0051
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: add henderson abg consistency
+outcome: accepted
+metrics: lines=3204 dead=0
+note: Added henderson_hydrogen() ([H+] = 24 × PaCO2 / HCO3, nmol/L) with UI card showing implied pH (9 − log10[H+]) and flagging > 10% [H+] mismatch against an optional measured pH as an inconsistent ABG; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0051 tag push could not be confirmed through the git proxy.
+---

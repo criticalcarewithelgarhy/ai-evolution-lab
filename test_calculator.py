@@ -8,6 +8,7 @@ import pytest
 from calculator import (
     body_surface_area,
     cardiac_index,
+    systemic_vascular_resistance,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -448,3 +449,13 @@ def test_cardiac_index():
 def test_cardiac_index_bad_cardiac_output():
     with pytest.raises(ValueError):
         cardiac_index(0, 180, 80)
+
+
+def test_systemic_vascular_resistance():
+    # BP 120/60 → MAP 80; CVP 8, CO 5 → 80 × (80 − 8) / 5 = 1152 dyn·s/cm⁵
+    assert systemic_vascular_resistance(120, 60, 8, 5) == 1152
+
+
+def test_systemic_vascular_resistance_bad_cardiac_output():
+    with pytest.raises(ValueError):
+        systemic_vascular_resistance(120, 60, 8, 0)

@@ -333,3 +333,12 @@ def cardiac_index(cardiac_output: float, height_cm: float, weight: float) -> flo
     if cardiac_output <= 0:
         raise ValueError("Cardiac output must be positive")
     return round(cardiac_output / body_surface_area(height_cm, weight), 2)
+
+
+def systemic_vascular_resistance(
+    systolic: float, diastolic: float, cvp: float, cardiac_output: float
+) -> float:
+    """SVR (dyn·s/cm^5) = 80 * (MAP - CVP) / CO; normal 800-1200, low in vasodilatory shock"""
+    if cvp < 0 or cardiac_output <= 0:
+        raise ValueError("CVP must be non-negative and cardiac output positive")
+    return round(80 * (mean_arterial_pressure(systolic, diastolic) - cvp) / cardiac_output)

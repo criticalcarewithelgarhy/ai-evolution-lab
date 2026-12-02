@@ -421,3 +421,13 @@ outcome: accepted
 metrics: lines=724 dead=0
 note: mean_arterial_pressure now raises ValueError when systolic − diastolic exceeds 200 mmHg (e.g. 280/20, a likely typo for 180/20 or 280/120, which previously returned a bogus MAP of 106.7), complementing gen-0027's narrow-pulse-pressure guard, with a test added; valid outputs unchanged; lines now 724, past the 720 delete-before-add threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0044
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: reject-implausible-crcl-result
+outcome: accepted
+metrics: lines=718 dead=0
+note: Simplified first (lines were 724, past the 720 threshold) by deleting six "≤ 0 / must be positive" guards fully shadowed by later plausibility floors (PaO2, Na/Cl/HCO₃, MAP, creatinine, weight, age), then made creatinine_clearance raise ValueError when the result exceeds 1000 mL/min (e.g. age 18, 400 kg, Cr 0.1 each passed individually but returned a bogus 6777.8), with a test added; valid outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

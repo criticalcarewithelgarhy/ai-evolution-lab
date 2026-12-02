@@ -59,6 +59,7 @@ from calculator import (
     transtubular_potassium_gradient,
     electrolyte_free_water_clearance,
     parkland_formula,
+    henderson_hydrogen,
     creatinine_clearance,
     DISCLAIMER,
 )
@@ -878,3 +879,18 @@ def test_parkland_small_burn():
 def test_parkland_bad_tbsa():
     with pytest.raises(ValueError):
         parkland_formula(70, 120)
+
+
+def test_henderson_normal():
+    # PaCO2 40, HCO3 24 → 24 × 40 / 24 = 40.0 nmol/L (pH 7.40)
+    assert henderson_hydrogen(40, 24) == 40.0
+
+
+def test_henderson_acidosis():
+    # PaCO2 60, HCO3 20 → 24 × 60 / 20 = 72.0 nmol/L (pH ≈ 7.14)
+    assert henderson_hydrogen(60, 20) == 72.0
+
+
+def test_henderson_bad_hco3():
+    with pytest.raises(ValueError):
+        henderson_hydrogen(40, 0)

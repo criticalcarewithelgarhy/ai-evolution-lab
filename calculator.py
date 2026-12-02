@@ -735,6 +735,20 @@ def electrolyte_free_water_clearance(
     return round(urine_volume * (1 - (urine_sodium + urine_potassium) / plasma_sodium), 2)
 
 
+def henderson_hydrogen(paco2: float, hco3: float) -> float:
+    """
+    Henderson equation: [H+] (nmol/L) = 24 × PaCO2 / HCO3.
+    PaCO2 in mmHg, HCO3 in mEq/L. Normal ≈ 40 nmol/L (pH 7.40).
+    Used to check ABG internal consistency: compare with measured [H+] = 10^(9 − pH);
+    a discrepancy > ~10% suggests a transcription or analyser error.
+    """
+    if paco2 <= 0:
+        raise ValueError("PaCO2 must be positive")
+    if hco3 <= 0:
+        raise ValueError("Bicarbonate must be positive")
+    return round(24 * paco2 / hco3, 1)
+
+
 def parkland_formula(weight: float, tbsa_percent: float) -> float:
     """
     Parkland formula: 24-h crystalloid (Ringer's lactate) requirement (mL) = 4 × weight × %TBSA.

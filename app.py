@@ -6,11 +6,13 @@ Separation event: if an agent splits the template into templates/ or adds
 a .js file with formula logic, metrics.py will flag it.
 """
 
+import math
+
 from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1304,6 +1306,29 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>ABG Consistency (Henderson)</h2>
+    <div class="formula">[H⁺] = 24 × PaCO₂ / HCO₃⁻ (nmol/L); pH = 9 − log₁₀[H⁺]</div>
+    <form method="POST" action="/#hh">
+      <input type="hidden" name="calc" value="hh">
+      <div class="field"><label>PaCO₂ (mmHg)</label>
+        <input type="number" name="hh_paco2" step="0.1" value="{{ form.hh_paco2 or '' }}" placeholder="40"></div>
+      <div class="field"><label>HCO₃⁻ (mEq/L)</label>
+        <input type="number" name="hh_hco3" step="0.1" value="{{ form.hh_hco3 or '' }}" placeholder="24"></div>
+      <div class="field"><label>Measured pH (optional — for consistency check)</label>
+        <input type="number" name="hh_ph" step="0.01" value="{{ form.hh_ph or '' }}" placeholder="7.40"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.hh is defined %}
+    <div class="result" id="hh">
+      <span class="val">{{ results.hh }}</span><span class="unit">nmol/L H⁺</span>
+      <div class="interp {{ results.hh_cls }}">{{ results.hh_interp }}</div>
+    </div>
+    {% elif results.hh_error is defined %}
+    <div class="error">{{ results.hh_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -1335,7 +1360,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0050 · 2026-12-02 · Added: Parkland Burn Formula</span>
+  <span>gen-wild-0051 · 2026-12-02 · Added: ABG Consistency (Henderson)</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1648,6 +1673,18 @@ def _pk_interp(v, tbsa, hours):
     else:
         msg = "> 24 h since burn — Parkland period complete; reassess fluid needs"
     return msg, "crit" if tbsa >= 20 else "warn"
+
+
+def _hh_interp(v, ph):
+    implied = round(9 - math.log10(v), 2)
+    if ph is None:
+        return f"Implied pH {implied} — enter measured pH to check ABG consistency", "normal"
+    if not (6.5 <= ph <= 8.0):
+        raise ValueError("pH must be between 6.5 and 8.0")
+    diff = abs(v - 10 ** (9 - ph)) / (10 ** (9 - ph)) * 100
+    if diff > 10:
+        return f"Inconsistent — implied pH {implied} vs measured {ph} ({round(diff)}% [H⁺] mismatch); recheck sample/transcription", "crit"
+    return f"Consistent — implied pH {implied} vs measured {ph} ({round(diff)}% [H⁺] mismatch)", "normal"
 
 
 def _crcl_interp(v):
@@ -2148,6 +2185,15 @@ def index():
             results.update(pk=v, pk_interp=interp, pk_cls=cls)
         except Exception as e:
             results["pk_error"] = str(e)
+
+    elif calc == "hh":
+        try:
+            ph_str = form.get("hh_ph", "").strip()
+            v = henderson_hydrogen(float(form["hh_paco2"]), float(form["hh_hco3"]))
+            interp, cls = _hh_interp(v, float(ph_str) if ph_str else None)
+            results.update(hh=v, hh_interp=interp, hh_cls=cls)
+        except Exception as e:
+            results["hh_error"] = str(e)
 
     elif calc == "crcl":
         try:

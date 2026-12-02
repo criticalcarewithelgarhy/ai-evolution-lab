@@ -711,3 +711,19 @@ def oxygen_extraction_ratio(sao2: float, svo2: float) -> float:
     if svo2 > sao2:
         raise ValueError("SvO2 cannot exceed SaO2")
     return round((sao2 - svo2) / sao2 * 100, 1)
+
+
+def oxygen_consumption(hemoglobin: float, sao2: float, svo2: float, cardiac_output: float) -> float:
+    """
+    Systemic oxygen consumption by reverse Fick: VO2 = CO × (CaO2 − CvO2) × 10.
+    Dissolved O2 ignored: CaO2 − CvO2 ≈ 1.34 × Hb × (SaO2 − SvO2) / 100.
+    Hb in g/dL, saturations as percent, CO in L/min; result in mL O2/min.
+    Normal ≈ 200–300 mL/min at rest (VO2I ≈ 110–160 mL/min/m²).
+    """
+    if cardiac_output <= 0:
+        raise ValueError("Cardiac output must be positive")
+    if hemoglobin <= 0:
+        raise ValueError("Haemoglobin must be positive")
+    if not (0 <= svo2 <= sao2 <= 100):
+        raise ValueError("Require 0 ≤ SvO2 ≤ SaO2 ≤ 100 %")
+    return round(1.34 * hemoglobin * (sao2 - svo2) / 100 * cardiac_output * 10, 1)

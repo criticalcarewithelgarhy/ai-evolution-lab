@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1399,10 +1399,35 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Oxygen consumption (VO2, reverse Fick)</h2>
+    <div class="formula">VO2 = CO × 1.34 × Hb × (SaO2 − SvO2) × 10</div>
+    <form method="POST" action="/#vo2">
+      <input type="hidden" name="calc" value="vo2">
+      <div class="field"><label>Haemoglobin (g/dL)</label>
+        <input type="number" step="any" name="vo2_hb" value="{{ form.vo2_hb or '' }}" placeholder="15"></div>
+      <div class="field"><label>SaO2 (%)</label>
+        <input type="number" step="any" name="vo2_sao2" value="{{ form.vo2_sao2 or '' }}" placeholder="98"></div>
+      <div class="field"><label>SvO2 / ScvO2 (%)</label>
+        <input type="number" step="any" name="vo2_svo2" value="{{ form.vo2_svo2 or '' }}" placeholder="73"></div>
+      <div class="field"><label>Cardiac output (L/min)</label>
+        <input type="number" step="any" name="vo2_co" value="{{ form.vo2_co or '' }}" placeholder="5"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.vo2 is defined %}
+    <div class="result" id="vo2">
+      <span class="val">{{ results.vo2 }}</span><span class="unit">mL O2/min</span>
+      <div class="interp {{ results.vo2_cls }}">{{ results.vo2_interp }}</div>
+    </div>
+    {% elif results.vo2_error is defined %}
+    <div class="error">{{ results.vo2_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0044 · 2026-12-01 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER</span>
+  <span>gen-breadth-0045 · 2026-12-02 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1718,6 +1743,12 @@ def _o2er_interp(v):
     if v > 30: return "Raised (> 30 %) — extraction compensating for low DO2 or high VO2", "warn"
     if v < 20: return "Low (< 20 %) — impaired tissue extraction (sepsis, shunt, mitochondrial dysfunction) or high-output state", "warn"
     return "Normal (≈ 20–30 %)", "normal"
+
+
+def _vo2_interp(v):
+    if v < 150: return "Low (< 150 mL/min) — hypometabolism, sedation/hypothermia, or supply-limited consumption if DO2 is low", "warn"
+    if v <= 300: return "Normal (≈ 200–300 mL/min at rest; index to BSA for VO2I ≈ 110–160 mL/min/m²)", "normal"
+    return "Raised (> 300 mL/min) — hypermetabolism (fever, sepsis, shivering, work of breathing); ensure DO2 matches demand", "warn"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -2157,6 +2188,15 @@ def index():
             results.update(o2er=v, o2er_interp=interp, o2er_cls=cls)
         except Exception as e:
             results["o2er_error"] = str(e)
+
+    elif calc == "vo2":
+        try:
+            v = oxygen_consumption(float(form["vo2_hb"]), float(form["vo2_sao2"]), float(form["vo2_svo2"]),
+                                   float(form["vo2_co"]))
+            interp, cls = _vo2_interp(v)
+            results.update(vo2=v, vo2_interp=interp, vo2_cls=cls)
+        except Exception as e:
+            results["vo2_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

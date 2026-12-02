@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1280,6 +1280,30 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Parkland Burn Resuscitation</h2>
+    <div class="formula">24-h fluid = 4 mL × weight × %TBSA (½ in first 8 h)</div>
+    <form method="POST" action="/#pk">
+      <input type="hidden" name="calc" value="pk">
+      <div class="field"><label>Weight (kg)</label>
+        <input type="number" name="pk_weight" step="0.1" value="{{ form.pk_weight or '' }}" placeholder="70"></div>
+      <div class="field"><label>Burned TBSA (%, partial + full thickness)</label>
+        <input type="number" name="pk_tbsa" step="0.5" value="{{ form.pk_tbsa or '' }}" placeholder="30"></div>
+      <div class="field"><label>Hours since burn (optional)</label>
+        <input type="number" name="pk_hours" step="0.5" value="{{ form.pk_hours or '' }}" placeholder="0"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.pk is defined %}
+    <div class="result" id="pk">
+      <span class="val">{{ results.pk }}</span><span class="unit">mL / 24 h</span>
+      <div class="interp {{ results.pk_cls }}">{{ results.pk_interp }}</div>
+      <div class="interp">Starting estimate only — titrate to urine output 0.5 mL/kg/h; beware fluid creep</div>
+    </div>
+    {% elif results.pk_error is defined %}
+    <div class="error">{{ results.pk_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -1311,7 +1335,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0049 · 2026-12-02 · Added: Sodium Deficit</span>
+  <span>gen-wild-0050 · 2026-12-02 · Added: Parkland Burn Formula</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1610,6 +1634,20 @@ def _efwc_interp(v, pna):
         cls = "crit" if pna < 135 else "warn"
         return "Negative — urine is hypertonic to plasma; free water retained, serum Na will fall (e.g. SIADH)", cls
     return "Zero — urine electrolyte-isotonic to plasma; no net effect on serum Na", "normal"
+
+
+def _pk_interp(v, tbsa, hours):
+    first8 = v / 2
+    if hours is None or hours <= 0:
+        msg = f"{round(first8)} mL over first 8 h ({round(first8 / 8)} mL/h), then {round(first8)} mL over 16 h ({round(first8 / 16)} mL/h)"
+    elif hours < 8:
+        rem = 8 - hours
+        msg = f"{round(first8)} mL due by hour 8 — {round(first8 / rem)} mL/h if none given yet, then {round(first8 / 16)} mL/h for 16 h"
+    elif hours < 24:
+        msg = f"In second phase — {round(first8 / 16)} mL/h until hour 24"
+    else:
+        msg = "> 24 h since burn — Parkland period complete; reassess fluid needs"
+    return msg, "crit" if tbsa >= 20 else "warn"
 
 
 def _crcl_interp(v):
@@ -2101,6 +2139,15 @@ def index():
             results.update(efwc=v, efwc_interp=interp, efwc_cls=cls)
         except Exception as e:
             results["efwc_error"] = str(e)
+
+    elif calc == "pk":
+        try:
+            tbsa, h_str = float(form["pk_tbsa"]), form.get("pk_hours", "").strip()
+            v = parkland_formula(float(form["pk_weight"]), tbsa)
+            interp, cls = _pk_interp(v, tbsa, float(h_str) if h_str else None)
+            results.update(pk=v, pk_interp=interp, pk_cls=cls)
+        except Exception as e:
+            results["pk_error"] = str(e)
 
     elif calc == "crcl":
         try:

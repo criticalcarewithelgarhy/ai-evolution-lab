@@ -58,6 +58,7 @@ from calculator import (
     strong_ion_gap,
     transtubular_potassium_gradient,
     electrolyte_free_water_clearance,
+    parkland_formula,
     creatinine_clearance,
     DISCLAIMER,
 )
@@ -862,3 +863,18 @@ def test_sodium_deficit_female_custom_target():
 def test_sodium_deficit_bad_weight():
     with pytest.raises(ValueError):
         sodium_deficit(120, 0, "male")
+
+
+def test_parkland_typical():
+    # 70 kg, 30% TBSA → 4 × 70 × 30 = 8400.0 mL / 24 h (4200 in first 8 h)
+    assert parkland_formula(70, 30) == 8400.0
+
+
+def test_parkland_small_burn():
+    # 55 kg, 18% TBSA → 4 × 55 × 18 = 3960.0 mL
+    assert parkland_formula(55, 18) == 3960.0
+
+
+def test_parkland_bad_tbsa():
+    with pytest.raises(ValueError):
+        parkland_formula(70, 120)

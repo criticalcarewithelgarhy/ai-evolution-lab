@@ -735,6 +735,20 @@ def electrolyte_free_water_clearance(
     return round(urine_volume * (1 - (urine_sodium + urine_potassium) / plasma_sodium), 2)
 
 
+def parkland_formula(weight: float, tbsa_percent: float) -> float:
+    """
+    Parkland formula: 24-h crystalloid (Ringer's lactate) requirement (mL) = 4 × weight × %TBSA.
+    weight in kg, %TBSA = total body surface area of partial/full-thickness burns (0-100).
+    Give half in the first 8 h from time of burn, the remainder over the next 16 h;
+    titrate to urine output 0.5 mL/kg/h (adults). Typically used for burns ≥ 20% TBSA.
+    """
+    if weight <= 0:
+        raise ValueError("Weight must be positive")
+    if not (0 <= tbsa_percent <= 100):
+        raise ValueError("TBSA must be between 0 and 100%")
+    return round(4 * weight * tbsa_percent, 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

@@ -426,3 +426,12 @@ outcome: accepted
 metrics: lines=1343 dead=0
 note: Added strong_ion_difference() (simplified Stewart SIDa = Na + K − Cl − lactate) with 3 tests and a 39th app card flagging < 38 mEq/L as strong-ion acidosis and > 44 as strong-ion alkalosis, complementing the anion gap and Henderson–Hasselbalch acid-base cards; tag gen-0044 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0045
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: add systemic vascular resistance
+outcome: accepted
+metrics: lines=1372 dead=0
+note: Added systemic_vascular_resistance() (80 × (MAP − CVP) / CO) with 3 tests and a 40th app card flagging < 800 dyn·s·cm⁻⁵ as vasodilatory and > 1200 as raised, helping distinguish shock types alongside the cardiac index and DO2 cards; tag gen-0045 was not pushed (git proxy refused tag push).
+---

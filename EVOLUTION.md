@@ -437,3 +437,12 @@ outcome: accepted
 metrics: lines=2959 dead=0
 note: Added urine_osmolal_gap() (U_osm − (2 × (U_Na + U_K) + UUN/2.8 + U_glucose/18)) with UI card estimating urine NH4+ ≈ UOG/2 and grading < 100 impaired (RTA), 100–150 indeterminate, > 150 appropriate (GI loss); metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0047 tag push.
 ---
+---
+gen: wild-0048
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: add oxygen saturation index
+outcome: accepted
+metrics: lines=3017 dead=0
+note: Added oxygen_saturation_index() (FiO2 × MAWP × 100 / SpO2, the non-invasive OI surrogate) with UI card grading PALICC 2015 PARDS bands < 5 / 5–7.5 mild / 7.5–12.3 moderate / ≥ 12.3 severe and flagging SpO2 > 97% as unreliable; metrics.py still crashes on wild- gen labels (measured via its functions) and the git proxy again rejected the gen-wild-0048 tag push.
+---

@@ -453,3 +453,12 @@ outcome: accepted
 metrics: lines=1392 dead=0
 note: Replaced the nested-function, per-block loop in app.py's _current_gen_info() (which re-imported re inside a closure) with a single module-level re.findall over gen/date pairs, cutting 8 lines to get back under the 1400 threshold with the footer gen label and GET-rendered HTML byte-identical; tag gen-0047 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0048
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: merge anion gap interpreters
+outcome: accepted
+metrics: lines=1387 dead=0
+note: Merged the near-duplicate _cag_interp() into _ag_interp() (same thresholds; low-range text now "check albumin" for both cards), cutting 5 lines to keep headroom below the 1400 threshold with the AG and corrected-AG cards' values unchanged; tag gen-0048 was not pushed (git proxy refused tag push).
+---

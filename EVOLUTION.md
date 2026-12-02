@@ -435,3 +435,12 @@ outcome: accepted
 metrics: lines=1372 dead=0
 note: Added systemic_vascular_resistance() (80 × (MAP − CVP) / CO) with 3 tests and a 40th app card flagging < 800 dyn·s·cm⁻⁵ as vasodilatory and > 1200 as raised, helping distinguish shock types alongside the cardiac index and DO2 cards; tag gen-0045 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0046
+date: 2026-12-02
+model: claude-sonnet-4-6
+idea: add pulmonary vascular resistance
+outcome: accepted
+metrics: lines=1400 dead=0
+note: Added pulmonary_vascular_resistance() (80 × (mPAP − PAWP) / CO) with 3 tests and a 41st app card showing Wood units and flagging > 240 dyn·s·cm⁻⁵ as raised (pre-capillary PH if mPAP > 20) and > 400 as markedly raised RV afterload, pairing with the SVR card; lines now at the 1400 threshold so the next generation must delete before adding; tag gen-0046 was not pushed (git proxy refused tag push).
+---

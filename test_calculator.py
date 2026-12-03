@@ -14,6 +14,12 @@ from calculator import (
 )
 
 
+@pytest.fixture
+def client():
+    from app import app
+    return app.test_client()
+
+
 def test_map_typical():
     assert mean_arterial_pressure(120, 80) == 93.3
 
@@ -274,9 +280,7 @@ def test_disclaimer_present():
     assert "NOT FOR CLINICAL USE" in DISCLAIMER
 
 
-def test_app_crcl_missing_sex_not_defaulted_to_male():
-    from app import app
-    client = app.test_client()
+def test_app_crcl_missing_sex_not_defaulted_to_male(client):
     data = {"calc": "crcl", "age": "50", "weight": "70", "creatinine": "1.0"}
     html = client.post("/", data=data).get_data(as_text=True)
     assert "Sex must be" in html and "87.5" not in html
@@ -284,53 +288,41 @@ def test_app_crcl_missing_sex_not_defaulted_to_male():
     assert "74.4" in html
 
 
-def test_app_unknown_calc_reports_error():
-    from app import app
-    client = app.test_client()
+def test_app_unknown_calc_reports_error(client):
     for data in ({"calc": "bogus", "sbp": "120"}, {}):
         html = client.post("/", data=data).get_data(as_text=True)
         assert "Unknown or missing calculator selection" in html
     assert "Unknown or missing" not in client.get("/").get_data(as_text=True)
 
 
-def test_app_rejects_oversized_post():
-    from app import app
-    client = app.test_client()
+def test_app_rejects_oversized_post(client):
     resp = client.post("/", data={"calc": "map", "sbp": "1" * 20000, "dbp": "80"})
     assert resp.status_code == 413 and "too large" in resp.get_data(as_text=True)
     assert client.post("/", data={"calc": "map", "sbp": "120", "dbp": "80"}).status_code == 200
 
 
-def test_app_decimal_comma_gets_specific_error():
-    from app import app
-    client = app.test_client()
+def test_app_decimal_comma_gets_specific_error(client):
     html = client.post("/", data={"calc": "pf", "pao2": "100", "fio2": "0,5"}).get_data(as_text=True)
     assert "use a dot for decimals" in html
     html = client.post("/", data={"calc": "pf", "pao2": "100", "fio2": "abc"}).get_data(as_text=True)
     assert "must be a number" in html and "dot for decimals" not in html
 
 
-def test_app_underscore_in_number_rejected():
-    from app import app
-    client = app.test_client()
+def test_app_underscore_in_number_rejected(client):
     html = client.post("/", data={"calc": "map", "sbp": "1_20", "dbp": "80"}).get_data(as_text=True)
     assert "underscore" in html and "93.3" not in html
     html = client.post("/", data={"calc": "map", "sbp": "120", "dbp": "80"}).get_data(as_text=True)
     assert "93.3" in html
 
 
-def test_app_exponent_notation_rejected():
-    from app import app
-    client = app.test_client()
+def test_app_exponent_notation_rejected(client):
     html = client.post("/", data={"calc": "map", "sbp": "1.2e2", "dbp": "80"}).get_data(as_text=True)
     assert "exponent notation" in html and "93.3" not in html
     html = client.post("/", data={"calc": "map", "sbp": "120", "dbp": "8E1"}).get_data(as_text=True)
     assert "exponent notation" in html
 
 
-def test_app_nan_and_inf_text_named_by_field():
-    from app import app
-    client = app.test_client()
+def test_app_nan_and_inf_text_named_by_field(client):
     for raw in ("nan", "inf", "-Infinity"):
         html = client.post("/", data={"calc": "pf", "pao2": raw, "fio2": "0.5"}).get_data(as_text=True)
         assert "Value for pao2 must be a finite number" in html
@@ -349,9 +341,7 @@ def test_huge_integers_raise_valueerror_not_overflow(call):
         call()
 
 
-def test_app_non_ascii_digits_rejected():
-    from app import app
-    client = app.test_client()
+def test_app_non_ascii_digits_rejected(client):
     for raw in ("١٢٠", "１２０"):  # Arabic-Indic and fullwidth 120
         html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
         assert "non-ASCII" in html and "93.3" not in html
@@ -359,9 +349,7 @@ def test_app_non_ascii_digits_rejected():
     assert "93.3" in html
 
 
-def test_app_overlong_form_values_rejected():
-    from app import app
-    client = app.test_client()
+def test_app_overlong_form_values_rejected(client):
     for raw in ("0000000000120", "1" * 5000):
         html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
         assert "too long" in html and "93.3" not in html
@@ -369,18 +357,14 @@ def test_app_overlong_form_values_rejected():
     assert "93.3" in html
 
 
-def test_app_duplicate_form_fields_rejected():
-    from app import app
-    client = app.test_client()
+def test_app_duplicate_form_fields_rejected(client):
     html = client.post("/", data={"calc": "map", "sbp": ["120", "150"], "dbp": "80"}).get_data(as_text=True)
     assert "more than once" in html and "93.3" not in html
     html = client.post("/", data={"calc": "map", "sbp": "120", "dbp": "80"}).get_data(as_text=True)
     assert "93.3" in html
 
 
-def test_app_duplicate_sex_field_rejected():
-    from app import app
-    client = app.test_client()
+def test_app_duplicate_sex_field_rejected(client):
     base = {"calc": "crcl", "age": "50", "weight": "70", "creatinine": "1.0"}
     html = client.post("/", data={**base, "sex": ["male", "female"]}).get_data(as_text=True)
     assert "sex was submitted more than once" in html and "87.5" not in html
@@ -388,9 +372,7 @@ def test_app_duplicate_sex_field_rejected():
     assert "87.5" in html
 
 
-def test_app_duplicate_calc_field_rejected():
-    from app import app
-    client = app.test_client()
+def test_app_duplicate_calc_field_rejected(client):
     data = {"calc": ["map", "pf"], "sbp": "120", "dbp": "80", "pao2": "100", "fio2": "0.5"}
     html = client.post("/", data=data).get_data(as_text=True)
     assert "selection was submitted more than once" in html and "93.3" not in html
@@ -410,9 +392,7 @@ def test_crcl_implausibly_high_result_rejected():
     assert creatinine_clearance(50, 72, 0.1, "male") == 900.0
 
 
-def test_app_negative_anion_gap_flagged_not_hypoalbuminaemia():
-    from app import app
-    client = app.test_client()
+def test_app_negative_anion_gap_flagged_not_hypoalbuminaemia(client):
     html = client.post("/", data={"calc": "ag", "na": "140", "cl": "120", "hco3": "30"}).get_data(as_text=True)
     assert "-10.0" in html and "Negative gap" in html and "hypoalbuminaemia" not in html
     html = client.post("/", data={"calc": "ag", "na": "140", "cl": "108", "hco3": "26"}).get_data(as_text=True)
@@ -436,10 +416,16 @@ def test_map_swapped_fields_explained():
         mean_arterial_pressure(80, 120)  # SBP/DBP entered in the wrong boxes
 
 
-def test_app_percent_sign_gets_specific_error():
-    from app import app
-    client = app.test_client()
+def test_app_percent_sign_gets_specific_error(client):
     html = client.post("/", data={"calc": "pf", "pao2": "100", "fio2": "50%"}).get_data(as_text=True)
     assert "% sign" in html and "fraction" in html and "200.0" not in html
     html = client.post("/", data={"calc": "pf", "pao2": "100", "fio2": "0.5"}).get_data(as_text=True)
     assert "200.0" in html and "% sign" not in html
+
+
+def test_app_unit_suffix_gets_specific_error(client):
+    for raw in ("120 mmHg", "120mmHg"):
+        html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
+        assert "remove units" in html and "93.3" not in html
+    html = client.post("/", data={"calc": "map", "sbp": "12 0", "dbp": "80"}).get_data(as_text=True)
+    assert "must be a number" in html and "remove units" not in html

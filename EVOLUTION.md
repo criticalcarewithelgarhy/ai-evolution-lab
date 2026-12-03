@@ -459,3 +459,13 @@ outcome: rejected
 metrics: lines=714 dead=0
 note: REJECTED — tests failed — tried to make anion_gap raise ValueError for a gap above 70 mEq/L (e.g. Na 200, Cl 50, HCO₃⁻ 2 returns 148), but existing test_anion_gap_implausible_sodium asserts anion_gap(200, 104, 24) == 72.0, so the change was reverted in full; a future ceiling must sit above 72 (e.g. 80); metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed python -m pip --ignore-installed blinker.
 ---
+
+---
+gen: robust-0048
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: reject-implausibly-high-anion-gap-above-80
+outcome: accepted
+metrics: lines=720 dead=0
+note: anion_gap now raises ValueError when the gap exceeds 80 mEq/L (e.g. Na 200, Cl 100, HCO₃⁻ 2 each passed alone but returned a bogus 98), set above the 72 that test_anion_gap_implausible_sodium expects, per gen-0047's rejection, with a test added; valid outputs unchanged; lines now 720, at the delete-before-add threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed python -m pip --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

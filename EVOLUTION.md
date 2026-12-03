@@ -495,3 +495,13 @@ outcome: accepted
 metrics: lines=876 dead=0
 note: A low AG with low bicarbonate (Na 130, Cl 104, HCO3 20 -> AG 6) read only "Low — hypoalbuminaemia?", hiding that an acidosis is present and that uncorrected hypoalbuminaemia may mask a high-AG acidosis; with HCO3 < 22 the raw AG now reads "acidosis present; hypoalbuminaemia may mask a high AG — enter albumin" and the corrected AG "acidosis present; paraprotein, lithium/bromide or lab error?", with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0051
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: raw-ag-low-label-albumin-known
+outcome: accepted
+metrics: lines=894 dead=0
+note: With albumin entered and normal (Na 140, Cl 108, HCO3 26, albumin 4.5 -> raw AG 6) the raw AG still read "Low — hypoalbuminaemia?" (or "enter albumin" with HCO3 < 22), contradicting the corrected line and the known albumin; once a valid albumin is entered the raw low AG now defers to the albumin-corrected AG (keeping the "acidosis present" flag), with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

@@ -777,3 +777,17 @@ def pulmonary_vascular_resistance(mpap: float, pawp: float, cardiac_output: floa
     if pawp >= mpap:
         raise ValueError("PAWP must be below mean PA pressure")
     return int(round(80 * (mpap - pawp) / cardiac_output))
+
+
+def cardiac_power_output(map_mmhg: float, cardiac_output: float) -> float:
+    """
+    Cardiac power output CPO = MAP × CO / 451.
+    MAP in mmHg, cardiac output in L/min; result in watts (451 converts mmHg·L/min to W).
+    Normal ≈ 1 W at rest; < 0.6 W is the strongest haemodynamic predictor of
+    in-hospital mortality in cardiogenic shock (Fincke 2004, SHOCK registry).
+    """
+    if cardiac_output <= 0:
+        raise ValueError("Cardiac output must be positive")
+    if map_mmhg <= 0:
+        raise ValueError("MAP must be positive")
+    return round(map_mmhg * cardiac_output / 451, 2)

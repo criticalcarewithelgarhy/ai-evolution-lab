@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    cardiac_power_output,
     pulmonary_vascular_resistance,
     systemic_vascular_resistance,
     pulse_pressure_variation,
@@ -926,3 +927,18 @@ def test_pvr_precapillary_ph():
 def test_pvr_bad_input():
     with pytest.raises(ValueError):
         pulmonary_vascular_resistance(20, 25, 5)
+
+
+def test_cpo_normal():
+    # 90 × 5 / 451 = 0.998 -> 1.0 W
+    assert cardiac_power_output(90, 5) == 1.0
+
+
+def test_cpo_cardiogenic_shock():
+    # 60 × 3 / 451 = 0.399 -> 0.4 W
+    assert cardiac_power_output(60, 3) == 0.4
+
+
+def test_cpo_bad_input():
+    with pytest.raises(ValueError):
+        cardiac_power_output(80, 0)

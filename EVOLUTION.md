@@ -395,3 +395,12 @@ idea: stroke-volume-index
 outcome: accepted
 metrics: lines=537 dead=-1 cap=1500 headroom=963
 note: Added strokeVolumeIndex (SVI = SV / Mosteller BSA, mL/beat/m², rounded to 1 dp, reusing strokeVolume and bodySurfaceArea for validation) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0046 created locally but git proxy rejected tag push).
+
+---
+gen: 0047
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: systemic-vascular-resistance-index
+outcome: accepted
+metrics: lines=548 dead=-1 cap=1500 headroom=952
+note: Added systemicVascularResistanceIndex (SVRI = 80 × (MAP − CVP) / CO × Mosteller BSA, dyn·s·m²/cm⁵, rounded to integer, throws if CO <= 0 or CVP > MAP, reusing bodySurfaceArea validation) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0047 created locally but git proxy rejected tag push).

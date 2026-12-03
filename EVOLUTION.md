@@ -475,3 +475,13 @@ outcome: accepted
 metrics: lines=852 dead=0
 note: An AG of 12–20 was labelled "high AG acidosis" regardless of bicarbonate, so Na 140, Cl 94, HCO3 30 (AG 16) was called an acidosis although HCO3 is not low; with HCO3 ≥ 22 the raw and corrected AG now read "not a simple acidosis; mixed metabolic alkalosis?", with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0049
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: ag-interp-normal-ag-low-hco3-nagma
+outcome: accepted
+metrics: lines=863 dead=0
+note: A normal AG with low bicarbonate (Na 140, Cl 115, HCO3 15 -> AG 10) was shown green "Normal", hiding a normal-AG (hyperchloraemic) metabolic acidosis (diarrhoea, saline, RTA); with HCO3 < 22 the raw and corrected AG now read "normal-AG (hyperchloraemic) acidosis?" as warn, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

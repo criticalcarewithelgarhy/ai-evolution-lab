@@ -505,3 +505,13 @@ outcome: accepted
 metrics: lines=894 dead=0
 note: With albumin entered and normal (Na 140, Cl 108, HCO3 26, albumin 4.5 -> raw AG 6) the raw AG still read "Low — hypoalbuminaemia?" (or "enter albumin" with HCO3 < 22), contradicting the corrected line and the known albumin; once a valid albumin is entered the raw low AG now defers to the albumin-corrected AG (keeping the "acidosis present" flag), with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0052
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: map-interp-narrow-pulse-pressure
+outcome: accepted
+metrics: lines=910 dead=0
+note: A pulse pressure < 10 mmHg (SBP 80 / DBP 80 -> MAP 80) was shown green "Normal (70–100 mmHg)" although a near-zero pulse pressure means a damped arterial line, entry error or LVAD where DBP + PP/3 does not estimate the true MAP; the MAP interpretation now keeps the band but flags the reading warn (crit if already below 65), with tests, leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

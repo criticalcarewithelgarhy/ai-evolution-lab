@@ -24,6 +24,7 @@ from calculator import (
     aa_gradient,
     corrected_sodium,
     free_water_deficit,
+    total_body_water,
     adrogue_madias,
     sodium_deficit,
     ideal_body_weight,
@@ -926,3 +927,18 @@ def test_cpp_low():
 def test_cpp_bad_icp():
     with pytest.raises(ValueError):
         cerebral_perfusion_pressure(80, -5)
+
+
+def test_tbw_male():
+    # 70 kg male → 70 × 0.6 = 42.0 L
+    assert total_body_water(70, "male") == pytest.approx(42.0)
+
+
+def test_tbw_female():
+    # 60 kg female → 60 × 0.5 = 30.0 L
+    assert total_body_water(60, "F") == pytest.approx(30.0)
+
+
+def test_tbw_bad_weight():
+    with pytest.raises(ValueError):
+        total_body_water(0, "male")

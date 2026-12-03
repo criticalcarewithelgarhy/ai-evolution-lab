@@ -171,6 +171,16 @@ def corrected_sodium(sodium: float, glucose: float) -> float:
     return round(sodium + 1.6 * (glucose - 100) / 100, 1)
 
 
+def total_body_water(weight: float, sex: str) -> float:
+    """
+    Total body water (L) = weight × 0.6 (male) or 0.5 (female). weight in kg.
+    Shared by the free water deficit, Adrogué–Madias and sodium deficit formulas.
+    """
+    if weight <= 0:
+        raise ValueError("Weight must be positive")
+    return weight * (0.5 if sex.lower() in ("f", "female") else 0.6)
+
+
 def free_water_deficit(sodium: float, weight: float, sex: str, target: float = 140) -> float:
     """
     Free water deficit (L) = TBW × (Na / target − 1).
@@ -180,7 +190,7 @@ def free_water_deficit(sodium: float, weight: float, sex: str, target: float = 1
         raise ValueError("Weight must be positive")
     if sodium <= 0 or target <= 0:
         raise ValueError("Sodium must be positive")
-    tbw = weight * (0.5 if sex.lower() in ("f", "female") else 0.6)
+    tbw = total_body_water(weight, sex)
     return round(tbw * (sodium / target - 1), 1)
 
 
@@ -200,7 +210,7 @@ def adrogue_madias(
         raise ValueError("Serum sodium must be positive")
     if infusate_sodium < 0 or infusate_potassium < 0:
         raise ValueError("Infusate electrolytes must be non-negative")
-    tbw = weight * (0.5 if sex.lower() in ("f", "female") else 0.6)
+    tbw = total_body_water(weight, sex)
     return round((infusate_sodium + infusate_potassium - serum_sodium) / (tbw + 1), 1)
 
 
@@ -215,7 +225,7 @@ def sodium_deficit(sodium: float, weight: float, sex: str, target: float = 135) 
         raise ValueError("Weight must be positive")
     if sodium <= 0 or target <= 0:
         raise ValueError("Sodium must be positive")
-    tbw = weight * (0.5 if sex.lower() in ("f", "female") else 0.6)
+    tbw = total_body_water(weight, sex)
     return round(tbw * (target - sodium), 1)
 
 

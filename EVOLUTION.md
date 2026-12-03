@@ -477,3 +477,12 @@ outcome: accepted
 metrics: lines=3408 dead=0
 note: Added cardiac index (CO / BSA) with shock/hyperdynamic interpretation bands, UI card and three tests; metrics.py CLI crashes parsing "breadth-" gen ids so counts were taken via its count functions.
 ---
+---
+gen: breadth-0051
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: add stroke volume index
+outcome: accepted
+metrics: lines=3464 dead=0
+note: Added stroke volume index (SVI = CO × 1000 / HR / BSA; < 30 low, 30–33 borderline, 33–47 normal, > 47 mL/beat/m² high) with 3 tests and Flask card extending the CI haemodynamic set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0051 exists locally only.
+---

@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    stroke_volume_index,
     cardiac_index,
     cardiac_power_output,
     pulmonary_vascular_resistance,
@@ -958,3 +959,18 @@ def test_ci_low():
 def test_ci_bad_input():
     with pytest.raises(ValueError):
         cardiac_index(5, 0)
+
+
+def test_svi_normal():
+    # 5000 / 70 = 71.43 mL; / 1.9 = 37.6 mL/beat/m²
+    assert stroke_volume_index(5, 70, 1.9) == 37.6
+
+
+def test_svi_low():
+    # 3000 / 120 = 25 mL; / 2.0 = 12.5 mL/beat/m²
+    assert stroke_volume_index(3, 120, 2.0) == 12.5
+
+
+def test_svi_bad_input():
+    with pytest.raises(ValueError):
+        stroke_volume_index(5, 0, 1.9)

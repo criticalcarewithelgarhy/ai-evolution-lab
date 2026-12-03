@@ -805,3 +805,19 @@ def cardiac_index(cardiac_output: float, bsa: float) -> float:
     if bsa <= 0:
         raise ValueError("BSA must be positive")
     return round(cardiac_output / bsa, 2)
+
+
+def stroke_volume_index(cardiac_output: float, heart_rate: float, bsa: float) -> float:
+    """
+    Stroke volume index SVI = (CO × 1000 / HR) / BSA.
+    Cardiac output in L/min, heart rate in beats/min, BSA in m²; result in mL/beat/m².
+    Normal 33–47; < 30 suggests low stroke volume (hypovolaemia or pump failure),
+    < 35 marks the low-flow state in low-gradient aortic stenosis.
+    """
+    if cardiac_output <= 0:
+        raise ValueError("Cardiac output must be positive")
+    if heart_rate <= 0:
+        raise ValueError("Heart rate must be positive")
+    if bsa <= 0:
+        raise ValueError("BSA must be positive")
+    return round(cardiac_output * 1000 / heart_rate / bsa, 1)

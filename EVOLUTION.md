@@ -480,3 +480,12 @@ outcome: accepted
 metrics: lines=1377 dead=0
 note: Collapsed the 45-name one-per-line calculator import block in test_calculator.py into 10 wrapped lines (no names added or removed, all 130 tests pass), cutting 31 lines to get back below the 1400 threshold after gen-0049 crossed it; tag gen-0050 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0051
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: add venous-arterial CO2 gap
+outcome: accepted
+metrics: lines=1398 dead=0
+note: Added co2_gap() (PcvCO2 − PaCO2) with 2 tests and a 43rd app card flagging > 6 mmHg as inadequate cardiac output despite resuscitation, complementing the O2ER, DO2 and lactate clearance perfusion cards, kept compact to stay just under the 1400 threshold; tag gen-0051 was not pushed (git proxy refused tag push).
+---

@@ -486,3 +486,12 @@ outcome: accepted
 metrics: lines=3464 dead=0
 note: Added stroke volume index (SVI = CO × 1000 / HR / BSA; < 30 low, 30–33 borderline, 33–47 normal, > 47 mL/beat/m² high) with 3 tests and Flask card extending the CI haemodynamic set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0051 exists locally only.
 ---
+---
+gen: breadth-0052
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: add FIB-4 index
+outcome: accepted
+metrics: lines=3523 dead=0
+note: Added FIB-4 liver fibrosis index ((age × AST) / (platelets × √ALT); < 1.30 low risk (< 2.0 if age ≥ 65), 1.30–2.67 indeterminate, > 2.67 high) with 3 tests and Flask card opening a hepatology category alongside MELD-Na/Child-Pugh; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0052 exists locally only.
+---

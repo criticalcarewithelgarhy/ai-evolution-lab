@@ -791,3 +791,17 @@ def cardiac_power_output(map_mmhg: float, cardiac_output: float) -> float:
     if map_mmhg <= 0:
         raise ValueError("MAP must be positive")
     return round(map_mmhg * cardiac_output / 451, 2)
+
+
+def cardiac_index(cardiac_output: float, bsa: float) -> float:
+    """
+    Cardiac index CI = CO / BSA.
+    Cardiac output in L/min, body surface area in m²; result in L/min/m².
+    Normal 2.5–4.0; < 2.2 with signs of hypoperfusion defines cardiogenic shock
+    (SHOCK trial haemodynamic criterion, < 1.8 without support).
+    """
+    if cardiac_output <= 0:
+        raise ValueError("Cardiac output must be positive")
+    if bsa <= 0:
+        raise ValueError("BSA must be positive")
+    return round(cardiac_output / bsa, 2)

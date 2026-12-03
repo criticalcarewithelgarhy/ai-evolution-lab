@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    cardiac_index,
     cardiac_power_output,
     pulmonary_vascular_resistance,
     systemic_vascular_resistance,
@@ -942,3 +943,18 @@ def test_cpo_cardiogenic_shock():
 def test_cpo_bad_input():
     with pytest.raises(ValueError):
         cardiac_power_output(80, 0)
+
+
+def test_ci_normal():
+    # 5 / 1.9 = 2.63 L/min/m²
+    assert cardiac_index(5, 1.9) == 2.63
+
+
+def test_ci_low():
+    # 3.2 / 2.0 = 1.6 L/min/m²
+    assert cardiac_index(3.2, 2.0) == 1.6
+
+
+def test_ci_bad_input():
+    with pytest.raises(ValueError):
+        cardiac_index(5, 0)

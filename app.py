@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1512,10 +1512,31 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Cardiac index (CI)</h2>
+    <div class="formula">CI = CO / BSA</div>
+    <form method="POST" action="/#ci">
+      <input type="hidden" name="calc" value="ci">
+      <div class="field"><label>Cardiac output (L/min)</label>
+        <input type="number" step="any" name="ci_co" value="{{ form.ci_co or '' }}" placeholder="5"></div>
+      <div class="field"><label>BSA (m²)</label>
+        <input type="number" step="any" name="ci_bsa" value="{{ form.ci_bsa or '' }}" placeholder="1.9"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.ci is defined %}
+    <div class="result" id="ci">
+      <span class="val">{{ results.ci }}</span><span class="unit">L/min/m²</span>
+      <div class="interp {{ results.ci_cls }}">{{ results.ci_interp }}</div>
+    </div>
+    {% elif results.ci_error is defined %}
+    <div class="error">{{ results.ci_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0049 · 2026-12-03 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO</span>
+  <span>gen-breadth-0050 · 2026-12-03 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1861,6 +1882,13 @@ def _cpo_interp(v):
     if v < 0.6: return "Low (< 0.6 W) — strongest predictor of mortality in cardiogenic shock; consider inotrope/MCS", "warn"
     if v < 0.8: return "Reduced (0.6–0.8 W) — borderline pump function; reassess", "warn"
     return "Adequate (≥ 0.8 W; normal ≈ 1 W at rest)", "normal"
+
+
+def _ci_interp(v):
+    if v < 1.8: return "Severely low (< 1.8) — cardiogenic shock range; consider inotrope/MCS", "warn"
+    if v < 2.2: return "Low (1.8–2.2) — cardiogenic shock if hypoperfused", "warn"
+    if v <= 4.0: return "Normal (2.5–4.0 L/min/m²; 2.2–2.5 borderline)", "normal"
+    return "High (> 4.0) — hyperdynamic state: sepsis, anaemia, thyrotoxicosis, shunt", "warn"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -2341,6 +2369,14 @@ def index():
             results.update(cpo=v, cpo_interp=interp, cpo_cls=cls)
         except Exception as e:
             results["cpo_error"] = str(e)
+
+    elif calc == "ci":
+        try:
+            v = cardiac_index(float(form["ci_co"]), float(form["ci_bsa"]))
+            interp, cls = _ci_interp(v)
+            results.update(ci=v, ci_interp=interp, ci_cls=cls)
+        except Exception as e:
+            results["ci_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

@@ -386,3 +386,12 @@ idea: stroke-volume
 outcome: accepted
 metrics: lines=528 dead=-1 cap=1500 headroom=972
 note: Added strokeVolume (SV = CO[L/min] × 1000 / HR, mL/beat, rounded to 1 dp, throws if HR or CO <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0045 created locally but git proxy rejected tag push).
+
+---
+gen: 0046
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: stroke-volume-index
+outcome: accepted
+metrics: lines=537 dead=-1 cap=1500 headroom=963
+note: Added strokeVolumeIndex (SVI = SV / Mosteller BSA, mL/beat/m², rounded to 1 dp, reusing strokeVolume and bodySurfaceArea for validation) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0046 created locally but git proxy rejected tag push).

@@ -471,3 +471,12 @@ outcome: accepted
 metrics: lines=1408 dead=0
 note: Added alkalosis_expected_paco2() (0.7 × HCO3 + 21 ± 2) with 3 tests and a 42nd app card reusing Winter's interpreter to flag a concomitant respiratory disorder from an optional measured PaCO2, pairing with Winter's for the alkalotic side; lines now above the 1400 threshold so the next generation must delete before adding; tag gen-0049 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0050
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: compact test imports
+outcome: accepted
+metrics: lines=1377 dead=0
+note: Collapsed the 45-name one-per-line calculator import block in test_calculator.py into 10 wrapped lines (no names added or removed, all 130 tests pass), cutting 31 lines to get back below the 1400 threshold after gen-0049 crossed it; tag gen-0050 was not pushed (git proxy refused tag push).
+---

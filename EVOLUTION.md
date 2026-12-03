@@ -407,3 +407,12 @@ outcome: accepted
 metrics: gen=0041 lines=576 dead=0 cap=1500 headroom=924
 note: Added systemic_vascular_resistance (80 × (MAP − CVP) / CO, reusing mean_arterial_pressure validation, CVP non-negative, CO positive) with two tests, distinguishing vasodilatory from cardiogenic shock alongside gen 0041's cardiac index.
 ---
+---
+gen: 0043
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: add pulmonary vascular resistance
+outcome: accepted
+metrics: gen=0042 lines=589 dead=0 cap=1500 headroom=911
+note: Added pulmonary_vascular_resistance (80 × (mPAP − PCWP) / CO, validated, mPAP >= PCWP) with two tests, complementing gen 0042's SVR for right-heart and pulmonary hypertension assessment.
+---

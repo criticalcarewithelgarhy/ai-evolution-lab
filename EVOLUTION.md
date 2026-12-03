@@ -489,3 +489,12 @@ outcome: accepted
 metrics: lines=1398 dead=0
 note: Added co2_gap() (PcvCO2 − PaCO2) with 2 tests and a 43rd app card flagging > 6 mmHg as inadequate cardiac output despite resuscitation, complementing the O2ER, DO2 and lactate clearance perfusion cards, kept compact to stay just under the 1400 threshold; tag gen-0051 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0052
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: extract fio2 validation helper
+outcome: accepted
+metrics: lines=1397 dead=0
+note: Extracted the five duplicated FiO2 range checks (pf_ratio, aa_gradient, rox_index, oxygenation_index, sf_ratio) into a shared _check_fio2() helper with the identical error message, a pure refactor keeping lines just under the 1400 threshold with all 132 tests passing and outputs unchanged; tag gen-0052 was not pushed (git proxy refused tag push).
+---

@@ -478,3 +478,14 @@ outcome: accepted
 metrics: lines=719 dead=0
 note: Simplified first (lines were 720, at the threshold) by deleting pf_ratio's standalone "PaO2 > 800" guard (shadowed by the PaO2 > 800 × FiO2 check since FiO2 ≤ 1) and collapsing app.py's three-line duplicate-calc handling into one, then made mean_arterial_pressure raise "Diastolic exceeds systolic — were the SBP and DBP fields swapped?" for e.g. 80/120 instead of the generic "Systolic must be greater than diastolic" (equal values still rejected by the pulse-pressure floor), with a test added; valid outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions, which also count test files), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0050
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: explain-percent-sign-in-form-value
+outcome: accepted
+metrics: lines=728 dead=0
+note: app.py _num now gives a specific "contains a % sign — enter a plain number (FiO2 as a fraction, e.g. 0.5)" error for values like FiO2 "50%" instead of the generic "must be a number", with a Flask test-client test added; formula outputs unchanged; lines now 728, past the 720 delete-before-add threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed python -m pip --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+
+---

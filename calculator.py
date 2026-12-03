@@ -358,3 +358,10 @@ def stroke_volume(cardiac_output: float, heart_rate: float) -> float:
     if cardiac_output <= 0 or heart_rate <= 0:
         raise ValueError("Cardiac output and heart rate must be positive")
     return round(cardiac_output * 1000 / heart_rate, 1)
+
+
+def cardiac_power_output(systolic: float, diastolic: float, cardiac_output: float) -> float:
+    """CPO (W) = MAP * CO / 451; < 0.6 W predicts mortality in cardiogenic shock"""
+    if cardiac_output <= 0:
+        raise ValueError("Cardiac output must be positive")
+    return round(mean_arterial_pressure(systolic, diastolic) * cardiac_output / 451, 2)

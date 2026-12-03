@@ -11,6 +11,7 @@ from calculator import (
     systemic_vascular_resistance,
     pulmonary_vascular_resistance,
     stroke_volume,
+    cardiac_power_output,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -481,3 +482,13 @@ def test_stroke_volume():
 def test_stroke_volume_bad_heart_rate():
     with pytest.raises(ValueError):
         stroke_volume(5, 0)
+
+
+def test_cardiac_power_output():
+    # BP 120/60 → MAP 80; CO 5 → 80 × 5 / 451 = 0.89 W
+    assert cardiac_power_output(120, 60, 5) == 0.89
+
+
+def test_cardiac_power_output_bad_cardiac_output():
+    with pytest.raises(ValueError):
+        cardiac_power_output(120, 60, 0)

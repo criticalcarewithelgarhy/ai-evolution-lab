@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, corrected_phenytoin, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1379,6 +1379,34 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Corrected Phenytoin (Sheiner–Tozer)</h2>
+    <div class="formula">PHT_corr = PHT / (0.2 × albumin + 0.1); 0.1 × albumin if CrCl &lt; 20</div>
+    <form method="POST" action="/#pht">
+      <input type="hidden" name="calc" value="pht">
+      <div class="field"><label>Measured Total Phenytoin (mg/L)</label>
+        <input type="number" name="pht_level" step="0.1" value="{{ form.pht_level or '' }}" placeholder="8"></div>
+      <div class="field"><label>Albumin (g/dL)</label>
+        <input type="number" name="pht_alb" step="0.1" value="{{ form.pht_alb or '' }}" placeholder="2.5"></div>
+      <div class="field"><label>Renal Function</label>
+        <select name="pht_renal">
+          <option value="no" {% if form.pht_renal != 'yes' %}selected{% endif %}>CrCl ≥ 20 mL/min</option>
+          <option value="yes" {% if form.pht_renal == 'yes' %}selected{% endif %}>CrCl &lt; 20 mL/min / dialysis</option>
+        </select>
+      </div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.pht is defined %}
+    <div class="result" id="pht">
+      <span class="val">{{ results.pht }}</span><span class="unit">mg/L</span>
+      <div class="interp {{ results.pht_cls }}">{{ results.pht_interp }}</div>
+      <div class="interp">Underestimates free fraction in critical illness — measure free phenytoin (1–2 mg/L) if available</div>
+    </div>
+    {% elif results.pht_error is defined %}
+    <div class="error">{{ results.pht_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -1410,7 +1438,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0053 · 2026-12-03 · Added: Cerebral Perfusion Pressure</span>
+  <span>gen-wild-0055 · 2026-12-03 · Added: Corrected Phenytoin</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1751,6 +1779,13 @@ def _cpp_interp(v, icp):
     else:         msg, cls = "> 70 mmHg — above target; avoid aggressive augmentation (ARDS risk)", "warn"
     if icp > 22:  return msg + "; ICP > 22 mmHg — treat intracranial hypertension", "crit"
     return msg, cls
+
+
+def _pht_interp(v):
+    if v < 10:   return "< 10 mg/L — subtherapeutic corrected level", "warn"
+    if v <= 20:  return "10–20 mg/L — therapeutic range", "normal"
+    if v <= 30:  return "20–30 mg/L — supratherapeutic; nystagmus, ataxia likely", "crit"
+    return "> 30 mg/L — toxic; lethargy, confusion, arrhythmia risk with IV loading", "crit"
 
 
 def _crcl_interp(v):
@@ -2278,6 +2313,16 @@ def index():
             results.update(cpp=v, cpp_interp=interp, cpp_cls=cls)
         except Exception as e:
             results["cpp_error"] = str(e)
+
+    elif calc == "pht":
+        try:
+            v = corrected_phenytoin(
+                float(form["pht_level"]), float(form["pht_alb"]), form.get("pht_renal") == "yes",
+            )
+            interp, cls = _pht_interp(v)
+            results.update(pht=v, pht_interp=interp, pht_cls=cls)
+        except Exception as e:
+            results["pht_error"] = str(e)
 
     elif calc == "crcl":
         try:

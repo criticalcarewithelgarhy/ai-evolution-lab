@@ -802,6 +802,21 @@ def cerebral_perfusion_pressure(map_mmhg: float, icp: float) -> float:
     return round(map_mmhg - icp, 1)
 
 
+def corrected_phenytoin(measured: float, albumin: float, renal_failure: bool = False) -> float:
+    """
+    Sheiner–Tozer albumin-corrected total phenytoin (mg/L) =
+    measured / (0.2 × albumin + 0.1), or measured / (0.1 × albumin + 0.1) if CrCl < 20 mL/min.
+    measured phenytoin in mg/L (= µg/mL), albumin in g/dL. Therapeutic total ≈ 10–20 mg/L.
+    Tends to underestimate free fraction in critical illness; measure free phenytoin (1–2 mg/L) if available.
+    """
+    if measured < 0:
+        raise ValueError("Phenytoin level must be non-negative")
+    if albumin <= 0:
+        raise ValueError("Albumin must be positive")
+    factor = 0.1 if renal_failure else 0.2
+    return round(measured / (factor * albumin + 0.1), 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

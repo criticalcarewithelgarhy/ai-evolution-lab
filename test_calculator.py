@@ -63,6 +63,7 @@ from calculator import (
     parkland_formula,
     henderson_hydrogen,
     allowable_blood_loss,
+    corrected_phenytoin,
     creatinine_clearance,
     DISCLAIMER,
 )
@@ -942,3 +943,18 @@ def test_tbw_female():
 def test_tbw_bad_weight():
     with pytest.raises(ValueError):
         total_body_water(0, "male")
+
+
+def test_phenytoin_low_albumin():
+    # measured 8 mg/L, albumin 2.0 → 8 / (0.4 + 0.1) = 16.0 mg/L
+    assert corrected_phenytoin(8, 2.0) == 16.0
+
+
+def test_phenytoin_renal_failure():
+    # measured 6 mg/L, albumin 2.5, CrCl < 20 → 6 / (0.25 + 0.1) = 17.14 → 17.1
+    assert corrected_phenytoin(6, 2.5, renal_failure=True) == 17.1
+
+
+def test_phenytoin_bad_albumin():
+    with pytest.raises(ValueError):
+        corrected_phenytoin(8, 0)

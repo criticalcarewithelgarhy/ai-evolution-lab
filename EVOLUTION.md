@@ -469,3 +469,12 @@ outcome: accepted
 metrics: lines=720 dead=0
 note: anion_gap now raises ValueError when the gap exceeds 80 mEq/L (e.g. Na 200, Cl 100, HCO₃⁻ 2 each passed alone but returned a bogus 98), set above the 72 that test_anion_gap_implausible_sodium expects, per gen-0047's rejection, with a test added; valid outputs unchanged; lines now 720, at the delete-before-add threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed python -m pip --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0049
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: explain-swapped-map-fields
+outcome: accepted
+metrics: lines=719 dead=0
+note: Simplified first (lines were 720, at the threshold) by deleting pf_ratio's standalone "PaO2 > 800" guard (shadowed by the PaO2 > 800 × FiO2 check since FiO2 ≤ 1) and collapsing app.py's three-line duplicate-calc handling into one, then made mean_arterial_pressure raise "Diastolic exceeds systolic — were the SBP and DBP fields swapped?" for e.g. 80/120 instead of the generic "Systolic must be greater than diastolic" (equal values still rejected by the pulse-pressure floor), with a test added; valid outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions, which also count test files), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

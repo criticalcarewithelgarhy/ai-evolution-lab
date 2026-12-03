@@ -485,3 +485,13 @@ outcome: accepted
 metrics: lines=863 dead=0
 note: A normal AG with low bicarbonate (Na 140, Cl 115, HCO3 15 -> AG 10) was shown green "Normal", hiding a normal-AG (hyperchloraemic) metabolic acidosis (diarrhoea, saline, RTA); with HCO3 < 22 the raw and corrected AG now read "normal-AG (hyperchloraemic) acidosis?" as warn, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0050
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: ag-interp-low-ag-low-hco3-masked-acidosis
+outcome: accepted
+metrics: lines=876 dead=0
+note: A low AG with low bicarbonate (Na 130, Cl 104, HCO3 20 -> AG 6) read only "Low — hypoalbuminaemia?", hiding that an acidosis is present and that uncorrected hypoalbuminaemia may mask a high-AG acidosis; with HCO3 < 22 the raw AG now reads "acidosis present; hypoalbuminaemia may mask a high AG — enter albumin" and the corrected AG "acidosis present; paraprotein, lithium/bromide or lab error?", with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

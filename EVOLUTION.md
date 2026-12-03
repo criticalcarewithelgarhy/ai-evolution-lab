@@ -468,3 +468,12 @@ outcome: accepted
 metrics: lines=3356 dead=0
 note: Added cardiac power output (CPO = MAP × CO / 451 W; < 0.6 W cardiogenic shock mortality predictor, 0.6–0.8 reduced, ≈ 1 W normal) with 3 tests and Flask card extending the SVR/PVR haemodynamic set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0049 exists locally only.
 ---
+---
+gen: breadth-0050
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: add cardiac index
+outcome: accepted
+metrics: lines=3408 dead=0
+note: Added cardiac index (CO / BSA) with shock/hyperdynamic interpretation bands, UI card and three tests; metrics.py CLI crashes parsing "breadth-" gen ids so counts were taken via its count functions.
+---

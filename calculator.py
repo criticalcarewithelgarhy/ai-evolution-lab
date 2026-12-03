@@ -8,6 +8,12 @@ import math
 DISCLAIMER = "EXPERIMENTAL — NOT FOR CLINICAL USE"
 
 
+def _check_fio2(fio2: float) -> None:
+    """Shared validation: FiO2 must be a fraction in (0, 1]."""
+    if not (0 < fio2 <= 1):
+        raise ValueError("FiO2 must be between 0 and 1")
+
+
 def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
     """MAP = DBP + 1/3 (SBP - DBP)"""
     return round(diastolic + (systolic - diastolic) / 3, 1)
@@ -15,8 +21,7 @@ def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
 
 def pf_ratio(pao2: float, fio2: float) -> float:
     """P/F ratio = PaO2 / FiO2 (FiO2 as fraction 0-1)"""
-    if not (0 < fio2 <= 1):
-        raise ValueError("FiO2 must be between 0 and 1")
+    _check_fio2(fio2)
     return round(pao2 / fio2, 1)
 
 
@@ -89,8 +94,7 @@ def aa_gradient(pao2: float, paco2: float, fio2: float, patm: float = 760) -> fl
     where PAO2 = FiO2 × (Patm − 47) − PaCO2 / 0.8.
     Pressures in mmHg, FiO2 as fraction 0-1.
     """
-    if not (0 < fio2 <= 1):
-        raise ValueError("FiO2 must be between 0 and 1")
+    _check_fio2(fio2)
     alveolar = fio2 * (patm - 47) - paco2 / 0.8
     return round(alveolar - pao2, 1)
 
@@ -158,8 +162,7 @@ def rox_index(spo2: float, fio2: float, resp_rate: float) -> float:
     ROX index = (SpO2 / FiO2) / RR (Roca, 2016). Predicts high-flow nasal cannula success.
     spo2 in %, FiO2 as fraction 0-1, resp_rate in breaths/min. >= 4.88 suggests HFNC success.
     """
-    if not (0 < fio2 <= 1):
-        raise ValueError("FiO2 must be between 0 and 1")
+    _check_fio2(fio2)
     if resp_rate <= 0 or not (0 <= spo2 <= 100):
         raise ValueError("RR must be positive and SpO2 between 0 and 100")
     return round(spo2 / fio2 / resp_rate, 2)
@@ -189,8 +192,7 @@ def oxygenation_index(fio2: float, mean_airway_pressure: float, pao2: float) -> 
     Oxygenation index = FiO2 × mPaw × 100 / PaO2. FiO2 as fraction 0-1, mPaw in cmH2O, PaO2 in mmHg.
     Higher is worse; > 40 is a common threshold for considering ECMO.
     """
-    if not (0 < fio2 <= 1):
-        raise ValueError("FiO2 must be between 0 and 1")
+    _check_fio2(fio2)
     if pao2 <= 0 or mean_airway_pressure < 0:
         raise ValueError("PaO2 must be positive and mPaw non-negative")
     return round(fio2 * mean_airway_pressure * 100 / pao2, 1)
@@ -201,8 +203,7 @@ def sf_ratio(spo2: float, fio2: float) -> float:
     S/F ratio = SpO2 / FiO2 (Rice, 2007). Non-invasive P/F surrogate; S/F 235 ≈ P/F 200, 315 ≈ P/F 300.
     spo2 in %, FiO2 as fraction 0-1. Valid only when SpO2 <= 97%.
     """
-    if not (0 < fio2 <= 1):
-        raise ValueError("FiO2 must be between 0 and 1")
+    _check_fio2(fio2)
     if not (0 <= spo2 <= 100):
         raise ValueError("SpO2 must be between 0 and 100")
     return round(spo2 / fio2, 1)

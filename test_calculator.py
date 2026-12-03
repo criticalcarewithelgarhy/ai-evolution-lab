@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    cerebral_perfusion_pressure,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -910,3 +911,18 @@ def test_abl_female():
 def test_abl_bad_hct():
     with pytest.raises(ValueError):
         allowable_blood_loss(70, "male", 0, 30)
+
+
+def test_cpp_normal():
+    # MAP 85, ICP 15 → CPP 70.0 mmHg
+    assert cerebral_perfusion_pressure(85, 15) == 70.0
+
+
+def test_cpp_low():
+    # MAP 72.5, ICP 30 → CPP 42.5 mmHg
+    assert cerebral_perfusion_pressure(72.5, 30) == 42.5
+
+
+def test_cpp_bad_icp():
+    with pytest.raises(ValueError):
+        cerebral_perfusion_pressure(80, -5)

@@ -779,6 +779,19 @@ def allowable_blood_loss(
     return round(ebv * (initial_hct - target_hct) / initial_hct)
 
 
+def cerebral_perfusion_pressure(map_mmhg: float, icp: float) -> float:
+    """
+    Cerebral perfusion pressure (CPP, mmHg) = MAP − ICP.
+    map_mmhg and icp in mmHg. Brain Trauma Foundation 2016: target CPP 60–70 mmHg
+    and treat ICP > 22 mmHg in severe TBI; CPP < 50 mmHg risks cerebral ischaemia.
+    """
+    if map_mmhg < 0:
+        raise ValueError("MAP must be non-negative")
+    if icp < 0:
+        raise ValueError("ICP must be non-negative")
+    return round(map_mmhg - icp, 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

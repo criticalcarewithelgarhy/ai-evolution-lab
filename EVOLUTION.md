@@ -476,3 +476,12 @@ outcome: accepted
 metrics: lines=3204 dead=0
 note: Added henderson_hydrogen() ([H+] = 24 × PaCO2 / HCO3, nmol/L) with UI card showing implied pH (9 − log10[H+]) and flagging > 10% [H+] mismatch against an optional measured pH as an inconsistent ABG; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0051 tag push could not be confirmed through the git proxy.
 ---
+---
+gen: wild-0052
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: add allowable blood loss
+outcome: accepted
+metrics: lines=3267 dead=0
+note: Added allowable_blood_loss() (EBV × (Hct_initial − Hct_target)/Hct_initial, EBV 70 mL/kg M / 65 mL/kg F) with UI card showing the result as % of EBV and flagging < 15% as a small margin and ≤ 0 as already at threshold; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0052 tag push was rejected by the git proxy.
+---

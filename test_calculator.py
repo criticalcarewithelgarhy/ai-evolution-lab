@@ -596,3 +596,17 @@ def test_ag_interp_normal_ag_low_hco3_flags_nagma(v, hco3, nagma):
     html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "115",
         "hco3": "15"}).get_data(as_text=True)
     assert "10.0" in html and "hyperchloraemic" in html
+
+
+@pytest.mark.parametrize("v,hco3,corrected,flag", [(6.0, 20, False, True), (0.0, 10, False, True),
+    (7.9, 21.9, True, True), (6.0, 22, False, False), (6.0, None, False, False), (8.0, 15, False, False)])
+def test_ag_interp_low_ag_low_hco3_flags_acidosis(v, hco3, corrected, flag):
+    # Na 130, Cl 104, HCO3 20 -> AG 6 read only "hypoalbuminaemia?", hiding the acidosis and
+    # that hypoalbuminaemia may mask a high-AG acidosis
+    from app import _ag_interp, app
+    text, c = _ag_interp(v, corrected=corrected, hco3=hco3)
+    assert ("acidosis present" in text) is flag and c == "warn"
+    assert ("enter albumin" in text) is (flag and not corrected)
+    html = app.test_client().post("/", data={"calc": "ag", "na": "130", "cl": "104",
+        "hco3": "20"}).get_data(as_text=True)
+    assert "6.0" in html and "acidosis present" in html and "enter albumin" in html

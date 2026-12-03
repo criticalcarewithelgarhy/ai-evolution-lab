@@ -438,6 +438,13 @@ def pulmonary_vascular_resistance(mpap: float, pawp: float, cardiac_output: floa
         raise ValueError("CO must be positive, PAWP non-negative and mPAP >= PAWP")
     return int(round(80 * (mpap - pawp) / cardiac_output))
 
+def co2_gap(pcvco2: float, paco2: float) -> float:
+    """Venous-arterial CO2 gap = PcvCO2 − PaCO2 (mmHg); > 6 suggests inadequate cardiac output even if ScvO2 normal."""
+    if pcvco2 <= 0 or paco2 <= 0:
+        raise ValueError("PcvCO2 and PaCO2 must be positive")
+    return round(pcvco2 - paco2, 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

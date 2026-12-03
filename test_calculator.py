@@ -14,7 +14,7 @@ from calculator import (
     delta_ratio, aa_gradient, serum_osmolality, corrected_calcium, predicted_body_weight, shock_index,
     free_water_deficit, rox_index, qsofa_score, driving_pressure, oxygenation_index, sf_ratio, static_compliance,
     rsbi, qtc_bazett, qtc_fridericia, ventilatory_ratio, parkland_formula, bicarbonate_deficit,
-    cerebral_perfusion_pressure, glasgow_coma_scale, DISCLAIMER,
+    cerebral_perfusion_pressure, glasgow_coma_scale, co2_gap, DISCLAIMER,
 )
 
 
@@ -714,3 +714,14 @@ def test_pvr_bad_inputs():
         pulmonary_vascular_resistance(25, 12, 0)
     with pytest.raises(ValueError):
         pulmonary_vascular_resistance(10, 12, 5)
+
+
+def test_co2_gap_values():
+    assert co2_gap(45, 40) == 5.0
+    assert co2_gap(49.5, 40.2) == 9.3
+
+def test_co2_gap_bad_inputs():
+    with pytest.raises(ValueError):
+        co2_gap(0, 40)
+    with pytest.raises(ValueError):
+        co2_gap(46, -1)

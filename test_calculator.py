@@ -23,6 +23,7 @@ from calculator import (
     corrected_sodium,
     creatinine_clearance,
     winters_formula,
+    alkalosis_expected_paco2,
     delta_ratio,
     aa_gradient,
     serum_osmolality,
@@ -138,6 +139,21 @@ def test_winters_fractional():
 def test_winters_bad_bicarbonate():
     with pytest.raises(ValueError):
         winters_formula(-1)
+
+
+def test_alkalosis_expected_paco2():
+    # HCO3 34: 0.7 * 34 + 21 = 44.8
+    assert alkalosis_expected_paco2(34) == 44.8
+
+
+def test_alkalosis_expected_paco2_fractional():
+    # HCO3 30.5: 0.7 * 30.5 + 21 = 42.35 → 42.4 (float rounding)
+    assert alkalosis_expected_paco2(30.5) == round(0.7 * 30.5 + 21, 1)
+
+
+def test_alkalosis_expected_paco2_bad_bicarbonate():
+    with pytest.raises(ValueError):
+        alkalosis_expected_paco2(-1)
 
 
 def test_delta_ratio_pure_hagma():

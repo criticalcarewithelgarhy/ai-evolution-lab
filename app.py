@@ -11,7 +11,7 @@ from flask import Flask, request, render_template_string
 from pathlib import Path
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
-    corrected_anion_gap, corrected_sodium, creatinine_clearance, winters_formula,
+    corrected_anion_gap, corrected_sodium, creatinine_clearance, winters_formula, alkalosis_expected_paco2,
     delta_ratio, aa_gradient, serum_osmolality, corrected_calcium, predicted_body_weight, shock_index, free_water_deficit, rox_index, qsofa_score, driving_pressure, oxygenation_index, sf_ratio, static_compliance, rsbi, qtc_bazett, qtc_fridericia, fractional_excretion_sodium, fractional_excretion_urea, ventilatory_ratio, parkland_formula, bicarbonate_deficit, cerebral_perfusion_pressure, glasgow_coma_scale, oxygen_delivery, mechanical_power, adrogue_madias, cardiac_index, oxygen_extraction_ratio, urine_output_rate, lactate_clearance, dead_space_fraction, henderson_hasselbalch_ph, strong_ion_difference, systemic_vascular_resistance, pulmonary_vascular_resistance, DISCLAIMER,
 )
 
@@ -165,6 +165,11 @@ TEMPLATE = """{% macro result(key, unit="") %}
   {% call card("win", "Winter's Formula", "Expected PaCO₂ = 1.5 × HCO₃⁻ + 8 ± 2", "mmHg (± 2)") %}
       {{ num("win_hco3", "Bicarbonate HCO₃⁻ (mEq/L)", "12", "0.1") }}
       {{ num("win_paco2", "Measured PaCO₂ (mmHg, optional)", "26", "0.1") }}
+  {% endcall %}
+
+  {% call card("malk", "Metabolic Alkalosis Compensation", "Expected PaCO₂ = 0.7 × HCO₃⁻ + 21 ± 2", "mmHg (± 2)") %}
+      {{ num("malk_hco3", "Bicarbonate HCO₃⁻ (mEq/L)", "34", "0.1") }}
+      {{ num("malk_paco2", "Measured PaCO₂ (mmHg, optional)", "45", "0.1") }}
   {% endcall %}
 
   {% call card("dr", "Delta Ratio", "Δ/Δ = (AG − 12) / (24 − HCO₃⁻)") %}
@@ -369,7 +374,7 @@ TEMPLATE = """{% macro result(key, unit="") %}
 </div>
 
 <footer>
-  <span>{{ gen_info }} · Seed: MAP · P/F · Anion Gap · CrCl · Corr AG · Corr Na · Winter's · Δ/Δ · A–a · Osm · Corr Ca · PBW · SI · FWD · ROX · qSOFA · ΔP · OI · S/F · C<sub>stat</sub> · RSBI · QTc · FENa · FEUrea · VR · Parkland · HCO₃⁻ deficit · CPP · GCS · DO₂ · MP · ΔNa⁺ · CI · O₂ER · UO · Lactate clearance · V<sub>D</sub>/V<sub>T</sub> · H–H pH · SID · SVR · PVR</span>
+  <span>{{ gen_info }} · Seed: MAP · P/F · Anion Gap · CrCl · Corr AG · Corr Na · Winter's · Alkalosis PaCO₂ · Δ/Δ · A–a · Osm · Corr Ca · PBW · SI · FWD · ROX · qSOFA · ΔP · OI · S/F · C<sub>stat</sub> · RSBI · QTc · FENa · FEUrea · VR · Parkland · HCO₃⁻ deficit · CPP · GCS · DO₂ · MP · ΔNa⁺ · CI · O₂ER · UO · Lactate clearance · V<sub>D</sub>/V<sub>T</sub> · H–H pH · SID · SVR · PVR</span>
   <span><a href="https://criticalcarewithelgarhy.github.io/ai-evolution-lab/" style="color:var(--muted)">Evolution Dashboard →</a></span>
 </footer>
 </body>
@@ -614,6 +619,7 @@ CALCS = {
     "cag": (lambda f: corrected_anion_gap(_n(f, "cag_na"), _n(f, "cag_cl"), _n(f, "cag_hco3"), _n(f, "albumin")), _ag_interp),
     "cna": (lambda f: corrected_sodium(_n(f, "cna_na"), _n(f, "glucose")), _cna_interp),
     "win": (lambda f: winters_formula(_n(f, "win_hco3")), _win_interp, lambda f: _opt(f, "win_paco2")),
+    "malk": (lambda f: alkalosis_expected_paco2(_n(f, "malk_hco3")), _win_interp, lambda f: _opt(f, "malk_paco2")),
     "dr": (lambda f: delta_ratio(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3")), _dr_interp),
     "aa": (lambda f: aa_gradient(_n(f, "aa_pao2"), _n(f, "aa_paco2"), _n(f, "aa_fio2")), _aa_interp, lambda f: _opt(f, "aa_age")),
     "osm": (lambda f: serum_osmolality(_n(f, "osm_na"), _n(f, "osm_glu"), _n(f, "osm_bun")), _osm_interp, lambda f: _opt(f, "osm_meas")),

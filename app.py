@@ -218,7 +218,7 @@ def _pf_interp(v):
     if v <= 300: return "Mild hypoxaemia (200–300)" + c, "warn"
     return "Normal (> 300)", "normal"
 
-def _ag_interp(v, corrected=False, hco3=None):
+def _ag_interp(v, corrected=False, hco3=None, albumin_known=False):
     # A low albumin-CORRECTED AG cannot be hypoalbuminaemia (already corrected for);
     # point to the remaining causes instead (IgG paraprotein, lithium/bromide, lab error)
     # Even albumin 0 lowers the AG by only ~10 mEq/L (2.5 per g/dL), so a NEGATIVE AG cannot be
@@ -226,6 +226,11 @@ def _ag_interp(v, corrected=False, hco3=None):
     if v < 0:    return "Negative AG — not explained by hypoalbuminaemia; recheck values (bromide/iodide, lab error?)", "crit"
     # A low AG with HCO3 < 22 still means an acidosis (Na 130, Cl 104, HCO3 20 -> AG 6 read only
     # "hypoalbuminaemia?"); uncorrected, hypoalbuminaemia can mask a high-AG acidosis
+    # Once albumin is entered, the RAW low AG must not still ask "hypoalbuminaemia?"/"enter albumin"
+    # (Na 140, Cl 108, HCO3 26, albumin 4.5 -> raw AG 6 blamed a normal albumin); defer to the corrected AG
+    if v < 8 and albumin_known and not corrected:
+        return "Low (< 8) — " + ("HCO₃ < 22, acidosis present; " if hco3 is not None and hco3 < 22
+                                 else "") + "see albumin-corrected AG", "warn"
     if v < 8 and hco3 is not None and hco3 < 22:
         return ("Low (< 8) but HCO₃ < 22 — acidosis present; " + ("paraprotein, lithium/bromide or lab error?"
                 if corrected else "hypoalbuminaemia may mask a high AG — enter albumin")), "warn"
@@ -290,7 +295,8 @@ def index():
                 c = corrected_anion_gap(float(form["na"]), float(form["cl"]),
                                         float(form["hco3"]), float(form["albumin"]))
                 ci, cc = _ag_interp(c, corrected=True, hco3=float(form["hco3"]))
-                results.update(ag_corr=c, ag_corr_interp=ci, ag_corr_cls=cc)
+                interp, cls = _ag_interp(v, hco3=float(form["hco3"]), albumin_known=True)
+                results.update(ag_corr=c, ag_corr_interp=ci, ag_corr_cls=cc, ag_interp=interp, ag_cls=cls)
         except Exception as e:
             results["ag_error"] = str(e)
 

@@ -610,3 +610,22 @@ def test_ag_interp_low_ag_low_hco3_flags_acidosis(v, hco3, corrected, flag):
     html = app.test_client().post("/", data={"calc": "ag", "na": "130", "cl": "104",
         "hco3": "20"}).get_data(as_text=True)
     assert "6.0" in html and "acidosis present" in html and "enter albumin" in html
+
+
+@pytest.mark.parametrize("data,raw,acid", [
+    ({"na": "140", "cl": "108", "hco3": "26", "albumin": "4.5"}, "6.0", False),
+    ({"na": "130", "cl": "104", "hco3": "20", "albumin": "4.0"}, "6.0", True)])
+def test_raw_low_ag_with_albumin_entered_not_hypoalbuminaemia(data, raw, acid):
+    # With albumin entered (4.5, normal) the raw AG 6 still read "hypoalbuminaemia?" / "enter
+    # albumin", contradicting the corrected line; it now defers to the albumin-corrected AG
+    from app import _ag_interp, app
+    text, c = _ag_interp(6.0, hco3=float(data["hco3"]), albumin_known=True)
+    assert "hypoalbuminaemia" not in text and "enter albumin" not in text and c == "warn"
+    assert "see albumin-corrected AG" in text and ("acidosis present" in text) is acid
+    assert _ag_interp(10.0, hco3=24, albumin_known=True) == _ag_interp(10.0, hco3=24)
+    html = app.test_client().post("/", data={"calc": "ag", **data}).get_data(as_text=True)
+    assert raw in html and "hypoalbuminaemia?" not in html and "enter albumin" not in html
+    assert "see albumin-corrected AG" in html
+    # a rejected albumin leaves the raw hint asking for albumin
+    html = app.test_client().post("/", data={"calc": "ag", **data, "albumin": "40"}).get_data(as_text=True)
+    assert "g/L entered" in html and "see albumin-corrected AG" not in html

@@ -423,3 +423,9 @@ def test_anion_gap_never_returns_negative_zero():
     import math
     v = anion_gap(140, 115.04, 25)  # true gap -0.04 previously rounded to -0.0, shown as "-0.0"
     assert v == 0.0 and math.copysign(1, v) == 1.0
+
+
+def test_anion_gap_implausibly_high_gap():
+    with pytest.raises(ValueError):
+        anion_gap(200, 100, 2)  # each value passes alone, gap of 98 cannot
+    assert anion_gap(200, 100, 20) == 80.0

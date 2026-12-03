@@ -425,3 +425,12 @@ outcome: accepted
 metrics: gen=0043 lines=600 dead=0 cap=1500 headroom=900
 note: Added stroke_volume (CO × 1000 / HR in mL/beat, validated) with two tests, rounding out the haemodynamic panel of cardiac index, SVR and PVR from gens 0041–0043.
 ---
+---
+gen: 0045
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: add cardiac power output
+outcome: accepted
+metrics: gen=0044 lines=611 dead=0 cap=1500 headroom=889
+note: Added cardiac_power_output (MAP × CO / 451 in watts, reusing mean_arterial_pressure validation, CO positive) with two tests, giving the strongest haemodynamic mortality predictor in cardiogenic shock to cap the gens 0041–0044 panel.
+---

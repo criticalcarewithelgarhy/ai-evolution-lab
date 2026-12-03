@@ -10,6 +10,7 @@ from calculator import (
     cardiac_index,
     systemic_vascular_resistance,
     pulmonary_vascular_resistance,
+    stroke_volume,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -470,3 +471,13 @@ def test_pulmonary_vascular_resistance():
 def test_pulmonary_vascular_resistance_bad_input():
     with pytest.raises(ValueError):
         pulmonary_vascular_resistance(10, 15, 5)
+
+
+def test_stroke_volume():
+    # CO 5 L/min, HR 80 → 5000 / 80 = 62.5 mL/beat
+    assert stroke_volume(5, 80) == 62.5
+
+
+def test_stroke_volume_bad_heart_rate():
+    with pytest.raises(ValueError):
+        stroke_volume(5, 0)

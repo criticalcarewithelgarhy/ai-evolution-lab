@@ -351,3 +351,10 @@ def pulmonary_vascular_resistance(mpap: float, pcwp: float, cardiac_output: floa
     if mpap < pcwp:
         raise ValueError("mPAP must be >= PCWP")
     return round(80 * (mpap - pcwp) / cardiac_output)
+
+
+def stroke_volume(cardiac_output: float, heart_rate: float) -> float:
+    """SV (mL/beat) = CO (L/min) * 1000 / HR; normal 60-100 mL, low in cardiogenic shock"""
+    if cardiac_output <= 0 or heart_rate <= 0:
+        raise ValueError("Cardiac output and heart rate must be positive")
+    return round(cardiac_output * 1000 / heart_rate, 1)

@@ -237,6 +237,8 @@ def _num(form, key):
     except ValueError:
         if "," in raw:
             raise ValueError(f"Value for {key} contains a comma — use a dot for decimals (e.g. 0.5)") from None
+        if "%" in raw:  # "50%" for FiO2 only got the generic "must be a number"
+            raise ValueError(f"Value for {key} contains a % sign — enter a plain number (FiO2 as a fraction, e.g. 0.5)") from None
         raise ValueError(f"Value for {key} must be a number") from None
     if not math.isfinite(v):  # float() accepts "nan", "inf", "infinity"
         raise ValueError(f"Value for {key} must be a finite number, not '{raw}'")

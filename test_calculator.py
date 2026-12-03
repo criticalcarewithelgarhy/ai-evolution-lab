@@ -434,3 +434,12 @@ def test_anion_gap_implausibly_high_gap():
 def test_map_swapped_fields_explained():
     with pytest.raises(ValueError, match="swapped"):
         mean_arterial_pressure(80, 120)  # SBP/DBP entered in the wrong boxes
+
+
+def test_app_percent_sign_gets_specific_error():
+    from app import app
+    client = app.test_client()
+    html = client.post("/", data={"calc": "pf", "pao2": "100", "fio2": "50%"}).get_data(as_text=True)
+    assert "% sign" in html and "fraction" in html and "200.0" not in html
+    html = client.post("/", data={"calc": "pf", "pao2": "100", "fio2": "0.5"}).get_data(as_text=True)
+    assert "200.0" in html and "% sign" not in html

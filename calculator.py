@@ -763,6 +763,22 @@ def parkland_formula(weight: float, tbsa_percent: float) -> float:
     return round(4 * weight * tbsa_percent, 1)
 
 
+def allowable_blood_loss(
+    weight: float, sex: str, initial_hct: float, target_hct: float
+) -> float:
+    """
+    Maximum allowable blood loss (mL) = EBV × (Hct_initial − Hct_target) / Hct_initial.
+    EBV (estimated blood volume) = weight × 70 mL/kg (male) or 65 mL/kg (female).
+    weight in kg, haematocrit in % (0-100). Loss beyond this suggests transfusion threshold reached.
+    """
+    if weight <= 0:
+        raise ValueError("Weight must be positive")
+    if not (0 < initial_hct <= 100) or not (0 <= target_hct <= 100):
+        raise ValueError("Haematocrit must be between 0 and 100")
+    ebv = weight * (65 if sex.lower() in ("f", "female") else 70)
+    return round(ebv * (initial_hct - target_hct) / initial_hct)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

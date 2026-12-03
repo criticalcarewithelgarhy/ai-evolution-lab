@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, allowable_blood_loss, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1329,6 +1329,35 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Allowable Blood Loss</h2>
+    <div class="formula">ABL = EBV × (Hct_i − Hct_t) / Hct_i, EBV = wt × 70 (M) / 65 (F) mL/kg</div>
+    <form method="POST" action="/#abl">
+      <input type="hidden" name="calc" value="abl">
+      <div class="field"><label>Weight (kg)</label>
+        <input type="number" name="abl_weight" step="0.1" value="{{ form.abl_weight or '' }}" placeholder="70"></div>
+      <div class="field"><label>Sex</label>
+        <select name="abl_sex">
+          <option value="male" {% if form.abl_sex == 'male' %}selected{% endif %}>Male</option>
+          <option value="female" {% if form.abl_sex == 'female' %}selected{% endif %}>Female</option>
+        </select>
+      </div>
+      <div class="field"><label>Initial Haematocrit (%)</label>
+        <input type="number" name="abl_hct_i" step="0.1" value="{{ form.abl_hct_i or '' }}" placeholder="40"></div>
+      <div class="field"><label>Target (lowest acceptable) Haematocrit (%)</label>
+        <input type="number" name="abl_hct_t" step="0.1" value="{{ form.abl_hct_t or '' }}" placeholder="21"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.abl is defined %}
+    <div class="result" id="abl">
+      <span class="val">{{ results.abl }}</span><span class="unit">mL</span>
+      <div class="interp {{ results.abl_cls }}">{{ results.abl_interp }}</div>
+    </div>
+    {% elif results.abl_error is defined %}
+    <div class="error">{{ results.abl_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -1360,7 +1389,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0051 · 2026-12-02 · Added: ABG Consistency (Henderson)</span>
+  <span>gen-wild-0052 · 2026-12-03 · Added: Allowable Blood Loss</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1685,6 +1714,13 @@ def _hh_interp(v, ph):
     if diff > 10:
         return f"Inconsistent — implied pH {implied} vs measured {ph} ({round(diff)}% [H⁺] mismatch); recheck sample/transcription", "crit"
     return f"Consistent — implied pH {implied} vs measured {ph} ({round(diff)}% [H⁺] mismatch)", "normal"
+
+
+def _abl_interp(v, ebv):
+    if v <= 0: return "No allowable loss — haematocrit already at or below target", "crit"
+    pct = round(v / ebv * 100)
+    if pct < 15: return f"≈ {pct}% of EBV ({round(ebv)} mL) — small margin; low tolerance for further bleeding", "warn"
+    return f"≈ {pct}% of EBV ({round(ebv)} mL) — replace losses beyond this; consider transfusion", "normal"
 
 
 def _crcl_interp(v):
@@ -2194,6 +2230,15 @@ def index():
             results.update(hh=v, hh_interp=interp, hh_cls=cls)
         except Exception as e:
             results["hh_error"] = str(e)
+
+    elif calc == "abl":
+        try:
+            weight, sex = float(form["abl_weight"]), form.get("abl_sex", "male")
+            v = allowable_blood_loss(weight, sex, float(form["abl_hct_i"]), float(form["abl_hct_t"]))
+            interp, cls = _abl_interp(v, weight * (65 if sex == "female" else 70))
+            results.update(abl=v, abl_interp=interp, abl_cls=cls)
+        except Exception as e:
+            results["abl_error"] = str(e)
 
     elif calc == "crcl":
         try:

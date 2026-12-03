@@ -60,6 +60,7 @@ from calculator import (
     electrolyte_free_water_clearance,
     parkland_formula,
     henderson_hydrogen,
+    allowable_blood_loss,
     creatinine_clearance,
     DISCLAIMER,
 )
@@ -894,3 +895,18 @@ def test_henderson_acidosis():
 def test_henderson_bad_hco3():
     with pytest.raises(ValueError):
         henderson_hydrogen(40, 0)
+
+
+def test_abl_male():
+    # 70 kg male → EBV 4900 mL; Hct 40 → 30: 4900 × 10 / 40 = 1225
+    assert allowable_blood_loss(70, "male", 40, 30) == 1225
+
+
+def test_abl_female():
+    # 60 kg female → EBV 3900 mL; Hct 36 → 24: 3900 × 12 / 36 = 1300
+    assert allowable_blood_loss(60, "female", 36, 24) == 1300
+
+
+def test_abl_bad_hct():
+    with pytest.raises(ValueError):
+        allowable_blood_loss(70, "male", 0, 30)

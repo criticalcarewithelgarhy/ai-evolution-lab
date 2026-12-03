@@ -503,3 +503,12 @@ outcome: accepted
 metrics: lines=3337 dead=0
 note: Refactored the TBW expression (weight × 0.6 M / 0.5 F) duplicated in free_water_deficit, adrogue_madias and sodium_deficit into a shared total_body_water() helper with its own weight validation and three tests, outputs unchanged; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0054 tag push hung up at the git proxy. 
 ---
+---
+gen: wild-0055
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: add sheiner tozer phenytoin
+outcome: accepted
+metrics: lines=3399 dead=0
+note: Added corrected_phenytoin() (Sheiner–Tozer: measured / (0.2 × albumin + 0.1), 0.1 × albumin if CrCl < 20) with UI card grading < 10 subtherapeutic, 10–20 therapeutic, 20–30 supratherapeutic, > 30 toxic and a free-level caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0055 tag push hung up at the git proxy.
+---

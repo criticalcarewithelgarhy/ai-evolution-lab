@@ -226,6 +226,10 @@ def _ag_interp(v, corrected=False, hco3=None):
     if v < 0:    return "Negative AG — not explained by hypoalbuminaemia; recheck values (bromide/iodide, lab error?)", "crit"
     if v < 8 and corrected: return "Low (< 8) — paraprotein, lithium/bromide or lab error?", "warn"
     if v < 8:    return "Low (< 8) — hypoalbuminaemia?", "warn"
+    # A normal AG with HCO3 < 22 is not "normal": it is a normal-AG (hyperchloraemic) acidosis
+    # (diarrhoea, saline, RTA), e.g. Na 140, Cl 115, HCO3 15 -> AG 10 was shown green "Normal"
+    if v <= 12 and hco3 is not None and hco3 < 22:
+        return "Normal AG but HCO₃ < 22 — normal-AG (hyperchloraemic) acidosis?", "warn"
     if v <= 12:  return "Normal (8–12 mEq/L)", "normal"
     # A mildly raised AG with HCO3 >= 22 is not a simple high-AG acidosis (e.g. AG 16, HCO3 30):
     # it means a mixed high-AG acidosis + metabolic alkalosis, or AG rise from alkalaemia/lab error

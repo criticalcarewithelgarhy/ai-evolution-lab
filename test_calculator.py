@@ -583,3 +583,16 @@ def test_ag_interp_elevated_needs_low_hco3_for_acidosis(v, hco3, acidosis):
         "hco3": "30"}).get_data(as_text=True)
     assert "16.0" in html and "mixed metabolic alkalosis" in html
     assert _ag_interp(25.0, hco3=30)[1] == "crit"
+
+
+@pytest.mark.parametrize("v,hco3,nagma", [(10.0, 15, True), (12.0, 21.9, True), (8.0, 10, True),
+                                          (10.0, 22, False), (10.0, None, False), (12.0, 24, False)])
+def test_ag_interp_normal_ag_low_hco3_flags_nagma(v, hco3, nagma):
+    # Na 140, Cl 115, HCO3 15 -> AG 10 was shown green "Normal", hiding a normal-AG
+    # (hyperchloraemic) metabolic acidosis (diarrhoea, saline, RTA)
+    from app import _ag_interp, app
+    text, c = _ag_interp(v, hco3=hco3)
+    assert ("hyperchloraemic" in text) is nagma and c == ("warn" if nagma else "normal")
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "115",
+        "hco3": "15"}).get_data(as_text=True)
+    assert "10.0" in html and "hyperchloraemic" in html

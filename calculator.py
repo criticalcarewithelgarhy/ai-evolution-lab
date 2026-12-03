@@ -342,3 +342,12 @@ def systemic_vascular_resistance(
     if cvp < 0 or cardiac_output <= 0:
         raise ValueError("CVP must be non-negative and cardiac output positive")
     return round(80 * (mean_arterial_pressure(systolic, diastolic) - cvp) / cardiac_output)
+
+
+def pulmonary_vascular_resistance(mpap: float, pcwp: float, cardiac_output: float) -> float:
+    """PVR (dyn·s/cm^5) = 80 * (mPAP - PCWP) / CO; normal < 250, raised in pulmonary hypertension"""
+    if mpap <= 0 or pcwp < 0 or cardiac_output <= 0:
+        raise ValueError("mPAP and cardiac output must be positive and PCWP non-negative")
+    if mpap < pcwp:
+        raise ValueError("mPAP must be >= PCWP")
+    return round(80 * (mpap - pcwp) / cardiac_output)

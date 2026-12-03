@@ -9,6 +9,7 @@ from calculator import (
     body_surface_area,
     cardiac_index,
     systemic_vascular_resistance,
+    pulmonary_vascular_resistance,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -459,3 +460,13 @@ def test_systemic_vascular_resistance():
 def test_systemic_vascular_resistance_bad_cardiac_output():
     with pytest.raises(ValueError):
         systemic_vascular_resistance(120, 60, 8, 0)
+
+
+def test_pulmonary_vascular_resistance():
+    # mPAP 25, PCWP 10, CO 5 → 80 × 15 / 5 = 240 dyn·s/cm⁵
+    assert pulmonary_vascular_resistance(25, 10, 5) == 240
+
+
+def test_pulmonary_vascular_resistance_bad_input():
+    with pytest.raises(ValueError):
+        pulmonary_vascular_resistance(10, 15, 5)

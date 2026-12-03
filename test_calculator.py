@@ -629,3 +629,19 @@ def test_raw_low_ag_with_albumin_entered_not_hypoalbuminaemia(data, raw, acid):
     # a rejected albumin leaves the raw hint asking for albumin
     html = app.test_client().post("/", data={"calc": "ag", **data, "albumin": "40"}).get_data(as_text=True)
     assert "g/L entered" in html and "see albumin-corrected AG" not in html
+
+
+@pytest.mark.parametrize("sbp,dbp,cls", [(80, 80, "warn"), (75, 70, "warn"),
+                                         (60, 55, "crit"), (120, 80, "normal")])
+def test_map_interp_narrow_pulse_pressure(sbp, dbp, cls):
+    # SBP 80 / DBP 80 (pulse pressure 0) read green "Normal (70–100 mmHg)"; a pulse pressure
+    # < 10 is a damped line, entry error or LVAD, so the reading is flagged, MAP unchanged
+    from app import _map_interp, app
+    v = mean_arterial_pressure(sbp, dbp)
+    text, c = _map_interp(v, sbp, dbp)
+    assert c == cls and ("pulse pressure < 10" in text) is (sbp - dbp < 10)
+    assert text.startswith(_map_interp(v)[0])
+    assert _map_interp(v, 120, 80) == _map_interp(v)  # boundary: PP >= 10 unchanged
+    assert _map_interp(70.0, 75, 65) == _map_interp(70.0)
+    html = app.test_client().post("/", data={"calc": "map", "sbp": str(sbp), "dbp": str(dbp)}).get_data(as_text=True)
+    assert str(v) in html and ("pulse pressure &lt; 10" in html) is (sbp - dbp < 10)

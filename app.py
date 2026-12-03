@@ -201,7 +201,14 @@ TEMPLATE = """<!DOCTYPE html>
 </html>"""
 
 
-def _map_interp(v):
+def _map_interp(v, sbp=None, dbp=None):
+    # A pulse pressure < 10 mmHg (SBP 80 / DBP 80 -> MAP 80 shown green "Normal") is not a
+    # perfusing pulsatile pressure: damped/overdamped arterial line, entry error or LVAD, where
+    # DBP + PP/3 does not estimate the true MAP; keep the band but flag the reading
+    if sbp is not None and dbp is not None and sbp - dbp < 10:
+        text, cls = _map_interp(v)
+        return (text + " — pulse pressure < 10 mmHg: damped line, entry error or LVAD? "
+                "(formula unreliable)"), ("crit" if cls == "crit" else "warn")
     if v < 65:   return "Below target — vasopressor threshold", "crit"
     # 65–69.9 is flagged Low, so the Normal band must start at 70 (it claimed 65–100,
     # contradicting the Low label for MAP 65–69.9)
@@ -273,7 +280,7 @@ def index():
     if calc == "map":
         try:
             v = mean_arterial_pressure(float(form["sbp"]), float(form["dbp"]))
-            interp, cls = _map_interp(v)
+            interp, cls = _map_interp(v, float(form["sbp"]), float(form["dbp"]))
             results.update(map=v, map_interp=interp, map_cls=cls)
         except Exception as e:
             results["map_error"] = str(e)

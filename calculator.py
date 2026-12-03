@@ -23,8 +23,8 @@ def _require_finite(*values: float) -> None:
 def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
     """MAP = DBP + 1/3 (SBP - DBP)"""
     _require_finite(systolic, diastolic)
-    if systolic <= diastolic:
-        raise ValueError("Systolic must be greater than diastolic")
+    if systolic < diastolic:  # e.g. 80/120: a mix-up, not a physiological reading
+        raise ValueError("Diastolic exceeds systolic — were the SBP and DBP fields swapped?")
     if systolic > 300:
         raise ValueError("Systolic above 300 mmHg is physiologically implausible")
     if systolic < 30:
@@ -45,8 +45,6 @@ def pf_ratio(pao2: float, fio2: float) -> float:
     _require_finite(pao2, fio2)
     if pao2 < 20:
         raise ValueError("PaO2 below 20 mmHg is implausible — was it entered in kPa?")
-    if pao2 > 800:
-        raise ValueError("PaO2 above 800 mmHg is implausible — check for a typo or kPa/mmHg mix-up")
     if 21 <= fio2 <= 100:
         raise ValueError("FiO2 looks like a percentage — enter it as a fraction (e.g. 0.5 for 50%)")
     if not (0 < fio2 <= 1):

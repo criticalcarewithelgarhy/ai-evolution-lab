@@ -259,10 +259,8 @@ def too_large(_e):
 @app.route("/", methods=["GET", "POST"])
 def index():
     results = {}
-    form = request.form if request.method == "POST" else {}
-    calc = form.get("calc")
-    if request.method == "POST" and len(form.getlist("calc")) > 1:
-        calc = None  # "calc=map&calc=pf" silently ran the first calculator
+    form = request.form  # empty on GET
+    calc = form.get("calc") if len(form.getlist("calc")) == 1 else None  # "calc=map&calc=pf" is ambiguous
 
     if calc in CALCS:
         fn, keys, interp_fn = CALCS[calc]

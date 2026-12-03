@@ -429,3 +429,8 @@ def test_anion_gap_implausibly_high_gap():
     with pytest.raises(ValueError):
         anion_gap(200, 100, 2)  # each value passes alone, gap of 98 cannot
     assert anion_gap(200, 100, 20) == 80.0
+
+
+def test_map_swapped_fields_explained():
+    with pytest.raises(ValueError, match="swapped"):
+        mean_arterial_pressure(80, 120)  # SBP/DBP entered in the wrong boxes

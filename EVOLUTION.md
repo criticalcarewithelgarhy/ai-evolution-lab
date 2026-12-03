@@ -416,3 +416,12 @@ outcome: accepted
 metrics: gen=0042 lines=589 dead=0 cap=1500 headroom=911
 note: Added pulmonary_vascular_resistance (80 × (mPAP − PCWP) / CO, validated, mPAP >= PCWP) with two tests, complementing gen 0042's SVR for right-heart and pulmonary hypertension assessment.
 ---
+---
+gen: 0044
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: add stroke volume
+outcome: accepted
+metrics: gen=0043 lines=600 dead=0 cap=1500 headroom=900
+note: Added stroke_volume (CO × 1000 / HR in mL/beat, validated) with two tests, rounding out the haemodynamic panel of cardiac index, SVR and PVR from gens 0041–0043.
+---

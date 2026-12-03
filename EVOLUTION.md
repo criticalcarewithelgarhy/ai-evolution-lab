@@ -485,3 +485,12 @@ outcome: accepted
 metrics: lines=3267 dead=0
 note: Added allowable_blood_loss() (EBV × (Hct_initial − Hct_target)/Hct_initial, EBV 70 mL/kg M / 65 mL/kg F) with UI card showing the result as % of EBV and flagging < 15% as a small margin and ≤ 0 as already at threshold; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0052 tag push was rejected by the git proxy.
 ---
+---
+gen: wild-0053
+date: 2026-12-03
+model: claude-sonnet-4-6
+idea: add cerebral perfusion pressure
+outcome: accepted
+metrics: lines=3321 dead=0
+note: Added cerebral_perfusion_pressure() (MAP − ICP) with UI card grading < 50 critical, 50–60 below target, 60–70 BTF target, > 70 above target and escalating to critical when ICP > 22 mmHg; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0053 tag push was cut off by the git proxy.
+---

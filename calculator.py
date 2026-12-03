@@ -821,3 +821,19 @@ def stroke_volume_index(cardiac_output: float, heart_rate: float, bsa: float) ->
     if bsa <= 0:
         raise ValueError("BSA must be positive")
     return round(cardiac_output * 1000 / heart_rate / bsa, 1)
+
+
+def fib4_index(age: float, ast: float, alt: float, platelets: float) -> float:
+    """
+    Fibrosis-4 index FIB-4 = (age × AST) / (platelets × √ALT).
+    Age in years, AST and ALT in U/L, platelets in 10⁹/L.
+    < 1.30 low risk of advanced fibrosis (< 2.0 if age ≥ 65), > 2.67 high risk;
+    1.30–2.67 indeterminate — consider elastography.
+    """
+    if age <= 0:
+        raise ValueError("Age must be positive")
+    if ast <= 0 or alt <= 0:
+        raise ValueError("AST and ALT must be positive")
+    if platelets <= 0:
+        raise ValueError("Platelets must be positive")
+    return round(age * ast / (platelets * alt ** 0.5), 2)

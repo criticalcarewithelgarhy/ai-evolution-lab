@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    fib4_index,
     stroke_volume_index,
     cardiac_index,
     cardiac_power_output,
@@ -974,3 +975,18 @@ def test_svi_low():
 def test_svi_bad_input():
     with pytest.raises(ValueError):
         stroke_volume_index(5, 0, 1.9)
+
+
+def test_fib4_low():
+    # 40 × 30 / (250 × √36) = 1200 / 1500 = 0.8
+    assert fib4_index(40, 30, 36, 250) == 0.8
+
+
+def test_fib4_high():
+    # 60 × 80 / (100 × √64) = 4800 / 800 = 6.0
+    assert fib4_index(60, 80, 64, 100) == 6.0
+
+
+def test_fib4_bad_input():
+    with pytest.raises(ValueError):
+        fib4_index(50, 40, 40, 0)

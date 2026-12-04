@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1455,6 +1455,27 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Body Surface Area (Mosteller)</h2>
+    <div class="formula">BSA = √(height_cm × weight_kg / 3600)</div>
+    <form method="POST" action="/#bsa">
+      <input type="hidden" name="calc" value="bsa">
+      <div class="field"><label>Height (cm)</label>
+        <input type="number" name="bsa_height" step="0.1" value="{{ form.bsa_height or '' }}" placeholder="175"></div>
+      <div class="field"><label>Weight (kg)</label>
+        <input type="number" name="bsa_weight" step="0.1" value="{{ form.bsa_weight or '' }}" placeholder="70"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.bsa is defined %}
+    <div class="result" id="bsa">
+      <span class="val">{{ results.bsa }}</span><span class="unit">m²</span>
+      <div class="interp {{ results.bsa_cls }}">{{ results.bsa_interp }}</div>
+    </div>
+    {% elif results.bsa_error is defined %}
+    <div class="error">{{ results.bsa_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -1486,7 +1507,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0057 · 2026-12-04 · Added: Mean Perfusion Pressure</span>
+  <span>gen-wild-0058 · 2026-12-04 · Added: Body Surface Area</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1849,6 +1870,12 @@ def _pht_interp(v):
     if v <= 20:  return "10–20 mg/L — therapeutic range", "normal"
     if v <= 30:  return "20–30 mg/L — supratherapeutic; nystagmus, ataxia likely", "crit"
     return "> 30 mg/L — toxic; lethargy, confusion, arrhythmia risk with IV loading", "crit"
+
+
+def _bsa_interp(v):
+    if v < 1.5:  return "< 1.5 m² — small body habitus; check BSA-indexed doses", "warn"
+    if v <= 2.2: return "1.5–2.2 m² — typical adult range", "normal"
+    return "> 2.2 m² — large body habitus; consider dose capping for BSA-based drugs", "warn"
 
 
 def _crcl_interp(v):
@@ -2404,6 +2431,14 @@ def index():
             results.update(pht=v, pht_interp=interp, pht_cls=cls)
         except Exception as e:
             results["pht_error"] = str(e)
+
+    elif calc == "bsa":
+        try:
+            v = body_surface_area(float(form["bsa_height"]), float(form["bsa_weight"]))
+            interp, cls = _bsa_interp(v)
+            results.update(bsa=v, bsa_interp=interp, bsa_cls=cls)
+        except Exception as e:
+            results["bsa_error"] = str(e)
 
     elif calc == "crcl":
         try:

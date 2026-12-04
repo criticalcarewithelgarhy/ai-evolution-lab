@@ -253,6 +253,16 @@ def adjusted_body_weight(height_cm: float, weight: float, sex: str) -> float:
     return round(ibw + 0.4 * (weight - ibw), 1)
 
 
+def body_surface_area(height_cm: float, weight: float) -> float:
+    """
+    Body surface area (Mosteller, m²) = √(height_cm × weight_kg / 3600).
+    Used to index cardiac output, chemotherapy and some drug doses. Average adult ≈ 1.7–1.9 m².
+    """
+    if height_cm <= 0 or weight <= 0:
+        raise ValueError("Height and weight must be positive")
+    return round((height_cm * weight / 3600) ** 0.5, 2)
+
+
 def shock_index(heart_rate: float, systolic: float) -> float:
     """
     Shock index = heart rate / systolic BP.

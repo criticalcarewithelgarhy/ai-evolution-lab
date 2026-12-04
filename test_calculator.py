@@ -8,6 +8,7 @@ import pytest
 from calculator import (
     cerebral_perfusion_pressure,
     mean_perfusion_pressure,
+    body_surface_area,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -990,3 +991,18 @@ def test_mpp_low():
 def test_mpp_bad_cvp():
     with pytest.raises(ValueError):
         mean_perfusion_pressure(75, -2)
+
+
+def test_bsa_adult():
+    # 180 cm, 80 kg → √(14400 / 3600) = √4 = 2.0 m²
+    assert body_surface_area(180, 80) == 2.0
+
+
+def test_bsa_small():
+    # 160 cm, 50 kg → √(8000 / 3600) = 1.4907 → 1.49 m²
+    assert body_surface_area(160, 50) == 1.49
+
+
+def test_bsa_bad_weight():
+    with pytest.raises(ValueError):
+        body_surface_area(170, 0)

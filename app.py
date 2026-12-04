@@ -253,6 +253,11 @@ def _ag_interp(v, corrected=False, hco3=None, albumin_known=False):
     if v <= 20 and hco3 is not None and hco3 >= 22:
         return "Elevated AG but HCO₃ ≥ 22 — not a simple acidosis; mixed metabolic alkalosis?", "warn"
     if v <= 20:  return "Elevated — high AG acidosis", "warn"
+    # A markedly raised AG with HCO3 >= 22 (Na 140, Cl 85, HCO3 30 -> AG 25) was a bare "Markedly
+    # elevated": the AG rise (~13 above 12) should have consumed ~13 of HCO3, so a normal/high HCO3
+    # means a high-AG acidosis with a concurrent metabolic alkalosis (vomiting, NG suction, diuretics)
+    if hco3 is not None and hco3 >= 22:
+        return "Markedly elevated AG but HCO₃ ≥ 22 — high-AG acidosis + concurrent metabolic alkalosis?", "crit"
     return "Markedly elevated", "crit"
 
 def _crcl_interp(v):

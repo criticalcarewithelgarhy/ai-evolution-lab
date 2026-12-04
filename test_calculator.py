@@ -645,3 +645,17 @@ def test_map_interp_narrow_pulse_pressure(sbp, dbp, cls):
     assert _map_interp(70.0, 75, 65) == _map_interp(70.0)
     html = app.test_client().post("/", data={"calc": "map", "sbp": str(sbp), "dbp": str(dbp)}).get_data(as_text=True)
     assert str(v) in html and ("pulse pressure &lt; 10" in html) is (sbp - dbp < 10)
+
+
+@pytest.mark.parametrize("v,hco3,alk", [(25.0, 30, True), (20.1, 22, True), (25.0, 21.9, False),
+                                        (25.0, None, False), (40.0, 24, True)])
+def test_ag_interp_marked_ag_normal_hco3_flags_concurrent_alkalosis(v, hco3, alk):
+    # Na 140, Cl 85, HCO3 30 -> AG 25 read only "Markedly elevated": an AG rise this large
+    # with HCO3 >= 22 implies a concurrent metabolic alkalosis, which the label hid
+    from app import _ag_interp, app
+    text, c = _ag_interp(v, hco3=hco3)
+    assert ("concurrent metabolic alkalosis" in text) is alk and c == "crit"
+    assert text.startswith("Markedly elevated")
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "85",
+        "hco3": "30"}).get_data(as_text=True)
+    assert "25.0" in html and "concurrent metabolic alkalosis" in html

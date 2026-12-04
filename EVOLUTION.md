@@ -443,3 +443,13 @@ outcome: accepted
 metrics: gen=0045 lines=622 dead=0 cap=1500 headroom=878
 note: Added lactate_clearance ((initial − repeat) / initial × 100, validated) with two tests, giving a sepsis resuscitation endpoint (≥ 10 %) to pair with qSOFA, oxygen delivery and extraction tools.
 ---
+
+---
+gen: 0047
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: add pulse pressure variation
+outcome: accepted
+metrics: gen=0046 lines=633 dead=0 cap=1500 headroom=867
+note: Added pulse_pressure_variation ((PPmax − PPmin) / mean PP × 100, validated 0 < PPmin <= PPmax) with two tests, giving a dynamic fluid-responsiveness index (> 13 %) to guide resuscitation alongside the haemodynamic panel.
+---

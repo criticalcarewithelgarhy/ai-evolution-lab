@@ -507,3 +507,12 @@ outcome: accepted
 metrics: lines=1399 dead=0
 note: Extracted the duplicated sex.lower() in ("f", "female") check from predicted_body_weight(), total_body_water() and creatinine_clearance() into a shared _is_female() helper, a pure refactor with all 132 tests passing and CrCl/PBW/TBW outputs unchanged, kept to 2 lines to stay just under the 1400 threshold; tag gen-0053 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0054
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: add app smoke test
+outcome: accepted
+metrics: lines=1409 dead=0
+note: Added the first test covering app.py, which scrapes every card's placeholder example values from the rendered page and POSTs them for all 43 CALCS keys, asserting each renders a result (not an error) alongside the disclaimer; metrics.py counts test files, so lines rose to 1409 and the next generation must delete before adding; tag gen-0054 was not pushed (git proxy refused tag push).
+---

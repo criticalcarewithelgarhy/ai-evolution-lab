@@ -252,13 +252,24 @@ def _ag_interp(v, corrected=False, hco3=None, albumin_known=False):
     # it means a mixed high-AG acidosis + metabolic alkalosis, or AG rise from alkalaemia/lab error
     if v <= 20 and hco3 is not None and hco3 >= 22:
         return "Elevated AG but HCO₃ ≥ 22 — not a simple acidosis; mixed metabolic alkalosis?", "warn"
-    if v <= 20:  return "Elevated — high AG acidosis", "warn"
+    if v <= 20:  return "Elevated — high AG acidosis" + _delta_ratio_note(v, hco3), "warn"
     # A markedly raised AG with HCO3 >= 22 (Na 140, Cl 85, HCO3 30 -> AG 25) was a bare "Markedly
     # elevated": the AG rise (~13 above 12) should have consumed ~13 of HCO3, so a normal/high HCO3
     # means a high-AG acidosis with a concurrent metabolic alkalosis (vomiting, NG suction, diuretics)
     if hco3 is not None and hco3 >= 22:
         return "Markedly elevated AG but HCO₃ ≥ 22 — high-AG acidosis + concurrent metabolic alkalosis?", "crit"
-    return "Markedly elevated", "crit"
+    return "Markedly elevated" + _delta_ratio_note(v, hco3), "crit"
+
+def _delta_ratio_note(v, hco3):
+    # A high AG with HCO3 < 22 was always read as a simple high-AG acidosis, but the delta ratio
+    # (AG − 12) / (24 − HCO3) reveals mixed disorders: AG 16, HCO3 8 (0.25) hides a co-existing
+    # normal-AG acidosis; AG 25, HCO3 18 (2.2) hides a co-existing metabolic alkalosis
+    if hco3 is None or hco3 >= 22:
+        return ""
+    r = (v - 12) / (24 - hco3)
+    if r < 0.4:  return f" — delta ratio {r:.2f} < 0.4: co-existing normal-AG acidosis?"
+    if r > 2:    return f" — delta ratio {r:.2f} > 2: co-existing metabolic alkalosis?"
+    return ""
 
 def _crcl_interp(v):
     # Renal-dosing bands (FDA). Not CKD stages: staging needs eGFR persisting > 3 months,

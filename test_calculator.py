@@ -659,3 +659,21 @@ def test_ag_interp_marked_ag_normal_hco3_flags_concurrent_alkalosis(v, hco3, alk
     html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "85",
         "hco3": "30"}).get_data(as_text=True)
     assert "25.0" in html and "concurrent metabolic alkalosis" in html
+
+
+@pytest.mark.parametrize("v,hco3,note", [(16.0, 8, "< 0.4"), (25.0, 18, "> 2"), (20.0, 14, None),
+                                         (25.0, 21.9, "> 2"), (16.0, 22, None), (16.0, None, None),
+                                         (13.0, 10, "< 0.4")])
+def test_ag_interp_delta_ratio_flags_mixed_disorder(v, hco3, note):
+    # A high AG with low HCO3 was always read as a simple high-AG acidosis; the delta ratio
+    # (AG - 12) / (24 - HCO3) < 0.4 or > 2 reveals a co-existing NAGMA or metabolic alkalosis
+    from app import _ag_interp, app
+    text, c = _ag_interp(v, hco3=hco3)
+    assert ("delta ratio" in text) is (note is not None)
+    if note:
+        assert note in text
+    assert c == ("crit" if v > 20 else "warn")
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "116",
+        "hco3": "8"}).get_data(as_text=True)
+    assert "16.0" in html and "delta ratio 0.25 &lt; 0.4" in html
+    assert anion_gap(140, 116, 8) == 16.0

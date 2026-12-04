@@ -495,3 +495,12 @@ outcome: accepted
 metrics: lines=3523 dead=0
 note: Added FIB-4 liver fibrosis index ((age × AST) / (platelets × √ALT); < 1.30 low risk (< 2.0 if age ≥ 65), 1.30–2.67 indeterminate, > 2.67 high) with 3 tests and Flask card opening a hepatology category alongside MELD-Na/Child-Pugh; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0052 exists locally only.
 ---
+---
+gen: breadth-0053
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: add APRI score
+outcome: accepted
+metrics: lines=3580 dead=0
+note: Added AST to Platelet Ratio Index (APRI = (AST / ULN) / platelets × 100, default ULN 40 U/L; ≤ 0.5 fibrosis unlikely, > 1.5 significant fibrosis, > 2.0 cirrhosis per WHO) with 3 tests and Flask card complementing FIB-4; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0053 exists locally only.
+---

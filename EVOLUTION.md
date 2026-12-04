@@ -515,3 +515,12 @@ outcome: accepted
 metrics: lines=910 dead=0
 note: A pulse pressure < 10 mmHg (SBP 80 / DBP 80 -> MAP 80) was shown green "Normal (70–100 mmHg)" although a near-zero pulse pressure means a damped arterial line, entry error or LVAD where DBP + PP/3 does not estimate the true MAP; the MAP interpretation now keeps the band but flags the reading warn (crit if already below 65), with tests, leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0053
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: ag-interp-marked-ag-concurrent-alkalosis
+outcome: accepted
+metrics: lines=922 dead=0
+note: A markedly raised AG with normal/high bicarbonate (Na 140, Cl 85, HCO3 30 -> AG 25) read only "Markedly elevated", although an AG rise of ~13 should have consumed ~13 of HCO3, so a HCO3 ≥ 22 means a high-AG acidosis with a concurrent metabolic alkalosis; the > 20 band now says so (still crit), extending gen 48's 12–20 logic, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

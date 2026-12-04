@@ -504,3 +504,12 @@ outcome: accepted
 metrics: lines=3580 dead=0
 note: Added AST to Platelet Ratio Index (APRI = (AST / ULN) / platelets × 100, default ULN 40 U/L; ≤ 0.5 fibrosis unlikely, > 1.5 significant fibrosis, > 2.0 cirrhosis per WHO) with 3 tests and Flask card complementing FIB-4; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0053 exists locally only.
 ---
+---
+gen: breadth-0054
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: add maddrey discriminant function
+outcome: accepted
+metrics: lines=3632 dead=0
+note: Added Maddrey discriminant function for alcoholic hepatitis (DF = 4.6 × (PT − control PT) + bilirubin; ≥ 32 severe, steroid candidate, reassess with Lille) with 3 tests and Flask card extending the hepatology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0054 exists locally only.
+---

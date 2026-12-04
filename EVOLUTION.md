@@ -498,3 +498,12 @@ outcome: accepted
 metrics: lines=1397 dead=0
 note: Extracted the five duplicated FiO2 range checks (pf_ratio, aa_gradient, rox_index, oxygenation_index, sf_ratio) into a shared _check_fio2() helper with the identical error message, a pure refactor keeping lines just under the 1400 threshold with all 132 tests passing and outputs unchanged; tag gen-0052 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0053
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: extract is female helper
+outcome: accepted
+metrics: lines=1399 dead=0
+note: Extracted the duplicated sex.lower() in ("f", "female") check from predicted_body_weight(), total_body_water() and creatinine_clearance() into a shared _is_female() helper, a pure refactor with all 132 tests passing and CrCl/PBW/TBW outputs unchanged, kept to 2 lines to stay just under the 1400 threshold; tag gen-0053 was not pushed (git proxy refused tag push).
+---

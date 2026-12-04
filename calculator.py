@@ -853,3 +853,17 @@ def apri_score(ast: float, platelets: float, ast_uln: float = 40.0) -> float:
     if ast_uln <= 0:
         raise ValueError("AST upper limit of normal must be positive")
     return round(ast / ast_uln / platelets * 100, 2)
+
+
+def maddrey_discriminant_function(pt_patient: float, pt_control: float, bilirubin: float) -> float:
+    """
+    Maddrey discriminant function DF = 4.6 × (patient PT − control PT) + total bilirubin.
+    PT in seconds, bilirubin in mg/dL.
+    ≥ 32 indicates severe alcoholic hepatitis with high short-term mortality and
+    identifies candidates for corticosteroid therapy (consider Lille score at day 7).
+    """
+    if pt_patient <= 0 or pt_control <= 0:
+        raise ValueError("Prothrombin times must be positive")
+    if bilirubin < 0:
+        raise ValueError("Bilirubin cannot be negative")
+    return round(4.6 * (pt_patient - pt_control) + bilirubin, 1)

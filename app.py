@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1604,10 +1604,33 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Maddrey discriminant function (alcoholic hepatitis)</h2>
+    <div class="formula">DF = 4.6 × (PT patient − PT control) + Bilirubin</div>
+    <form method="POST" action="/#maddrey">
+      <input type="hidden" name="calc" value="maddrey">
+      <div class="field"><label>Patient PT (s)</label>
+        <input type="number" step="any" name="mdf_pt" value="{{ form.mdf_pt or '' }}" placeholder="18"></div>
+      <div class="field"><label>Control PT (s)</label>
+        <input type="number" step="any" name="mdf_ctrl" value="{{ form.mdf_ctrl or '' }}" placeholder="12"></div>
+      <div class="field"><label>Total bilirubin (mg/dL)</label>
+        <input type="number" step="any" name="mdf_bili" value="{{ form.mdf_bili or '' }}" placeholder="8"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.maddrey is defined %}
+    <div class="result" id="maddrey">
+      <span class="val">{{ results.maddrey }}</span>
+      <div class="interp {{ results.maddrey_cls }}">{{ results.maddrey_interp }}</div>
+    </div>
+    {% elif results.maddrey_error is defined %}
+    <div class="error">{{ results.maddrey_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0053 · 2026-12-04 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI</span>
+  <span>gen-breadth-0054 · 2026-12-04 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1981,6 +2004,11 @@ def _apri_interp(v):
     if v <= 1.5: return "Indeterminate (0.5–1.5) — consider FIB-4, elastography or ELF test", "warn"
     if v <= 2.0: return "High (> 1.5) — significant fibrosis (≥ F2) likely", "warn"
     return "Very high (> 2.0) — cirrhosis likely (WHO threshold); refer to hepatology", "crit"
+
+
+def _maddrey_interp(v):
+    if v >= 32: return "Severe (≥ 32) — high 30-day mortality; consider prednisolone if no contraindication, reassess with Lille at day 7", "crit"
+    return "Not severe (< 32) — supportive care; corticosteroids not indicated by DF", "normal"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -2495,6 +2523,14 @@ def index():
             results.update(apri=v, apri_interp=interp, apri_cls=cls)
         except Exception as e:
             results["apri_error"] = str(e)
+
+    elif calc == "maddrey":
+        try:
+            v = maddrey_discriminant_function(float(form["mdf_pt"]), float(form["mdf_ctrl"]), float(form["mdf_bili"]))
+            interp, cls = _maddrey_interp(v)
+            results.update(maddrey=v, maddrey_interp=interp, maddrey_cls=cls)
+        except Exception as e:
+            results["maddrey_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

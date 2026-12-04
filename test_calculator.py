@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    maddrey_discriminant_function,
     apri_score,
     fib4_index,
     stroke_volume_index,
@@ -1006,3 +1007,18 @@ def test_apri_cirrhosis():
 def test_apri_bad_input():
     with pytest.raises(ValueError):
         apri_score(40, 0)
+
+
+def test_maddrey_mild():
+    # 4.6 × (14 − 12) + 3 = 12.2
+    assert maddrey_discriminant_function(14, 12, 3) == 12.2
+
+
+def test_maddrey_severe():
+    # 4.6 × (20 − 12) + 10 = 46.8
+    assert maddrey_discriminant_function(20, 12, 10) == 46.8
+
+
+def test_maddrey_bad_input():
+    with pytest.raises(ValueError):
+        maddrey_discriminant_function(15, 0, 5)

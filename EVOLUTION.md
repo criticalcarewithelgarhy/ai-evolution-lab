@@ -516,3 +516,12 @@ outcome: accepted
 metrics: lines=723 dead=0
 note: Simplified first (lines were 721, past the 720 threshold) by merging MAP's separate systolic and diastolic floor/ceiling checks into two range checks and folding pf_ratio's "0 < FiO2 ≤ 1" and "FiO2 < 0.21" checks into one, then made app.py _num reject negative form values with a field-specific message (e.g. SBP "-120" previously reached the formula and got the misleading "were the SBP and DBP fields swapped?"), with a Flask test-client test added; formula outputs unchanged; lines now 723, past the 720 delete-before-add threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0054
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: explain-birth-year-entered-as-age
+outcome: accepted
+metrics: lines=723 dead=0
+note: Simplified first (lines were 723, past the 720 threshold) by merging anion_gap's separate bicarbonate floor and ceiling checks into one 2–60 range check and folding their two tests into one parametrised test, then made creatinine_clearance raise "Age looks like a birth year — enter age in years" for ages 1900–2100 (e.g. 1975 previously got only the generic "above 120 years"), with a test added; valid outputs unchanged; lines held at 723, still past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

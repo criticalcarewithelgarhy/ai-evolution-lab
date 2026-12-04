@@ -534,3 +534,13 @@ outcome: accepted
 metrics: lines=943 dead=0
 note: A high AG with HCO3 < 22 was always read as a simple high-AG acidosis, hiding mixed disorders (Na 140, Cl 116, HCO3 8 -> AG 16, delta ratio 0.25 = co-existing normal-AG acidosis; AG 25, HCO3 18 -> 2.17 = co-existing metabolic alkalosis); the elevated and markedly elevated labels now append the delta ratio (AG − 12)/(24 − HCO3) when < 0.4 or > 2, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0055
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: raw-ag-delta-ratio-defers-to-corrected
+outcome: accepted
+metrics: lines=957 dead=0
+note: With albumin entered, the raw AG line still appended a delta ratio from the uncorrected AG (Na 140, Cl 114, HCO3 10, albumin 2.0: raw AG 16 -> 0.29 "co-existing normal-AG acidosis?" while corrected AG 21 -> 0.64, a simple high-AG acidosis), contradicting the corrected line; the raw line now defers the delta ratio to the albumin-corrected AG, extending gen 51's deferral, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

@@ -14,6 +14,10 @@ def _check_fio2(fio2: float) -> None:
         raise ValueError("FiO2 must be between 0 and 1")
 
 
+def _is_female(sex: str) -> bool:
+    return sex.lower() in ("f", "female")
+
+
 def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
     """MAP = DBP + 1/3 (SBP - DBP)"""
     return round(diastolic + (systolic - diastolic) / 3, 1)
@@ -127,7 +131,7 @@ def predicted_body_weight(height_cm: float, sex: str) -> float:
     """
     if height_cm <= 0:
         raise ValueError("Height must be positive")
-    base = 45.5 if sex.lower() in ("f", "female") else 50.0
+    base = 45.5 if _is_female(sex) else 50.0
     return round(base + 0.91 * (height_cm - 152.4), 1)
 
 
@@ -143,7 +147,7 @@ def shock_index(heart_rate: float, systolic: float) -> float:
 
 def total_body_water(weight: float, sex: str) -> float:
     """Total body water (L) = 0.6 × weight (male) or 0.5 × weight (female); weight in kg. Unrounded."""
-    return weight * (0.5 if sex.lower() in ("f", "female") else 0.6)
+    return weight * (0.5 if _is_female(sex) else 0.6)
 
 
 def free_water_deficit(sodium: float, weight: float, sex: str) -> float:
@@ -457,6 +461,6 @@ def creatinine_clearance(
     if creatinine <= 0:
         raise ValueError("Creatinine must be positive")
     result = ((140 - age) * weight) / (72 * creatinine)
-    if sex.lower() in ("f", "female"):
+    if _is_female(sex):
         result *= 0.85
     return round(result, 1)

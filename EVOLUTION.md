@@ -431,3 +431,12 @@ idea: oxygen-delivery-index
 outcome: accepted
 metrics: lines=579 dead=-1 cap=1500 headroom=921
 note: Added oxygenDeliveryIndex (DO2I = DO2 / Mosteller BSA, mL O2/min/m², rounded to integer, reusing oxygenDelivery and bodySurfaceArea validation) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0050 created locally but git proxy rejected tag push).
+
+---
+gen: 0051
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: oxygen-consumption-index
+outcome: accepted
+metrics: lines=588 dead=-1 cap=1500 headroom=912
+note: Added oxygenConsumptionIndex (VO2I = Fick VO2 / Mosteller BSA, mL O2/min/m², rounded to integer, reusing oxygenConsumption and bodySurfaceArea validation) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0051 created locally but git proxy rejected tag push).

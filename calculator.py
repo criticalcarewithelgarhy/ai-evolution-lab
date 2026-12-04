@@ -59,10 +59,8 @@ def anion_gap(sodium: float, chloride: float, bicarbonate: float) -> float:
         raise ValueError("Sodium outside 90–200 mEq/L is implausible — check for a typo")
     if not (50 <= chloride <= 160):
         raise ValueError("Chloride outside 50–160 mEq/L is implausible — check for a typo")
-    if bicarbonate > 60:
-        raise ValueError("Bicarbonate above 60 mEq/L is implausible — check for a typo")
-    if bicarbonate < 2:
-        raise ValueError("Bicarbonate below 2 mEq/L is implausible — check for a typo")
+    if not (2 <= bicarbonate <= 60):
+        raise ValueError("Bicarbonate outside 2–60 mEq/L is implausible — check for a typo")
     if chloride >= sodium:  # electroneutrality: Cl⁻ is always well below Na⁺
         raise ValueError("Chloride must be below sodium — were the Na⁺ and Cl⁻ fields swapped?")
     if chloride + bicarbonate > sodium + 10:
@@ -91,6 +89,8 @@ def creatinine_clearance(
         raise ValueError("Weight above 400 kg is implausible — was it entered in grams or pounds?")
     if age < 18:
         raise ValueError("Cockcroft-Gault is validated only for adults (age ≥ 18) — use a paediatric formula")
+    if 1900 <= age <= 2100:  # e.g. 1975 typed into the age box got only "above 120 years"
+        raise ValueError("Age looks like a birth year — enter age in years (e.g. 50), not 1975")
     if age > 120:
         raise ValueError("Age above 120 years is implausible — check for a typo")
     sex_key = sex.strip().lower() if isinstance(sex, str) else ""

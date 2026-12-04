@@ -154,18 +154,11 @@ def test_anion_gap_implausible_chloride():
     assert anion_gap(200, 160, 24) == 16.0
 
 
-def test_anion_gap_implausible_bicarbonate():
-    with pytest.raises(ValueError):
-        anion_gap(140, 104, 240)  # typo for 24
-    assert anion_gap(140, 70, 60) == 10.0
-
-
-def test_anion_gap_implausible_bicarbonate_floor():
-    with pytest.raises(ValueError):
-        anion_gap(140, 104, 0.24)  # misplaced decimal for 24
-    with pytest.raises(ValueError):
-        anion_gap(140, 104, 0)
-    assert anion_gap(140, 100, 2) == 38.0
+@pytest.mark.parametrize("hco3", [240, 0.24, 0])  # typo / misplaced decimal for 24
+def test_anion_gap_implausible_bicarbonate(hco3):
+    with pytest.raises(ValueError, match="Bicarbonate outside"):
+        anion_gap(140, 104, hco3)
+    assert anion_gap(140, 70, 60) == 10.0 and anion_gap(140, 100, 2) == 38.0
 
 
 def test_anion_gap_implausibly_negative():
@@ -241,6 +234,13 @@ def test_crcl_implausible_age_ceiling():
     with pytest.raises(ValueError):
         creatinine_clearance(130, 70, 1.0, "male")  # e.g. typo for 30
     assert creatinine_clearance(120, 72, 1.0, "male") == 20.0
+
+
+def test_crcl_birth_year_as_age_explained():
+    with pytest.raises(ValueError, match="birth year"):
+        creatinine_clearance(1975, 70, 1.0, "male")
+    with pytest.raises(ValueError, match="above 120"):
+        creatinine_clearance(150, 70, 1.0, "male")
 
 
 @pytest.mark.parametrize("sex", ["", "xyz", None, 1])

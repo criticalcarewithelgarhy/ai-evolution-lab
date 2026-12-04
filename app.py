@@ -252,13 +252,17 @@ def _ag_interp(v, corrected=False, hco3=None, albumin_known=False):
     # it means a mixed high-AG acidosis + metabolic alkalosis, or AG rise from alkalaemia/lab error
     if v <= 20 and hco3 is not None and hco3 >= 22:
         return "Elevated AG but HCO₃ ≥ 22 — not a simple acidosis; mixed metabolic alkalosis?", "warn"
-    if v <= 20:  return "Elevated — high AG acidosis" + _delta_ratio_note(v, hco3), "warn"
+    # With albumin entered, the RAW AG's delta ratio is misleading (Na 140, Cl 114, HCO3 10, albumin
+    # 2.0: raw AG 16 -> 0.29 "co-existing NAGMA?" while corrected AG 21 -> 0.64, a simple high-AG
+    # acidosis); only the albumin-corrected AG carries the delta ratio then
+    dr = "" if albumin_known and not corrected else _delta_ratio_note(v, hco3)
+    if v <= 20:  return "Elevated — high AG acidosis" + dr, "warn"
     # A markedly raised AG with HCO3 >= 22 (Na 140, Cl 85, HCO3 30 -> AG 25) was a bare "Markedly
     # elevated": the AG rise (~13 above 12) should have consumed ~13 of HCO3, so a normal/high HCO3
     # means a high-AG acidosis with a concurrent metabolic alkalosis (vomiting, NG suction, diuretics)
     if hco3 is not None and hco3 >= 22:
         return "Markedly elevated AG but HCO₃ ≥ 22 — high-AG acidosis + concurrent metabolic alkalosis?", "crit"
-    return "Markedly elevated" + _delta_ratio_note(v, hco3), "crit"
+    return "Markedly elevated" + dr, "crit"
 
 def _delta_ratio_note(v, hco3):
     # A high AG with HCO3 < 22 was always read as a simple high-AG acidosis, but the delta ratio

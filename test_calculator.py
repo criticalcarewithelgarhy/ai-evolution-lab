@@ -677,3 +677,20 @@ def test_ag_interp_delta_ratio_flags_mixed_disorder(v, hco3, note):
         "hco3": "8"}).get_data(as_text=True)
     assert "16.0" in html and "delta ratio 0.25 &lt; 0.4" in html
     assert anion_gap(140, 116, 8) == 16.0
+
+
+@pytest.mark.parametrize("cl,hco3,alb,raw,corr", [("114", "10", "2.0", "16.0", "21.0"),
+                                                  ("97", "18", "5.6", "25.0", "21.0")])
+def test_raw_ag_delta_ratio_defers_to_corrected_when_albumin_known(cl, hco3, alb, raw, corr):
+    # Na 140, Cl 114, HCO3 10, albumin 2.0: raw AG 16 gave delta ratio 0.29 "co-existing NAGMA?"
+    # while the corrected AG 21 gives 0.64 (simple high-AG acidosis); the raw line must defer
+    from app import _ag_interp, app
+    from calculator import corrected_anion_gap
+    assert anion_gap(140, float(cl), float(hco3)) == float(raw)
+    assert corrected_anion_gap(140, float(cl), float(hco3), float(alb)) == float(corr)
+    text, _ = _ag_interp(float(raw), hco3=float(hco3), albumin_known=True)
+    assert "delta ratio" not in text
+    assert "delta ratio" in _ag_interp(float(raw), hco3=float(hco3))[0]  # unchanged without albumin
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": cl, "hco3": hco3,
+        "albumin": alb}).get_data(as_text=True)
+    assert raw in html and corr in html and "co-existing" not in html

@@ -530,3 +530,12 @@ outcome: accepted
 metrics: lines=3510 dead=0
 note: Added mean_perfusion_pressure() (MAP − CVP) with UI card grading < 60 low (AKI progression in septic shock, Wong 2015), 60–65 borderline, ≥ 65 adequate and flagging CVP > 12 as venous congestion, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0057 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0058
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: add body surface area
+outcome: accepted
+metrics: lines=3557 dead=0
+note: Added body_surface_area() (Mosteller √(height × weight / 3600), m²) with UI card grading < 1.5 small, 1.5–2.2 typical adult, > 2.2 large with BSA-dosing cautions, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0058 tag push hung up at the git proxy.
+---

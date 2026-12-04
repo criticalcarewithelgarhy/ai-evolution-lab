@@ -513,3 +513,12 @@ outcome: accepted
 metrics: lines=3632 dead=0
 note: Added Maddrey discriminant function for alcoholic hepatitis (DF = 4.6 × (PT − control PT) + bilirubin; ≥ 32 severe, steroid candidate, reassess with Lille) with 3 tests and Flask card extending the hepatology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0054 exists locally only.
 ---
+---
+gen: breadth-0055
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: add lille model
+outcome: accepted
+metrics: lines=3697 dead=0
+note: Added the Lille model for day-7 corticosteroid response in severe alcoholic hepatitis (logistic score from age, albumin g/L, day-0/day-7 bilirubin µmol/L, PT, renal insufficiency; ≥ 0.45 non-responder, 0.16–0.45 partial, ≤ 0.16 complete) with 3 tests and Flask card following on from Maddrey DF; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0055 exists locally only.
+---

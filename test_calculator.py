@@ -12,6 +12,7 @@ from calculator import (
     pulmonary_vascular_resistance,
     stroke_volume,
     cardiac_power_output,
+    lactate_clearance,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -492,3 +493,13 @@ def test_cardiac_power_output():
 def test_cardiac_power_output_bad_cardiac_output():
     with pytest.raises(ValueError):
         cardiac_power_output(120, 60, 0)
+
+
+def test_lactate_clearance():
+    # Lactate 4.0 → 3.0 mmol/L → (4.0 − 3.0) / 4.0 × 100 = 25.0 %
+    assert lactate_clearance(4.0, 3.0) == 25.0
+
+
+def test_lactate_clearance_bad_initial():
+    with pytest.raises(ValueError):
+        lactate_clearance(0, 2.0)

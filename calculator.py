@@ -365,3 +365,10 @@ def cardiac_power_output(systolic: float, diastolic: float, cardiac_output: floa
     if cardiac_output <= 0:
         raise ValueError("Cardiac output must be positive")
     return round(mean_arterial_pressure(systolic, diastolic) * cardiac_output / 451, 2)
+
+
+def lactate_clearance(initial: float, repeat: float) -> float:
+    """Lactate clearance (%) = (initial - repeat) / initial * 100; >= 10% targets sepsis resuscitation"""
+    if initial <= 0 or repeat < 0:
+        raise ValueError("Initial lactate must be positive and repeat non-negative")
+    return round((initial - repeat) / initial * 100, 1)

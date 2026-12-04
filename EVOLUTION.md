@@ -521,3 +521,12 @@ outcome: accepted
 metrics: lines=3457 dead=0
 note: Added adjusted_body_weight() (IBW + 0.4 × (actual − IBW), reusing Devine ideal_body_weight) with UI card showing actual weight as % of IBW and suggesting AdjBW for aminoglycoside / CrCl dosing when > 120%, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0056 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0057
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: add mean perfusion pressure
+outcome: accepted
+metrics: lines=3510 dead=0
+note: Added mean_perfusion_pressure() (MAP − CVP) with UI card grading < 60 low (AKI progression in septic shock, Wong 2015), 60–65 borderline, ≥ 65 adequate and flagging CVP > 12 as venous congestion, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0057 tag push hung up at the git proxy.
+---

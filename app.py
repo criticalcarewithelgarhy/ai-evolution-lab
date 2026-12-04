@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, corrected_phenytoin, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, corrected_phenytoin, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -473,6 +473,33 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.ibw_error is defined %}
     <div class="error">{{ results.ibw_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Adjusted Body Weight</h2>
+    <div class="formula">AdjBW = IBW + 0.4 × (actual weight − IBW)</div>
+    <form method="POST" action="/#adjbw">
+      <input type="hidden" name="calc" value="adjbw">
+      <div class="field"><label>Height (cm)</label>
+        <input type="number" name="adjbw_height" step="0.1" value="{{ form.adjbw_height or '' }}" placeholder="175"></div>
+      <div class="field"><label>Actual Weight (kg)</label>
+        <input type="number" name="adjbw_weight" step="0.1" value="{{ form.adjbw_weight or '' }}" placeholder="110"></div>
+      <div class="field"><label>Sex</label>
+        <select name="adjbw_sex">
+          <option value="male" {% if form.adjbw_sex == 'male' %}selected{% endif %}>Male</option>
+          <option value="female" {% if form.adjbw_sex == 'female' %}selected{% endif %}>Female</option>
+        </select>
+      </div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.adjbw is defined %}
+    <div class="result" id="adjbw">
+      <span class="val">{{ results.adjbw }}</span><span class="unit">kg</span>
+      <div class="interp {{ results.adjbw_cls }}">{{ results.adjbw_interp }}</div>
+    </div>
+    {% elif results.adjbw_error is defined %}
+    <div class="error">{{ results.adjbw_error }}</div>
     {% endif %}
   </div>
 
@@ -1438,7 +1465,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0055 · 2026-12-03 · Added: Corrected Phenytoin</span>
+  <span>gen-wild-0056 · 2026-12-04 · Added: Adjusted Body Weight</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1529,6 +1556,13 @@ def _nad_interp(v, na, target):
 def _ibw_interp(v):
     if v <= 0: return "Height too low for Devine formula", "warn"
     return f"Lung-protective Vt: {round(v * 6)}–{round(v * 8)} mL (6–8 mL/kg IBW)", "normal"
+
+def _adjbw_interp(weight, ibw):
+    if ibw <= 0: return "Height too low for Devine formula", "warn"
+    pct = round(weight / ibw * 100)
+    if weight < ibw: return f"Actual weight {pct}% of IBW ({ibw} kg) — dose on actual weight", "warn"
+    if pct <= 120: return f"Actual weight {pct}% of IBW ({ibw} kg) — ≤ 120%, AdjBW usually not needed", "normal"
+    return f"Actual weight {pct}% of IBW ({ibw} kg) — obese; consider AdjBW for aminoglycoside / CrCl dosing", "warn"
 
 def _si_interp(v):
     if v < 0.5:  return "Low (< 0.5)", "warn"
@@ -1959,6 +1993,15 @@ def index():
             results.update(ibw=v, ibw_interp=interp, ibw_cls=cls)
         except Exception as e:
             results["ibw_error"] = str(e)
+
+    elif calc == "adjbw":
+        try:
+            height, weight, sex = float(form["adjbw_height"]), float(form["adjbw_weight"]), form.get("adjbw_sex", "male")
+            v = adjusted_body_weight(height, weight, sex)
+            interp, cls = _adjbw_interp(weight, ideal_body_weight(height, sex))
+            results.update(adjbw=v, adjbw_interp=interp, adjbw_cls=cls)
+        except Exception as e:
+            results["adjbw_error"] = str(e)
 
     elif calc == "si":
         try:

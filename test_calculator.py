@@ -28,6 +28,7 @@ from calculator import (
     adrogue_madias,
     sodium_deficit,
     ideal_body_weight,
+    adjusted_body_weight,
     shock_index,
     rox_index,
     sf_ratio,
@@ -958,3 +959,18 @@ def test_phenytoin_renal_failure():
 def test_phenytoin_bad_albumin():
     with pytest.raises(ValueError):
         corrected_phenytoin(8, 0)
+
+
+def test_adjbw_obese_male():
+    # 177.8 cm male → IBW 73.0; actual 110 → 73 + 0.4 × 37 = 87.8
+    assert adjusted_body_weight(177.8, 110, "male") == 87.8
+
+
+def test_adjbw_obese_female():
+    # 165.1 cm female → IBW 57.0; actual 90 → 57 + 0.4 × 33 = 70.2
+    assert adjusted_body_weight(165.1, 90, "female") == 70.2
+
+
+def test_adjbw_bad_weight():
+    with pytest.raises(ValueError):
+        adjusted_body_weight(170, 0, "male")

@@ -241,6 +241,18 @@ def ideal_body_weight(height_cm: float, sex: str) -> float:
     return round(base + 2.3 * (height_cm / 2.54 - 60), 1)
 
 
+def adjusted_body_weight(height_cm: float, weight: float, sex: str) -> float:
+    """
+    Adjusted body weight (kg) = IBW + 0.4 × (actual weight − IBW), IBW by Devine.
+    height in cm, weight in kg. Used for drug dosing (e.g. aminoglycosides) and
+    Cockcroft-Gault in obesity, typically when actual weight > 120% of IBW.
+    """
+    if weight <= 0:
+        raise ValueError("Weight must be positive")
+    ibw = ideal_body_weight(height_cm, sex)
+    return round(ibw + 0.4 * (weight - ibw), 1)
+
+
 def shock_index(heart_rate: float, systolic: float) -> float:
     """
     Shock index = heart rate / systolic BP.

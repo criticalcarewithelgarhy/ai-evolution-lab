@@ -725,3 +725,16 @@ def test_co2_gap_bad_inputs():
         co2_gap(0, 40)
     with pytest.raises(ValueError):
         co2_gap(46, -1)
+
+
+def test_app_every_card_computes_its_placeholder_example():
+    # Smoke test for app.py: POST each card's placeholder values; every card must render a result, not an error.
+    import re
+    from app import app, CALCS
+    client = app.test_client()
+    html = client.get("/").get_data(as_text=True)
+    example = dict(re.findall(r'name="(\w+)"[^>]*placeholder="([^"]+)"', html))
+    for key in CALCS:
+        body = client.post("/", data={**example, "calc": key}).get_data(as_text=True)
+        assert f'<div class="result" id="{key}">' in body, key
+        assert "NOT FOR CLINICAL USE" in body

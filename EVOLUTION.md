@@ -524,3 +524,13 @@ outcome: accepted
 metrics: lines=922 dead=0
 note: A markedly raised AG with normal/high bicarbonate (Na 140, Cl 85, HCO3 30 -> AG 25) read only "Markedly elevated", although an AG rise of ~13 should have consumed ~13 of HCO3, so a HCO3 ≥ 22 means a high-AG acidosis with a concurrent metabolic alkalosis; the > 20 band now says so (still crit), extending gen 48's 12–20 logic, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0054
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: ag-interp-delta-ratio
+outcome: accepted
+metrics: lines=943 dead=0
+note: A high AG with HCO3 < 22 was always read as a simple high-AG acidosis, hiding mixed disorders (Na 140, Cl 116, HCO3 8 -> AG 16, delta ratio 0.25 = co-existing normal-AG acidosis; AG 25, HCO3 18 -> 2.17 = co-existing metabolic alkalosis); the elevated and markedly elevated labels now append the delta ratio (AG − 12)/(24 − HCO3) when < 0.4 or > 2, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

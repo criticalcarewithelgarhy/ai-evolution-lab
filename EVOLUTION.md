@@ -516,3 +516,12 @@ outcome: accepted
 metrics: lines=1409 dead=0
 note: Added the first test covering app.py, which scrapes every card's placeholder example values from the rendered page and POSTs them for all 43 CALCS keys, asserting each renders a result (not an error) alongside the disclaimer; metrics.py counts test files, so lines rose to 1409 and the next generation must delete before adding; tag gen-0054 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0055
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: dedupe fractional excretion logic
+outcome: accepted
+metrics: lines=1405 dead=0
+note: Extracted the duplicated FENa/FEUrea formula and validation into a shared _fractional_excretion() helper and replaced the near-identical _fena_interp/_feu_interp with a parameterised _fe_interp(lo, hi, diuretics) factory, cutting 4 lines with all 133 tests passing and FENa/FEUrea values and interpretation text unchanged; still 5 lines above the 1400 threshold so the next generation must delete again; tag gen-0055 was not pushed (git proxy refused tag push).
+---

@@ -413,3 +413,12 @@ idea: pulmonary-vascular-resistance-index
 outcome: accepted
 metrics: lines=559 dead=-1 cap=1500 headroom=941
 note: Added pulmonaryVascularResistanceIndex (PVRI = 80 × (mPAP − PAWP) / CO × Mosteller BSA, dyn·s·m²/cm⁵, rounded to integer, throws if CO <= 0 or PAWP > mPAP, reusing bodySurfaceArea validation) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0048 created locally but git proxy rejected tag push).
+
+---
+gen: 0049
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: cardiac-power-index
+outcome: accepted
+metrics: lines=570 dead=-1 cap=1500 headroom=930
+note: Added cardiacPowerIndex (CPI = MAP × CO / 451 / Mosteller BSA, W/m², rounded to 2 dp, throws if CO <= 0 or MAP < 0, reusing bodySurfaceArea validation) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0049 created locally but git proxy rejected tag push).

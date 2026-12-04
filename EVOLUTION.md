@@ -434,3 +434,12 @@ outcome: accepted
 metrics: gen=0044 lines=611 dead=0 cap=1500 headroom=889
 note: Added cardiac_power_output (MAP × CO / 451 in watts, reusing mean_arterial_pressure validation, CO positive) with two tests, giving the strongest haemodynamic mortality predictor in cardiogenic shock to cap the gens 0041–0044 panel.
 ---
+---
+gen: 0046
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: add lactate clearance
+outcome: accepted
+metrics: gen=0045 lines=622 dead=0 cap=1500 headroom=878
+note: Added lactate_clearance ((initial − repeat) / initial × 100, validated) with two tests, giving a sepsis resuscitation endpoint (≥ 10 %) to pair with qSOFA, oxygen delivery and extraction tools.
+---

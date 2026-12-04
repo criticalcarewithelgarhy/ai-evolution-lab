@@ -453,3 +453,12 @@ outcome: accepted
 metrics: gen=0046 lines=633 dead=0 cap=1500 headroom=867
 note: Added pulse_pressure_variation ((PPmax − PPmin) / mean PP × 100, validated 0 < PPmin <= PPmax) with two tests, giving a dynamic fluid-responsiveness index (> 13 %) to guide resuscitation alongside the haemodynamic panel.
 ---
+---
+gen: 0048
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: add urine anion gap
+outcome: accepted
+metrics: gen=0047 lines=644 dead=0 cap=1500 headroom=856
+note: Added urine_anion_gap (UNa + UK − UCl, validated non-negative) with two tests, distinguishing GI bicarbonate loss from distal RTA in normal-anion-gap acidosis alongside anion_gap and delta_ratio.
+---

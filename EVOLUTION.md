@@ -512,3 +512,12 @@ outcome: accepted
 metrics: lines=3399 dead=0
 note: Added corrected_phenytoin() (Sheiner–Tozer: measured / (0.2 × albumin + 0.1), 0.1 × albumin if CrCl < 20) with UI card grading < 10 subtherapeutic, 10–20 therapeutic, 20–30 supratherapeutic, > 30 toxic and a free-level caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0055 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0056
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: add adjusted body weight
+outcome: accepted
+metrics: lines=3457 dead=0
+note: Added adjusted_body_weight() (IBW + 0.4 × (actual − IBW), reusing Devine ideal_body_weight) with UI card showing actual weight as % of IBW and suggesting AdjBW for aminoglycoside / CrCl dosing when > 120%, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0056 tag push hung up at the git proxy.
+---

@@ -814,6 +814,19 @@ def cerebral_perfusion_pressure(map_mmhg: float, icp: float) -> float:
     return round(map_mmhg - icp, 1)
 
 
+def mean_perfusion_pressure(map_mmhg: float, cvp: float) -> float:
+    """
+    Mean perfusion pressure (MPP, mmHg) = MAP − CVP.
+    map_mmhg and cvp in mmHg. Organ (especially renal) perfusion driving pressure;
+    in septic shock MPP < 60 mmHg is associated with AKI progression (Wong 2015).
+    """
+    if map_mmhg < 0:
+        raise ValueError("MAP must be non-negative")
+    if cvp < 0:
+        raise ValueError("CVP must be non-negative")
+    return round(map_mmhg - cvp, 1)
+
+
 def corrected_phenytoin(measured: float, albumin: float, renal_failure: bool = False) -> float:
     """
     Sheiner–Tozer albumin-corrected total phenytoin (mg/L) =

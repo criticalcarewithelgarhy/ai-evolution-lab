@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, corrected_phenytoin, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1406,6 +1406,27 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Mean Perfusion Pressure</h2>
+    <div class="formula">MPP = MAP − CVP</div>
+    <form method="POST" action="/#mpp">
+      <input type="hidden" name="calc" value="mpp">
+      <div class="field"><label>Mean Arterial Pressure (mmHg)</label>
+        <input type="number" name="mpp_map" step="0.1" value="{{ form.mpp_map or '' }}" placeholder="75"></div>
+      <div class="field"><label>Central Venous Pressure (mmHg)</label>
+        <input type="number" name="mpp_cvp" step="0.1" value="{{ form.mpp_cvp or '' }}" placeholder="8"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.mpp is defined %}
+    <div class="result" id="mpp">
+      <span class="val">{{ results.mpp }}</span><span class="unit">mmHg</span>
+      <div class="interp {{ results.mpp_cls }}">{{ results.mpp_interp }}</div>
+    </div>
+    {% elif results.mpp_error is defined %}
+    <div class="error">{{ results.mpp_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Corrected Phenytoin (Sheiner–Tozer)</h2>
     <div class="formula">PHT_corr = PHT / (0.2 × albumin + 0.1); 0.1 × albumin if CrCl &lt; 20</div>
     <form method="POST" action="/#pht">
@@ -1465,7 +1486,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0056 · 2026-12-04 · Added: Adjusted Body Weight</span>
+  <span>gen-wild-0057 · 2026-12-04 · Added: Mean Perfusion Pressure</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1812,6 +1833,14 @@ def _cpp_interp(v, icp):
     elif v <= 70: msg, cls = "60–70 mmHg — within BTF target range", "normal"
     else:         msg, cls = "> 70 mmHg — above target; avoid aggressive augmentation (ARDS risk)", "warn"
     if icp > 22:  return msg + "; ICP > 22 mmHg — treat intracranial hypertension", "crit"
+    return msg, cls
+
+
+def _mpp_interp(v, cvp):
+    if v < 60:   msg, cls = "< 60 mmHg — low; associated with AKI progression in septic shock", "crit"
+    elif v < 65: msg, cls = "60–65 mmHg — borderline organ perfusion pressure", "warn"
+    else:        msg, cls = "≥ 65 mmHg — adequate perfusion pressure", "normal"
+    if cvp > 12: return msg + "; CVP > 12 mmHg — venous congestion may limit organ perfusion", "crit" if cls == "crit" else "warn"
     return msg, cls
 
 
@@ -2356,6 +2385,15 @@ def index():
             results.update(cpp=v, cpp_interp=interp, cpp_cls=cls)
         except Exception as e:
             results["cpp_error"] = str(e)
+
+    elif calc == "mpp":
+        try:
+            cvp = float(form["mpp_cvp"])
+            v = mean_perfusion_pressure(float(form["mpp_map"]), cvp)
+            interp, cls = _mpp_interp(v, cvp)
+            results.update(mpp=v, mpp_interp=interp, mpp_cls=cls)
+        except Exception as e:
+            results["mpp_error"] = str(e)
 
     elif calc == "pht":
         try:

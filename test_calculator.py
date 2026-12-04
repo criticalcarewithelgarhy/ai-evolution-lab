@@ -7,6 +7,7 @@ A generation that breaks any test is rejected entirely.
 import pytest
 from calculator import (
     cerebral_perfusion_pressure,
+    mean_perfusion_pressure,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -974,3 +975,18 @@ def test_adjbw_obese_female():
 def test_adjbw_bad_weight():
     with pytest.raises(ValueError):
         adjusted_body_weight(170, 0, "male")
+
+
+def test_mpp_adequate():
+    # MAP 75, CVP 8 → MPP 67.0 mmHg
+    assert mean_perfusion_pressure(75, 8) == 67.0
+
+
+def test_mpp_low():
+    # MAP 65.5, CVP 14 → MPP 51.5 mmHg (AKI risk in septic shock)
+    assert mean_perfusion_pressure(65.5, 14) == 51.5
+
+
+def test_mpp_bad_cvp():
+    with pytest.raises(ValueError):
+        mean_perfusion_pressure(75, -2)

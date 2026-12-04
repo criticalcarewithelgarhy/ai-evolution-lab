@@ -13,6 +13,7 @@ from calculator import (
     stroke_volume,
     cardiac_power_output,
     lactate_clearance,
+    pulse_pressure_variation,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -503,3 +504,13 @@ def test_lactate_clearance():
 def test_lactate_clearance_bad_initial():
     with pytest.raises(ValueError):
         lactate_clearance(0, 2.0)
+
+
+def test_pulse_pressure_variation():
+    # PPmax 50, PPmin 40 mmHg → 10 / 45 × 100 = 22.2 % (fluid responsive)
+    assert pulse_pressure_variation(50, 40) == 22.2
+
+
+def test_pulse_pressure_variation_bad_input():
+    with pytest.raises(ValueError):
+        pulse_pressure_variation(40, 50)

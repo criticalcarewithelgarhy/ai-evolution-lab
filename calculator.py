@@ -372,3 +372,10 @@ def lactate_clearance(initial: float, repeat: float) -> float:
     if initial <= 0 or repeat < 0:
         raise ValueError("Initial lactate must be positive and repeat non-negative")
     return round((initial - repeat) / initial * 100, 1)
+
+
+def pulse_pressure_variation(pp_max: float, pp_min: float) -> float:
+    """PPV (%) = (PPmax - PPmin) / ((PPmax + PPmin) / 2) * 100; > 13% predicts fluid responsiveness"""
+    if not (0 < pp_min <= pp_max):
+        raise ValueError("Pulse pressures must satisfy 0 < PPmin <= PPmax")
+    return round((pp_max - pp_min) / ((pp_max + pp_min) / 2) * 100, 1)

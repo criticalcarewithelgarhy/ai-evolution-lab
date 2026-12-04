@@ -14,6 +14,7 @@ from calculator import (
     cardiac_power_output,
     lactate_clearance,
     pulse_pressure_variation,
+    urine_anion_gap,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -514,3 +515,13 @@ def test_pulse_pressure_variation():
 def test_pulse_pressure_variation_bad_input():
     with pytest.raises(ValueError):
         pulse_pressure_variation(40, 50)
+
+
+def test_urine_anion_gap():
+    # UNa 40 + UK 30 - UCl 90 = -20 mEq/L (GI bicarbonate loss)
+    assert urine_anion_gap(40, 30, 90) == -20.0
+
+
+def test_urine_anion_gap_bad_input():
+    with pytest.raises(ValueError):
+        urine_anion_gap(-1, 30, 90)

@@ -379,3 +379,10 @@ def pulse_pressure_variation(pp_max: float, pp_min: float) -> float:
     if not (0 < pp_min <= pp_max):
         raise ValueError("Pulse pressures must satisfy 0 < PPmin <= PPmax")
     return round((pp_max - pp_min) / ((pp_max + pp_min) / 2) * 100, 1)
+
+
+def urine_anion_gap(urine_na: float, urine_k: float, urine_cl: float) -> float:
+    """UAG (mEq/L) = UNa + UK - UCl; negative in GI HCO3 loss, positive in distal RTA"""
+    if urine_na < 0 or urine_k < 0 or urine_cl < 0:
+        raise ValueError("Urine electrolytes must be non-negative")
+    return round(urine_na + urine_k - urine_cl, 1)

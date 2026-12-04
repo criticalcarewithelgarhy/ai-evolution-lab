@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1627,10 +1627,39 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Lille model (steroid response, day 7)</h2>
+    <div class="formula">Lille = e<sup>−R</sup> / (1 + e<sup>−R</sup>); R = 3.19 − 0.101·age + 0.147·Alb + 0.0165·(Bili₀ − Bili₇) − 0.206·Renal − 0.0065·Bili₀ − 0.0096·PT</div>
+    <form method="POST" action="/#lille">
+      <input type="hidden" name="calc" value="lille">
+      <div class="field"><label>Age (years)</label>
+        <input type="number" step="any" name="lil_age" value="{{ form.lil_age or '' }}" placeholder="50"></div>
+      <div class="field"><label>Albumin day 0 (g/L)</label>
+        <input type="number" step="any" name="lil_alb" value="{{ form.lil_alb or '' }}" placeholder="30"></div>
+      <div class="field"><label>Bilirubin day 0 (µmol/L)</label>
+        <input type="number" step="any" name="lil_b0" value="{{ form.lil_b0 or '' }}" placeholder="300"></div>
+      <div class="field"><label>Bilirubin day 7 (µmol/L)</label>
+        <input type="number" step="any" name="lil_b7" value="{{ form.lil_b7 or '' }}" placeholder="150"></div>
+      <div class="field"><label>Prothrombin time (s)</label>
+        <input type="number" step="any" name="lil_pt" value="{{ form.lil_pt or '' }}" placeholder="20"></div>
+      <div class="field"><label>Renal insufficiency (Cr &gt; 1.3 mg/dL)</label>
+        <select name="lil_renal"><option value="0" {% if form.lil_renal != '1' %}selected{% endif %}>No</option><option value="1" {% if form.lil_renal == '1' %}selected{% endif %}>Yes</option></select></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.lille is defined %}
+    <div class="result" id="lille">
+      <span class="val">{{ results.lille }}</span>
+      <div class="interp {{ results.lille_cls }}">{{ results.lille_interp }}</div>
+    </div>
+    {% elif results.lille_error is defined %}
+    <div class="error">{{ results.lille_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0054 · 2026-12-04 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF</span>
+  <span>gen-breadth-0055 · 2026-12-04 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2009,6 +2038,12 @@ def _apri_interp(v):
 def _maddrey_interp(v):
     if v >= 32: return "Severe (≥ 32) — high 30-day mortality; consider prednisolone if no contraindication, reassess with Lille at day 7", "crit"
     return "Not severe (< 32) — supportive care; corticosteroids not indicated by DF", "normal"
+
+
+def _lille_interp(v):
+    if v >= 0.45: return "Non-responder (≥ 0.45) — ~75 % 6-month mortality; consider stopping corticosteroids", "crit"
+    if v > 0.16: return "Partial responder (0.16–0.45) — continue corticosteroids to 28 days", "warn"
+    return "Complete responder (≤ 0.16) — continue corticosteroids to 28 days", "normal"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -2531,6 +2566,15 @@ def index():
             results.update(maddrey=v, maddrey_interp=interp, maddrey_cls=cls)
         except Exception as e:
             results["maddrey_error"] = str(e)
+
+    elif calc == "lille":
+        try:
+            v = lille_model(float(form["lil_age"]), float(form["lil_alb"]), float(form["lil_b0"]),
+                            float(form["lil_b7"]), float(form["lil_pt"]), int(form.get("lil_renal") or 0))
+            interp, cls = _lille_interp(v)
+            results.update(lille=v, lille_interp=interp, lille_cls=cls)
+        except Exception as e:
+            results["lille_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

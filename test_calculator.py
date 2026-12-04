@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    lille_model,
     maddrey_discriminant_function,
     apri_score,
     fib4_index,
@@ -1022,3 +1023,18 @@ def test_maddrey_severe():
 def test_maddrey_bad_input():
     with pytest.raises(ValueError):
         maddrey_discriminant_function(15, 0, 5)
+
+
+def test_lille_responder():
+    # R = 3.19 − 5.05 + 4.41 + 2.475 − 0 − 1.95 − 0.192 = 2.883 → 0.053
+    assert lille_model(50, 30, 300, 150, 20, 0) == 0.053
+
+
+def test_lille_non_responder():
+    # R = 3.19 − 6.06 + 3.675 − 0.33 − 0.206 − 2.6 − 0.24 = −2.571 → 0.929
+    assert lille_model(60, 25, 400, 420, 25, 1) == 0.929
+
+
+def test_lille_bad_input():
+    with pytest.raises(ValueError):
+        lille_model(50, 0, 300, 150, 20, 0)

@@ -2,6 +2,8 @@
 ICU Calculator — generation 0 seed.
 Four formulas: MAP, P/F ratio, anion gap, creatinine clearance (Cockcroft-Gault).
 """
+import math
+
 
 DISCLAIMER = "EXPERIMENTAL — NOT FOR CLINICAL USE"
 
@@ -867,3 +869,21 @@ def maddrey_discriminant_function(pt_patient: float, pt_control: float, bilirubi
     if bilirubin < 0:
         raise ValueError("Bilirubin cannot be negative")
     return round(4.6 * (pt_patient - pt_control) + bilirubin, 1)
+
+
+def lille_model(age: float, albumin_g_l: float, bilirubin_d0: float, bilirubin_d7: float,
+                pt_seconds: float, renal_insufficiency: int) -> float:
+    """
+    Lille model for corticosteroid response in severe alcoholic hepatitis (day 7).
+    R = 3.19 − 0.101 × age + 0.147 × albumin (g/L) + 0.0165 × (bili d0 − bili d7)
+        − 0.206 × renal insufficiency − 0.0065 × bili d0 − 0.0096 × PT (s)
+    Bilirubin in µmol/L; renal insufficiency = creatinine > 1.3 mg/dL (115 µmol/L).
+    Score = exp(−R) / (1 + exp(−R)); ≥ 0.45 indicates non-response (stop steroids).
+    """
+    if age <= 0 or albumin_g_l <= 0 or pt_seconds <= 0:
+        raise ValueError("Age, albumin and PT must be positive")
+    if bilirubin_d0 < 0 or bilirubin_d7 < 0:
+        raise ValueError("Bilirubin cannot be negative")
+    r = (3.19 - 0.101 * age + 0.147 * albumin_g_l + 0.0165 * (bilirubin_d0 - bilirubin_d7)
+         - 0.206 * (1 if renal_insufficiency else 0) - 0.0065 * bilirubin_d0 - 0.0096 * pt_seconds)
+    return round(math.exp(-r) / (1 + math.exp(-r)), 3)

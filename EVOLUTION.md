@@ -422,3 +422,12 @@ idea: cardiac-power-index
 outcome: accepted
 metrics: lines=570 dead=-1 cap=1500 headroom=930
 note: Added cardiacPowerIndex (CPI = MAP × CO / 451 / Mosteller BSA, W/m², rounded to 2 dp, throws if CO <= 0 or MAP < 0, reusing bodySurfaceArea validation) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0049 created locally but git proxy rejected tag push).
+
+---
+gen: 0050
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: oxygen-delivery-index
+outcome: accepted
+metrics: lines=579 dead=-1 cap=1500 headroom=921
+note: Added oxygenDeliveryIndex (DO2I = DO2 / Mosteller BSA, mL O2/min/m², rounded to integer, reusing oxygenDelivery and bodySurfaceArea validation) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0050 created locally but git proxy rejected tag push).

@@ -497,15 +497,9 @@ def _qtc_interp(v, fridericia):
     if v <= 500: return "450–500 ms — prolonged, review QT-prolonging drugs and K⁺/Mg²⁺" + note, "warn"
     return "> 500 ms — high torsades risk" + note, "crit"
 
-def _fena_interp(v):
-    if v < 1:   return "< 1% — suggests prerenal AKI (unreliable on diuretics)", "warn"
-    if v <= 2:  return "1–2% — indeterminate", "warn"
-    return "> 2% — suggests intrinsic renal injury (e.g. ATN)", "crit"
-
-def _feu_interp(v):
-    if v < 35:  return "< 35% — suggests prerenal AKI (valid on diuretics)", "warn"
-    if v <= 50: return "35–50% — indeterminate", "warn"
-    return "> 50% — suggests intrinsic renal injury (e.g. ATN)", "crit"
+def _fe_interp(lo, hi, diuretics):
+    return lambda v: (f"< {lo}% — suggests prerenal AKI ({diuretics} on diuretics)", "warn") if v < lo else \
+        (f"{lo}–{hi}% — indeterminate", "warn") if v <= hi else (f"> {hi}% — suggests intrinsic renal injury (e.g. ATN)", "crit")
 
 def _vr_interp(v):
     if v <= 1.5: return "≤ 1.5 — near-normal ventilatory efficiency", "normal"
@@ -643,8 +637,8 @@ CALCS = {
     "cst": (lambda f: static_compliance(_n(f, "cst_vt"), _n(f, "cst_pplat"), _n(f, "cst_peep")), _cst_interp),
     "rsbi": (lambda f: rsbi(_n(f, "rsbi_rr"), _n(f, "rsbi_vt")), _rsbi_interp),
     "qtc": (lambda f: qtc_bazett(_n(f, "qtc_qt"), _n(f, "qtc_hr")), _qtc_interp, lambda f: qtc_fridericia(_n(f, "qtc_qt"), _n(f, "qtc_hr"))),
-    "fena": (lambda f: fractional_excretion_sodium(_n(f, "fena_una"), _n(f, "fena_pna"), _n(f, "fena_ucr"), _n(f, "fena_pcr")), _fena_interp),
-    "feu": (lambda f: fractional_excretion_urea(_n(f, "feu_uu"), _n(f, "feu_pu"), _n(f, "feu_ucr"), _n(f, "feu_pcr")), _feu_interp),
+    "fena": (lambda f: fractional_excretion_sodium(_n(f, "fena_una"), _n(f, "fena_pna"), _n(f, "fena_ucr"), _n(f, "fena_pcr")), _fe_interp(1, 2, "unreliable")),
+    "feu": (lambda f: fractional_excretion_urea(_n(f, "feu_uu"), _n(f, "feu_pu"), _n(f, "feu_ucr"), _n(f, "feu_pcr")), _fe_interp(35, 50, "valid")),
     "vr": (lambda f: ventilatory_ratio(_n(f, "vr_ve"), _n(f, "vr_paco2"), _n(f, "vr_pbw")), _vr_interp),
     "pkl": (lambda f: parkland_formula(_n(f, "pkl_wt"), _n(f, "pkl_tbsa")), _pkl_interp),
     "bcd": (lambda f: bicarbonate_deficit(_n(f, "bcd_hco3"), _n(f, "bcd_wt")), _bcd_interp),

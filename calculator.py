@@ -253,14 +253,19 @@ def qtc_fridericia(qt_ms: float, heart_rate: float) -> float:
         raise ValueError("QT and HR must be positive")
     return round(qt_ms / (60 / heart_rate) ** (1 / 3), 1)
 
+def _fractional_excretion(urine_x: float, plasma_x: float, urine_cr: float, plasma_cr: float, name: str) -> float:
+    """Unrounded FE (%) = (U_x × P_Cr) / (P_x × U_Cr) × 100, shared by FENa and FEUrea."""
+    if plasma_x <= 0 or urine_cr <= 0 or urine_x < 0 or plasma_cr < 0:
+        raise ValueError(f"Plasma {name} and urine Cr must be positive; others non-negative")
+    return urine_x * plasma_cr / (plasma_x * urine_cr) * 100
+
+
 def fractional_excretion_sodium(urine_na: float, plasma_na: float, urine_cr: float, plasma_cr: float) -> float:
     """
     FENa (%) = (UNa × PCr) / (PNa × UCr) × 100. Na in mEq/L, Cr in mg/dL (same units urine/plasma).
     < 1% suggests prerenal AKI; > 2% suggests intrinsic renal (e.g. ATN). Unreliable on diuretics.
     """
-    if plasma_na <= 0 or urine_cr <= 0 or urine_na < 0 or plasma_cr < 0:
-        raise ValueError("Plasma Na and urine Cr must be positive; others non-negative")
-    return round(urine_na * plasma_cr / (plasma_na * urine_cr) * 100, 2)
+    return round(_fractional_excretion(urine_na, plasma_na, urine_cr, plasma_cr, "Na"), 2)
 
 
 def fractional_excretion_urea(urine_urea: float, plasma_urea: float, urine_cr: float, plasma_cr: float) -> float:
@@ -268,9 +273,7 @@ def fractional_excretion_urea(urine_urea: float, plasma_urea: float, urine_cr: f
     FEUrea (%) = (UUrea × PCr) / (PUrea × UCr) × 100. Urea/BUN in mg/dL, Cr in mg/dL (same units urine/plasma).
     < 35% suggests prerenal AKI; > 50% suggests intrinsic renal. Preferred over FENa in patients on diuretics.
     """
-    if plasma_urea <= 0 or urine_cr <= 0 or urine_urea < 0 or plasma_cr < 0:
-        raise ValueError("Plasma urea and urine Cr must be positive; others non-negative")
-    return round(urine_urea * plasma_cr / (plasma_urea * urine_cr) * 100, 1)
+    return round(_fractional_excretion(urine_urea, plasma_urea, urine_cr, plasma_cr, "urea"), 1)
 
 
 def ventilatory_ratio(minute_ventilation: float, paco2: float, pbw: float) -> float:

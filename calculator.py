@@ -25,14 +25,10 @@ def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
     _require_finite(systolic, diastolic)
     if systolic < diastolic:  # e.g. 80/120: a mix-up, not a physiological reading
         raise ValueError("Diastolic exceeds systolic — were the SBP and DBP fields swapped?")
-    if systolic > 300:
-        raise ValueError("Systolic above 300 mmHg is physiologically implausible")
-    if systolic < 30:
-        raise ValueError("Systolic below 30 mmHg is implausible — check for a typo")
-    if diastolic < 10:
-        raise ValueError("Diastolic below 10 mmHg is implausible — check for a typo")
-    if diastolic > 200:
-        raise ValueError("Diastolic above 200 mmHg is implausible — check for a typo")
+    if not (30 <= systolic <= 300):
+        raise ValueError("Systolic outside 30–300 mmHg is implausible — check for a typo")
+    if not (10 <= diastolic <= 200):
+        raise ValueError("Diastolic outside 10–200 mmHg is implausible — check for a typo")
     if systolic - diastolic < 5:
         raise ValueError("Pulse pressure below 5 mmHg is implausible — check for a typo")
     if systolic - diastolic > 200:  # e.g. 280/20, likely a typo for 180/20 or 280/120
@@ -49,10 +45,8 @@ def pf_ratio(pao2: float, fio2: float) -> float:
         raise ValueError("FiO2 looks like a percentage — enter it as a fraction (e.g. 0.5 for 50%)")
     if 1 < fio2 < 21:  # e.g. "2" from 2 L/min nasal cannula typed into the FiO2 box
         raise ValueError("FiO2 must be between 0 and 1 — values of 1–21 look like an O₂ flow in L/min, not FiO2")
-    if not (0 < fio2 <= 1):
-        raise ValueError("FiO2 must be between 0 and 1")
-    if fio2 < 0.21:
-        raise ValueError("FiO2 below 0.21 (room air) is implausible — check for a typo")
+    if not (0.21 <= fio2 <= 1):
+        raise ValueError("FiO2 must be between 0 and 1, and at least 0.21 (room air) — check for a typo")
     if pao2 > 800 * fio2:  # P/F above 800 exceeds inspired O2 at sea level
         raise ValueError("PaO2 is implausibly high for this FiO2 (P/F > 800) — check both values")
     return round(pao2 / fio2, 1)

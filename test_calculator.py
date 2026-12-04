@@ -438,3 +438,11 @@ def test_pf_ratio_oxygen_flow_rate_explained():
     with pytest.raises(ValueError, match="percentage"):
         pf_ratio(100, 21)
     assert pf_ratio(100, 1.0) == 100.0
+
+
+def test_app_negative_form_values_rejected(client):
+    html = client.post("/", data={"calc": "map", "sbp": "-120", "dbp": "80"}).get_data(as_text=True)
+    assert "sbp cannot be negative" in html and "swapped" not in html
+    html = client.post("/", data={"calc": "ag", "na": "140", "cl": "104", "hco3": "-24"}).get_data(as_text=True)
+    assert "hco3 cannot be negative" in html
+    assert "93.3" in client.post("/", data={"calc": "map", "sbp": "120", "dbp": "80"}).get_data(as_text=True)

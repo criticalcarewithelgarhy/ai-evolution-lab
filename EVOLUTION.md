@@ -507,3 +507,12 @@ outcome: accepted
 metrics: lines=721 dead=0
 note: pf_ratio now raises a specific "values of 1–21 look like an O₂ flow in L/min, not FiO2" error for FiO2 between 1 and 21 (e.g. 2 typed from 2 L/min nasal cannula previously got only the generic "must be between 0 and 1", which the new message still contains), with a test added; valid outputs unchanged; lines now 721, past the 720 delete-before-add threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0053
+date: 2026-12-04
+model: claude-sonnet-4-6
+idea: reject-negative-form-values
+outcome: accepted
+metrics: lines=723 dead=0
+note: Simplified first (lines were 721, past the 720 threshold) by merging MAP's separate systolic and diastolic floor/ceiling checks into two range checks and folding pf_ratio's "0 < FiO2 ≤ 1" and "FiO2 < 0.21" checks into one, then made app.py _num reject negative form values with a field-specific message (e.g. SBP "-120" previously reached the formula and got the misleading "were the SBP and DBP fields swapped?"), with a Flask test-client test added; formula outputs unchanged; lines now 723, past the 720 delete-before-add threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

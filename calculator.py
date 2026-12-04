@@ -837,3 +837,19 @@ def fib4_index(age: float, ast: float, alt: float, platelets: float) -> float:
     if platelets <= 0:
         raise ValueError("Platelets must be positive")
     return round(age * ast / (platelets * alt ** 0.5), 2)
+
+
+def apri_score(ast: float, platelets: float, ast_uln: float = 40.0) -> float:
+    """
+    AST to Platelet Ratio Index APRI = (AST / AST upper limit of normal) / platelets × 100.
+    AST in U/L, platelets in 10⁹/L; default AST ULN 40 U/L.
+    ≤ 0.5 significant fibrosis unlikely; > 1.5 significant fibrosis likely;
+    > 2.0 cirrhosis likely (WHO 2015 hepatitis guidance). Complements FIB-4.
+    """
+    if ast <= 0:
+        raise ValueError("AST must be positive")
+    if platelets <= 0:
+        raise ValueError("Platelets must be positive")
+    if ast_uln <= 0:
+        raise ValueError("AST upper limit of normal must be positive")
+    return round(ast / ast_uln / platelets * 100, 2)

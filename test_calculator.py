@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    apri_score,
     fib4_index,
     stroke_volume_index,
     cardiac_index,
@@ -990,3 +991,18 @@ def test_fib4_high():
 def test_fib4_bad_input():
     with pytest.raises(ValueError):
         fib4_index(50, 40, 40, 0)
+
+
+def test_apri_low():
+    # (30 / 40) / 250 × 100 = 0.3
+    assert apri_score(30, 250) == 0.3
+
+
+def test_apri_cirrhosis():
+    # (120 / 40) / 100 × 100 = 3.0
+    assert apri_score(120, 100) == 3.0
+
+
+def test_apri_bad_input():
+    with pytest.raises(ValueError):
+        apri_score(40, 0)

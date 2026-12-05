@@ -410,6 +410,11 @@ def test_app_unit_suffix_gets_specific_error(client):
         assert "must be a number" in html and "contains a space" in html and "remove units" not in html
 
 
+def test_app_slash_in_value_gets_specific_error(client):
+    html = client.post("/", data={"calc": "map", "sbp": "120/80", "dbp": "80"}).get_data(as_text=True)
+    assert "contains a &#39;/&#39;" in html and "93.3" not in html
+
+
 def test_pf_ratio_oxygen_flow_rate_explained():
     for flow in (2, 15, 20.5):  # L/min nasal cannula / mask flow typed as FiO2
         with pytest.raises(ValueError, match="O₂ flow in L/min"):

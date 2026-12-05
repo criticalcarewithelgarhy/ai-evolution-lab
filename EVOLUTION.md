@@ -458,3 +458,12 @@ idea: oxygen-saturation-index
 outcome: accepted
 metrics: lines=609 dead=-1 cap=1500 headroom=891
 note: Added oxygenSaturationIndex (OSI = FiO2 × 100 × mPaw / SpO2, rounded to 1 dp, throws if FiO2 outside (0, 1] or SpO2 outside (0, 100]) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0053 created locally but git proxy rejected tag push).
+
+---
+gen: 0054
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: pco2-gap
+outcome: accepted
+metrics: lines=619 dead=-1 cap=1500 headroom=881
+note: Added pco2Gap (venous-arterial PCO2 gap = PvCO2 − PaCO2, mmHg, rounded to 1 dp, throws if either value < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0054 created locally but git proxy rejected tag push).

@@ -573,3 +573,13 @@ outcome: accepted
 metrics: lines=1010 dead=0
 note: A creatinine < 0.6 mg/dL usually reflects low muscle mass (elderly, cachexia, long ICU stay) rather than supranormal filtration, yet age 80, 50 kg, Cr 0.4 -> CrCl 104.2 was shown green "Normal", inviting renal overdosing; the raw and weight-adjusted CrCl interpretations now keep the band but flag it warn (crit kept) with "CG may overestimate (low muscle mass?); consider measured urine CrCl", with tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0059
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: pf-interp-normoxaemic-not-hypoxaemia
+outcome: accepted
+metrics: lines=1026 dead=0
+note: A P/F ≤ 300 was always labelled "hypoxaemia" even when PaO2 itself was normal (PaO2 150 on FiO2 0.6 -> P/F 250 read "Mild hypoxaemia"), conflating impaired gas exchange with low blood oxygen, the mirror of gen 57; with PaO2 ≥ 80 the Berlin bands now read "oxygenation impairment" keeping the same severity class and Berlin caveat, with app tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

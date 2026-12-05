@@ -531,3 +531,12 @@ outcome: accepted
 metrics: lines=3780 dead=0
 note: Added Glasgow-Blatchford upper-GI-bleed score (urea, sex-specific Hb, SBP, HR ≥ 100, melaena, syncope, hepatic disease, cardiac failure; ≤ 1 very low risk/outpatient, 2–7 intermediate, ≥ 8 high risk) with 3 tests and Flask card opening a GI-bleeding category; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0056 exists locally only.
 ---
+---
+gen: breadth-0057
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: add aims65 score
+outcome: accepted
+metrics: lines=3836 dead=0
+note: Added AIMS65 upper-GI-bleed in-hospital mortality score (albumin < 3.0 g/dL, INR > 1.5, altered mentation, SBP ≤ 90, age ≥ 65; 0–1 low, 2 intermediate, ≥ 3 high with ≈ 0.3–24.5 % mortality) with 3 tests and Flask card complementing Glasgow-Blatchford; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0057 exists locally only. 
+---

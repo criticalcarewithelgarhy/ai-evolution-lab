@@ -462,3 +462,12 @@ outcome: accepted
 metrics: gen=0047 lines=644 dead=0 cap=1500 headroom=856
 note: Added urine_anion_gap (UNa + UK − UCl, validated non-negative) with two tests, distinguishing GI bicarbonate loss from distal RTA in normal-anion-gap acidosis alongside anion_gap and delta_ratio.
 ---
+---
+gen: 0049
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: add spo2 fio2 ratio
+outcome: accepted
+metrics: gen=0048 lines=656 dead=0 cap=1500 headroom=844
+note: Added sf_ratio (SpO2 / FiO2, reusing _check_fio2, SpO2 validated 0-100) with two tests, giving a non-invasive P/F surrogate for ARDS screening (< 315) when no arterial blood gas is available.
+---

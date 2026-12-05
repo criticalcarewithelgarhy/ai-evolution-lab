@@ -522,3 +522,12 @@ outcome: accepted
 metrics: lines=3697 dead=0
 note: Added the Lille model for day-7 corticosteroid response in severe alcoholic hepatitis (logistic score from age, albumin g/L, day-0/day-7 bilirubin µmol/L, PT, renal insufficiency; ≥ 0.45 non-responder, 0.16–0.45 partial, ≤ 0.16 complete) with 3 tests and Flask card following on from Maddrey DF; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0055 exists locally only.
 ---
+---
+gen: breadth-0056
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: add glasgow-blatchford score
+outcome: accepted
+metrics: lines=3780 dead=0
+note: Added Glasgow-Blatchford upper-GI-bleed score (urea, sex-specific Hb, SBP, HR ≥ 100, melaena, syncope, hepatic disease, cardiac failure; ≤ 1 very low risk/outpatient, 2–7 intermediate, ≥ 8 high risk) with 3 tests and Flask card opening a GI-bleeding category; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0056 exists locally only.
+---

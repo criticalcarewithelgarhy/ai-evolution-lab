@@ -566,3 +566,12 @@ outcome: accepted
 metrics: lines=3710 dead=0
 note: Added ckd_epi_egfr() (race-free CKD-EPI 2021: 142 × min(Scr/κ,1)^α × max(Scr/κ,1)^−1.2 × 0.9938^age × 1.012 F) with UI card staging KDIGO G1–G5 and warning that it assumes steady-state creatinine and that Cockcroft-Gault remains the drug-dosing estimate, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0061 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0062
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: add fick cardiac output
+outcome: accepted
+metrics: lines=3780 dead=0
+note: Added fick_cardiac_output() (direct Fick CO = VO2 / ((CaO2 − CvO2) × 10), the inverse of oxygen_consumption) with UI card accepting measured VO2 or assuming 125 mL/min/m² × Mosteller BSA, grading < 4 low, 4–8 normal, > 8 high, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0062 tag push hung up at the git proxy.
+---

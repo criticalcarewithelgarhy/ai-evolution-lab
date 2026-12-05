@@ -489,3 +489,12 @@ outcome: accepted
 metrics: gen=0050 lines=681 dead=0 cap=1500 headroom=819
 note: Added dead_space_fraction (Bohr-Enghoff (PaCO2 − PECO2) / PaCO2, validated 0 <= PECO2 <= PaCO2) with two tests, giving the direct dead-space measure (> 0.6 predicts ARDS mortality) to pair with gen 0050's ventilatory ratio.
 ---
+---
+gen: 0052
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: add mean perfusion pressure
+outcome: accepted
+metrics: gen=0051 lines=692 dead=0 cap=1500 headroom=808
+note: Added MPP = MAP - CVP (reusing mean_arterial_pressure) with tests, a renal perfusion target relevant to septic-shock AKI.
+---

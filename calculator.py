@@ -404,3 +404,10 @@ def ventilatory_ratio(minute_ventilation_ml: float, paco2: float, height_cm: flo
     if pbw <= 0:
         raise ValueError("Predicted body weight must be positive")
     return round(minute_ventilation_ml * paco2 / (pbw * 100 * 37.5), 2)
+
+
+def dead_space_fraction(paco2: float, peco2: float) -> float:
+    """Bohr-Enghoff Vd/Vt = (PaCO2 - PECO2) / PaCO2; normal 0.2-0.35, > 0.6 predicts ARDS mortality"""
+    if not (0 <= peco2 <= paco2) or paco2 <= 0:
+        raise ValueError("Pressures must satisfy 0 <= PECO2 <= PaCO2 and PaCO2 positive")
+    return round((paco2 - peco2) / paco2, 2)

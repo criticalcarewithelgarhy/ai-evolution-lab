@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    dead_space_fraction,
     body_surface_area,
     cardiac_index,
     systemic_vascular_resistance,
@@ -547,3 +548,13 @@ def test_ventilatory_ratio():
 def test_ventilatory_ratio_bad_input():
     with pytest.raises(ValueError):
         ventilatory_ratio(0, 50, 170, "m")
+
+
+def test_dead_space_fraction():
+    # PaCO2 50, mixed expired CO2 20 → (50 - 20) / 50 = 0.6 (high dead space)
+    assert dead_space_fraction(50, 20) == 0.6
+
+
+def test_dead_space_fraction_bad_input():
+    with pytest.raises(ValueError):
+        dead_space_fraction(40, 45)

@@ -694,3 +694,17 @@ def test_raw_ag_delta_ratio_defers_to_corrected_when_albumin_known(cl, hco3, alb
     html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": cl, "hco3": hco3,
         "albumin": alb}).get_data(as_text=True)
     assert raw in html and corr in html and "co-existing" not in html
+
+
+@pytest.mark.parametrize("pao2, fio2, flag", [
+    (18, 0.5, True),     # 18 kPa (135 mmHg) read as mmHg -> P/F 36, false severe ARDS
+    (29.9, 1.0, True),
+    (30, 0.21, False),
+    (90, 0.21, False),
+])
+def test_pf_interp_low_pao2_flags_kpa_or_venous(pao2, fio2, flag):
+    from app import app as flask_app
+    r = flask_app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2})
+    html = r.get_data(as_text=True)
+    assert str(pf_ratio(pao2, fio2)) in html
+    assert ("kPa entered (× 7.5) or venous sample?" in html) == flag

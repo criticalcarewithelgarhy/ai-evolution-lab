@@ -216,7 +216,12 @@ def _map_interp(v, sbp=None, dbp=None):
     if v <= 100: return "Normal (70–100 mmHg)", "normal"
     return "Elevated", "warn"
 
-def _pf_interp(v):
+def _pf_interp(v, pao2=None):
+    # PaO2 15-29.9 passes validation (genuine near-arrest/Everest values exist), but it is where
+    # PaO2 in kPa on high FiO2 lands (18 kPa = 135 mmHg on FiO2 0.5 -> P/F 36, a false severe
+    # ARDS instead of 270) or a venous sample; keep the band but flag the reading
+    if pao2 is not None and pao2 < 30:
+        return _pf_interp(v)[0] + " — PaO₂ < 30 mmHg: kPa entered (× 7.5) or venous sample?", "crit"
     # Berlin bands, upper bounds inclusive (≤100 severe, ≤200 moderate, ≤300 mild). Not an
     # ARDS diagnosis: Berlin also needs PEEP ≥ 5, bilateral opacities and onset ≤ 1 week
     c = " — Berlin ARDS range if PEEP ≥ 5 cmH₂O + bilateral opacities"
@@ -308,7 +313,7 @@ def index():
     elif calc == "pf":
         try:
             v = pf_ratio(float(form["pao2"]), float(form["fio2"]))
-            interp, cls = _pf_interp(v)
+            interp, cls = _pf_interp(v, float(form["pao2"]))
             results.update(pf=v, pf_interp=interp, pf_cls=cls)
         except Exception as e:
             results["pf_error"] = str(e)

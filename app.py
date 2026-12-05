@@ -386,11 +386,12 @@ def _pf_interp(v, peep=None):
     if v < 300:  return "Mild ARDS (200–300)" + note, "warn"
     return "Normal (≥ 300)", "normal"
 
-def _ag_interp(v):
-    if v < 8:    return "Low (< 8) — check albumin", "warn"
-    if v <= 12:  return "Normal (8–12 mEq/L)", "normal"
-    if v <= 20:  return "Elevated — high AG acidosis", "warn"
-    return "Markedly elevated", "crit"
+def _ag_interp(v, raw=None):
+    note = "" if raw is None else f" · uncorrected AG {raw:.1f}"
+    if v < 8:    return "Low (< 8) — check albumin" + note, "warn"
+    if v <= 12:  return "Normal (8–12 mEq/L)" + note, "normal"
+    if v <= 20:  return "Elevated — high AG acidosis" + note, "warn"
+    return "Markedly elevated" + note, "crit"
 
 def _cna_interp(v):
     if v < 135:  return "Hyponatraemia (< 135 mEq/L)", "warn"
@@ -606,7 +607,8 @@ CALCS = {
     "map": (lambda f: mean_arterial_pressure(_n(f, "sbp"), _n(f, "dbp")), _map_interp, lambda f: _n(f, "sbp") - _n(f, "dbp")),
     "pf": (lambda f: pf_ratio(_n(f, "pao2"), _n(f, "fio2")), _pf_interp, lambda f: _opt(f, "pf_peep")),
     "ag": (lambda f: anion_gap(_n(f, "na"), _n(f, "cl"), _n(f, "hco3")), _ag_interp),
-    "cag": (lambda f: corrected_anion_gap(_n(f, "cag_na"), _n(f, "cag_cl"), _n(f, "cag_hco3"), _n(f, "albumin")), _ag_interp),
+    "cag": (lambda f: corrected_anion_gap(_n(f, "cag_na"), _n(f, "cag_cl"), _n(f, "cag_hco3"), _n(f, "albumin")), _ag_interp,
+            lambda f: anion_gap(_n(f, "cag_na"), _n(f, "cag_cl"), _n(f, "cag_hco3"))),
     "cna": (lambda f: corrected_sodium(_n(f, "cna_na"), _n(f, "glucose")), _cna_interp),
     "win": (lambda f: winters_formula(_n(f, "win_hco3")), _win_interp, lambda f: _opt(f, "win_paco2")),
     "malk": (lambda f: alkalosis_expected_paco2(_n(f, "malk_hco3")), _win_interp, lambda f: _opt(f, "malk_paco2")),

@@ -467,3 +467,12 @@ idea: pco2-gap
 outcome: accepted
 metrics: lines=619 dead=-1 cap=1500 headroom=881
 note: Added pco2Gap (venous-arterial PCO2 gap = PvCO2 − PaCO2, mmHg, rounded to 1 dp, throws if either value < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0054 created locally but git proxy rejected tag push).
+
+---
+gen: 0055
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: henderson-hasselbalch-ph
+outcome: accepted
+metrics: lines=630 dead=-1 cap=1500 headroom=870
+note: Added hendersonHasselbalchPh (pH = 6.1 + log10(HCO3 / (0.03 × PaCO2)), rounded to 2 dp, throws if HCO3 or PaCO2 <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0055 created locally but git proxy rejected tag push).

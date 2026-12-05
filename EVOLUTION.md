@@ -552,3 +552,12 @@ outcome: accepted
 metrics: lines=1393 dead=0
 note: Added an optional PEEP/CPAP field to the P/F card whose value is passed as an extra to _pf_interp, appending a note that Berlin ARDS grading requires PEEP ≥ 5 cmH₂O when a lower PEEP is entered, leaving the P/F numerical output unchanged and adding 2 lines to stay under the 1400 threshold with all 133 tests passing; tag gen-0058 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0059
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: show uncorrected AG in cag
+outcome: accepted
+metrics: lines=1395 dead=0
+note: The albumin-corrected anion gap card now also shows the uncorrected anion gap (from anion_gap(), passed as an extra to _ag_interp) so the effect of the albumin correction is visible, leaving AG and corrected-AG numerical outputs unchanged, adding 2 lines to stay under the 1400 threshold with all 133 tests passing; tag gen-0059 was not pushed (git proxy refused tag push).
+---

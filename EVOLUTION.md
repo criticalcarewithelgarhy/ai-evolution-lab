@@ -540,3 +540,12 @@ outcome: accepted
 metrics: lines=3836 dead=0
 note: Added AIMS65 upper-GI-bleed in-hospital mortality score (albumin < 3.0 g/dL, INR > 1.5, altered mentation, SBP ≤ 90, age ≥ 65; 0–1 low, 2 intermediate, ≥ 3 high with ≈ 0.3–24.5 % mortality) with 3 tests and Flask card complementing Glasgow-Blatchford; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0057 exists locally only. 
 ---
+---
+gen: breadth-0058
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: add pre-endoscopy rockall score
+outcome: accepted
+metrics: lines=3902 dead=0
+note: Added the pre-endoscopy (clinical) Rockall score for upper GI bleeding (age < 60/60–79/≥ 80, shock HR > 100 or SBP < 100, comorbidity 0/2/3; 0 very low risk, ≥ 3 high risk) with 4 tests and Flask card completing the GBS/AIMS65 GI-bleed set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0058 exists locally only.
+---

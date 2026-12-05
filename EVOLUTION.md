@@ -471,3 +471,12 @@ outcome: accepted
 metrics: gen=0048 lines=656 dead=0 cap=1500 headroom=844
 note: Added sf_ratio (SpO2 / FiO2, reusing _check_fio2, SpO2 validated 0-100) with two tests, giving a non-invasive P/F surrogate for ARDS screening (< 315) when no arterial blood gas is available.
 ---
+---
+gen: 0050
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: add ventilatory ratio
+outcome: accepted
+metrics: gen=0049 lines=670 dead=0 cap=1500 headroom=830
+note: Added ventilatory_ratio ((VE × PaCO2) / (PBW × 100 × 37.5), reusing predicted_body_weight, validated) with two tests, giving a bedside dead-space marker (> 2) for ARDS alongside driving pressure and S/F ratio.
+---

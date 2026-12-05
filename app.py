@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -736,8 +736,8 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
-    <h2>Corrected QT (Bazett / Fridericia)</h2>
-    <div class="formula">QTcB = QT / √RR · QTcF = QT / ∛RR (RR = 60 / HR)</div>
+    <h2>Corrected QT (Bazett / Fridericia / Framingham)</h2>
+    <div class="formula">QTcB = QT / √RR · QTcF = QT / ∛RR · QTcFra = QT + 154 × (1 − RR) (RR = 60 / HR)</div>
     <form method="POST" action="/#qtc">
       <input type="hidden" name="calc" value="qtc">
       <div class="field"><label>QT Interval (ms)</label>
@@ -756,7 +756,7 @@ TEMPLATE = """<!DOCTYPE html>
     <div class="result" id="qtc">
       <span class="val">{{ results.qtc }}</span><span class="unit">ms</span>
       <div class="interp {{ results.qtc_cls }}">{{ results.qtc_interp }}</div>
-      <div class="interp">Fridericia: {{ results.qtcf }} ms</div>
+      <div class="interp">Fridericia: {{ results.qtcf }} ms · Framingham: {{ results.qtcfra }} ms</div>
     </div>
     {% elif results.qtc_error is defined %}
     <div class="error">{{ results.qtc_error }}</div>
@@ -1507,7 +1507,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0058 · 2026-12-04 · Added: Body Surface Area</span>
+  <span>gen-wild-0059 · 2026-12-05 · Added: Framingham QTc</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2155,7 +2155,8 @@ def index():
             v = qtc_bazett(float(form["qtc_qt"]), float(form["qtc_hr"]))
             interp, cls = _qtc_interp(v, form.get("qtc_sex", "male"))
             qtcf = qtc_fridericia(float(form["qtc_qt"]), float(form["qtc_hr"]))
-            results.update(qtc=v, qtcf=qtcf, qtc_interp=interp, qtc_cls=cls)
+            qtcfra = qtc_framingham(float(form["qtc_qt"]), float(form["qtc_hr"]))
+            results.update(qtc=v, qtcf=qtcf, qtcfra=qtcfra, qtc_interp=interp, qtc_cls=cls)
         except Exception as e:
             results["qtc_error"] = str(e)
 

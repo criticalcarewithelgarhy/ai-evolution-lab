@@ -441,6 +441,19 @@ def qtc_fridericia(qt_ms: float, heart_rate: float) -> float:
     return round(qt_ms / (60 / heart_rate) ** (1 / 3), 1)
 
 
+def qtc_framingham(qt_ms: float, heart_rate: float) -> float:
+    """
+    Corrected QT interval (Framingham, Sagie 1992) = QT + 154 × (1 − RR), RR = 60 / HR in seconds.
+    qt_ms in milliseconds, heart_rate in bpm, result in ms.
+    Linear correction; less over-correction than Bazett at high heart rates.
+    """
+    if qt_ms <= 0:
+        raise ValueError("QT interval must be positive")
+    if heart_rate <= 0:
+        raise ValueError("Heart rate must be positive")
+    return round(qt_ms + 154 * (1 - 60 / heart_rate), 1)
+
+
 def rapid_shallow_breathing_index(resp_rate: float, tidal_volume: float) -> float:
     """
     Rapid shallow breathing index (Yang–Tobin) = RR / Vt(L), breaths/min/L.

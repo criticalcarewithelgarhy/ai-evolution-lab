@@ -44,6 +44,7 @@ from calculator import (
     qtc_bazett,
     rapid_shallow_breathing_index,
     qtc_fridericia,
+    qtc_framingham,
     ventilatory_ratio,
     dead_space_fraction,
     arterial_oxygen_content,
@@ -1006,3 +1007,18 @@ def test_bsa_small():
 def test_bsa_bad_weight():
     with pytest.raises(ValueError):
         body_surface_area(170, 0)
+
+
+def test_qtc_framingham_hr60():
+    # HR 60 → RR 1 s → QTcFra = QT
+    assert qtc_framingham(400, 60) == 400.0
+
+
+def test_qtc_framingham_tachycardia():
+    # QT 360, HR 100 → RR 0.6 s → 360 + 154 × 0.4 = 421.6
+    assert qtc_framingham(360, 100) == 421.6
+
+
+def test_qtc_framingham_bad_hr():
+    with pytest.raises(ValueError):
+        qtc_framingham(400, 0)

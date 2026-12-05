@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    mean_perfusion_pressure,
     dead_space_fraction,
     body_surface_area,
     cardiac_index,
@@ -558,3 +559,13 @@ def test_dead_space_fraction():
 def test_dead_space_fraction_bad_input():
     with pytest.raises(ValueError):
         dead_space_fraction(40, 45)
+
+
+def test_mean_perfusion_pressure():
+    # MAP(120, 60) = 80, CVP 12 → 68
+    assert mean_perfusion_pressure(120, 60, 12) == 68.0
+
+
+def test_mean_perfusion_pressure_bad_cvp():
+    with pytest.raises(ValueError):
+        mean_perfusion_pressure(120, 60, -1)

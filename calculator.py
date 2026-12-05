@@ -411,3 +411,10 @@ def dead_space_fraction(paco2: float, peco2: float) -> float:
     if not (0 <= peco2 <= paco2) or paco2 <= 0:
         raise ValueError("Pressures must satisfy 0 <= PECO2 <= PaCO2 and PaCO2 positive")
     return round((paco2 - peco2) / paco2, 2)
+
+
+def mean_perfusion_pressure(systolic: float, diastolic: float, cvp: float) -> float:
+    """MPP (mmHg) = MAP - CVP; < 65 associated with AKI in septic shock"""
+    if cvp < 0:
+        raise ValueError("CVP must be non-negative")
+    return round(mean_arterial_pressure(systolic, diastolic) - cvp, 1)

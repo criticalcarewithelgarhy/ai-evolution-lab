@@ -554,3 +554,13 @@ outcome: accepted
 metrics: lines=971 dead=0
 note: PaO2 15–29.9 passes validation (genuine extreme values exist) but is exactly where PaO2 in kPa on high FiO2 lands (18 kPa = 135 mmHg on FiO2 0.5 -> P/F 36, a false severe ARDS instead of 270) or a venous sample, extending gen 41's < 15 kPa hint; the P/F interpretation now keeps the band but flags PaO2 < 30 crit with "kPa entered (× 7.5) or venous sample?", with app tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0057
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: pf-interp-above-300-low-pao2-hypoxaemia
+outcome: accepted
+metrics: lines=988 dead=0
+note: A P/F above 300 was always shown green "Normal (> 300)" even when PaO2 itself was low (PaO2 70 on room air -> P/F 333.3), hiding hypoxaemia since normal PaO2 is 80–100 and normal P/F ~400–500; with PaO2 < 80 the > 300 band now reads "Above ARDS range (> 300) but PaO₂ < 80 mmHg — hypoxaemia" as warn, with app tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

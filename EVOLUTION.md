@@ -525,3 +525,12 @@ outcome: accepted
 metrics: lines=723 dead=0
 note: Simplified first (lines were 723, past the 720 threshold) by merging anion_gap's separate bicarbonate floor and ceiling checks into one 2–60 range check and folding their two tests into one parametrised test, then made creatinine_clearance raise "Age looks like a birth year — enter age in years" for ages 1900–2100 (e.g. 1975 previously got only the generic "above 120 years"), with a test added; valid outputs unchanged; lines held at 723, still past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0055
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: explain-internal-space-in-form-value
+outcome: accepted
+metrics: lines=720 dead=0
+note: Simplified first (lines were 723, past the 720 threshold) by deleting two tests fully covered by later ones (test_map_sbp_must_exceed_dbp, covered by test_map_swapped_fields_explained; test_crcl_age_out_of_range, covered by the birth-year test's age-150 check), then made app.py _num say "must be a number but contains a space — remove it" for values like "12 0" or "1 20" instead of the bare "must be a number", extending the existing unit-suffix test; formula outputs unchanged; lines now 720, at the threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

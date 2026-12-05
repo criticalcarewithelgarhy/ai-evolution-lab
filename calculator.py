@@ -934,3 +934,21 @@ def aims65(albumin_g_dl: float, inr: float, altered_mental_status: int, systolic
     if albumin_g_dl <= 0 or inr <= 0 or systolic <= 0 or age < 0:
         raise ValueError("Albumin, INR and SBP must be positive; age must be non-negative")
     return sum((albumin_g_dl < 3.0, inr > 1.5, bool(altered_mental_status), systolic <= 90, age >= 65))
+
+
+def rockall_pre_endoscopy(age: float, heart_rate: float, systolic: float, comorbidity: int) -> int:
+    """
+    Pre-endoscopy (clinical) Rockall score for upper GI bleeding (0–7).
+    Age: < 60 = 0, 60–79 = 1, ≥ 80 = 2.
+    Shock: none = 0; HR > 100 with SBP ≥ 100 = 1; SBP < 100 = 2.
+    Comorbidity: 0 none; 2 cardiac failure, ischaemic heart disease or other major comorbidity;
+    3 renal failure, liver failure or disseminated malignancy.
+    Score 0 identifies very-low-risk patients; full Rockall adds endoscopic diagnosis and stigmata.
+    """
+    if age < 0 or heart_rate <= 0 or systolic <= 0:
+        raise ValueError("Age must be non-negative; HR and SBP must be positive")
+    if comorbidity not in (0, 2, 3):
+        raise ValueError("Comorbidity must be 0, 2 or 3")
+    score = 2 if age >= 80 else 1 if age >= 60 else 0
+    score += 2 if systolic < 100 else 1 if heart_rate > 100 else 0
+    return score + comorbidity

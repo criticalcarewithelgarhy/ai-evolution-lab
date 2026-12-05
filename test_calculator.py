@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    rockall_pre_endoscopy,
     aims65,
     glasgow_blatchford,
     lille_model,
@@ -1068,3 +1069,22 @@ def test_aims65_max():
 def test_aims65_bad_input():
     with pytest.raises(ValueError):
         aims65(0, 1.2, 0, 120, 50)
+
+
+def test_rockall_zero():
+    assert rockall_pre_endoscopy(45, 80, 130, 0) == 0
+
+
+def test_rockall_max():
+    # age ≥ 80 2 + SBP < 100 2 + renal/liver failure or malignancy 3 = 7
+    assert rockall_pre_endoscopy(85, 120, 85, 3) == 7
+
+
+def test_rockall_tachycardia_only():
+    # age 60–79 1 + HR > 100 with SBP ≥ 100 1 + major comorbidity 2 = 4
+    assert rockall_pre_endoscopy(70, 110, 120, 2) == 4
+
+
+def test_rockall_bad_input():
+    with pytest.raises(ValueError):
+        rockall_pre_endoscopy(50, 80, 120, 1)

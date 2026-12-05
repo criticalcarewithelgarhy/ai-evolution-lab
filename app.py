@@ -120,6 +120,7 @@ TEMPLATE = """{% macro result(key, unit="") %}
   {% call card("pf", "P/F Ratio", "P/F = PaO₂ / FiO₂", "mmHg") %}
       {{ num("pao2", "PaO₂ (mmHg)", "100") }}
       {{ num("fio2", "FiO₂ (0.21 – 1.0)", "0.21", "0.01") }}
+      {{ num("pf_peep", "PEEP / CPAP (cmH₂O, optional)", "5", "0.1") }}
   {% endcall %}
 
   {% call card("ag", "Anion Gap", "AG = Na⁺ − (Cl⁻ + HCO₃⁻)", "mEq/L") %}
@@ -378,10 +379,11 @@ def _map_interp(v, pp=None):
     if v <= 100: return "Normal (65–100 mmHg)" + note, "normal"
     return "Elevated" + note, "warn"
 
-def _pf_interp(v):
-    if v < 100:  return "Severe ARDS (< 100)", "crit"
-    if v < 200:  return "Moderate ARDS (100–200)", "warn"
-    if v < 300:  return "Mild ARDS (200–300)", "warn"
+def _pf_interp(v, peep=None):
+    note = " — Berlin ARDS grading requires PEEP ≥ 5 cmH₂O" if peep is not None and peep < 5 else ""
+    if v < 100:  return "Severe ARDS (< 100)" + note, "crit"
+    if v < 200:  return "Moderate ARDS (100–200)" + note, "warn"
+    if v < 300:  return "Mild ARDS (200–300)" + note, "warn"
     return "Normal (≥ 300)", "normal"
 
 def _ag_interp(v):
@@ -602,7 +604,7 @@ def _opt(f, k):
 # calc key -> (compute(form) -> value, interpret(value, *extras) -> (text, css class), *extras(form))
 CALCS = {
     "map": (lambda f: mean_arterial_pressure(_n(f, "sbp"), _n(f, "dbp")), _map_interp, lambda f: _n(f, "sbp") - _n(f, "dbp")),
-    "pf": (lambda f: pf_ratio(_n(f, "pao2"), _n(f, "fio2")), _pf_interp),
+    "pf": (lambda f: pf_ratio(_n(f, "pao2"), _n(f, "fio2")), _pf_interp, lambda f: _opt(f, "pf_peep")),
     "ag": (lambda f: anion_gap(_n(f, "na"), _n(f, "cl"), _n(f, "hco3")), _ag_interp),
     "cag": (lambda f: corrected_anion_gap(_n(f, "cag_na"), _n(f, "cag_cl"), _n(f, "cag_hco3"), _n(f, "albumin")), _ag_interp),
     "cna": (lambda f: corrected_sodium(_n(f, "cna_na"), _n(f, "glucose")), _cna_interp),

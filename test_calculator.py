@@ -726,3 +726,27 @@ def test_pf_interp_above_300_low_pao2_not_normal(pao2, fio2, label, cls):
     html = flask_app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
     from markupsafe import escape
     assert str(v) in html and str(escape(label)) in html
+
+
+@pytest.mark.parametrize("cr, flag", [(0.4, True), (0.59, True), (0.6, False), (1.0, False)])
+def test_crcl_interp_low_creatinine_flags_overestimate(cr, flag):
+    # Age 80, 50 kg, Cr 0.4 -> CrCl 104.2 was shown green "Normal" although a creatinine < 0.6
+    # usually reflects low muscle mass, so CG overstates clearance (renal overdosing)
+    from app import _crcl_interp, app as flask_app
+    v = creatinine_clearance(80, 50, cr, "male")
+    text, cls = _crcl_interp(v, cr)
+    assert ("CG may overestimate" in text) == flag
+    assert text.startswith(_crcl_interp(v)[0])
+    if flag:
+        assert cls in ("warn", "crit")
+    else:
+        assert (text, cls) == _crcl_interp(v)
+    html = flask_app.test_client().post("/", data={"calc": "crcl", "age": 80, "weight": 50,
+        "creatinine": cr, "sex": "male", "height": 170}).get_data(as_text=True)
+    assert str(v) in html
+    assert html.count("CG may overestimate") == (2 if flag else 0)
+
+
+def test_crcl_interp_low_creatinine_keeps_crit():
+    from app import _crcl_interp
+    assert _crcl_interp(300.0, 0.3)[1] == "crit"

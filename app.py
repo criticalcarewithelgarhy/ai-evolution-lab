@@ -284,7 +284,14 @@ def _delta_ratio_note(v, hco3):
     if r > 2:    return f" — delta ratio {r:.2f} > 2: co-existing metabolic alkalosis?"
     return ""
 
-def _crcl_interp(v):
+def _crcl_interp(v, creatinine=None):
+    # Creatinine < 0.6 mg/dL usually reflects low muscle mass (elderly, cachexia, long ICU stay),
+    # not supranormal filtration, so CG overstates clearance (age 80, 50 kg, Cr 0.4 -> CrCl 104
+    # shown green "Normal") and renally cleared drugs get overdosed; keep the band but flag it
+    if creatinine is not None and creatinine < 0.6:
+        text, cls = _crcl_interp(v)
+        return (text + " — creatinine < 0.6 mg/dL: CG may overestimate (low muscle mass?); "
+                "consider measured urine CrCl"), ("crit" if cls == "crit" else "warn")
     # Renal-dosing bands (FDA). Not CKD stages: staging needs eGFR persisting > 3 months,
     # and a single ICU creatinine (e.g. in AKI) is not at steady state
     if v < 15:   return "Kidney failure range (< 15 mL/min)", "crit"
@@ -342,7 +349,7 @@ def index():
                 float(form["age"]), float(form["weight"]),
                 float(form["creatinine"]), form.get("sex", ""),
             )
-            interp, cls = _crcl_interp(v)
+            interp, cls = _crcl_interp(v, float(form["creatinine"]))
             results.update(crcl=v, crcl_interp=interp, crcl_cls=cls)
             if form.get("height", "").strip():
                 exact, basis = crcl_dosing_weight(float(form["weight"]), float(form["height"]),
@@ -350,7 +357,7 @@ def index():
                 wt = round(exact, 1)  # display only; CrCl uses the unrounded weight
                 a = creatinine_clearance(float(form["age"]), exact,
                                          float(form["creatinine"]), form.get("sex", ""))
-                ai, ac = _crcl_interp(a)
+                ai, ac = _crcl_interp(a, float(form["creatinine"]))
                 results.update(crcl_adj=a, crcl_adj_interp=ai, crcl_adj_cls=ac,
                                crcl_basis=basis, crcl_wt=wt)
         except Exception as e:

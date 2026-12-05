@@ -557,3 +557,12 @@ outcome: accepted
 metrics: lines=3643 dead=0
 note: Added vasoactive_inotropic_score() (Gaies VIS = dopamine + dobutamine + 100 × (epi + NE) + 10 × milrinone + 10 000 × vasopressin, µg/kg/min and U/kg/min) with UI card grading < 10 low, 10–30 moderate, 30–45 high, ≥ 45 very high support, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0060 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0061
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: add ckd-epi 2021 egfr
+outcome: accepted
+metrics: lines=3710 dead=0
+note: Added ckd_epi_egfr() (race-free CKD-EPI 2021: 142 × min(Scr/κ,1)^α × max(Scr/κ,1)^−1.2 × 0.9938^age × 1.012 F) with UI card staging KDIGO G1–G5 and warning that it assumes steady-state creatinine and that Cockcroft-Gault remains the drug-dosing estimate, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0061 tag push hung up at the git proxy.
+---

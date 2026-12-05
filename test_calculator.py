@@ -708,3 +708,21 @@ def test_pf_interp_low_pao2_flags_kpa_or_venous(pao2, fio2, flag):
     html = r.get_data(as_text=True)
     assert str(pf_ratio(pao2, fio2)) in html
     assert ("kPa entered (× 7.5) or venous sample?" in html) == flag
+
+
+@pytest.mark.parametrize("pao2, fio2, label, cls", [
+    (70, 0.21, "Above ARDS range (> 300) but PaO₂ < 80 mmHg — hypoxaemia", "warn"),  # P/F 333.3
+    (79.9, 0.25, "Above ARDS range (> 300) but PaO₂ < 80 mmHg — hypoxaemia", "warn"),
+    (80, 0.21, "Normal (> 300)", "normal"),
+    (95, 0.21, "Normal (> 300)", "normal"),
+])
+def test_pf_interp_above_300_low_pao2_not_normal(pao2, fio2, label, cls):
+    # PaO2 70 on room air gave P/F 333.3 shown green "Normal" although PaO2 < 80 is hypoxaemia
+    from app import _pf_interp, app as flask_app
+    v = pf_ratio(pao2, fio2)
+    assert v > 300
+    assert _pf_interp(v, pao2) == (label, cls)
+    assert _pf_interp(v) == ("Normal (> 300)", "normal")  # unchanged without PaO2
+    html = flask_app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
+    from markupsafe import escape
+    assert str(v) in html and str(escape(label)) in html

@@ -228,6 +228,10 @@ def _pf_interp(v, pao2=None):
     if v <= 100: return "Severe hypoxaemia (≤ 100)" + c, "crit"
     if v <= 200: return "Moderate hypoxaemia (100–200)" + c, "warn"
     if v <= 300: return "Mild hypoxaemia (200–300)" + c, "warn"
+    # P/F > 300 is not "Normal" when PaO2 itself is low: PaO2 70 on room air -> P/F 333 was shown
+    # green although PaO2 < 80 mmHg is hypoxaemia (normal P/F ~400-500); flag it instead
+    if pao2 is not None and pao2 < 80:
+        return "Above ARDS range (> 300) but PaO₂ < 80 mmHg — hypoxaemia", "warn"
     return "Normal (> 300)", "normal"
 
 def _ag_interp(v, corrected=False, hco3=None, albumin_known=False):

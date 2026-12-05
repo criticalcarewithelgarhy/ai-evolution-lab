@@ -539,3 +539,12 @@ outcome: accepted
 metrics: lines=3557 dead=0
 note: Added body_surface_area() (Mosteller √(height × weight / 3600), m²) with UI card grading < 1.5 small, 1.5–2.2 typical adult, > 2.2 large with BSA-dosing cautions, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0058 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0059
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: add qtc framingham
+outcome: accepted
+metrics: lines=3577 dead=0
+note: Added qtc_framingham() (Sagie 1992 linear correction QT + 154 × (1 − RR), RR = 60/HR) shown on the QTc card alongside Fridericia as a less HR-sensitive cross-check to Bazett, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0059 tag push hung up at the git proxy.
+---

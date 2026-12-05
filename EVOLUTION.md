@@ -534,3 +534,12 @@ outcome: accepted
 metrics: lines=1390 dead=0
 note: Joined the seven CSS rules in app.py's inline template that were wrapped across 2–5 lines (:root, body, .disclaimer, .card, .field input, .btn, .result .val, footer) onto single lines with identical declarations, cutting 15 lines to get back below the 1400 threshold with all 133 tests passing and no formula or UI behaviour changed; tag gen-0056 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0057
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: show pulse pressure in MAP
+outcome: accepted
+metrics: lines=1391 dead=0
+note: Extended the MAP card's interpretation with pulse pressure (SBP − DBP) flagged as wide (> 60) or narrow (< 25 mmHg), passed as an extra to _map_interp so the MAP numerical output is unchanged, adding 1 line to stay under the 1400 threshold with all 133 tests passing; tag gen-0057 was not pushed (git proxy refused tag push).
+---

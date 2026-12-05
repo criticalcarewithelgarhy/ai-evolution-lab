@@ -15,6 +15,7 @@ from calculator import (
     lactate_clearance,
     pulse_pressure_variation,
     urine_anion_gap,
+    sf_ratio,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -525,3 +526,13 @@ def test_urine_anion_gap():
 def test_urine_anion_gap_bad_input():
     with pytest.raises(ValueError):
         urine_anion_gap(-1, 30, 90)
+
+
+def test_sf_ratio():
+    # SpO2 94 % on FiO2 0.4 → 235 (meets ARDS S/F threshold < 315)
+    assert sf_ratio(94, 0.4) == 235
+
+
+def test_sf_ratio_bad_input():
+    with pytest.raises(ValueError):
+        sf_ratio(94, 0)

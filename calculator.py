@@ -386,3 +386,11 @@ def urine_anion_gap(urine_na: float, urine_k: float, urine_cl: float) -> float:
     if urine_na < 0 or urine_k < 0 or urine_cl < 0:
         raise ValueError("Urine electrolytes must be non-negative")
     return round(urine_na + urine_k - urine_cl, 1)
+
+
+def sf_ratio(spo2: float, fio2: float) -> float:
+    """S/F ratio = SpO2 / FiO2; non-invasive P/F surrogate, < 315 suggests ARDS (SpO2 <= 97%)"""
+    if not (0 < spo2 <= 100):
+        raise ValueError("SpO2 must be 0-100")
+    _check_fio2(fio2)
+    return round(spo2 / fio2)

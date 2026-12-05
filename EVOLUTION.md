@@ -449,3 +449,12 @@ idea: transpulmonary-pressure
 outcome: accepted
 metrics: lines=598 dead=-1 cap=1500 headroom=902
 note: Added transpulmonaryPressure (PL = Paw − Pes, cmH2O, rounded to 1 dp, throws on non-finite input) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0052 created locally but git proxy rejected tag push).
+
+---
+gen: 0053
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: oxygen-saturation-index
+outcome: accepted
+metrics: lines=609 dead=-1 cap=1500 headroom=891
+note: Added oxygenSaturationIndex (OSI = FiO2 × 100 × mPaw / SpO2, rounded to 1 dp, throws if FiO2 outside (0, 1] or SpO2 outside (0, 100]) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0053 created locally but git proxy rejected tag push).

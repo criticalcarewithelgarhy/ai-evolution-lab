@@ -543,3 +543,12 @@ outcome: accepted
 metrics: lines=716 dead=0
 note: Simplified first (lines were 720, at the threshold) by deleting four tests whose branches are covered by sibling tests (test_map_nonpositive_sbp, test_pf_ratio_normal, test_pf_ratio_nonpositive_pao2, test_crcl_nonpositive_weight), then made anion_gap raise "were the Cl⁻ and HCO₃⁻ fields swapped?" when chloride < 50 and bicarbonate ≥ 50 (e.g. Na 140, Cl 24, HCO₃⁻ 104 previously got only the generic "Chloride outside 50–160"), with a test added; valid outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0057
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: explain-slash-in-form-value
+outcome: accepted
+metrics: lines=721 dead=0
+note: app.py _num now says "contains a '/' — enter one number per box (e.g. SBP 120 and DBP 80, not 120/80)" when a whole BP reading like "120/80" is typed into one field, instead of the bare "must be a number", with a Flask test-client test added; formula outputs unchanged; lines now 721, past the 720 delete-before-add threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

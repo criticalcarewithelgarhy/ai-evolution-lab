@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    glasgow_blatchford,
     lille_model,
     maddrey_discriminant_function,
     apri_score,
@@ -1038,3 +1039,17 @@ def test_lille_non_responder():
 def test_lille_bad_input():
     with pytest.raises(ValueError):
         lille_model(50, 0, 300, 150, 20, 0)
+
+
+def test_gbs_zero():
+    assert glasgow_blatchford(5, 14, 130, 80, "male") == 0
+
+
+def test_gbs_high():
+    # urea 4 + Hb(f < 10) 6 + SBP < 90 3 + HR 1 + melaena 1 + syncope 2 + liver 2 + HF 2 = 21
+    assert glasgow_blatchford(12, 9, 85, 110, "female", 1, 1, 1, 1) == 21
+
+
+def test_gbs_bad_input():
+    with pytest.raises(ValueError):
+        glasgow_blatchford(8, 12, 120, 90, "x")

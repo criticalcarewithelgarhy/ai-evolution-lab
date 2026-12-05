@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1656,10 +1656,40 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Glasgow-Blatchford score (upper GI bleed)</h2>
+    <div class="formula">GBS = Urea + Hb + SBP + HR ≥ 100 + Melaena + Syncope×2 + Liver disease×2 + Heart failure×2 (0–23)</div>
+    <form method="POST" action="/#gbs">
+      <input type="hidden" name="calc" value="gbs">
+      <div class="field"><label>Urea (mmol/L)</label>
+        <input type="number" step="any" name="gbs_urea" value="{{ form.gbs_urea or '' }}" placeholder="7"></div>
+      <div class="field"><label>Haemoglobin (g/dL)</label>
+        <input type="number" step="any" name="gbs_hb" value="{{ form.gbs_hb or '' }}" placeholder="12"></div>
+      <div class="field"><label>Systolic BP (mmHg)</label>
+        <input type="number" step="any" name="gbs_sbp" value="{{ form.gbs_sbp or '' }}" placeholder="120"></div>
+      <div class="field"><label>Heart rate (bpm)</label>
+        <input type="number" step="any" name="gbs_hr" value="{{ form.gbs_hr or '' }}" placeholder="90"></div>
+      <div class="field"><label>Sex</label>
+        <select name="gbs_sex"><option value="male" {% if form.gbs_sex != 'female' %}selected{% endif %}>Male</option><option value="female" {% if form.gbs_sex == 'female' %}selected{% endif %}>Female</option></select></div>
+      {% for key, label in [('gbs_mel', 'Melaena'), ('gbs_syn', 'Syncope'), ('gbs_liv', 'Hepatic disease'), ('gbs_hf', 'Cardiac failure')] %}
+      <div class="field"><label><input type="checkbox" name="{{ key }}" value="1" {% if form.get(key) %}checked{% endif %}> {{ label }}</label></div>
+      {% endfor %}
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.gbs is defined %}
+    <div class="result" id="gbs">
+      <span class="val">{{ results.gbs }}</span>
+      <div class="interp {{ results.gbs_cls }}">{{ results.gbs_interp }}</div>
+    </div>
+    {% elif results.gbs_error is defined %}
+    <div class="error">{{ results.gbs_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0055 · 2026-12-04 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille</span>
+  <span>gen-breadth-0056 · 2026-12-05 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2044,6 +2074,12 @@ def _lille_interp(v):
     if v >= 0.45: return "Non-responder (≥ 0.45) — ~75 % 6-month mortality; consider stopping corticosteroids", "crit"
     if v > 0.16: return "Partial responder (0.16–0.45) — continue corticosteroids to 28 days", "warn"
     return "Complete responder (≤ 0.16) — continue corticosteroids to 28 days", "normal"
+
+
+def _gbs_interp(v):
+    if v <= 1: return "Very low risk (≤ 1) — consider outpatient management without urgent endoscopy", "normal"
+    if v <= 7: return "Intermediate risk (2–7) — admit; endoscopy within 24 h", "warn"
+    return "High risk (≥ 8) — likely to need intervention or transfusion; urgent endoscopy", "crit"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -2575,6 +2611,16 @@ def index():
             results.update(lille=v, lille_interp=interp, lille_cls=cls)
         except Exception as e:
             results["lille_error"] = str(e)
+
+    elif calc == "gbs":
+        try:
+            v = glasgow_blatchford(float(form["gbs_urea"]), float(form["gbs_hb"]), float(form["gbs_sbp"]),
+                                   float(form["gbs_hr"]), form.get("gbs_sex", "male"),
+                                   *(1 if form.get(k) else 0 for k in ("gbs_mel", "gbs_syn", "gbs_liv", "gbs_hf")))
+            interp, cls = _gbs_interp(v)
+            results.update(gbs=v, gbs_interp=interp, gbs_cls=cls)
+        except Exception as e:
+            results["gbs_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

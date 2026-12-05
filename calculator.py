@@ -887,3 +887,38 @@ def lille_model(age: float, albumin_g_l: float, bilirubin_d0: float, bilirubin_d
     r = (3.19 - 0.101 * age + 0.147 * albumin_g_l + 0.0165 * (bilirubin_d0 - bilirubin_d7)
          - 0.206 * (1 if renal_insufficiency else 0) - 0.0065 * bilirubin_d0 - 0.0096 * pt_seconds)
     return round(math.exp(-r) / (1 + math.exp(-r)), 3)
+
+
+def glasgow_blatchford(urea_mmol_l: float, haemoglobin_g_dl: float, systolic: float, heart_rate: float,
+                       sex: str, melaena: int = 0, syncope: int = 0,
+                       hepatic_disease: int = 0, cardiac_failure: int = 0) -> int:
+    """
+    Glasgow-Blatchford score for upper GI bleeding (0–23).
+    Urea (mmol/L): 6.5–8 = 2, 8–10 = 3, 10–25 = 4, ≥ 25 = 6.
+    Hb (g/dL) men: 12–13 = 1, 10–12 = 3, < 10 = 6; women: 10–12 = 1, < 10 = 6.
+    SBP (mmHg): 100–109 = 1, 90–99 = 2, < 90 = 3. HR ≥ 100 = 1; melaena = 1;
+    syncope = 2; hepatic disease = 2; cardiac failure = 2.
+    Score ≤ 1 identifies very-low-risk patients suitable for outpatient management.
+    """
+    if urea_mmol_l < 0 or haemoglobin_g_dl <= 0 or systolic <= 0 or heart_rate <= 0:
+        raise ValueError("Urea must be non-negative; Hb, SBP and HR must be positive")
+    if sex not in ("male", "female"):
+        raise ValueError("Sex must be 'male' or 'female'")
+    score = 0
+    if urea_mmol_l >= 25:
+        score += 6
+    elif urea_mmol_l >= 10:
+        score += 4
+    elif urea_mmol_l >= 8:
+        score += 3
+    elif urea_mmol_l >= 6.5:
+        score += 2
+    if sex == "male":
+        score += 6 if haemoglobin_g_dl < 10 else 3 if haemoglobin_g_dl < 12 else 1 if haemoglobin_g_dl < 13 else 0
+    else:
+        score += 6 if haemoglobin_g_dl < 10 else 1 if haemoglobin_g_dl < 12 else 0
+    score += 3 if systolic < 90 else 2 if systolic < 100 else 1 if systolic < 110 else 0
+    score += 1 if heart_rate >= 100 else 0
+    score += (1 if melaena else 0) + (2 if syncope else 0)
+    score += (2 if hepatic_disease else 0) + (2 if cardiac_failure else 0)
+    return score

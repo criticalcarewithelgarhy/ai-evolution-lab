@@ -554,6 +554,21 @@ def oxygen_consumption(cardiac_output: float, cao2: float, cvo2: float) -> float
     return round(cardiac_output * (cao2 - cvo2) * 10, 1)
 
 
+def fick_cardiac_output(vo2: float, cao2: float, cvo2: float) -> float:
+    """
+    Direct Fick cardiac output (L/min) = VO2 / ((CaO2 − CvO2) × 10).
+    vo2 in mL O2/min (measured, or assumed ≈ 125 mL/min/m² × BSA), cao2/cvo2 in mL O2/dL.
+    Inverse of oxygen_consumption(); normal resting CO ≈ 4–8 L/min.
+    """
+    if vo2 <= 0:
+        raise ValueError("VO2 must be positive")
+    if cao2 < 0 or cvo2 < 0:
+        raise ValueError("O2 content must be non-negative")
+    if cvo2 >= cao2:
+        raise ValueError("CvO2 must be less than CaO2")
+    return round(vo2 / ((cao2 - cvo2) * 10), 2)
+
+
 def cardiac_index(cardiac_output: float, height_cm: float, weight_kg: float) -> float:
     """
     Cardiac index (L/min/m²) = CO / BSA, BSA by Mosteller = √(height_cm × weight_kg / 3600).

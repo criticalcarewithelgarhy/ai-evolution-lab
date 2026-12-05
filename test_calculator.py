@@ -51,6 +51,7 @@ from calculator import (
     oxygen_delivery,
     oxygen_extraction_ratio,
     oxygen_consumption,
+    fick_cardiac_output,
     cardiac_index,
     systemic_vascular_resistance,
     pulmonary_vascular_resistance,
@@ -1057,3 +1058,17 @@ def test_egfr_female_elevated_cr():
 def test_egfr_bad_age():
     with pytest.raises(ValueError):
         ckd_epi_egfr(1.0, 16, "male")
+
+
+def test_fick_co_normal():
+    # VO2 250, CaO2 20, CvO2 15 → 250 / 50 = 5.0
+    assert fick_cardiac_output(250, 20, 15) == 5.0
+
+
+def test_fick_co_inverts_vo2():
+    assert fick_cardiac_output(oxygen_consumption(3.5, 18.2, 11.4), 18.2, 11.4) == 3.5
+
+
+def test_fick_co_bad_contents():
+    with pytest.raises(ValueError):
+        fick_cardiac_output(250, 15, 15)

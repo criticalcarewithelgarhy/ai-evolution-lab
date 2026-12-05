@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -929,6 +929,36 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Cardiac Output (Fick)</h2>
+    <div class="formula">CO = VO₂ / ((CaO₂ − CvO₂) × 10)</div>
+    <form method="POST" action="/#fick">
+      <input type="hidden" name="calc" value="fick">
+      <div class="field"><label>VO₂ (mL/min) — blank: assume 125 × BSA</label>
+        <input type="number" name="fick_vo2" step="1" value="{{ form.fick_vo2 or '' }}" placeholder="250"></div>
+      <div class="field"><label>Height (cm, for assumed VO₂)</label>
+        <input type="number" name="fick_height" step="0.1" value="{{ form.fick_height or '' }}" placeholder="175"></div>
+      <div class="field"><label>Weight (kg, for assumed VO₂)</label>
+        <input type="number" name="fick_weight" step="0.1" value="{{ form.fick_weight or '' }}" placeholder="75"></div>
+      <div class="field"><label>Haemoglobin (g/dL)</label>
+        <input type="number" name="fick_hb" step="0.1" value="{{ form.fick_hb or '' }}" placeholder="15"></div>
+      <div class="field"><label>SaO₂ (%)</label>
+        <input type="number" name="fick_sao2" step="0.1" value="{{ form.fick_sao2 or '' }}" placeholder="98"></div>
+      <div class="field"><label>SvO₂ (%)</label>
+        <input type="number" name="fick_svo2" step="0.1" value="{{ form.fick_svo2 or '' }}" placeholder="75"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.fick is defined %}
+    <div class="result" id="fick">
+      <span class="val">{{ results.fick }}</span><span class="unit">L/min</span>
+      <div class="interp {{ results.fick_cls }}">{{ results.fick_interp }}</div>
+      <div class="interp">VO₂ {{ results.fick_vo2 }} mL/min{{ results.fick_vo2_note }} · CaO₂ {{ results.fick_cao2 }} · CvO₂ {{ results.fick_cvo2 }} mL O₂/dL</div>
+    </div>
+    {% elif results.fick_error is defined %}
+    <div class="error">{{ results.fick_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Cardiac Index</h2>
     <div class="formula">CI = CO / BSA, BSA = √(height × weight / 3600)</div>
     <form method="POST" action="/#ci">
@@ -1558,7 +1588,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0061 · 2026-12-05 · Added: eGFR (CKD-EPI 2021)</span>
+  <span>gen-wild-0062 · 2026-12-05 · Added: Fick cardiac output</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1753,6 +1783,12 @@ def _vo2_interp(v):
     if v < 150:  return "< 150 mL/min — low O₂ consumption (sedation, hypothermia, or impaired uptake)", "warn"
     if v <= 300: return "150–300 mL/min — typical resting O₂ consumption (≈ 200–250)", "normal"
     return "> 300 mL/min — high O₂ consumption (fever, sepsis, agitation, work of breathing)", "warn"
+
+
+def _fick_interp(v):
+    if v < 4:    return "< 4 L/min — low cardiac output; check CI and perfusion", "crit"
+    if v <= 8:   return "4–8 L/min — normal resting cardiac output", "normal"
+    return "> 8 L/min — high output (sepsis, anaemia, shunt); assumed VO₂ may mislead", "warn"
 
 
 def _ci_interp(v):
@@ -2294,6 +2330,23 @@ def index():
             results.update(vo2=v, vo2_cao2=cao2, vo2_cvo2=cvo2, vo2_interp=interp, vo2_cls=cls)
         except Exception as e:
             results["vo2_error"] = str(e)
+
+    elif calc == "fick":
+        try:
+            hb = float(form["fick_hb"])
+            cao2 = arterial_oxygen_content(hb, float(form["fick_sao2"]), 0)
+            cvo2 = arterial_oxygen_content(hb, float(form["fick_svo2"]), 0)
+            if form.get("fick_vo2"):
+                vo2, note = float(form["fick_vo2"]), " (measured)"
+            else:
+                bsa = body_surface_area(float(form["fick_height"]), float(form["fick_weight"]))
+                vo2, note = round(125 * bsa), f" (assumed 125 × BSA {bsa} m²)"
+            v = fick_cardiac_output(vo2, cao2, cvo2)
+            interp, cls = _fick_interp(v)
+            results.update(fick=v, fick_vo2=vo2, fick_vo2_note=note, fick_cao2=cao2,
+                           fick_cvo2=cvo2, fick_interp=interp, fick_cls=cls)
+        except Exception as e:
+            results["fick_error"] = str(e)
 
     elif calc == "ci":
         try:

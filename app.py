@@ -225,9 +225,12 @@ def _pf_interp(v, pao2=None):
     # Berlin bands, upper bounds inclusive (≤100 severe, ≤200 moderate, ≤300 mild). Not an
     # ARDS diagnosis: Berlin also needs PEEP ≥ 5, bilateral opacities and onset ≤ 1 week
     c = " — Berlin ARDS range if PEEP ≥ 5 cmH₂O + bilateral opacities"
-    if v <= 100: return "Severe hypoxaemia (≤ 100)" + c, "crit"
-    if v <= 200: return "Moderate hypoxaemia (100–200)" + c, "warn"
-    if v <= 300: return "Mild hypoxaemia (200–300)" + c, "warn"
+    # P/F ≤ 300 with PaO2 ≥ 80 is not hypoxaemia (PaO2 150 on FiO2 0.6 -> P/F 250 read "Mild
+    # hypoxaemia"): the PaO2 is normal only because of supplemental O2, i.e. impaired oxygenation
+    h = "oxygenation impairment" if pao2 is not None and pao2 >= 80 else "hypoxaemia"
+    if v <= 100: return f"Severe {h} (≤ 100)" + c, "crit"
+    if v <= 200: return f"Moderate {h} (100–200)" + c, "warn"
+    if v <= 300: return f"Mild {h} (200–300)" + c, "warn"
     # P/F > 300 is not "Normal" when PaO2 itself is low: PaO2 70 on room air -> P/F 333 was shown
     # green although PaO2 < 80 mmHg is hypoxaemia (normal P/F ~400-500); flag it instead
     if pao2 is not None and pao2 < 80:

@@ -750,3 +750,21 @@ def test_crcl_interp_low_creatinine_flags_overestimate(cr, flag):
 def test_crcl_interp_low_creatinine_keeps_crit():
     from app import _crcl_interp
     assert _crcl_interp(300.0, 0.3)[1] == "crit"
+
+
+@pytest.mark.parametrize("pao2, fio2, word", [
+    (150, 0.6, "oxygenation impairment"),   # P/F 250: PaO2 normal only on supplemental O2
+    (80, 1.0, "oxygenation impairment"),    # P/F 80, still crit
+    (79.9, 0.4, "hypoxaemia"),              # P/F 199.8: PaO2 itself low
+    (60, 0.8, "hypoxaemia"),
+])
+def test_pf_interp_normoxaemic_low_pf_not_hypoxaemia(pao2, fio2, word):
+    # PaO2 150 on FiO2 0.6 (P/F 250) was labelled "Mild hypoxaemia" although PaO2 is normal
+    from app import _pf_interp, app as flask_app
+    v = pf_ratio(pao2, fio2)
+    text, cls = _pf_interp(v, pao2)
+    assert word in text and cls == _pf_interp(v)[1]
+    assert text.split(" ")[0] == _pf_interp(v)[0].split(" ")[0] and "PEEP" in text
+    assert "hypoxaemia" in _pf_interp(v)[0]  # unchanged without PaO2
+    html = flask_app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
+    assert str(v) in html and word in html

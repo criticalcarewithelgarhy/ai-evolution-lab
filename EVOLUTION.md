@@ -548,3 +548,12 @@ outcome: accepted
 metrics: lines=3577 dead=0
 note: Added qtc_framingham() (Sagie 1992 linear correction QT + 154 × (1 − RR), RR = 60/HR) shown on the QTc card alongside Fridericia as a less HR-sensitive cross-check to Bazett, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0059 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0060
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: add vasoactive inotropic score
+outcome: accepted
+metrics: lines=3643 dead=0
+note: Added vasoactive_inotropic_score() (Gaies VIS = dopamine + dobutamine + 100 × (epi + NE) + 10 × milrinone + 10 000 × vasopressin, µg/kg/min and U/kg/min) with UI card grading < 10 low, 10–30 moderate, 30–45 high, ≥ 45 very high support, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0060 tag push hung up at the git proxy.
+---

@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    bisap,
     rockall_pre_endoscopy,
     aims65,
     glasgow_blatchford,
@@ -1088,3 +1089,23 @@ def test_rockall_tachycardia_only():
 def test_rockall_bad_input():
     with pytest.raises(ValueError):
         rockall_pre_endoscopy(50, 80, 120, 1)
+
+
+def test_bisap_zero():
+    assert bisap(15, 0, 0, 45, 0) == 0
+
+
+def test_bisap_max():
+    # BUN > 25, impaired mentation, SIRS, age > 60, pleural effusion
+    assert bisap(30, 1, 1, 70, 1) == 5
+
+
+def test_bisap_thresholds_exclusive():
+    # BUN exactly 25 and age exactly 60 do not score
+    assert bisap(25, 0, 0, 60, 0) == 0
+
+
+def test_bisap_bad_input():
+    with pytest.raises(ValueError):
+        bisap(-1, 0, 0, 50, 0)
+

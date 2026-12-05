@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1741,10 +1741,34 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>BISAP Score (acute pancreatitis)</h2>
+    <div class="formula">BUN &gt; 25 mg/dL + Impaired mental status + SIRS + Age &gt; 60 + Pleural effusion (0–5)</div>
+    <form method="POST" action="/#bisap">
+      <input type="hidden" name="calc" value="bisap">
+      <div class="field"><label>BUN (mg/dL)</label>
+        <input type="number" step="any" name="bs_bun" value="{{ form.bs_bun or '' }}" placeholder="20"></div>
+      <div class="field"><label>Age (years)</label>
+        <input type="number" step="any" name="bs_age" value="{{ form.bs_age or '' }}" placeholder="55"></div>
+      <div class="field"><label><input type="checkbox" name="bs_ms" value="1" {% if form.get('bs_ms') %}checked{% endif %}> Impaired mental status (GCS &lt; 15)</label></div>
+      <div class="field"><label><input type="checkbox" name="bs_sirs" value="1" {% if form.get('bs_sirs') %}checked{% endif %}> SIRS (≥ 2 criteria)</label></div>
+      <div class="field"><label><input type="checkbox" name="bs_pe" value="1" {% if form.get('bs_pe') %}checked{% endif %}> Pleural effusion on imaging</label></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.bisap is defined %}
+    <div class="result" id="bisap">
+      <span class="val">{{ results.bisap }}</span><span class="unit">/ 5</span>
+      <div class="interp {{ results.bisap_cls }}">{{ results.bisap_interp }}</div>
+    </div>
+    {% elif results.bisap_error is defined %}
+    <div class="error">{{ results.bisap_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0058 · 2026-12-05 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall</span>
+  <span>gen-breadth-0059 · 2026-12-05 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2148,6 +2172,12 @@ def _rockall_interp(v):
     if v == 0: return "Very low risk (0) — consider early discharge with outpatient endoscopy", "normal"
     if v <= 2: return "Low–intermediate risk — inpatient endoscopy; complete full Rockall after endoscopy", "warn"
     return "High risk (≥ 3) — elevated rebleeding and mortality risk; urgent endoscopy and close monitoring", "crit"
+
+
+def _bisap_interp(v):
+    mort = {0: "< 1", 1: "≈ 2", 2: "≈ 2", 3: "≈ 5–8", 4: "≈ 13", 5: "≈ 22"}[v]
+    if v <= 2: return f"Low risk — predicted in-hospital mortality {mort} %", "normal"
+    return f"High risk (≥ 3) — predicted in-hospital mortality {mort} %; higher risk of organ failure and necrosis", "crit"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -2707,6 +2737,15 @@ def index():
             results.update(rockall=v, rockall_interp=interp, rockall_cls=cls)
         except Exception as e:
             results["rockall_error"] = str(e)
+
+    elif calc == "bisap":
+        try:
+            v = bisap(float(form["bs_bun"]), 1 if form.get("bs_ms") else 0, 1 if form.get("bs_sirs") else 0,
+                      float(form["bs_age"]), 1 if form.get("bs_pe") else 0)
+            interp, cls = _bisap_interp(v)
+            results.update(bisap=v, bisap_interp=interp, bisap_cls=cls)
+        except Exception as e:
+            results["bisap_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

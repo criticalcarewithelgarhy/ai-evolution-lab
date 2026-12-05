@@ -952,3 +952,15 @@ def rockall_pre_endoscopy(age: float, heart_rate: float, systolic: float, comorb
     score = 2 if age >= 80 else 1 if age >= 60 else 0
     score += 2 if systolic < 100 else 1 if heart_rate > 100 else 0
     return score + comorbidity
+
+
+def bisap(bun_mg_dl: float, impaired_mental_status: int, sirs: int, age: float, pleural_effusion: int) -> int:
+    """
+    BISAP score for in-hospital mortality in acute pancreatitis (0–5), assessed within 24 h.
+    One point each: BUN > 25 mg/dL, Impaired mental status (GCS < 15),
+    SIRS (≥ 2 criteria), Age > 60 years, Pleural effusion on imaging.
+    Approximate mortality: 0 < 1 %, 1–2 ≈ 2 %, 3 ≈ 5–8 %, 4 ≈ 13 %, 5 ≈ 22 %.
+    """
+    if bun_mg_dl < 0 or age < 0:
+        raise ValueError("BUN and age must be non-negative")
+    return sum((bun_mg_dl > 25, bool(impaired_mental_status), bool(sirs), age > 60, bool(pleural_effusion)))

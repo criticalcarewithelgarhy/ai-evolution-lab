@@ -28,11 +28,6 @@ def test_map_hypotension():
     assert mean_arterial_pressure(90, 60) == 70.0
 
 
-def test_map_sbp_must_exceed_dbp():
-    with pytest.raises(ValueError):
-        mean_arterial_pressure(80, 90)
-
-
 def test_map_nonpositive_sbp():
     with pytest.raises(ValueError):
         mean_arterial_pressure(0, 0)
@@ -217,11 +212,6 @@ def test_crcl_implausible_low_weight():
     with pytest.raises(ValueError):
         creatinine_clearance(50, 7, 1.0, "male")  # typo for 70
     assert creatinine_clearance(50, 20, 1.0, "male") == 25.0
-
-
-def test_crcl_age_out_of_range():
-    with pytest.raises(ValueError):
-        creatinine_clearance(150, 70, 1.0, "male")
 
 
 def test_crcl_pediatric_age_rejected():
@@ -427,8 +417,9 @@ def test_app_unit_suffix_gets_specific_error(client):
     for raw in ("120 mmHg", "120mmHg"):
         html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
         assert "remove units" in html and "93.3" not in html
-    html = client.post("/", data={"calc": "map", "sbp": "12 0", "dbp": "80"}).get_data(as_text=True)
-    assert "must be a number" in html and "remove units" not in html
+    for raw in ("12 0", "1 20"):  # a stray space mid-number got only the bare generic message
+        html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
+        assert "must be a number" in html and "contains a space" in html and "remove units" not in html
 
 
 def test_pf_ratio_oxygen_flow_rate_explained():

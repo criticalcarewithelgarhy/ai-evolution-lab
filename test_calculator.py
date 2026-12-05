@@ -69,6 +69,7 @@ from calculator import (
     allowable_blood_loss,
     corrected_phenytoin,
     vasoactive_inotropic_score,
+    ckd_epi_egfr,
     creatinine_clearance,
     DISCLAIMER,
 )
@@ -1041,3 +1042,18 @@ def test_vis_combined_support():
 def test_vis_bad_dose():
     with pytest.raises(ValueError):
         vasoactive_inotropic_score(dopamine=-1)
+
+
+def test_egfr_male_normal_cr():
+    # 50 y male, Cr 0.9 → ratio 1 → 142 × 0.9938^50 = 142 × 0.7326 = 104.0
+    assert ckd_epi_egfr(0.9, 50, "male") == 104.0
+
+
+def test_egfr_female_elevated_cr():
+    # 70 y female, Cr 1.4 → ratio 2 → 142 × 2^−1.2 × 0.9938^70 × 1.012 = 40.5
+    assert ckd_epi_egfr(1.4, 70, "female") == 40.5
+
+
+def test_egfr_bad_age():
+    with pytest.raises(ValueError):
+        ckd_epi_egfr(1.0, 16, "male")

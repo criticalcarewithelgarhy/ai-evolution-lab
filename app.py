@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1499,6 +1499,34 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>eGFR (CKD-EPI 2021)</h2>
+    <div class="formula">eGFR = 142 × min(Scr/κ,1)^α × max(Scr/κ,1)^−1.2 × 0.9938^age × 1.012 (F)</div>
+    <form method="POST" action="/#egfr">
+      <input type="hidden" name="calc" value="egfr">
+      <div class="field"><label>Serum Creatinine (mg/dL)</label>
+        <input type="number" name="egfr_cr" step="0.01" value="{{ form.egfr_cr or '' }}" placeholder="1.0"></div>
+      <div class="field"><label>Age (years, ≥ 18)</label>
+        <input type="number" name="egfr_age" value="{{ form.egfr_age or '' }}" placeholder="50"></div>
+      <div class="field"><label>Sex</label>
+        <select name="egfr_sex">
+          <option value="male" {% if form.egfr_sex == 'male' %}selected{% endif %}>Male</option>
+          <option value="female" {% if form.egfr_sex == 'female' %}selected{% endif %}>Female</option>
+        </select>
+      </div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.egfr is defined %}
+    <div class="result" id="egfr">
+      <span class="val">{{ results.egfr }}</span><span class="unit">mL/min/1.73 m²</span>
+      <div class="interp {{ results.egfr_cls }}">{{ results.egfr_interp }}</div>
+      <div class="interp">Assumes steady-state creatinine — unreliable in AKI; use Cockcroft-Gault for drug dosing</div>
+    </div>
+    {% elif results.egfr_error is defined %}
+    <div class="error">{{ results.egfr_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -1530,7 +1558,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0060 · 2026-12-05 · Added: Vasoactive-Inotropic Score</span>
+  <span>gen-wild-0061 · 2026-12-05 · Added: eGFR (CKD-EPI 2021)</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1907,6 +1935,15 @@ def _vis_interp(v):
     if v < 30:   return "10–30 — moderate support; reassess volume status and cardiac function", "warn"
     if v < 45:   return "30–45 — high support; associated with worse outcomes (Koponen 2019)", "crit"
     return "≥ 45 — very high support; consider escalation (mechanical circulatory support)", "crit"
+
+
+def _egfr_interp(v):
+    if v < 15:   return "G5 (< 15) — kidney failure", "crit"
+    if v < 30:   return "G4 (15–29) — severely decreased", "crit"
+    if v < 45:   return "G3b (30–44) — moderately to severely decreased", "warn"
+    if v < 60:   return "G3a (45–59) — mildly to moderately decreased", "warn"
+    if v < 90:   return "G2 (60–89) — mildly decreased", "normal"
+    return "G1 (≥ 90) — normal or high", "normal"
 
 
 def _crcl_interp(v):
@@ -2483,6 +2520,16 @@ def index():
             results.update(vis=v, vis_interp=interp, vis_cls=cls)
         except Exception as e:
             results["vis_error"] = str(e)
+
+    elif calc == "egfr":
+        try:
+            v = ckd_epi_egfr(
+                float(form["egfr_cr"]), float(form["egfr_age"]), form.get("egfr_sex", "male"),
+            )
+            interp, cls = _egfr_interp(v)
+            results.update(egfr=v, egfr_interp=interp, egfr_cls=cls)
+        except Exception as e:
+            results["egfr_error"] = str(e)
 
     elif calc == "crcl":
         try:

@@ -884,6 +884,24 @@ def vasoactive_inotropic_score(
     return round(vis, 1)
 
 
+def ckd_epi_egfr(creatinine: float, age: float, sex: str) -> float:
+    """
+    eGFR (CKD-EPI 2021, race-free), mL/min/1.73 m² =
+    142 × min(Scr/κ, 1)^α × max(Scr/κ, 1)^−1.200 × 0.9938^age × 1.012 (female).
+    κ = 0.7 (F) / 0.9 (M); α = −0.241 (F) / −0.302 (M). creatinine in mg/dL, age in years (≥ 18).
+    Assumes steady-state creatinine — unreliable in AKI, extremes of muscle mass, or on RRT.
+    """
+    if creatinine <= 0:
+        raise ValueError("Creatinine must be positive")
+    if age < 18:
+        raise ValueError("Age must be at least 18 years")
+    female = sex.lower() in ("f", "female")
+    kappa, alpha = (0.7, -0.241) if female else (0.9, -0.302)
+    ratio = creatinine / kappa
+    egfr = 142 * min(ratio, 1) ** alpha * max(ratio, 1) ** -1.2 * 0.9938 ** age
+    return round(egfr * (1.012 if female else 1), 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

@@ -440,3 +440,12 @@ idea: oxygen-consumption-index
 outcome: accepted
 metrics: lines=588 dead=-1 cap=1500 headroom=912
 note: Added oxygenConsumptionIndex (VO2I = Fick VO2 / Mosteller BSA, mL O2/min/m², rounded to integer, reusing oxygenConsumption and bodySurfaceArea validation) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0051 created locally but git proxy rejected tag push).
+
+---
+gen: 0052
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: transpulmonary-pressure
+outcome: accepted
+metrics: lines=598 dead=-1 cap=1500 headroom=902
+note: Added transpulmonaryPressure (PL = Paw − Pes, cmH2O, rounded to 1 dp, throws on non-finite input) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0052 created locally but git proxy rejected tag push).

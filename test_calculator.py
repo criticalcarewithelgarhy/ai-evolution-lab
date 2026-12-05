@@ -68,6 +68,7 @@ from calculator import (
     henderson_hydrogen,
     allowable_blood_loss,
     corrected_phenytoin,
+    vasoactive_inotropic_score,
     creatinine_clearance,
     DISCLAIMER,
 )
@@ -1022,3 +1023,21 @@ def test_qtc_framingham_tachycardia():
 def test_qtc_framingham_bad_hr():
     with pytest.raises(ValueError):
         qtc_framingham(400, 0)
+
+
+def test_vis_norepinephrine_only():
+    # NE 0.1 µg/kg/min → 100 × 0.1 = 10.0
+    assert vasoactive_inotropic_score(norepinephrine=0.1) == 10.0
+
+
+def test_vis_combined_support():
+    # dobutamine 5 + 100 × (epi 0.05 + NE 0.2) + 10 × milrinone 0.5 + 10000 × vaso 0.0005
+    # = 5 + 25 + 5 + 5 = 40.0
+    assert vasoactive_inotropic_score(
+        dobutamine=5, epinephrine=0.05, norepinephrine=0.2, milrinone=0.5, vasopressin=0.0005,
+    ) == 40.0
+
+
+def test_vis_bad_dose():
+    with pytest.raises(ValueError):
+        vasoactive_inotropic_score(dopamine=-1)

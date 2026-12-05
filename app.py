@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1476,6 +1476,29 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Vasoactive-Inotropic Score</h2>
+    <div class="formula">VIS = DA + DOB + 100 × (Epi + NE) + 10 × Mil + 10 000 × VP</div>
+    <form method="POST" action="/#vis">
+      <input type="hidden" name="calc" value="vis">
+      {% for key, label in [('vis_ne', 'Norepinephrine (µg/kg/min)'), ('vis_epi', 'Epinephrine (µg/kg/min)'),
+                            ('vis_da', 'Dopamine (µg/kg/min)'), ('vis_dob', 'Dobutamine (µg/kg/min)'),
+                            ('vis_mil', 'Milrinone (µg/kg/min)'), ('vis_vp', 'Vasopressin (U/kg/min — 0.04 U/min ÷ 70 kg ≈ 0.0006)')] %}
+      <div class="field"><label>{{ label }}</label>
+        <input type="number" name="{{ key }}" step="any" value="{{ form[key] or '' }}" placeholder="0"></div>
+      {% endfor %}
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.vis is defined %}
+    <div class="result" id="vis">
+      <span class="val">{{ results.vis }}</span>
+      <div class="interp {{ results.vis_cls }}">{{ results.vis_interp }}</div>
+    </div>
+    {% elif results.vis_error is defined %}
+    <div class="error">{{ results.vis_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -1507,7 +1530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0059 · 2026-12-05 · Added: Framingham QTc</span>
+  <span>gen-wild-0060 · 2026-12-05 · Added: Vasoactive-Inotropic Score</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1876,6 +1899,14 @@ def _bsa_interp(v):
     if v < 1.5:  return "< 1.5 m² — small body habitus; check BSA-indexed doses", "warn"
     if v <= 2.2: return "1.5–2.2 m² — typical adult range", "normal"
     return "> 2.2 m² — large body habitus; consider dose capping for BSA-based drugs", "warn"
+
+
+def _vis_interp(v):
+    if v == 0:   return "0 — no vasoactive or inotropic support", "normal"
+    if v < 10:   return "< 10 — low haemodynamic support", "normal"
+    if v < 30:   return "10–30 — moderate support; reassess volume status and cardiac function", "warn"
+    if v < 45:   return "30–45 — high support; associated with worse outcomes (Koponen 2019)", "crit"
+    return "≥ 45 — very high support; consider escalation (mechanical circulatory support)", "crit"
 
 
 def _crcl_interp(v):
@@ -2440,6 +2471,18 @@ def index():
             results.update(bsa=v, bsa_interp=interp, bsa_cls=cls)
         except Exception as e:
             results["bsa_error"] = str(e)
+
+    elif calc == "vis":
+        try:
+            dose = lambda k: float(form.get(k) or 0)
+            v = vasoactive_inotropic_score(
+                dopamine=dose("vis_da"), dobutamine=dose("vis_dob"), epinephrine=dose("vis_epi"),
+                norepinephrine=dose("vis_ne"), milrinone=dose("vis_mil"), vasopressin=dose("vis_vp"),
+            )
+            interp, cls = _vis_interp(v)
+            results.update(vis=v, vis_interp=interp, vis_cls=cls)
+        except Exception as e:
+            results["vis_error"] = str(e)
 
     elif calc == "crcl":
         try:

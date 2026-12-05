@@ -865,6 +865,25 @@ def corrected_phenytoin(measured: float, albumin: float, renal_failure: bool = F
     return round(measured / (factor * albumin + 0.1), 1)
 
 
+def vasoactive_inotropic_score(
+    dopamine: float = 0, dobutamine: float = 0, epinephrine: float = 0,
+    norepinephrine: float = 0, milrinone: float = 0, vasopressin: float = 0,
+) -> float:
+    """
+    Vasoactive-inotropic score (VIS, Gaies 2010) = dopamine + dobutamine
+    + 100 × epinephrine + 100 × norepinephrine + 10 × milrinone + 10 000 × vasopressin.
+    Catecholamines and milrinone in µg/kg/min, vasopressin in U/kg/min.
+    Quantifies cumulative haemodynamic support; higher VIS (e.g. > 30) is associated
+    with worse outcomes after cardiac surgery and in shock (Koponen 2019).
+    """
+    doses = (dopamine, dobutamine, epinephrine, norepinephrine, milrinone, vasopressin)
+    if min(doses) < 0:
+        raise ValueError("Drug doses must be non-negative")
+    vis = (dopamine + dobutamine + 100 * (epinephrine + norepinephrine)
+           + 10 * milrinone + 10000 * vasopressin)
+    return round(vis, 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

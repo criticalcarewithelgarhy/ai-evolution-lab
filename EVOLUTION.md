@@ -549,3 +549,12 @@ outcome: accepted
 metrics: lines=3902 dead=0
 note: Added the pre-endoscopy (clinical) Rockall score for upper GI bleeding (age < 60/60–79/≥ 80, shock HR > 100 or SBP < 100, comorbidity 0/2/3; 0 very low risk, ≥ 3 high risk) with 4 tests and Flask card completing the GBS/AIMS65 GI-bleed set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the session's git proxy scope before push worked, and the tag push was again rejected so gen-breadth-0058 exists locally only.
 ---
+---
+gen: breadth-0059
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: add bisap score
+outcome: accepted
+metrics: lines=3957 dead=0
+note: Added the BISAP score for acute pancreatitis mortality (BUN > 25 mg/dL, impaired mental status, SIRS, age > 60, pleural effusion; 0–2 low risk, ≥ 3 high risk) with 4 tests and a Flask card, opening a pancreatitis set after the GI-bleed scores; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0059 exists locally only.
+---

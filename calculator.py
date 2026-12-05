@@ -394,3 +394,13 @@ def sf_ratio(spo2: float, fio2: float) -> float:
         raise ValueError("SpO2 must be 0-100")
     _check_fio2(fio2)
     return round(spo2 / fio2)
+
+
+def ventilatory_ratio(minute_ventilation_ml: float, paco2: float, height_cm: float, sex: str) -> float:
+    """VR = (VE mL/min * PaCO2) / (PBW * 100 * 37.5); > 2 suggests high dead space in ARDS"""
+    if minute_ventilation_ml <= 0 or paco2 <= 0:
+        raise ValueError("Minute ventilation and PaCO2 must be positive")
+    pbw = predicted_body_weight(height_cm, sex)
+    if pbw <= 0:
+        raise ValueError("Predicted body weight must be positive")
+    return round(minute_ventilation_ml * paco2 / (pbw * 100 * 37.5), 2)

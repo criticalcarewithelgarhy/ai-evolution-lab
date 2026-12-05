@@ -16,6 +16,7 @@ from calculator import (
     pulse_pressure_variation,
     urine_anion_gap,
     sf_ratio,
+    ventilatory_ratio,
     mean_arterial_pressure,
     pf_ratio,
     anion_gap,
@@ -536,3 +537,13 @@ def test_sf_ratio():
 def test_sf_ratio_bad_input():
     with pytest.raises(ValueError):
         sf_ratio(94, 0)
+
+
+def test_ventilatory_ratio():
+    # VE 9000 mL/min, PaCO2 50, 170 cm male (PBW 66.0) → 450000 / 247500 = 1.82
+    assert ventilatory_ratio(9000, 50, 170, "m") == 1.82
+
+
+def test_ventilatory_ratio_bad_input():
+    with pytest.raises(ValueError):
+        ventilatory_ratio(0, 50, 170, "m")

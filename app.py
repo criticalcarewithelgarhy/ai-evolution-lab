@@ -271,6 +271,7 @@ def index():
     results = {}
     form = request.form  # empty on GET
     calc = form.get("calc") if len(form.getlist("calc")) == 1 else None  # "calc=map&calc=pf" is ambiguous
+    calc = calc.strip().lower() if calc else calc  # " MAP" previously got "Unknown calculator selection"
 
     if calc in CALCS:
         fn, keys, interp_fn = CALCS[calc]

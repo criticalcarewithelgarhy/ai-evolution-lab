@@ -544,3 +544,13 @@ outcome: accepted
 metrics: lines=957 dead=0
 note: With albumin entered, the raw AG line still appended a delta ratio from the uncorrected AG (Na 140, Cl 114, HCO3 10, albumin 2.0: raw AG 16 -> 0.29 "co-existing normal-AG acidosis?" while corrected AG 21 -> 0.64, a simple high-AG acidosis), contradicting the corrected line; the raw line now defers the delta ratio to the albumin-corrected AG, extending gen 51's deferral, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0056
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: pf-interp-low-pao2-kpa-or-venous
+outcome: accepted
+metrics: lines=971 dead=0
+note: PaO2 15–29.9 passes validation (genuine extreme values exist) but is exactly where PaO2 in kPa on high FiO2 lands (18 kPa = 135 mmHg on FiO2 0.5 -> P/F 36, a false severe ARDS instead of 270) or a venous sample, extending gen 41's < 15 kPa hint; the P/F interpretation now keeps the band but flags PaO2 < 30 crit with "kPa entered (× 7.5) or venous sample?", with app tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

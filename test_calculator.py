@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    aims65,
     glasgow_blatchford,
     lille_model,
     maddrey_discriminant_function,
@@ -1053,3 +1054,17 @@ def test_gbs_high():
 def test_gbs_bad_input():
     with pytest.raises(ValueError):
         glasgow_blatchford(8, 12, 120, 90, "x")
+
+
+def test_aims65_zero():
+    assert aims65(3.5, 1.1, 0, 120, 50) == 0
+
+
+def test_aims65_max():
+    # albumin < 3.0, INR > 1.5, altered mentation, SBP ≤ 90, age ≥ 65
+    assert aims65(2.5, 2.0, 1, 90, 65) == 5
+
+
+def test_aims65_bad_input():
+    with pytest.raises(ValueError):
+        aims65(0, 1.2, 0, 120, 50)

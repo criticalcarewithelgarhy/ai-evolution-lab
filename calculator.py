@@ -922,3 +922,15 @@ def glasgow_blatchford(urea_mmol_l: float, haemoglobin_g_dl: float, systolic: fl
     score += (1 if melaena else 0) + (2 if syncope else 0)
     score += (2 if hepatic_disease else 0) + (2 if cardiac_failure else 0)
     return score
+
+
+def aims65(albumin_g_dl: float, inr: float, altered_mental_status: int, systolic: float, age: float) -> int:
+    """
+    AIMS65 score for in-hospital mortality in upper GI bleeding (0–5).
+    One point each: Albumin < 3.0 g/dL, INR > 1.5, altered Mental status,
+    SBP ≤ 90 mmHg, age ≥ 65 years.
+    Approximate mortality: 0 = 0.3 %, 1 = 1.2 %, 2 = 5.3 %, 3 = 10.3 %, 4 = 16.5 %, 5 = 24.5 %.
+    """
+    if albumin_g_dl <= 0 or inr <= 0 or systolic <= 0 or age < 0:
+        raise ValueError("Albumin, INR and SBP must be positive; age must be non-negative")
+    return sum((albumin_g_dl < 3.0, inr > 1.5, bool(altered_mental_status), systolic <= 90, age >= 65))

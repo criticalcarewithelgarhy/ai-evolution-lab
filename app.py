@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1686,10 +1686,36 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>AIMS65 (upper GI bleed mortality)</h2>
+    <div class="formula">1 point each: Albumin &lt; 3.0 g/dL · INR &gt; 1.5 · altered Mental status · SBP ≤ 90 · age ≥ 65 (0–5)</div>
+    <form method="POST" action="/#aims65">
+      <input type="hidden" name="calc" value="aims65">
+      <div class="field"><label>Albumin (g/dL)</label>
+        <input type="number" step="any" name="aims_alb" value="{{ form.aims_alb or '' }}" placeholder="3.2"></div>
+      <div class="field"><label>INR</label>
+        <input type="number" step="any" name="aims_inr" value="{{ form.aims_inr or '' }}" placeholder="1.2"></div>
+      <div class="field"><label>Systolic BP (mmHg)</label>
+        <input type="number" step="any" name="aims_sbp" value="{{ form.aims_sbp or '' }}" placeholder="110"></div>
+      <div class="field"><label>Age (years)</label>
+        <input type="number" step="any" name="aims_age" value="{{ form.aims_age or '' }}" placeholder="60"></div>
+      <div class="field"><label><input type="checkbox" name="aims_ms" value="1" {% if form.get('aims_ms') %}checked{% endif %}> Altered mental status (GCS &lt; 14 / disoriented)</label></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.aims65 is defined %}
+    <div class="result" id="aims65">
+      <span class="val">{{ results.aims65 }}</span><span class="unit">/ 5</span>
+      <div class="interp {{ results.aims65_cls }}">{{ results.aims65_interp }}</div>
+    </div>
+    {% elif results.aims65_error is defined %}
+    <div class="error">{{ results.aims65_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0056 · 2026-12-05 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford</span>
+  <span>gen-breadth-0057 · 2026-12-05 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2080,6 +2106,13 @@ def _gbs_interp(v):
     if v <= 1: return "Very low risk (≤ 1) — consider outpatient management without urgent endoscopy", "normal"
     if v <= 7: return "Intermediate risk (2–7) — admit; endoscopy within 24 h", "warn"
     return "High risk (≥ 8) — likely to need intervention or transfusion; urgent endoscopy", "crit"
+
+
+def _aims65_interp(v):
+    mort = {0: "0.3", 1: "1.2", 2: "5.3", 3: "10.3", 4: "16.5", 5: "24.5"}[v]
+    if v <= 1: return f"Low risk — predicted in-hospital mortality ≈ {mort} %", "normal"
+    if v == 2: return f"Intermediate risk — predicted in-hospital mortality ≈ {mort} %", "warn"
+    return f"High risk (≥ 3) — predicted in-hospital mortality ≈ {mort} %; consider ICU-level care", "crit"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -2621,6 +2654,15 @@ def index():
             results.update(gbs=v, gbs_interp=interp, gbs_cls=cls)
         except Exception as e:
             results["gbs_error"] = str(e)
+
+    elif calc == "aims65":
+        try:
+            v = aims65(float(form["aims_alb"]), float(form["aims_inr"]), 1 if form.get("aims_ms") else 0,
+                       float(form["aims_sbp"]), float(form["aims_age"]))
+            interp, cls = _aims65_interp(v)
+            results.update(aims65=v, aims65_interp=interp, aims65_cls=cls)
+        except Exception as e:
+            results["aims65_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

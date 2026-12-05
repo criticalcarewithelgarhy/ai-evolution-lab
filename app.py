@@ -70,46 +70,31 @@ TEMPLATE = """{% macro result(key, unit="") %}
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ICU Calculator</title>
 <style>
-  :root {
-    --bg:#0d1117; --surface:#161b22; --border:#30363d;
-    --text:#e6edf3; --muted:#8b949e; --blue:#58a6ff;
-    --green:#3fb950; --red:#ff7b72; --yellow:#e3b341;
-  }
+  :root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--blue:#58a6ff;--green:#3fb950;--red:#ff7b72;--yellow:#e3b341}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-    background:var(--bg);color:var(--text);padding:32px 20px;
-    max-width:860px;margin:0 auto}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);padding:32px 20px;max-width:860px;margin:0 auto}
   a{color:var(--blue);text-decoration:none}
   header{margin-bottom:24px}
   header h1{font-size:1.3rem;font-weight:600}
   .nav{font-size:.8rem;color:var(--muted);margin-top:8px}
-  .disclaimer{background:rgba(227,179,65,.1);border:1px solid rgba(227,179,65,.3);
-    border-radius:6px;padding:10px 14px;font-size:.78rem;color:var(--yellow);
-    margin:16px 0 24px}
+  .disclaimer{background:rgba(227,179,65,.1);border:1px solid rgba(227,179,65,.3);border-radius:6px;padding:10px 14px;font-size:.78rem;color:var(--yellow);margin:16px 0 24px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   @media(max-width:600px){.grid{grid-template-columns:1fr}}
-  .card{background:var(--surface);border:1px solid var(--border);
-    border-radius:8px;padding:20px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px}
   .card h2{font-size:.95rem;font-weight:600;margin-bottom:3px}
   .formula{font-size:.72rem;color:var(--muted);font-family:monospace;margin-bottom:14px}
   .field{margin-bottom:10px}
   .field label{display:block;font-size:.75rem;color:var(--muted);margin-bottom:3px}
-  .field input,.field select{width:100%;background:var(--bg);
-    border:1px solid var(--border);border-radius:6px;padding:8px 10px;
-    color:var(--text);font-size:.875rem}
-  .btn{width:100%;margin-top:14px;background:var(--blue);color:#000;
-    border:none;border-radius:6px;padding:9px;font-size:.875rem;
-    font-weight:600;cursor:pointer}
+  .field input,.field select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px 10px;color:var(--text);font-size:.875rem}
+  .btn{width:100%;margin-top:14px;background:var(--blue);color:#000;border:none;border-radius:6px;padding:9px;font-size:.875rem;font-weight:600;cursor:pointer}
   .btn:hover{opacity:.9}
   .result{margin-top:12px;background:var(--bg);border-radius:6px;padding:12px 14px}
-  .result .val{font-size:1.8rem;font-weight:700;color:var(--blue);
-    font-variant-numeric:tabular-nums}
+  .result .val{font-size:1.8rem;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
   .result .unit{font-size:.8rem;color:var(--muted);margin-left:6px}
   .interp{font-size:.78rem;margin-top:4px}
   .normal{color:var(--green)} .warn{color:var(--yellow)} .crit{color:var(--red)}
   .error{color:var(--red);font-size:.8rem;margin-top:8px}
-  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);
-    font-size:.72rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);font-size:.72rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
 </style>
 </head>
 <body>

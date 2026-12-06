@@ -70,6 +70,7 @@ from calculator import (
     nitrogen_balance,
     henderson_hydrogen,
     allowable_blood_loss,
+    serum_ascites_albumin_gradient,
     corrected_phenytoin,
     vasoactive_inotropic_score,
     ckd_epi_egfr,
@@ -1105,3 +1106,18 @@ def test_nitrogen_balance_positive():
 def test_nitrogen_balance_bad_input():
     with pytest.raises(ValueError):
         nitrogen_balance(-1, 10)
+
+
+def test_saag_portal_hypertension():
+    # serum albumin 3.0, ascitic albumin 0.8 → 2.2 g/dL (≥ 1.1, portal hypertension)
+    assert serum_ascites_albumin_gradient(3.0, 0.8) == 2.2
+
+
+def test_saag_non_portal():
+    # serum albumin 3.2, ascitic albumin 2.5 → 0.7 g/dL (< 1.1, e.g. carcinomatosis)
+    assert serum_ascites_albumin_gradient(3.2, 2.5) == 0.7
+
+
+def test_saag_bad_serum_albumin():
+    with pytest.raises(ValueError):
+        serum_ascites_albumin_gradient(0, 1.0)

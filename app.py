@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1599,6 +1599,30 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Serum-Ascites Albumin Gradient</h2>
+    <div class="formula">SAAG = serum albumin − ascitic albumin</div>
+    <form method="POST" action="/#saag">
+      <input type="hidden" name="calc" value="saag">
+      <div class="field"><label>Serum albumin (g/dL)</label>
+        <input type="number" name="saag_serum" step="0.1" value="{{ form.saag_serum or '' }}" placeholder="3.0"></div>
+      <div class="field"><label>Ascitic fluid albumin (g/dL)</label>
+        <input type="number" name="saag_ascites" step="0.1" value="{{ form.saag_ascites or '' }}" placeholder="1.0"></div>
+      <div class="field"><label>Ascitic fluid total protein (g/dL, optional)</label>
+        <input type="number" name="saag_protein" step="0.1" value="{{ form.saag_protein or '' }}" placeholder="2.0"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.saag is defined %}
+    <div class="result" id="saag">
+      <span class="val">{{ results.saag }}</span><span class="unit">g/dL</span>
+      <div class="interp {{ results.saag_cls }}">{{ results.saag_interp }}</div>
+      <div class="interp">Draw serum and ascitic samples the same day; does not exclude infection — send PMN count</div>
+    </div>
+    {% elif results.saag_error is defined %}
+    <div class="error">{{ results.saag_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -1630,7 +1654,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0064 · 2026-12-06 · Added: nitrogen balance</span>
+  <span>gen-wild-0065 · 2026-12-06 · Added: serum-ascites albumin gradient</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2037,6 +2061,14 @@ def _egfr_interp(v):
     if v < 60:   return "G3a (45–59) — mildly to moderately decreased", "warn"
     if v < 90:   return "G2 (60–89) — mildly decreased", "normal"
     return "G1 (≥ 90) — normal or high", "normal"
+
+
+def _saag_interp(v, protein):
+    if v >= 1.1:
+        if protein is None: return "≥ 1.1 g/dL — portal hypertensive ascites (cirrhosis, heart failure, Budd–Chiari)", "warn"
+        if protein >= 2.5: return "≥ 1.1 g/dL with protein ≥ 2.5 — post-sinusoidal: cardiac ascites or Budd–Chiari", "warn"
+        return "≥ 1.1 g/dL with protein < 2.5 — cirrhotic ascites; protein < 1.5 raises SBP risk", "warn"
+    return "< 1.1 g/dL — non-portal: carcinomatosis, TB, pancreatitis, nephrotic syndrome", "crit"
 
 
 def _crcl_interp(v):
@@ -2657,6 +2689,15 @@ def index():
             results.update(egfr=v, egfr_interp=interp, egfr_cls=cls)
         except Exception as e:
             results["egfr_error"] = str(e)
+
+    elif calc == "saag":
+        try:
+            p_str = form.get("saag_protein", "").strip()
+            v = serum_ascites_albumin_gradient(float(form["saag_serum"]), float(form["saag_ascites"]))
+            interp, cls = _saag_interp(v, float(p_str) if p_str else None)
+            results.update(saag=v, saag_interp=interp, saag_cls=cls)
+        except Exception as e:
+            results["saag_error"] = str(e)
 
     elif calc == "crcl":
         try:

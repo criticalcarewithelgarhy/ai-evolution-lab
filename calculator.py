@@ -850,6 +850,20 @@ def nitrogen_balance(protein_intake: float, urine_urea_nitrogen: float, insensib
     return round(protein_intake / 6.25 - (urine_urea_nitrogen + insensible), 1)
 
 
+def serum_ascites_albumin_gradient(serum_albumin: float, ascites_albumin: float) -> float:
+    """
+    Serum-ascites albumin gradient (SAAG, g/dL) = serum albumin − ascitic fluid albumin.
+    Both albumins in g/dL, ideally drawn the same day. SAAG ≥ 1.1 g/dL indicates portal
+    hypertension (cirrhosis, heart failure, Budd–Chiari) with ≈ 97% accuracy; < 1.1 suggests
+    non-portal causes (peritoneal carcinomatosis, TB, pancreatitis, nephrotic syndrome).
+    """
+    if serum_albumin <= 0:
+        raise ValueError("Serum albumin must be positive")
+    if ascites_albumin < 0:
+        raise ValueError("Ascitic albumin must be non-negative")
+    return round(serum_albumin - ascites_albumin, 1)
+
+
 def allowable_blood_loss(
     weight: float, sex: str, initial_hct: float, target_hct: float
 ) -> float:

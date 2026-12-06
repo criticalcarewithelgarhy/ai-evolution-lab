@@ -476,3 +476,12 @@ idea: henderson-hasselbalch-ph
 outcome: accepted
 metrics: lines=630 dead=-1 cap=1500 headroom=870
 note: Added hendersonHasselbalchPh (pH = 6.1 + log10(HCO3 / (0.03 × PaCO2)), rounded to 2 dp, throws if HCO3 or PaCO2 <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0055 created locally but git proxy rejected tag push).
+
+---
+gen: 0056
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: alveolar-oxygen
+outcome: accepted
+metrics: lines=642 dead=-1 cap=1500 headroom=858
+note: Added alveolarOxygen (alveolar gas equation PAO2 = FiO2 × (Patm − 47) − PaCO2 / RQ, Patm default 760, RQ default 0.8, mmHg, rounded to 1 dp, throws if FiO2 outside (0, 1], PaCO2 < 0 or RQ <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0056 created locally but git proxy rejected tag push).

@@ -798,3 +798,18 @@ def test_app_crcl_obese_without_height_flags_overestimate(wt, height, flag):
         "creatinine": "1.0", "sex": "male", "height": height}).get_data(as_text=True)
     assert str(creatinine_clearance(50, float(wt), 1.0, "male")) in html
     assert ("enter height" in html) == flag
+
+
+@pytest.mark.parametrize("sbp,dbp,flag", [(185, 50, True), (180.1, 80, True), (180, 80, False),
+                                          (170, 121, True), (170, 120, False), (120, 80, False)])
+def test_map_interp_hypertensive_crisis_flag(sbp, dbp, flag):
+    # SBP 185 / DBP 50 -> MAP 95 was shown green "Normal (70–100 mmHg)" although SBP > 180
+    # (or DBP > 120) is the hypertensive-crisis threshold whatever the MAP; MAP itself unchanged
+    from app import _map_interp, app
+    v = mean_arterial_pressure(sbp, dbp)
+    text, c = _map_interp(v, sbp, dbp)
+    assert ("hypertensive crisis" in text) is flag and text.startswith(_map_interp(v)[0])
+    assert c == "crit" if flag else (text, c) == _map_interp(v)
+    html = app.test_client().post("/", data={"calc": "map", "sbp": str(sbp), "dbp": str(dbp)}).get_data(as_text=True)
+    assert str(v) in html and ("hypertensive crisis" in html) is flag
+    assert mean_arterial_pressure(185, 50) == 95.0

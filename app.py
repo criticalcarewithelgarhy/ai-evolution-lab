@@ -211,7 +211,12 @@ def _map_interp(v, sbp=None, dbp=None):
         text, cls = _map_interp(v)
         return (text + " — pulse pressure < 10 mmHg: damped line, entry error or LVAD? "
                 "(formula unreliable)"), ("crit" if cls == "crit" else "warn")
-    if v < 65:   return "Below target — vasopressor threshold", "crit"
+    # SBP > 180 or DBP > 120 is the hypertensive-crisis threshold whatever the MAP: a wide pulse
+    # pressure (SBP 185 / DBP 50 -> MAP 95) was shown green "Normal", hiding a systolic crisis
+    if sbp is not None and dbp is not None and (sbp > 180 or dbp > 120):
+        return (_map_interp(v)[0] + " — SBP > 180 or DBP > 120 mmHg: hypertensive crisis range; "
+                "assess for end-organ damage"), "crit"
+    if v < 65:  return "Below target — vasopressor threshold", "crit"
     # 65–69.9 is flagged Low, so the Normal band must start at 70 (it claimed 65–100,
     # contradicting the Low label for MAP 65–69.9)
     if v < 70:   return "Low (65–69 mmHg) — monitor closely", "warn"

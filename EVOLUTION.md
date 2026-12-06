@@ -561,3 +561,12 @@ outcome: accepted
 metrics: lines=1395 dead=0
 note: The albumin-corrected anion gap card now also shows the uncorrected anion gap (from anion_gap(), passed as an extra to _ag_interp) so the effect of the albumin correction is visible, leaving AG and corrected-AG numerical outputs unchanged, adding 2 lines to stay under the 1400 threshold with all 133 tests passing; tag gen-0059 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0060
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: show compensation expected range
+outcome: accepted
+metrics: lines=1396 dead=0
+note: The shared Winter's / metabolic-alkalosis interpreter now always states the expected PaCO2 range (and echoes the measured PaCO2 when it falls outside it), instead of dropping the range once a measured value is entered, adding 1 line to stay under the 1400 threshold with expected-PaCO2 values unchanged and all 133 tests passing; tag gen-0060 was not pushed (git proxy refused tag push).
+---

@@ -739,3 +739,4 @@ def test_app_every_card_computes_its_placeholder_example():
         assert f'<div class="result" id="{key}">' in body, key
         assert "NOT FOR CLINICAL USE" in body
     assert "Missing or invalid number for field &#39;sbp&#39;" in client.post("/", data={"calc": "map", "sbp": ""}).get_data(as_text=True)
+    assert "Missing or invalid number for field &#39;pf_peep&#39;" in client.post("/", data={**example, "calc": "pf", "pf_peep": "x"}).get_data(as_text=True)

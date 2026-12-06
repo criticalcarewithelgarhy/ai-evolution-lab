@@ -601,7 +601,7 @@ def _n(f, k):
     except (KeyError, ValueError): raise ValueError(f"Missing or invalid number for field '{k}'") from None
 
 def _opt(f, k):
-    return float(f[k]) if f.get(k) else None
+    return _n(f, k) if f.get(k) else None
 
 
 # calc key -> (compute(form) -> value, interpret(value, *extras) -> (text, css class), *extras(form))

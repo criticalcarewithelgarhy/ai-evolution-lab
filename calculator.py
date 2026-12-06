@@ -48,15 +48,15 @@ def corrected_anion_gap(
     return round(ag + 2.5 * (4.0 - albumin), 1)
 
 
-def corrected_sodium(sodium: float, glucose: float) -> float:
+def corrected_sodium(sodium: float, glucose: float, factor: float = 1.6) -> float:
     """
-    Corrected sodium for hyperglycaemia (Katz, 1973).
-    corrected Na = measured Na + 1.6 × (glucose − 100) / 100
+    Corrected sodium for hyperglycaemia: measured Na + factor × (glucose − 100) / 100.
+    factor 1.6 (Katz, 1973) by default; 2.4 (Hillier, 1999) fits better, especially with glucose > 400.
     sodium in mEq/L, glucose in mg/dL.
     """
     if glucose < 0:
         raise ValueError("Glucose must be non-negative")
-    return round(sodium + 1.6 * (glucose - 100) / 100, 1)
+    return round(sodium + factor * (glucose - 100) / 100, 1)
 
 
 def winters_formula(bicarbonate: float) -> float:

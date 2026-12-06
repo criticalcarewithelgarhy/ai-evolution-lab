@@ -143,7 +143,7 @@ TEMPLATE = """{% macro result(key, unit="") %}
       {{ num("albumin", "Albumin (g/dL)", "4.0", "0.1") }}
   {% endcall %}
 
-  {% call card("cna", "Corrected Sodium", "Na<sub>corr</sub> = Na<sub>meas</sub> + 1.6 × (Glucose − 100) / 100", "mEq/L") %}
+  {% call card("cna", "Corrected Sodium", "Na<sub>corr</sub> = Na<sub>meas</sub> + 1.6 × (Glucose − 100) / 100 (Katz; Hillier 2.4)", "mEq/L") %}
       {{ num("cna_na", "Measured Sodium Na⁺ (mEq/L)", "135") }}
       {{ num("glucose", "Blood Glucose (mg/dL)", "100") }}
   {% endcall %}
@@ -393,11 +393,12 @@ def _ag_interp(v, raw=None):
     if v <= 20:  return "Elevated — high AG acidosis" + note, "warn"
     return "Markedly elevated" + note, "crit"
 
-def _cna_interp(v):
-    if v < 135:  return "Hyponatraemia (< 135 mEq/L)", "warn"
-    if v <= 145: return "Normal (135–145 mEq/L)", "normal"
-    if v <= 150: return "Mild hypernatraemia", "warn"
-    return "Severe hypernatraemia (> 150 mEq/L)", "crit"
+def _cna_interp(v, hillier=None):
+    note = "" if hillier is None else f" · Hillier (2.4) {hillier:.1f} mEq/L"
+    if v < 135:  return "Hyponatraemia (< 135 mEq/L)" + note, "warn"
+    if v <= 145: return "Normal (135–145 mEq/L)" + note, "normal"
+    if v <= 150: return "Mild hypernatraemia" + note, "warn"
+    return "Severe hypernatraemia (> 150 mEq/L)" + note, "crit"
 
 def _win_interp(expected, measured):
     rng = f"expected range {expected - 2:.1f}–{expected + 2:.1f} mmHg"
@@ -611,7 +612,8 @@ CALCS = {
     "ag": (lambda f: anion_gap(_n(f, "na"), _n(f, "cl"), _n(f, "hco3")), _ag_interp),
     "cag": (lambda f: corrected_anion_gap(_n(f, "cag_na"), _n(f, "cag_cl"), _n(f, "cag_hco3"), _n(f, "albumin")), _ag_interp,
             lambda f: anion_gap(_n(f, "cag_na"), _n(f, "cag_cl"), _n(f, "cag_hco3"))),
-    "cna": (lambda f: corrected_sodium(_n(f, "cna_na"), _n(f, "glucose")), _cna_interp),
+    "cna": (lambda f: corrected_sodium(_n(f, "cna_na"), _n(f, "glucose")), _cna_interp,
+            lambda f: corrected_sodium(_n(f, "cna_na"), _n(f, "glucose"), 2.4)),
     "win": (lambda f: winters_formula(_n(f, "win_hco3")), _win_interp, lambda f: _opt(f, "win_paco2")),
     "malk": (lambda f: alkalosis_expected_paco2(_n(f, "malk_hco3")), _win_interp, lambda f: _opt(f, "malk_paco2")),
     "dr": (lambda f: delta_ratio(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3")), _dr_interp),

@@ -90,6 +90,11 @@ def test_corrected_sodium_hyperglycaemia():
     assert corrected_sodium(140, 500) == 146.4
 
 
+def test_corrected_sodium_hillier():
+    # Hillier factor 2.4, glucose 500: 140 + 2.4 * 4 = 149.6
+    assert corrected_sodium(140, 500, 2.4) == 149.6
+
+
 def test_corrected_sodium_bad_glucose():
     with pytest.raises(ValueError):
         corrected_sodium(140, -1)

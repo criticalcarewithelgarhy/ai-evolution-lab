@@ -400,10 +400,11 @@ def _cna_interp(v):
     return "Severe hypernatraemia (> 150 mEq/L)", "crit"
 
 def _win_interp(expected, measured):
-    if measured is None: return f"Expected range {expected - 2:.1f}–{expected + 2:.1f} mmHg", "normal"
-    if measured > expected + 2: return "PaCO₂ above expected — concomitant respiratory acidosis", "crit"
-    if measured < expected - 2: return "PaCO₂ below expected — concomitant respiratory alkalosis", "warn"
-    return "Appropriate respiratory compensation", "normal"
+    rng = f"expected range {expected - 2:.1f}–{expected + 2:.1f} mmHg"
+    if measured is None: return "E" + rng[1:], "normal"
+    if measured > expected + 2: return f"PaCO₂ {measured:g} above {rng} — concomitant respiratory acidosis", "crit"
+    if measured < expected - 2: return f"PaCO₂ {measured:g} below {rng} — concomitant respiratory alkalosis", "warn"
+    return f"Appropriate respiratory compensation ({rng})", "normal"
 
 def _dr_interp(v):
     if v < 0.4:  return "< 0.4 — hyperchloraemic normal-AG acidosis", "warn"

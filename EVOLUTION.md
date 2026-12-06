@@ -584,3 +584,12 @@ outcome: accepted
 metrics: lines=3833 dead=0
 note: Added maintenance_fluid_rate() (Holliday–Segar 4-2-1: 4 mL/kg/h first 10 kg + 2 mL/kg/h next 10 kg + 1 mL/kg/h above 20 kg) with UI card showing mL/day and mL/kg/day, warning adults > 120 mL/h to individualise and reminding to count all infusions/nutrition, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0063 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0064
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: add nitrogen balance
+outcome: accepted
+metrics: lines=3886 dead=0
+note: Added nitrogen_balance() (protein / 6.25 − (24-h UUN + 4 g insensible), g N/24 h) with UI card grading ≥ 0 anabolic, 0 to −5 mild, −5 to −10 moderate, < −10 severe catabolism and caveating AKI/RRT, burns and fistulae, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0064 tag push hung up at the git proxy.
+---

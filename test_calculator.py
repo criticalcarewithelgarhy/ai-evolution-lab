@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    glasgow_imrie,
     sirs_criteria,
     bisap,
     rockall_pre_endoscopy,
@@ -1134,3 +1135,22 @@ def test_sirs_thresholds_exclusive():
 def test_sirs_bad_input():
     with pytest.raises(ValueError):
         sirs_criteria(37.0, 80, 16, -1)
+
+
+def test_glasgow_imrie_zero():
+    assert glasgow_imrie(90, 40, 10, 2.3, 6, 300, 40, 6) == 0
+
+
+def test_glasgow_imrie_max():
+    # hypoxaemia, age > 55, WBC > 15, hypocalcaemia, urea > 16, LDH > 600, low albumin, hyperglycaemia
+    assert glasgow_imrie(55, 70, 18, 1.8, 20, 800, 28, 14) == 8
+
+
+def test_glasgow_imrie_thresholds():
+    # boundary values do not score: PaO2 60, age 55, WBC 15, Ca 2.0, urea 16, LDH 600, albumin 32, glucose 10
+    assert glasgow_imrie(60, 55, 15, 2.0, 16, 600, 32, 10) == 0
+
+
+def test_glasgow_imrie_bad_input():
+    with pytest.raises(ValueError):
+        glasgow_imrie(90, 40, 10, 0, 6, 300, 40, 6)

@@ -980,3 +980,18 @@ def sirs_criteria(temperature_c: float, heart_rate: float, resp_rate: float, wbc
         raise ValueError("WBC must be non-negative and bands between 0 and 100 %")
     return sum((temperature_c > 38 or temperature_c < 36, heart_rate > 90,
                 resp_rate > 20 or paco2 < 32, wbc > 12 or wbc < 4 or bands_percent > 10))
+
+
+def glasgow_imrie(pao2_mmhg: float, age: float, wbc: float, calcium_mmol: float, urea_mmol: float,
+                  ldh: float, albumin_g_l: float, glucose_mmol: float) -> int:
+    """
+    Modified Glasgow (Glasgow-Imrie) score for severity of acute pancreatitis (0–8), within 48 h.
+    One point each (PANCREAS mnemonic): PaO2 < 60 mmHg (8 kPa), Age > 55 y,
+    Neutrophilia WBC > 15 × 10⁹/L, Calcium < 2.0 mmol/L, Renal: urea > 16 mmol/L,
+    Enzymes: LDH > 600 IU/L, Albumin < 32 g/L, Sugar: glucose > 10 mmol/L.
+    ≥ 3 = severe pancreatitis (consider HDU/ICU).
+    """
+    if min(pao2_mmhg, calcium_mmol, albumin_g_l, glucose_mmol) <= 0 or min(age, wbc, urea_mmol, ldh) < 0:
+        raise ValueError("PaO2, calcium, albumin and glucose must be positive; age, WBC, urea and LDH non-negative")
+    return sum((pao2_mmhg < 60, age > 55, wbc > 15, calcium_mmol < 2.0, urea_mmol > 16,
+                ldh > 600, albumin_g_l < 32, glucose_mmol > 10))

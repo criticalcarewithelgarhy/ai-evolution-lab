@@ -418,3 +418,10 @@ def mean_perfusion_pressure(systolic: float, diastolic: float, cvp: float) -> fl
     if cvp < 0:
         raise ValueError("CVP must be non-negative")
     return round(mean_arterial_pressure(systolic, diastolic) - cvp, 1)
+
+
+def bun_creatinine_ratio(bun: float, creatinine: float) -> float:
+    """BUN:Cr ratio (mg/dL each); > 20 suggests prerenal AKI or upper GI bleeding"""
+    if bun <= 0 or creatinine <= 0:
+        raise ValueError("BUN and creatinine must be positive")
+    return round(bun / creatinine, 1)

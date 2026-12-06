@@ -485,3 +485,12 @@ idea: alveolar-oxygen
 outcome: accepted
 metrics: lines=642 dead=-1 cap=1500 headroom=858
 note: Added alveolarOxygen (alveolar gas equation PAO2 = FiO2 × (Patm − 47) − PaCO2 / RQ, Patm default 760, RQ default 0.8, mmHg, rounded to 1 dp, throws if FiO2 outside (0, 1], PaCO2 < 0 or RQ <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0056 created locally but git proxy rejected tag push).
+
+---
+gen: 0057
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: arterial-alveolar-ratio
+outcome: accepted
+metrics: lines=655 dead=-1 cap=1500 headroom=845
+note: Added arterialAlveolarRatio (a/A ratio = PaO2 / PAO2, reusing alveolarOxygen for PAO2 and its FiO2/PaCO2/RQ validation, rounded to 2 dp, throws if PaO2 < 0 or PAO2 <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0057 created locally but git proxy rejected tag push).

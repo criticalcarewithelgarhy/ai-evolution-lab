@@ -502,4 +502,4 @@ model: claude-sonnet-4-6
 idea: adjusted-body-weight
 outcome: accepted
 metrics: lines=666 dead=-1 cap=1500 headroom=834
-note: Added adjustedBodyWeight (ABW = IBW + 0.4 × (actual − IBW), kg, reusing idealBodyWeight for Devine IBW and height validation, rounded to 1 dp, throws if weight <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added adjustedBodyWeight (ABW = IBW + 0.4 × (actual − IBW), kg, reusing idealBodyWeight for Devine IBW and height validation, rounded to 1 dp, throws if weight <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0058 created locally but git proxy rejected tag push).

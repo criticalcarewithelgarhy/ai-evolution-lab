@@ -583,3 +583,13 @@ outcome: accepted
 metrics: lines=1026 dead=0
 note: A P/F ≤ 300 was always labelled "hypoxaemia" even when PaO2 itself was normal (PaO2 150 on FiO2 0.6 -> P/F 250 read "Mild hypoxaemia"), conflating impaired gas exchange with low blood oxygen, the mirror of gen 57; with PaO2 ≥ 80 the Berlin bands now read "oxygenation impairment" keeping the same severity class and Berlin caveat, with app tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0060
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: html-bounds-hide-unit-hints
+outcome: accepted
+metrics: lines=1041 dead=0
+note: The HTML min="15"/max="800" on PaO2 and min="0.5"/max="6" on albumin made the browser refuse PaO2 in kPa (12) and albumin in g/L (40) with a generic "must be ≥ 15"/"≤ 6" popup, so the server's "kPa entered? multiply by 7.5" and "g/L entered? divide by 10" unit hints (gens 41/44) could never reach a form user; the browser bounds are removed so server validation and its unit hints apply, with an app test, leaving all numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

@@ -425,3 +425,10 @@ def bun_creatinine_ratio(bun: float, creatinine: float) -> float:
     if bun <= 0 or creatinine <= 0:
         raise ValueError("BUN and creatinine must be positive")
     return round(bun / creatinine, 1)
+
+
+def henderson_hydrogen_ion(paco2: float, bicarbonate: float) -> float:
+    """Henderson [H+] (nmol/L) = 24 * PaCO2 / HCO3; ~40 at pH 7.40, checks ABG internal consistency"""
+    if paco2 <= 0 or bicarbonate <= 0:
+        raise ValueError("PaCO2 and bicarbonate must be positive")
+    return round(24 * paco2 / bicarbonate, 1)

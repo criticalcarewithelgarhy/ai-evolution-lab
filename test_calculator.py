@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    henderson_hydrogen_ion,
     mean_perfusion_pressure,
     bun_creatinine_ratio,
     dead_space_fraction,
@@ -580,3 +581,13 @@ def test_bun_creatinine_ratio_prerenal():
 def test_bun_creatinine_ratio_bad_input():
     with pytest.raises(ValueError):
         bun_creatinine_ratio(20, 0)
+
+
+def test_henderson_hydrogen_ion():
+    # PaCO2 40, HCO3 24 → 24 * 40 / 24 = 40 nmol/L (pH 7.40)
+    assert henderson_hydrogen_ion(40, 24) == 40.0
+
+
+def test_henderson_hydrogen_ion_bad_input():
+    with pytest.raises(ValueError):
+        henderson_hydrogen_ion(40, 0)

@@ -590,3 +590,12 @@ metrics: lines=1399 dead=0
 note: app.py's _opt() now routes non-blank optional fields through _n(), so a non-numeric optional value (e.g. PEEP, measured PaCO2/pH/osmolality) yields "Missing or invalid number for field '<name>'" instead of the raw float() error, mirroring gen-0061 for required fields, with one smoke-test assertion added, all 133 tests passing and no formula output changed; lines at 1399, just under the 1400 threshold; tag gen-0062 was not pushed (git proxy refused tag push).
 
 ---
+---
+gen: 0063
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: add hillier sodium correction
+outcome: accepted
+metrics: lines=1403 dead=0
+note: corrected_sodium() gained an optional factor (default 1.6 Katz, so existing output is unchanged) and the corrected-sodium card now also shows the Hillier (2.4) value in its interpretation, with 1 test added and all 134 tests passing; lines rose to 1403, above the 1400 threshold, so the next generation must delete before adding; tag gen-0063 was not pushed (git proxy refused tag push).
+---

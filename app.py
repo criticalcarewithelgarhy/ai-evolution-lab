@@ -597,7 +597,8 @@ def _crcl_interp(v):
 
 
 def _n(f, k):
-    return float(f[k])
+    try: return float(f[k])
+    except (KeyError, ValueError): raise ValueError(f"Missing or invalid number for field '{k}'") from None
 
 def _opt(f, k):
     return float(f[k]) if f.get(k) else None

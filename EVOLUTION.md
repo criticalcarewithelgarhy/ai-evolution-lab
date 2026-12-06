@@ -613,3 +613,12 @@ outcome: accepted
 metrics: lines=1067 dead=0
 note: A wide pulse pressure hid a hypertensive crisis behind a normal MAP (SBP 185 / DBP 50 -> MAP 95 shown green "Normal (70–100 mmHg)"), since only the MAP band was interpreted; with SBP > 180 or DBP > 120 the MAP interpretation now keeps the band but flags it crit "hypertensive crisis range; assess for end-organ damage", with app tests, leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0063
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: map-interp-crisis-not-masked-by-narrow-pp
+outcome: accepted
+metrics: lines=1078 dead=0
+note: The narrow-pulse-pressure branch of the MAP interpretation returned before the hypertensive-crisis check, so SBP 130 / DBP 125 (DBP > 120) read only warn "pulse pressure < 10" with no crisis flag; both flags are now evaluated together (crisis forces crit), with app tests, leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

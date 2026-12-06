@@ -575,3 +575,12 @@ outcome: accepted
 metrics: lines=3780 dead=0
 note: Added fick_cardiac_output() (direct Fick CO = VO2 / ((CaO2 − CvO2) × 10), the inverse of oxygen_consumption) with UI card accepting measured VO2 or assuming 125 mL/min/m² × Mosteller BSA, grading < 4 low, 4–8 normal, > 8 high, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0062 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0063
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: add holliday segar maintenance
+outcome: accepted
+metrics: lines=3833 dead=0
+note: Added maintenance_fluid_rate() (Holliday–Segar 4-2-1: 4 mL/kg/h first 10 kg + 2 mL/kg/h next 10 kg + 1 mL/kg/h above 20 kg) with UI card showing mL/day and mL/kg/day, warning adults > 120 mL/h to individualise and reminding to count all infusions/nutrition, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0063 tag push hung up at the git proxy.
+---

@@ -768,3 +768,20 @@ def test_pf_interp_normoxaemic_low_pf_not_hypoxaemia(pao2, fio2, word):
     assert "hypoxaemia" in _pf_interp(v)[0]  # unchanged without PaO2
     html = flask_app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
     assert str(v) in html and word in html
+
+
+def test_app_html_bounds_do_not_hide_unit_hints():
+    # HTML min="15"/max="6" made the browser refuse PaO2 in kPa and albumin in g/L, so the
+    # server-side unit hints (gen 41, gen 44) were unreachable from the form
+    import re
+    from app import app
+    html = app.test_client().get("/").get_data(as_text=True)
+    for name in ("pao2", "albumin"):
+        tag = re.search(rf'<input[^>]*name="{name}"[^>]*>', html).group(0)
+        assert "min=" not in tag and "max=" not in tag
+    c = app.test_client()
+    r = c.post("/", data={"calc": "pf", "pao2": "12", "fio2": "0.21"}).get_data(as_text=True)
+    assert "multiply by 7.5" in r
+    r = c.post("/", data={"calc": "ag", "na": "140", "cl": "104", "hco3": "24",
+                          "albumin": "40"}).get_data(as_text=True)
+    assert "divide by 10" in r

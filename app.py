@@ -107,8 +107,10 @@ TEMPLATE = """<!DOCTYPE html>
     <div class="formula">P/F = PaO₂ / FiO₂</div>
     <form method="POST" action="/#pf">
       <input type="hidden" name="calc" value="pf">
+      {# no HTML min/max on PaO2 or albumin: the browser blocked kPa (12) and g/L (40) before the
+         server's "multiply by 7.5" / "divide by 10" unit hints could ever be shown #}
       <div class="field"><label>PaO₂ (mmHg)</label>
-        <input type="number" step="any" name="pao2" value="{{ form.pao2 or '' }}" placeholder="100" min="15" max="800"></div>
+        <input type="number" step="any" name="pao2" value="{{ form.pao2 or '' }}" placeholder="100"></div>
       <div class="field"><label>FiO₂ (0.21 – 1.0)</label>
         <input type="number" step="any" name="fio2" value="{{ form.fio2 or '' }}" placeholder="0.21"></div>
       <button class="btn" type="submit">Calculate</button>
@@ -135,7 +137,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="field"><label>Bicarbonate HCO₃⁻ (mEq/L)</label>
         <input type="number" step="any" name="hco3" value="{{ form.hco3 or '' }}" placeholder="24"></div>
       <div class="field"><label>Albumin (g/dL, optional — corrects AG)</label>
-        <input type="number" step="any" name="albumin" value="{{ form.albumin or '' }}" placeholder="4.0" min="0.5" max="6"></div>
+        <input type="number" step="any" name="albumin" value="{{ form.albumin or '' }}" placeholder="4.0"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.ag is defined %}

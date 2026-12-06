@@ -494,3 +494,12 @@ idea: arterial-alveolar-ratio
 outcome: accepted
 metrics: lines=655 dead=-1 cap=1500 headroom=845
 note: Added arterialAlveolarRatio (a/A ratio = PaO2 / PAO2, reusing alveolarOxygen for PAO2 and its FiO2/PaCO2/RQ validation, rounded to 2 dp, throws if PaO2 < 0 or PAO2 <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0057 created locally but git proxy rejected tag push).
+
+---
+gen: 0058
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: adjusted-body-weight
+outcome: accepted
+metrics: lines=666 dead=-1 cap=1500 headroom=834
+note: Added adjustedBodyWeight (ABW = IBW + 0.4 × (actual − IBW), kg, reusing idealBodyWeight for Devine IBW and height validation, rounded to 1 dp, throws if weight <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.

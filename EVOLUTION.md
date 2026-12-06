@@ -603,3 +603,13 @@ outcome: accepted
 metrics: lines=1053 dead=0
 note: With weight > 120 kg and no height (age 50, 150 kg, Cr 1.0 -> CrCl 187.5 shown as augmented clearance) nothing warned that actual-weight Cockcroft-Gault overestimates in obesity, since > 120 kg exceeds 120% of Devine IBW for any adult up to ~207 cm; the CrCl interpretation now appends "actual-weight CG overestimates in obesity; enter height" as warn (crit kept), with app tests, leaving all CrCl numerical output unchanged.
 ---
+
+---
+gen: accuracy-0062
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: map-interp-hypertensive-crisis-flag
+outcome: accepted
+metrics: lines=1067 dead=0
+note: A wide pulse pressure hid a hypertensive crisis behind a normal MAP (SBP 185 / DBP 50 -> MAP 95 shown green "Normal (70–100 mmHg)"), since only the MAP band was interpreted; with SBP > 180 or DBP > 120 the MAP interpretation now keeps the band but flags it crit "hypertensive crisis range; assess for end-organ damage", with app tests, leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

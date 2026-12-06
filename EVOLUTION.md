@@ -498,3 +498,21 @@ outcome: accepted
 metrics: gen=0051 lines=692 dead=0 cap=1500 headroom=808
 note: Added MPP = MAP - CVP (reusing mean_arterial_pressure) with tests, a renal perfusion target relevant to septic-shock AKI.
 ---
+---
+gen: 0053
+date: 2026-12-05
+model: claude-sonnet-4-6
+idea: add bun creatinine ratio
+outcome: accepted
+metrics: gen=0052 lines=703 dead=0 cap=1500 headroom=797
+note: Log block reconstructed by gen 0054 — the gen 0053 code commit (bun_creatinine_ratio, BUN/Cr with tests) reached the branch but its log entry was missing; metrics measured on that commit.
+---
+---
+gen: 0054
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: add henderson hydrogen ion
+outcome: accepted
+metrics: gen=0052 lines=714 dead=0 cap=1500 headroom=786
+note: Added henderson_hydrogen_ion ([H+] = 24 × PaCO2 / HCO3, validated positive) with two tests, an ABG internal-consistency check (~40 nmol/L at pH 7.40) complementing the acid-base panel; tag gen-headless-0054 could not be pushed (proxy returns 403 on tag pushes).
+---

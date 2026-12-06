@@ -561,3 +561,12 @@ outcome: accepted
 metrics: lines=719 dead=0
 note: Simplified first (lines were 721, past the 720 threshold) by deleting three tests whose branches are covered by sibling tests (test_pf_ratio_bad_fio2 folded into the subatmospheric-FiO2 test, test_anion_gap_negative_input, test_crcl_bad_creatinine), then made app.py strip and lowercase the calc selector so " map", "MAP" or "Map\n" run the MAP calculator instead of returning "Unknown or missing calculator selection", with a Flask test-client test added; formula outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0059
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: explain-multiple-decimal-points-in-form-value
+outcome: accepted
+metrics: lines=727 dead=0
+note: app.py _num now says "has more than one decimal point — enter a single number (e.g. 1.2)" for values like "1.2.0" or "120..5" instead of the bare "must be a number", with a Flask test-client test added; formula outputs unchanged; lines now 727, past the 720 delete-before-add threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

@@ -432,3 +432,10 @@ def henderson_hydrogen_ion(paco2: float, bicarbonate: float) -> float:
     if paco2 <= 0 or bicarbonate <= 0:
         raise ValueError("PaCO2 and bicarbonate must be positive")
     return round(24 * paco2 / bicarbonate, 1)
+
+
+def corrected_phenytoin(phenytoin: float, albumin: float) -> float:
+    """Sheiner-Tozer corrected phenytoin (mg/L) = measured / (0.2 * albumin g/dL + 0.1)"""
+    if phenytoin < 0 or albumin <= 0:
+        raise ValueError("Phenytoin must be non-negative and albumin positive")
+    return round(phenytoin / (0.2 * albumin + 0.1), 1)

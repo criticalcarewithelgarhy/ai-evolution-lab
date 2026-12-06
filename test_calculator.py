@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    corrected_phenytoin,
     henderson_hydrogen_ion,
     mean_perfusion_pressure,
     bun_creatinine_ratio,
@@ -591,3 +592,13 @@ def test_henderson_hydrogen_ion():
 def test_henderson_hydrogen_ion_bad_input():
     with pytest.raises(ValueError):
         henderson_hydrogen_ion(40, 0)
+
+
+def test_corrected_phenytoin():
+    # Measured 10 mg/L, albumin 2.0 g/dL → 10 / 0.5 = 20.0
+    assert corrected_phenytoin(10, 2.0) == 20.0
+
+
+def test_corrected_phenytoin_bad_albumin():
+    with pytest.raises(ValueError):
+        corrected_phenytoin(10, 0)

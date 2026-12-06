@@ -568,3 +568,12 @@ outcome: accepted
 metrics: lines=4023 dead=0
 note: Added SIRS criteria count (T > 38/< 36 °C, HR > 90, RR > 20 or PaCO2 < 32, WBC > 12/< 4 or bands > 10 %; ≥ 2 = SIRS, feeds BISAP, superseded by Sepsis-3 for sepsis definition) with 5 tests and Flask card extending the pancreatitis set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0060 exists locally only.
 ---
+---
+gen: breadth-0061
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: add glasgow-imrie pancreatitis score
+outcome: accepted
+metrics: lines=4089 dead=0
+note: Added the modified Glasgow (Glasgow-Imrie) acute pancreatitis severity score (PaO2 < 60 mmHg, age > 55, WBC > 15, Ca < 2.0 mmol/L, urea > 16 mmol/L, LDH > 600, albumin < 32 g/L, glucose > 10 mmol/L; ≥ 3 severe) with 4 tests and Flask card extending the BISAP/SIRS pancreatitis set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0061 exists locally only.
+---

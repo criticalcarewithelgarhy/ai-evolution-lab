@@ -593,3 +593,13 @@ outcome: accepted
 metrics: lines=1041 dead=0
 note: The HTML min="15"/max="800" on PaO2 and min="0.5"/max="6" on albumin made the browser refuse PaO2 in kPa (12) and albumin in g/L (40) with a generic "must be ≥ 15"/"≤ 6" popup, so the server's "kPa entered? multiply by 7.5" and "g/L entered? divide by 10" unit hints (gens 41/44) could never reach a form user; the browser bounds are removed so server validation and its unit hints apply, with an app test, leaving all numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0061
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: crcl-obese-no-height-overestimate-hint
+outcome: accepted
+metrics: lines=1053 dead=0
+note: With weight > 120 kg and no height (age 50, 150 kg, Cr 1.0 -> CrCl 187.5 shown as augmented clearance) nothing warned that actual-weight Cockcroft-Gault overestimates in obesity, since > 120 kg exceeds 120% of Devine IBW for any adult up to ~207 cm; the CrCl interpretation now appends "actual-weight CG overestimates in obesity; enter height" as warn (crit kept), with app tests, leaving all CrCl numerical output unchanged.
+---

@@ -239,6 +239,8 @@ def _num(form, key):
             raise ValueError(f"Value for {key} contains a comma — use a dot for decimals (e.g. 0.5)") from None
         if "/" in raw:  # "120/80" (whole BP in one box) only got the generic message
             raise ValueError(f"Value for {key} contains a '/' — enter one number per box (e.g. SBP 120 and DBP 80, not 120/80)") from None
+        if raw.count(".") > 1:  # "1.2.0" or "120..5" only got the generic message
+            raise ValueError(f"Value for {key} has more than one decimal point — enter a single number (e.g. 1.2)") from None
         if "%" in raw:  # "50%" for FiO2 only got the generic "must be a number"
             raise ValueError(f"Value for {key} contains a % sign — enter a plain number (FiO2 as a fraction, e.g. 0.5)") from None
         if any(c.isalpha() for c in raw):  # "120 mmHg" / "70kg" only got the generic message

@@ -423,3 +423,11 @@ def test_app_calc_selection_case_and_whitespace_tolerated(client):
     for calc in (" map", "MAP", "Map\n"):  # previously "Unknown or missing calculator selection"
         html = client.post("/", data={"calc": calc, "sbp": "120", "dbp": "80"}).get_data(as_text=True)
         assert "93.3" in html and "Unknown or missing" not in html
+
+
+def test_app_multiple_decimal_points_get_specific_error(client):
+    for raw in ("1.2.0", "120..5"):  # previously only the bare "must be a number"
+        html = client.post("/", data={"calc": "crcl", "age": "50", "weight": "70", "creatinine": raw, "sex": "male"}).get_data(as_text=True)
+        assert "more than one decimal point" in html and "87.5" not in html
+    html = client.post("/", data={"calc": "crcl", "age": "50", "weight": "70", "creatinine": "1.0", "sex": "male"}).get_data(as_text=True)
+    assert "87.5" in html and "decimal point" not in html

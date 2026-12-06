@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -929,6 +929,38 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Shunt Fraction (Qs/Qt)</h2>
+    <div class="formula">Qs/Qt = (CcO₂ − CaO₂) / (CcO₂ − CvO₂); CcO₂ = 1.34 × Hb + 0.003 × PAO₂</div>
+    <form method="POST" action="/#shunt">
+      <input type="hidden" name="calc" value="shunt">
+      <div class="field"><label>Haemoglobin (g/dL)</label>
+        <input type="number" name="sh_hb" step="0.1" value="{{ form.sh_hb or '' }}" placeholder="12"></div>
+      <div class="field"><label>FiO₂ (0–1)</label>
+        <input type="number" name="sh_fio2" step="0.01" value="{{ form.sh_fio2 or '' }}" placeholder="1.0"></div>
+      <div class="field"><label>PaO₂ (mmHg)</label>
+        <input type="number" name="sh_pao2" step="1" value="{{ form.sh_pao2 or '' }}" placeholder="150"></div>
+      <div class="field"><label>PaCO₂ (mmHg)</label>
+        <input type="number" name="sh_paco2" step="1" value="{{ form.sh_paco2 or '' }}" placeholder="40"></div>
+      <div class="field"><label>SaO₂ (%)</label>
+        <input type="number" name="sh_sao2" step="0.1" value="{{ form.sh_sao2 or '' }}" placeholder="99"></div>
+      <div class="field"><label>SvO₂ (%)</label>
+        <input type="number" name="sh_svo2" step="0.1" value="{{ form.sh_svo2 or '' }}" placeholder="70"></div>
+      <div class="field"><label>PvO₂ (mmHg)</label>
+        <input type="number" name="sh_pvo2" step="1" value="{{ form.sh_pvo2 or '' }}" placeholder="40"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.shunt is defined %}
+    <div class="result" id="shunt">
+      <span class="val">{{ results.shunt }}</span><span class="unit">%</span>
+      <div class="interp {{ results.shunt_cls }}">{{ results.shunt_interp }}</div>
+      <div class="interp">PAO₂ {{ results.shunt_pao2a }} mmHg · CcO₂ {{ results.shunt_cco2 }} · CaO₂ {{ results.shunt_cao2 }} · CvO₂ {{ results.shunt_cvo2 }} mL O₂/dL</div>
+    </div>
+    {% elif results.shunt_error is defined %}
+    <div class="error">{{ results.shunt_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Cardiac Output (Fick)</h2>
     <div class="formula">CO = VO₂ / ((CaO₂ − CvO₂) × 10)</div>
     <form method="POST" action="/#fick">
@@ -1654,7 +1686,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0065 · 2026-12-06 · Added: serum-ascites albumin gradient</span>
+  <span>gen-wild-0066 · 2026-12-06 · Added: pulmonary shunt fraction</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1855,6 +1887,15 @@ def _fick_interp(v):
     if v < 4:    return "< 4 L/min — low cardiac output; check CI and perfusion", "crit"
     if v <= 8:   return "4–8 L/min — normal resting cardiac output", "normal"
     return "> 8 L/min — high output (sepsis, anaemia, shunt); assumed VO₂ may mislead", "warn"
+
+
+def _shunt_interp(v, fio2):
+    note = "" if fio2 >= 0.95 else " (FiO₂ < 1.0: venous admixture, includes V/Q mismatch)"
+    if v < 5:    return "< 5% — normal physiological shunt" + note, "normal"
+    if v < 10:   return "5–10% — mildly increased shunt" + note, "normal"
+    if v <= 20:  return "10–20% — moderate shunt; consider recruitment / PEEP" + note, "warn"
+    if v <= 30:  return "20–30% — large shunt; significant hypoxaemia expected" + note, "crit"
+    return "> 30% — severe shunt; often refractory to FiO₂ alone" + note, "crit"
 
 
 def _ci_interp(v):
@@ -2419,6 +2460,22 @@ def index():
             results.update(vo2=v, vo2_cao2=cao2, vo2_cvo2=cvo2, vo2_interp=interp, vo2_cls=cls)
         except Exception as e:
             results["vo2_error"] = str(e)
+
+    elif calc == "shunt":
+        try:
+            hb, fio2 = float(form["sh_hb"]), float(form["sh_fio2"])
+            if not (0 < fio2 <= 1):
+                raise ValueError("FiO2 must be between 0 and 1")
+            pao2a = round(fio2 * (760 - 47) - float(form["sh_paco2"]) / 0.8, 1)
+            cco2 = arterial_oxygen_content(hb, 100, max(pao2a, 0))
+            cao2 = arterial_oxygen_content(hb, float(form["sh_sao2"]), float(form["sh_pao2"]))
+            cvo2 = arterial_oxygen_content(hb, float(form["sh_svo2"]), float(form["sh_pvo2"]))
+            v = shunt_fraction(cco2, cao2, cvo2)
+            interp, cls = _shunt_interp(v, fio2)
+            results.update(shunt=v, shunt_pao2a=pao2a, shunt_cco2=cco2, shunt_cao2=cao2,
+                           shunt_cvo2=cvo2, shunt_interp=interp, shunt_cls=cls)
+        except Exception as e:
+            results["shunt_error"] = str(e)
 
     elif calc == "fick":
         try:

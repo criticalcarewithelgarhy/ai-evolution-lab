@@ -52,6 +52,7 @@ from calculator import (
     oxygen_extraction_ratio,
     oxygen_consumption,
     fick_cardiac_output,
+    shunt_fraction,
     cardiac_index,
     systemic_vascular_resistance,
     pulmonary_vascular_resistance,
@@ -1121,3 +1122,19 @@ def test_saag_non_portal():
 def test_saag_bad_serum_albumin():
     with pytest.raises(ValueError):
         serum_ascites_albumin_gradient(0, 1.0)
+
+
+def test_shunt_fraction_normal():
+    # CcO2 20, CaO2 19, CvO2 15 → 1 / 5 = 20.0%
+    assert shunt_fraction(20, 19, 15) == 20.0
+
+
+def test_shunt_fraction_no_shunt():
+    assert shunt_fraction(20, 20, 15) == 0.0
+
+
+def test_shunt_fraction_bad_contents():
+    with pytest.raises(ValueError):
+        shunt_fraction(20, 21, 15)
+    with pytest.raises(ValueError):
+        shunt_fraction(20, 18, 20)

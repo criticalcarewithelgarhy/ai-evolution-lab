@@ -569,6 +569,22 @@ def fick_cardiac_output(vo2: float, cao2: float, cvo2: float) -> float:
     return round(vo2 / ((cao2 - cvo2) * 10), 2)
 
 
+def shunt_fraction(cco2: float, cao2: float, cvo2: float) -> float:
+    """
+    Pulmonary shunt fraction (Qs/Qt, %) = (CcO2 − CaO2) / (CcO2 − CvO2) × 100 (Berggren shunt equation).
+    cco2 = end-capillary O2 content (from alveolar PAO2, SaO2 ≈ 100%), cao2 arterial, cvo2 mixed venous,
+    all in mL O2/dL. Normal < 5%; 10–20% moderate, > 30% severe (often refractory to FiO2 alone).
+    Most accurate on FiO2 1.0; at lower FiO2 it measures venous admixture (shunt + V/Q mismatch).
+    """
+    if min(cco2, cao2, cvo2) < 0:
+        raise ValueError("O2 content must be non-negative")
+    if cao2 > cco2:
+        raise ValueError("CaO2 cannot exceed end-capillary CcO2")
+    if cvo2 >= cco2:
+        raise ValueError("CvO2 must be less than end-capillary CcO2")
+    return round((cco2 - cao2) / (cco2 - cvo2) * 100, 1)
+
+
 def cardiac_index(cardiac_output: float, height_cm: float, weight_kg: float) -> float:
     """
     Cardiac index (L/min/m²) = CO / BSA, BSA by Mosteller = √(height_cm × weight_kg / 3600).

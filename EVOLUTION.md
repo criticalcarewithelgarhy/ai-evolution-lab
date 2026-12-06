@@ -588,3 +588,12 @@ outcome: accepted
 metrics: lines=724 dead=0
 note: Simplified first (lines were 730, past the 720 threshold) by deleting three redundant happy-path "120/80 → 93.3" app asserts, a chloride typo case duplicated by the Cl/HCO₃⁻ swap test, and a CrCl 900.0 assert duplicated by the low-creatinine test, then moved mean_arterial_pressure's "fields swapped?" check after the SBP/DBP range checks so SBP 0, -5 or a form value of "-0" (which slips past _num's v < 0 guard) now gets "Systolic outside 30–300" instead of the misleading swap hint, with a test added; valid outputs unchanged; lines now 724, still past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0062
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: explain-dash-inside-form-value
+outcome: accepted
+metrics: lines=725 dead=0
+note: Simplified first (lines were 724, past the 720 threshold) by deleting three redundant happy-path app asserts (120/80 → 93.3 twice, 100/0.5 → 200.0), then made app.py _num say "contains a '-' — enter a single number, not a range or BP like 120-80" for values like "120-80", "5-10" or "--5" instead of the bare "must be a number", with a Flask test-client test added; formula outputs unchanged; lines now 725, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

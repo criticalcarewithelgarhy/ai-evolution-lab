@@ -823,6 +823,19 @@ def parkland_formula(weight: float, tbsa_percent: float) -> float:
     return round(4 * weight * tbsa_percent, 1)
 
 
+def maintenance_fluid_rate(weight: float) -> float:
+    """
+    Holliday–Segar "4-2-1" maintenance fluid rate (mL/h):
+    4 mL/kg/h for the first 10 kg, + 2 mL/kg/h for the next 10 kg, + 1 mL/kg/h above 20 kg.
+    weight in kg. Equivalent to 100/50/20 mL/kg/day; adults are commonly capped near
+    25–30 mL/kg/day — ICU maintenance needs are often lower (fluid creep, SIADH risk).
+    """
+    if weight <= 0:
+        raise ValueError("Weight must be positive")
+    rate = 4 * min(weight, 10) + 2 * min(max(weight - 10, 0), 10) + max(weight - 20, 0)
+    return round(rate, 1)
+
+
 def allowable_blood_loss(
     weight: float, sex: str, initial_hct: float, target_hct: float
 ) -> float:

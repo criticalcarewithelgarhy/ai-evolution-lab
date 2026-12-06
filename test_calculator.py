@@ -66,6 +66,7 @@ from calculator import (
     transtubular_potassium_gradient,
     electrolyte_free_water_clearance,
     parkland_formula,
+    maintenance_fluid_rate,
     henderson_hydrogen,
     allowable_blood_loss,
     corrected_phenytoin,
@@ -890,6 +891,22 @@ def test_parkland_small_burn():
 def test_parkland_bad_tbsa():
     with pytest.raises(ValueError):
         parkland_formula(70, 120)
+
+
+def test_maintenance_fluid_adult():
+    # 70 kg → 40 + 20 + 50 = 110.0 mL/h
+    assert maintenance_fluid_rate(70) == 110.0
+
+
+def test_maintenance_fluid_child_tiers():
+    # 8 kg → 32.0; 15 kg → 40 + 10 = 50.0 mL/h
+    assert maintenance_fluid_rate(8) == 32.0
+    assert maintenance_fluid_rate(15) == 50.0
+
+
+def test_maintenance_fluid_bad_weight():
+    with pytest.raises(ValueError):
+        maintenance_fluid_rate(0)
 
 
 def test_henderson_normal():

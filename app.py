@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1363,6 +1363,26 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Maintenance Fluids (Holliday–Segar)</h2>
+    <div class="formula">4 mL/kg/h first 10 kg + 2 mL/kg/h next 10 kg + 1 mL/kg/h above 20 kg</div>
+    <form method="POST" action="/#mf">
+      <input type="hidden" name="calc" value="mf">
+      <div class="field"><label>Weight (kg)</label>
+        <input type="number" name="mf_weight" step="0.1" value="{{ form.mf_weight or '' }}" placeholder="70"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.mf is defined %}
+    <div class="result" id="mf">
+      <span class="val">{{ results.mf }}</span><span class="unit">mL/h</span>
+      <div class="interp {{ results.mf_cls }}">{{ results.mf_interp }}</div>
+      <div class="interp">Count all intake (drug infusions, nutrition, flushes) before adding maintenance fluid</div>
+    </div>
+    {% elif results.mf_error is defined %}
+    <div class="error">{{ results.mf_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>ABG Consistency (Henderson)</h2>
     <div class="formula">[H⁺] = 24 × PaCO₂ / HCO₃⁻ (nmol/L); pH = 9 − log₁₀[H⁺]</div>
     <form method="POST" action="/#hh">
@@ -1588,7 +1608,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0062 · 2026-12-05 · Added: Fick cardiac output</span>
+  <span>gen-wild-0063 · 2026-12-06 · Added: Holliday–Segar maintenance fluids</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1914,6 +1934,14 @@ def _pk_interp(v, tbsa, hours):
     else:
         msg = "> 24 h since burn — Parkland period complete; reassess fluid needs"
     return msg, "crit" if tbsa >= 20 else "warn"
+
+
+def _mf_interp(v, weight):
+    daily = round(v * 24)
+    per_kg = round(daily / weight)
+    if weight > 40 and v > 120:
+        return f"{daily} mL/day ({per_kg} mL/kg/day) — many adults are capped near 100–120 mL/h; individualise", "warn"
+    return f"{daily} mL/day ({per_kg} mL/kg/day)", "normal"
 
 
 def _hh_interp(v, ph):
@@ -2507,6 +2535,15 @@ def index():
             results.update(pk=v, pk_interp=interp, pk_cls=cls)
         except Exception as e:
             results["pk_error"] = str(e)
+
+    elif calc == "mf":
+        try:
+            weight = float(form["mf_weight"])
+            v = maintenance_fluid_rate(weight)
+            interp, cls = _mf_interp(v, weight)
+            results.update(mf=v, mf_interp=interp, mf_cls=cls)
+        except Exception as e:
+            results["mf_error"] = str(e)
 
     elif calc == "hh":
         try:

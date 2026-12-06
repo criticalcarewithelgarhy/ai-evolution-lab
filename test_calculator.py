@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    news2,
     ranson_criteria,
     glasgow_imrie,
     sirs_criteria,
@@ -1178,3 +1179,26 @@ def test_ranson_thresholds():
 def test_ranson_bad_input():
     with pytest.raises(ValueError):
         ranson_criteria(40, 10, 0, 200, 40, 2, 1, 9.0, 90, 0, 2)
+
+
+def test_news2_normal():
+    assert news2(16, 98, 0, 120, 70, 0, 37.0) == 0
+
+
+def test_news2_max():
+    assert news2(30, 88, 1, 85, 140, 1, 34.5) == 20
+
+
+def test_news2_medium():
+    # RR 22 (2) + SpO2 94 (1) + HR 105 (1) + temp 38.5 (1) = 5
+    assert news2(22, 94, 0, 120, 105, 0, 38.5) == 5
+
+
+def test_news2_high_sbp_and_bradycardia():
+    # SBP 225 (3) + HR 45 (1) = 4
+    assert news2(16, 97, 0, 225, 45, 0, 37.0) == 4
+
+
+def test_news2_bad_input():
+    with pytest.raises(ValueError):
+        news2(16, 120, 0, 120, 70, 0, 37.0)

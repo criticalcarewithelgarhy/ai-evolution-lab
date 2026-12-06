@@ -1012,3 +1012,29 @@ def ranson_criteria(age: float, wbc: float, glucose_mg_dl: float, ldh: float, as
     return sum((age > 55, wbc > 16, glucose_mg_dl > 200, ldh > 350, ast > 250,
                 hct_drop > 10, bun_rise_mg_dl > 5, calcium_mg_dl < 8, pao2_mmhg < 60,
                 base_deficit > 4, fluid_sequestration_l > 6))
+
+
+def news2(resp_rate: float, spo2: float, supplemental_o2: int, systolic: float, heart_rate: float,
+          new_confusion: int, temperature_c: float) -> int:
+    """
+    National Early Warning Score 2 (NEWS2, RCP 2017) — ward deterioration score (0–20), SpO2 scale 1.
+    RR: ≤ 8 = 3, 9–11 = 1, 12–20 = 0, 21–24 = 2, ≥ 25 = 3.  SpO2: ≤ 91 = 3, 92–93 = 2, 94–95 = 1.
+    Supplemental O2 = 2.  SBP: ≤ 90 = 3, 91–100 = 2, 101–110 = 1, ≥ 220 = 3.
+    HR: ≤ 40 = 3, 41–50 = 1, 91–110 = 1, 111–130 = 2, ≥ 131 = 3.  New confusion / V / P / U = 3.
+    Temp (°C): ≤ 35.0 = 3, 35.1–36.0 = 1, 38.1–39.0 = 1, ≥ 39.1 = 2.
+    0–4 low, 5–6 medium (urgent review), ≥ 7 high (emergency response); any single 3 = urgent ward review.
+    """
+    if resp_rate < 0 or heart_rate < 0 or systolic <= 0 or temperature_c <= 0:
+        raise ValueError("RR and HR must be non-negative; SBP and temperature must be positive")
+    if not (0 <= spo2 <= 100):
+        raise ValueError("SpO2 must be between 0 and 100 %")
+    score = 3 if resp_rate <= 8 else 1 if resp_rate <= 11 else 0 if resp_rate <= 20 else 2 if resp_rate <= 24 else 3
+    score += 3 if spo2 <= 91 else 2 if spo2 <= 93 else 1 if spo2 <= 95 else 0
+    score += 2 if supplemental_o2 else 0
+    score += 3 if systolic <= 90 else 2 if systolic <= 100 else 1 if systolic <= 110 else 3 if systolic >= 220 else 0
+    score += (3 if heart_rate <= 40 else 1 if heart_rate <= 50 else 0 if heart_rate <= 90
+              else 1 if heart_rate <= 110 else 2 if heart_rate <= 130 else 3)
+    score += 3 if new_confusion else 0
+    score += (3 if temperature_c <= 35.0 else 1 if temperature_c <= 36.0 else 0 if temperature_c <= 38.0
+              else 1 if temperature_c <= 39.0 else 2)
+    return score

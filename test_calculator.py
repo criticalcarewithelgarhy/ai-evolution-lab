@@ -785,3 +785,16 @@ def test_app_html_bounds_do_not_hide_unit_hints():
     r = c.post("/", data={"calc": "ag", "na": "140", "cl": "104", "hco3": "24",
                           "albumin": "40"}).get_data(as_text=True)
     assert "divide by 10" in r
+
+
+@pytest.mark.parametrize("wt, height, flag", [
+    ("150", "", True), ("120.1", "", True), ("120", "", False), ("150", "175", False),
+])
+def test_app_crcl_obese_without_height_flags_overestimate(wt, height, flag):
+    # Age 50, 150 kg, Cr 1.0 -> CrCl 187.5 was shown as augmented clearance with no hint that
+    # actual-weight CG overestimates in obesity (> 120 kg is > 120% of IBW up to ~207 cm)
+    from app import app
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "50", "weight": wt,
+        "creatinine": "1.0", "sex": "male", "height": height}).get_data(as_text=True)
+    assert str(creatinine_clearance(50, float(wt), 1.0, "male")) in html
+    assert ("enter height" in html) == flag

@@ -195,17 +195,12 @@ def test_crcl_pediatric_age_rejected():
     assert creatinine_clearance(18, 72, 1.0, "male") == 122.0
 
 
-def test_crcl_implausible_age_ceiling():
-    with pytest.raises(ValueError):
-        creatinine_clearance(130, 70, 1.0, "male")  # e.g. typo for 30
-    assert creatinine_clearance(120, 72, 1.0, "male") == 20.0
-
-
 def test_crcl_birth_year_as_age_explained():
     with pytest.raises(ValueError, match="birth year"):
         creatinine_clearance(1975, 70, 1.0, "male")
     with pytest.raises(ValueError, match="above 120"):
         creatinine_clearance(150, 70, 1.0, "male")
+    assert creatinine_clearance(120, 72, 1.0, "male") == 20.0
 
 
 @pytest.mark.parametrize("sex", ["", "xyz", None, 1])
@@ -431,3 +426,11 @@ def test_app_multiple_decimal_points_get_specific_error(client):
         assert "more than one decimal point" in html and "87.5" not in html
     html = client.post("/", data={"calc": "crcl", "age": "50", "weight": "70", "creatinine": "1.0", "sex": "male"}).get_data(as_text=True)
     assert "87.5" in html and "decimal point" not in html
+
+
+def test_app_very_high_crcl_not_labelled_normal(client):
+    base = {"calc": "crcl", "age": "18", "weight": "150", "sex": "male"}
+    html = client.post("/", data={**base, "creatinine": "0.3"}).get_data(as_text=True)
+    assert "847.2" in html and "Very high" in html and "Normal (≥ 90" not in html
+    html = client.post("/", data={**base, "creatinine": "2.0"}).get_data(as_text=True)
+    assert "Very high" not in html and "Normal (≥ 90" in html

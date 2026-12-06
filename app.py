@@ -214,13 +214,12 @@ def _crcl_interp(v):
     if v < 30:   return "Stage 4 CKD — severe", "crit"
     if v < 60:   return "Stage 3 CKD — moderate", "warn"
     if v < 90:   return "Stage 2 CKD — mild", "warn"
+    if v > 200:  return "Very high (> 200 mL/min) — check weight and creatinine; CG overestimates in obesity or low muscle mass", "warn"
     return "Normal (≥ 90 mL/min)", "normal"
 
 
 def _num(form, key):
     """Parse a form field, giving a clear message for blank or non-numeric input."""
-    if len(form.getlist(key)) > 1:  # "sbp=120&sbp=80" silently used the first value
-        raise ValueError(f"Value for {key} was submitted more than once — send a single value")
     raw = (form.get(key) or "").strip()
     if not raw:
         raise ValueError(f"Missing value for {key}")
@@ -278,8 +277,9 @@ def index():
     if calc in CALCS:
         fn, keys, interp_fn = CALCS[calc]
         try:
-            if calc == "crcl" and len(form.getlist("sex")) > 1:  # "sex=male&sex=female" used the first
-                raise ValueError("Value for sex was submitted more than once — send a single value")
+            dup = next((k for k in (*keys, "sex") if len(form.getlist(k)) > 1), None)  # "sbp=120&sbp=80" used the first
+            if dup:
+                raise ValueError(f"Value for {dup} was submitted more than once — send a single value")
             args = [_num(form, k) for k in keys] + ([form.get("sex")] if calc == "crcl" else [])
             v = fn(*args)
             interp, cls = interp_fn(v)

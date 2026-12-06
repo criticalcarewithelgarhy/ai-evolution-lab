@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    sirs_criteria,
     bisap,
     rockall_pre_endoscopy,
     aims65,
@@ -1109,3 +1110,27 @@ def test_bisap_bad_input():
     with pytest.raises(ValueError):
         bisap(-1, 0, 0, 50, 0)
 
+
+
+def test_sirs_zero():
+    assert sirs_criteria(37.0, 80, 16, 8) == 0
+
+
+def test_sirs_max():
+    # fever, tachycardia, tachypnoea, leucocytosis
+    assert sirs_criteria(38.5, 110, 24, 15) == 4
+
+
+def test_sirs_alternate_criteria():
+    # hypothermia; PaCO2 < 32 with normal RR; bands > 10 % with normal WBC
+    assert sirs_criteria(35.5, 80, 16, 8, paco2=30, bands_percent=12) == 3
+
+
+def test_sirs_thresholds_exclusive():
+    # exactly 38 °C, HR 90, RR 20, WBC 12 do not score
+    assert sirs_criteria(38.0, 90, 20, 12) == 0
+
+
+def test_sirs_bad_input():
+    with pytest.raises(ValueError):
+        sirs_criteria(37.0, 80, 16, -1)

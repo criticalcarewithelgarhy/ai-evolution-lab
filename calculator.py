@@ -964,3 +964,19 @@ def bisap(bun_mg_dl: float, impaired_mental_status: int, sirs: int, age: float, 
     if bun_mg_dl < 0 or age < 0:
         raise ValueError("BUN and age must be non-negative")
     return sum((bun_mg_dl > 25, bool(impaired_mental_status), bool(sirs), age > 60, bool(pleural_effusion)))
+
+
+def sirs_criteria(temperature_c: float, heart_rate: float, resp_rate: float, wbc: float,
+                  paco2: float = 40.0, bands_percent: float = 0.0) -> int:
+    """
+    Systemic Inflammatory Response Syndrome (SIRS) criteria count (0–4), ACCP/SCCM 1992.
+    Temperature > 38 °C or < 36 °C; HR > 90/min; RR > 20/min or PaCO2 < 32 mmHg;
+    WBC > 12 or < 4 × 10⁹/L or > 10 % immature (band) forms.
+    ≥ 2 criteria = SIRS (feeds the BISAP score); no longer used to define sepsis (Sepsis-3).
+    """
+    if temperature_c <= 0 or heart_rate < 0 or resp_rate < 0 or paco2 <= 0:
+        raise ValueError("Temperature and PaCO2 must be positive; HR and RR non-negative")
+    if wbc < 0 or not (0 <= bands_percent <= 100):
+        raise ValueError("WBC must be non-negative and bands between 0 and 100 %")
+    return sum((temperature_c > 38 or temperature_c < 36, heart_rate > 90,
+                resp_rate > 20 or paco2 < 32, wbc > 12 or wbc < 4 or bands_percent > 10))

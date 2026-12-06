@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1765,10 +1765,39 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>SIRS Criteria</h2>
+    <div class="formula">T &gt; 38 or &lt; 36 °C + HR &gt; 90 + RR &gt; 20 or PaCO₂ &lt; 32 + WBC &gt; 12 or &lt; 4 or bands &gt; 10 % (0–4)</div>
+    <form method="POST" action="/#sirs">
+      <input type="hidden" name="calc" value="sirs">
+      <div class="field"><label>Temperature (°C)</label>
+        <input type="number" step="any" name="sr_temp" value="{{ form.sr_temp or '' }}" placeholder="38.4"></div>
+      <div class="field"><label>Heart rate (/min)</label>
+        <input type="number" step="any" name="sr_hr" value="{{ form.sr_hr or '' }}" placeholder="105"></div>
+      <div class="field"><label>Respiratory rate (/min)</label>
+        <input type="number" step="any" name="sr_rr" value="{{ form.sr_rr or '' }}" placeholder="22"></div>
+      <div class="field"><label>PaCO₂ (mmHg, optional)</label>
+        <input type="number" step="any" name="sr_paco2" value="{{ form.sr_paco2 or '' }}" placeholder="40"></div>
+      <div class="field"><label>WBC (× 10⁹/L)</label>
+        <input type="number" step="any" name="sr_wbc" value="{{ form.sr_wbc or '' }}" placeholder="13"></div>
+      <div class="field"><label>Bands (%, optional)</label>
+        <input type="number" step="any" name="sr_bands" value="{{ form.sr_bands or '' }}" placeholder="0"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.sirs is defined %}
+    <div class="result" id="sirs">
+      <span class="val">{{ results.sirs }}</span><span class="unit">/ 4</span>
+      <div class="interp {{ results.sirs_cls }}">{{ results.sirs_interp }}</div>
+    </div>
+    {% elif results.sirs_error is defined %}
+    <div class="error">{{ results.sirs_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0059 · 2026-12-05 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP</span>
+  <span>gen-breadth-0060 · 2026-12-06 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2178,6 +2207,11 @@ def _bisap_interp(v):
     mort = {0: "< 1", 1: "≈ 2", 2: "≈ 2", 3: "≈ 5–8", 4: "≈ 13", 5: "≈ 22"}[v]
     if v <= 2: return f"Low risk — predicted in-hospital mortality {mort} %", "normal"
     return f"High risk (≥ 3) — predicted in-hospital mortality {mort} %; higher risk of organ failure and necrosis", "crit"
+
+
+def _sirs_interp(v):
+    if v < 2: return f"{v} criteria — SIRS not met", "normal"
+    return f"SIRS present ({v}/4 criteria) — non-specific; assess for infection (Sepsis-3 uses SOFA) and score as SIRS in BISAP", "warn" if v == 2 else "crit"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -2746,6 +2780,16 @@ def index():
             results.update(bisap=v, bisap_interp=interp, bisap_cls=cls)
         except Exception as e:
             results["bisap_error"] = str(e)
+
+    elif calc == "sirs":
+        try:
+            v = sirs_criteria(float(form["sr_temp"]), float(form["sr_hr"]), float(form["sr_rr"]),
+                              float(form["sr_wbc"]), float(form.get("sr_paco2") or 40),
+                              float(form.get("sr_bands") or 0))
+            interp, cls = _sirs_interp(v)
+            results.update(sirs=v, sirs_interp=interp, sirs_cls=cls)
+        except Exception as e:
+            results["sirs_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

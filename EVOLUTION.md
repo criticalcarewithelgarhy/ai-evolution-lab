@@ -516,3 +516,12 @@ outcome: accepted
 metrics: gen=0052 lines=714 dead=0 cap=1500 headroom=786
 note: Added henderson_hydrogen_ion ([H+] = 24 × PaCO2 / HCO3, validated positive) with two tests, an ABG internal-consistency check (~40 nmol/L at pH 7.40) complementing the acid-base panel; tag gen-headless-0054 could not be pushed (proxy returns 403 on tag pushes).
 ---
+---
+gen: 0055
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: add corrected phenytoin
+outcome: accepted
+metrics: gen=0054 lines=725 dead=0 cap=1500 headroom=775
+note: Added corrected_phenytoin (Sheiner-Tozer measured / (0.2 × albumin + 0.1), validated) with two tests, correcting total phenytoin levels for the hypoalbuminaemia common in ICU patients; tag gen-headless-0055 could not be pushed (proxy disconnects on tag pushes).
+---

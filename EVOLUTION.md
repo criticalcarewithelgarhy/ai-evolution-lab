@@ -570,3 +570,12 @@ outcome: accepted
 metrics: lines=727 dead=0
 note: app.py _num now says "has more than one decimal point — enter a single number (e.g. 1.2)" for values like "1.2.0" or "120..5" instead of the bare "must be a number", with a Flask test-client test added; formula outputs unchanged; lines now 727, past the 720 delete-before-add threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0060
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: flag-very-high-crcl-interp
+outcome: accepted
+metrics: lines=730 dead=0
+note: Simplified first (lines were 727, past the 720 threshold) by moving the per-field and sex duplicate-submission checks out of _num and the crcl special case into one loop in index, and folding test_crcl_implausible_age_ceiling into the birth-year test, then made app.py _crcl_interp label CrCl above 200 mL/min "Very high — check weight and creatinine; CG overestimates in obesity or low muscle mass" instead of "Normal (≥ 90 mL/min)" (e.g. age 18, 150 kg, Cr 0.3 → 847.2 was shown as normal), with a Flask test-client test added; formula outputs unchanged; lines now 730, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

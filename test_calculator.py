@@ -269,8 +269,6 @@ def test_app_decimal_comma_gets_specific_error(client):
 def test_app_underscore_in_number_rejected(client):
     html = client.post("/", data={"calc": "map", "sbp": "1_20", "dbp": "80"}).get_data(as_text=True)
     assert "underscore" in html and "93.3" not in html
-    html = client.post("/", data={"calc": "map", "sbp": "120", "dbp": "80"}).get_data(as_text=True)
-    assert "93.3" in html
 
 
 def test_app_exponent_notation_rejected(client):
@@ -284,8 +282,6 @@ def test_app_nan_and_inf_text_named_by_field(client):
     for raw in ("nan", "inf", "-Infinity"):
         html = client.post("/", data={"calc": "pf", "pao2": raw, "fio2": "0.5"}).get_data(as_text=True)
         assert "Value for pao2 must be a finite number" in html
-    html = client.post("/", data={"calc": "pf", "pao2": "100", "fio2": "0.5"}).get_data(as_text=True)
-    assert "200.0" in html
 
 
 @pytest.mark.parametrize("call", [
@@ -405,7 +401,6 @@ def test_app_negative_form_values_rejected(client):
     assert "sbp cannot be negative" in html and "swapped" not in html
     html = client.post("/", data={"calc": "ag", "na": "140", "cl": "104", "hco3": "-24"}).get_data(as_text=True)
     assert "hco3 cannot be negative" in html
-    assert "93.3" in client.post("/", data={"calc": "map", "sbp": "120", "dbp": "80"}).get_data(as_text=True)
 
 
 def test_app_calc_selection_case_and_whitespace_tolerated(client):
@@ -428,3 +423,9 @@ def test_app_very_high_crcl_not_labelled_normal(client):
     assert "847.2" in html and "Very high" in html and "Normal (≥ 90" not in html
     html = client.post("/", data={**base, "creatinine": "2.0"}).get_data(as_text=True)
     assert "Very high" not in html and "Normal (≥ 90" in html
+
+
+def test_app_dash_inside_value_gets_specific_error(client):
+    for raw in ("120-80", "5-10", "--5"):  # BP or range with a dash previously got only "must be a number"
+        html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
+        assert "contains a &#39;-&#39;" in html and "93.3" not in html

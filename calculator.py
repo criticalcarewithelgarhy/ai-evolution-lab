@@ -23,12 +23,12 @@ def _require_finite(*values: float) -> None:
 def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
     """MAP = DBP + 1/3 (SBP - DBP)"""
     _require_finite(systolic, diastolic)
-    if systolic < diastolic:  # e.g. 80/120: a mix-up, not a physiological reading
-        raise ValueError("Diastolic exceeds systolic — were the SBP and DBP fields swapped?")
     if not (30 <= systolic <= 300):
         raise ValueError("Systolic outside 30–300 mmHg is implausible — check for a typo")
     if not (10 <= diastolic <= 200):
         raise ValueError("Diastolic outside 10–200 mmHg is implausible — check for a typo")
+    if systolic < diastolic:  # e.g. 80/120; after range checks so SBP 0 / -0 is not called a swap
+        raise ValueError("Diastolic exceeds systolic — were the SBP and DBP fields swapped?")
     if systolic - diastolic < 5:
         raise ValueError("Pulse pressure below 5 mmHg is implausible — check for a typo")
     if systolic - diastolic > 200:  # e.g. 280/20, likely a typo for 180/20 or 280/120

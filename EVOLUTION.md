@@ -570,3 +570,12 @@ outcome: accepted
 metrics: lines=1396 dead=0
 note: The shared Winter's / metabolic-alkalosis interpreter now always states the expected PaCO2 range (and echoes the measured PaCO2 when it falls outside it), instead of dropping the range once a measured value is entered, adding 1 line to stay under the 1400 threshold with expected-PaCO2 values unchanged and all 133 tests passing; tag gen-0060 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0061
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: friendly missing input error
+outcome: accepted
+metrics: lines=1398 dead=0
+note: app.py's _n() now converts blank, non-numeric or absent required fields into "Missing or invalid number for field '<name>'" instead of leaking the raw float()/KeyError text, with one assertion added to the app smoke test, adding 2 lines to stay under the 1400 threshold with all 133 tests passing and no formula output changed; tag gen-0061 was not pushed (git proxy refused tag push).
+---

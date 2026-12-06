@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1827,10 +1827,49 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Ranson Criteria (Pancreatitis)</h2>
+    <div class="formula">Admission: Age &gt; 55 + WBC &gt; 16 + Glucose &gt; 200 + LDH &gt; 350 + AST &gt; 250 · 48 h: Hct ↓ &gt; 10 + BUN ↑ &gt; 5 + Ca &lt; 8 + PaO₂ &lt; 60 + BD &gt; 4 + Fluid &gt; 6 L (0–11)</div>
+    <form method="POST" action="/#ranson">
+      <input type="hidden" name="calc" value="ranson">
+      <div class="field"><label>Age (years)</label>
+        <input type="number" step="any" name="rn_age" value="{{ form.rn_age or '' }}" placeholder="60"></div>
+      <div class="field"><label>WBC (× 10⁹/L)</label>
+        <input type="number" step="any" name="rn_wbc" value="{{ form.rn_wbc or '' }}" placeholder="17"></div>
+      <div class="field"><label>Glucose (mg/dL)</label>
+        <input type="number" step="any" name="rn_glu" value="{{ form.rn_glu or '' }}" placeholder="210"></div>
+      <div class="field"><label>LDH (IU/L)</label>
+        <input type="number" step="any" name="rn_ldh" value="{{ form.rn_ldh or '' }}" placeholder="400"></div>
+      <div class="field"><label>AST (IU/L)</label>
+        <input type="number" step="any" name="rn_ast" value="{{ form.rn_ast or '' }}" placeholder="120"></div>
+      <div class="field"><label>Haematocrit fall at 48 h (points)</label>
+        <input type="number" step="any" name="rn_hct" value="{{ form.rn_hct or '' }}" placeholder="5"></div>
+      <div class="field"><label>BUN rise at 48 h (mg/dL)</label>
+        <input type="number" step="any" name="rn_bun" value="{{ form.rn_bun or '' }}" placeholder="3"></div>
+      <div class="field"><label>Calcium at 48 h (mg/dL)</label>
+        <input type="number" step="any" name="rn_ca" value="{{ form.rn_ca or '' }}" placeholder="8.5"></div>
+      <div class="field"><label>PaO₂ at 48 h (mmHg)</label>
+        <input type="number" step="any" name="rn_pao2" value="{{ form.rn_pao2 or '' }}" placeholder="70"></div>
+      <div class="field"><label>Base deficit at 48 h (mEq/L)</label>
+        <input type="number" step="any" name="rn_bd" value="{{ form.rn_bd or '' }}" placeholder="2"></div>
+      <div class="field"><label>Fluid sequestration at 48 h (L)</label>
+        <input type="number" step="any" name="rn_fluid" value="{{ form.rn_fluid or '' }}" placeholder="4"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.ranson is defined %}
+    <div class="result" id="ranson">
+      <span class="val">{{ results.ranson }}</span><span class="unit">/ 11</span>
+      <div class="interp {{ results.ranson_cls }}">{{ results.ranson_interp }}</div>
+    </div>
+    {% elif results.ranson_error is defined %}
+    <div class="error">{{ results.ranson_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0061 · 2026-12-06 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie</span>
+  <span>gen-breadth-0062 · 2026-12-06 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2251,6 +2290,13 @@ def _sirs_interp(v):
 def _glasgow_imrie_interp(v):
     if v < 3: return f"Mild ({v}/8) — predicted mild acute pancreatitis; ward care, reassess at 48 h", "normal"
     return f"Severe (≥ 3; {v}/8) — predicted severe acute pancreatitis; consider HDU/ICU", "crit"
+
+
+def _ranson_interp(v):
+    if v < 3: return f"Mild ({v}/11) — predicted mortality ≈ 0–3 %", "normal"
+    if v < 5: return f"Severe ({v}/11) — predicted mortality ≈ 15 %; consider HDU/ICU", "warn"
+    if v < 7: return f"Severe ({v}/11) — predicted mortality ≈ 40 %; ICU care", "crit"
+    return f"Very severe ({v}/11) — predicted mortality approaches 100 %", "crit"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -2838,6 +2884,14 @@ def index():
             results.update(glasgow_imrie=v, glasgow_imrie_interp=interp, glasgow_imrie_cls=cls)
         except Exception as e:
             results["glasgow_imrie_error"] = str(e)
+
+    elif calc == "ranson":
+        try:
+            v = ranson_criteria(*(float(form[k]) for k in ("rn_age", "rn_wbc", "rn_glu", "rn_ldh", "rn_ast", "rn_hct", "rn_bun", "rn_ca", "rn_pao2", "rn_bd", "rn_fluid")))
+            interp, cls = _ranson_interp(v)
+            results.update(ranson=v, ranson_interp=interp, ranson_cls=cls)
+        except Exception as e:
+            results["ranson_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

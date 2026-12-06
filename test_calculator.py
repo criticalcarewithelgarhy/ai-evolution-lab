@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    ranson_criteria,
     glasgow_imrie,
     sirs_criteria,
     bisap,
@@ -1154,3 +1155,26 @@ def test_glasgow_imrie_thresholds():
 def test_glasgow_imrie_bad_input():
     with pytest.raises(ValueError):
         glasgow_imrie(90, 40, 10, 0, 6, 300, 40, 6)
+
+
+def test_ranson_zero():
+    assert ranson_criteria(40, 10, 120, 200, 40, 2, 1, 9.0, 90, 0, 2) == 0
+
+
+def test_ranson_max():
+    assert ranson_criteria(70, 20, 250, 500, 300, 12, 8, 7.0, 55, 6, 8) == 11
+
+
+def test_ranson_admission_only():
+    # admission criteria all present, 48 h criteria normal
+    assert ranson_criteria(70, 20, 250, 500, 300, 2, 1, 9.0, 90, 0, 2) == 5
+
+
+def test_ranson_thresholds():
+    # boundary values do not score
+    assert ranson_criteria(55, 16, 200, 350, 250, 10, 5, 8.0, 60, 4, 6) == 0
+
+
+def test_ranson_bad_input():
+    with pytest.raises(ValueError):
+        ranson_criteria(40, 10, 0, 200, 40, 2, 1, 9.0, 90, 0, 2)

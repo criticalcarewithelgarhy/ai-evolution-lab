@@ -995,3 +995,20 @@ def glasgow_imrie(pao2_mmhg: float, age: float, wbc: float, calcium_mmol: float,
         raise ValueError("PaO2, calcium, albumin and glucose must be positive; age, WBC, urea and LDH non-negative")
     return sum((pao2_mmhg < 60, age > 55, wbc > 15, calcium_mmol < 2.0, urea_mmol > 16,
                 ldh > 600, albumin_g_l < 32, glucose_mmol > 10))
+
+
+def ranson_criteria(age: float, wbc: float, glucose_mg_dl: float, ldh: float, ast: float,
+                    hct_drop: float, bun_rise_mg_dl: float, calcium_mg_dl: float, pao2_mmhg: float,
+                    base_deficit: float, fluid_sequestration_l: float) -> int:
+    """
+    Ranson criteria for non-gallstone acute pancreatitis (0–11), Ranson 1974.
+    On admission: age > 55 y, WBC > 16 × 10⁹/L, glucose > 200 mg/dL, LDH > 350 IU/L, AST > 250 IU/L.
+    Within 48 h: haematocrit fall > 10 points, BUN rise > 5 mg/dL, calcium < 8 mg/dL,
+    PaO2 < 60 mmHg, base deficit > 4 mEq/L, fluid sequestration > 6 L.
+    ≥ 3 = severe; mortality ≈ 0–3 % (0–2), 15 % (3–4), 40 % (5–6), ≈ 100 % (≥ 7).
+    """
+    if min(glucose_mg_dl, calcium_mg_dl, pao2_mmhg) <= 0 or min(age, wbc, ldh, ast) < 0:
+        raise ValueError("Glucose, calcium and PaO2 must be positive; age, WBC, LDH and AST non-negative")
+    return sum((age > 55, wbc > 16, glucose_mg_dl > 200, ldh > 350, ast > 250,
+                hct_drop > 10, bun_rise_mg_dl > 5, calcium_mg_dl < 8, pao2_mmhg < 60,
+                base_deficit > 4, fluid_sequestration_l > 6))

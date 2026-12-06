@@ -525,3 +525,12 @@ outcome: accepted
 metrics: gen=0054 lines=725 dead=0 cap=1500 headroom=775
 note: Added corrected_phenytoin (Sheiner-Tozer measured / (0.2 × albumin + 0.1), validated) with two tests, correcting total phenytoin levels for the hypoalbuminaemia common in ICU patients; tag gen-headless-0055 could not be pushed (proxy disconnects on tag pushes).
 ---
+---
+gen: 0056
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: add electrolyte free water clearance
+outcome: accepted
+metrics: gen=0055 lines=738 dead=0 cap=1500 headroom=762
+note: Added electrolyte_free_water_clearance (V × (1 − (UNa + UK) / PNa), validated) with two tests, quantifying renal free-water loss to guide dysnatraemia management alongside free_water_deficit and adrogue_madias.
+---

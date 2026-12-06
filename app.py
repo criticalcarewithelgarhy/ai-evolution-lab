@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1383,6 +1383,28 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Nitrogen Balance</h2>
+    <div class="formula">N balance = protein (g) / 6.25 − (24-h UUN (g) + 4)</div>
+    <form method="POST" action="/#nb">
+      <input type="hidden" name="calc" value="nb">
+      <div class="field"><label>Protein intake (g/24 h)</label>
+        <input type="number" name="nb_protein" step="0.1" value="{{ form.nb_protein or '' }}" placeholder="90"></div>
+      <div class="field"><label>24-h urine urea nitrogen (g)</label>
+        <input type="number" name="nb_uun" step="0.1" value="{{ form.nb_uun or '' }}" placeholder="12"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.nb is defined %}
+    <div class="result" id="nb">
+      <span class="val">{{ results.nb }}</span><span class="unit">g N/24 h</span>
+      <div class="interp {{ results.nb_cls }}">{{ results.nb_interp }}</div>
+      <div class="interp">Unreliable in AKI / RRT, burns or high-output fistulae (unmeasured N losses)</div>
+    </div>
+    {% elif results.nb_error is defined %}
+    <div class="error">{{ results.nb_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>ABG Consistency (Henderson)</h2>
     <div class="formula">[H⁺] = 24 × PaCO₂ / HCO₃⁻ (nmol/L); pH = 9 − log₁₀[H⁺]</div>
     <form method="POST" action="/#hh">
@@ -1608,7 +1630,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0063 · 2026-12-06 · Added: Holliday–Segar maintenance fluids</span>
+  <span>gen-wild-0064 · 2026-12-06 · Added: nitrogen balance</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -1942,6 +1964,13 @@ def _mf_interp(v, weight):
     if weight > 40 and v > 120:
         return f"{daily} mL/day ({per_kg} mL/kg/day) — many adults are capped near 100–120 mL/h; individualise", "warn"
     return f"{daily} mL/day ({per_kg} mL/kg/day)", "normal"
+
+
+def _nb_interp(v):
+    if v >= 0:   return "Positive / neutral — anabolic or protein needs met", "normal"
+    if v >= -5:  return "Mildly negative — modest catabolism; consider increasing protein", "warn"
+    if v >= -10: return "Moderately negative — significant catabolism; increase protein delivery", "warn"
+    return "Severely negative — marked hypercatabolism (e.g. sepsis, trauma, burns)", "crit"
 
 
 def _hh_interp(v, ph):
@@ -2544,6 +2573,14 @@ def index():
             results.update(mf=v, mf_interp=interp, mf_cls=cls)
         except Exception as e:
             results["mf_error"] = str(e)
+
+    elif calc == "nb":
+        try:
+            v = nitrogen_balance(float(form["nb_protein"]), float(form["nb_uun"]))
+            interp, cls = _nb_interp(v)
+            results.update(nb=v, nb_interp=interp, nb_cls=cls)
+        except Exception as e:
+            results["nb_error"] = str(e)
 
     elif calc == "hh":
         try:

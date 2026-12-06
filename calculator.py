@@ -836,6 +836,20 @@ def maintenance_fluid_rate(weight: float) -> float:
     return round(rate, 1)
 
 
+def nitrogen_balance(protein_intake: float, urine_urea_nitrogen: float, insensible: float = 4) -> float:
+    """
+    Nitrogen balance (g N/24 h) = protein intake / 6.25 − (24-h urine urea nitrogen + insensible losses).
+    protein_intake in g/24 h (enteral + parenteral), UUN in g/24 h; insensible (faecal, skin,
+    non-urea urinary) losses ≈ 4 g/day. Positive = anabolic; negative = net protein catabolism.
+    Unreliable in AKI / RRT (urea retention or dialytic loss) and with high-output fistulae or burns.
+    """
+    if protein_intake < 0:
+        raise ValueError("Protein intake must be non-negative")
+    if urine_urea_nitrogen < 0 or insensible < 0:
+        raise ValueError("Nitrogen losses must be non-negative")
+    return round(protein_intake / 6.25 - (urine_urea_nitrogen + insensible), 1)
+
+
 def allowable_blood_loss(
     weight: float, sex: str, initial_hct: float, target_hct: float
 ) -> float:

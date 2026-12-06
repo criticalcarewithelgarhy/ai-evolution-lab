@@ -67,6 +67,7 @@ from calculator import (
     electrolyte_free_water_clearance,
     parkland_formula,
     maintenance_fluid_rate,
+    nitrogen_balance,
     henderson_hydrogen,
     allowable_blood_loss,
     corrected_phenytoin,
@@ -1089,3 +1090,18 @@ def test_fick_co_inverts_vo2():
 def test_fick_co_bad_contents():
     with pytest.raises(ValueError):
         fick_cardiac_output(250, 15, 15)
+
+
+def test_nitrogen_balance_negative():
+    # 75 g protein → 12 g N; UUN 14 + 4 insensible → 12 − 18 = −6.0
+    assert nitrogen_balance(75, 14) == -6.0
+
+
+def test_nitrogen_balance_positive():
+    # 125 g protein → 20 g N; UUN 12 + 4 → +4.0
+    assert nitrogen_balance(125, 12) == 4.0
+
+
+def test_nitrogen_balance_bad_input():
+    with pytest.raises(ValueError):
+        nitrogen_balance(-1, 10)

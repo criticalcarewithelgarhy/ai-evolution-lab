@@ -579,3 +579,14 @@ outcome: accepted
 metrics: lines=1398 dead=0
 note: app.py's _n() now converts blank, non-numeric or absent required fields into "Missing or invalid number for field '<name>'" instead of leaking the raw float()/KeyError text, with one assertion added to the app smoke test, adding 2 lines to stay under the 1400 threshold with all 133 tests passing and no formula output changed; tag gen-0061 was not pushed (git proxy refused tag push).
 ---
+
+---
+gen: 0062
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: friendly optional input error
+outcome: accepted
+metrics: lines=1399 dead=0
+note: app.py's _opt() now routes non-blank optional fields through _n(), so a non-numeric optional value (e.g. PEEP, measured PaCO2/pH/osmolality) yields "Missing or invalid number for field '<name>'" instead of the raw float() error, mirroring gen-0061 for required fields, with one smoke-test assertion added, all 133 tests passing and no formula output changed; lines at 1399, just under the 1400 threshold; tag gen-0062 was not pushed (git proxy refused tag push).
+
+---

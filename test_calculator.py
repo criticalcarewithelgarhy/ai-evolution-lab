@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    electrolyte_free_water_clearance,
     corrected_phenytoin,
     henderson_hydrogen_ion,
     mean_perfusion_pressure,
@@ -602,3 +603,13 @@ def test_corrected_phenytoin():
 def test_corrected_phenytoin_bad_albumin():
     with pytest.raises(ValueError):
         corrected_phenytoin(10, 0)
+
+
+def test_electrolyte_free_water_clearance():
+    # 2000 mL urine, UNa 50, UK 20, PNa 140 → 2000 * (1 - 70/140) = 1000 mL
+    assert electrolyte_free_water_clearance(2000, 50, 20, 140) == 1000.0
+
+
+def test_electrolyte_free_water_clearance_bad_input():
+    with pytest.raises(ValueError):
+        electrolyte_free_water_clearance(2000, 50, 20, 0)

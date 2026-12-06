@@ -439,3 +439,12 @@ def corrected_phenytoin(phenytoin: float, albumin: float) -> float:
     if phenytoin < 0 or albumin <= 0:
         raise ValueError("Phenytoin must be non-negative and albumin positive")
     return round(phenytoin / (0.2 * albumin + 0.1), 1)
+
+
+def electrolyte_free_water_clearance(
+    urine_volume_ml: float, urine_na: float, urine_k: float, plasma_na: float
+) -> float:
+    """EFWC (mL) = V * (1 - (UNa + UK) / PNa); positive means net free water loss (raises Na)"""
+    if urine_volume_ml < 0 or urine_na < 0 or urine_k < 0 or plasma_na <= 0:
+        raise ValueError("Urine values must be non-negative and plasma sodium positive")
+    return round(urine_volume_ml * (1 - (urine_na + urine_k) / plasma_na), 1)

@@ -593,3 +593,12 @@ outcome: accepted
 metrics: lines=3886 dead=0
 note: Added nitrogen_balance() (protein / 6.25 − (24-h UUN + 4 g insensible), g N/24 h) with UI card grading ≥ 0 anabolic, 0 to −5 mild, −5 to −10 moderate, < −10 severe catabolism and caveating AKI/RRT, burns and fistulae, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0064 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0065
+date: 2026-12-06
+model: claude-sonnet-4-6
+idea: add serum ascites albumin gradient
+outcome: accepted
+metrics: lines=3943 dead=0
+note: Added serum_ascites_albumin_gradient() (SAAG = serum albumin − ascitic albumin, g/dL) with UI card reading ≥ 1.1 as portal hypertensive ascites (sub-split by optional ascitic protein ≥ 2.5 cardiac/Budd–Chiari vs < 2.5 cirrhotic) and < 1.1 as non-portal, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0065 tag push hung up at the git proxy.
+---

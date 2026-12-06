@@ -813,3 +813,16 @@ def test_map_interp_hypertensive_crisis_flag(sbp, dbp, flag):
     html = app.test_client().post("/", data={"calc": "map", "sbp": str(sbp), "dbp": str(dbp)}).get_data(as_text=True)
     assert str(v) in html and ("hypertensive crisis" in html) is flag
     assert mean_arterial_pressure(185, 50) == 95.0
+
+
+@pytest.mark.parametrize("sbp,dbp", [(130, 125), (190, 185), (200, 195)])
+def test_map_interp_crisis_not_masked_by_narrow_pulse_pressure(sbp, dbp):
+    # The narrow-pulse-pressure branch returned before the crisis check, so SBP 130 / DBP 125
+    # (DBP > 120) read only warn "pulse pressure < 10" with no hypertensive-crisis flag
+    from app import _map_interp, app
+    v = mean_arterial_pressure(sbp, dbp)
+    text, c = _map_interp(v, sbp, dbp)
+    assert "pulse pressure < 10" in text and "hypertensive crisis" in text and c == "crit"
+    assert text.startswith(_map_interp(v)[0])
+    html = app.test_client().post("/", data={"calc": "map", "sbp": str(sbp), "dbp": str(dbp)}).get_data(as_text=True)
+    assert str(v) in html and "hypertensive crisis" in html and "pulse pressure &lt; 10" in html

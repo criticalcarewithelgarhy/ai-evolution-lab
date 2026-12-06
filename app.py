@@ -207,15 +207,19 @@ def _map_interp(v, sbp=None, dbp=None):
     # A pulse pressure < 10 mmHg (SBP 80 / DBP 80 -> MAP 80 shown green "Normal") is not a
     # perfusing pulsatile pressure: damped/overdamped arterial line, entry error or LVAD, where
     # DBP + PP/3 does not estimate the true MAP; keep the band but flag the reading
-    if sbp is not None and dbp is not None and sbp - dbp < 10:
-        text, cls = _map_interp(v)
-        return (text + " — pulse pressure < 10 mmHg: damped line, entry error or LVAD? "
-                "(formula unreliable)"), ("crit" if cls == "crit" else "warn")
     # SBP > 180 or DBP > 120 is the hypertensive-crisis threshold whatever the MAP: a wide pulse
-    # pressure (SBP 185 / DBP 50 -> MAP 95) was shown green "Normal", hiding a systolic crisis
-    if sbp is not None and dbp is not None and (sbp > 180 or dbp > 120):
-        return (_map_interp(v)[0] + " — SBP > 180 or DBP > 120 mmHg: hypertensive crisis range; "
-                "assess for end-organ damage"), "crit"
+    # pressure (SBP 185 / DBP 50 -> MAP 95) was shown green "Normal", hiding a systolic crisis.
+    # Both flags are checked together: the pulse-pressure branch used to return first, so
+    # SBP 130 / DBP 125 (DBP > 120) lost the crisis flag and was shown only warn
+    if sbp is not None and dbp is not None:
+        text, cls = _map_interp(v)
+        if sbp - dbp < 10:
+            text += " — pulse pressure < 10 mmHg: damped line, entry error or LVAD? (formula unreliable)"
+            cls = "crit" if cls == "crit" else "warn"
+        if sbp > 180 or dbp > 120:
+            text += " — SBP > 180 or DBP > 120 mmHg: hypertensive crisis range; assess for end-organ damage"
+            cls = "crit"
+        return text, cls
     if v < 65:  return "Below target — vasopressor threshold", "crit"
     # 65–69.9 is flagged Low, so the Normal band must start at 70 (it claimed 65–100,
     # contradicting the Low label for MAP 65–69.9)

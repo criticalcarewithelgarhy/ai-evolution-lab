@@ -561,3 +561,12 @@ outcome: accepted
 metrics: gen=0058 lines=776 dead=0 cap=1500 headroom=724
 note: Added SAAG (serum minus ascitic albumin) with validation and tests to help classify ascites in cirrhotic ICU patients.
 ---
+---
+gen: 0060
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: add adjusted body weight
+outcome: accepted
+metrics: gen=0059 lines=788 dead=0 cap=1500 headroom=712
+note: Added adjusted_body_weight (IBW + 0.4 × (actual − IBW), reusing predicted_body_weight, validated) with two tests, for drug dosing in obese ICU patients; tag gen-headless-0060 could not be pushed (proxy hangs up on tag pushes).
+---

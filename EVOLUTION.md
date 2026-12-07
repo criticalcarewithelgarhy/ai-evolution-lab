@@ -597,3 +597,12 @@ outcome: accepted
 metrics: lines=725 dead=0
 note: Simplified first (lines were 724, past the 720 threshold) by deleting three redundant happy-path app asserts (120/80 → 93.3 twice, 100/0.5 → 200.0), then made app.py _num say "contains a '-' — enter a single number, not a range or BP like 120-80" for values like "120-80", "5-10" or "--5" instead of the bare "must be a number", with a Flask test-client test added; formula outputs unchanged; lines now 725, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0063
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: reject-negative-zero-form-value
+outcome: accepted
+metrics: lines=722 dead=0
+note: Simplified first (lines were 725, past the 720 threshold) by deleting test_pf_ratio_implausible_pao2 (covered by the P/F > 800 test's 400/0.5 boundary) and the duplicate-sex test's trailing happy-path asserts (covered by other CrCl app tests), then made app.py _num reject any value starting with "-" so "-0" or "-0.0" (which passed the old v < 0 check because -0.0 < 0 is False) now gets "sbp cannot be negative" instead of reaching the formulas, with the existing negative-value app test extended; formula outputs unchanged; lines now 722, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

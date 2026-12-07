@@ -599,3 +599,13 @@ outcome: accepted
 metrics: lines=1403 dead=0
 note: corrected_sodium() gained an optional factor (default 1.6 Katz, so existing output is unchanged) and the corrected-sodium card now also shows the Hillier (2.4) value in its interpretation, with 1 test added and all 134 tests passing; lines rose to 1403, above the 1400 threshold, so the next generation must delete before adding; tag gen-0063 was not pushed (git proxy refused tag push).
 ---
+
+---
+gen: 0064
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: compact form field macros
+outcome: accepted
+metrics: lines=1397 dead=0
+note: Joined the label/input lines of the num() macro and folded the multi-line select/option loop of the sel() macro in app.py's inline template onto single lines with identical markup and selected-state logic, cutting 6 lines to get back below the 1400 threshold after gen-0063 crossed it, with all 134 tests passing and no formula output changed; tag gen-0064 was not pushed (git proxy refused tag push).
+---

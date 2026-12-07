@@ -863,3 +863,22 @@ def test_raw_high_ag_defers_to_corrected_when_albumin_high(cl, hco3, alb, cls):
     html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": str(cl), "hco3": str(hco3),
         "albumin": str(alb)}).get_data(as_text=True)
     assert str(v) in html and str(c) in html and "high AG acidosis" not in html
+
+
+@pytest.mark.parametrize("pao2, fio2, flag", [
+    (150, 0.21, True),    # air bubble on room air: P/F 714.3 was shown green "Normal"
+    (690, 0.95, True),    # FiO2 x 713 = 677.4
+    (149, 0.21, False),   # FiO2 x 713 = 149.7, physically possible
+    (500, 1.0, False),
+    (60, 0.8, False),
+])
+def test_pf_interp_pao2_above_alveolar_maximum(pao2, fio2, flag):
+    # PaO2 cannot exceed FiO2 x (760 - 47) at sea level, yet validation allows up to FiO2 x 800
+    from app import _pf_interp, app as flask_app
+    v = pf_ratio(pao2, fio2)
+    text, cls = _pf_interp(v, pao2, fio2)
+    assert ("above the sea-level alveolar maximum" in text) == flag
+    assert text.startswith(_pf_interp(v, pao2)[0])
+    assert cls == ("crit" if flag else _pf_interp(v, pao2)[1])
+    html = flask_app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
+    assert str(v) in html and ("air bubble in sample" in html) == flag

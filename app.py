@@ -227,7 +227,14 @@ def _map_interp(v, sbp=None, dbp=None):
     if v <= 100: return "Normal (70–100 mmHg)", "normal"
     return "Elevated", "warn"
 
-def _pf_interp(v, pao2=None):
+def _pf_interp(v, pao2=None, fio2=None):
+    # PaO2 cannot exceed the alveolar PO2, which at sea level is at most FiO2 x (760 - 47) = FiO2 x 713
+    # even with PaCO2 0; validation allows up to FiO2 x 800, so PaO2 150 "on room air" (air bubble in
+    # the syringe equilibrates toward ~150) gave P/F 714 shown green "Normal"; flag the reading
+    if pao2 is not None and fio2 is not None and pao2 > 713 * fio2:
+        text, cls = _pf_interp(v, pao2)
+        return (text + f" — PaO₂ > FiO₂ × 713 ({713 * fio2:.0f} mmHg), above the sea-level alveolar "
+                "maximum: air bubble in sample, FiO₂ underestimated, or hyperbaric?"), "crit"
     # PaO2 15-29.9 passes validation (genuine near-arrest/Everest values exist), but it is where
     # PaO2 in kPa on high FiO2 lands (18 kPa = 135 mmHg on FiO2 0.5 -> P/F 36, a false severe
     # ARDS instead of 270) or a venous sample; keep the band but flag the reading
@@ -344,7 +351,7 @@ def index():
     elif calc == "pf":
         try:
             v = pf_ratio(float(form["pao2"]), float(form["fio2"]))
-            interp, cls = _pf_interp(v, float(form["pao2"]))
+            interp, cls = _pf_interp(v, float(form["pao2"]), float(form["fio2"]))
             results.update(pf=v, pf_interp=interp, pf_cls=cls)
         except Exception as e:
             results["pf_error"] = str(e)

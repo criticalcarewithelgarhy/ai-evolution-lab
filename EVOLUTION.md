@@ -540,3 +540,12 @@ idea: respiratory-time-constant
 outcome: accepted
 metrics: lines=712 dead=-1 cap=1500 headroom=788
 note: Added respiratoryTimeConstant (τ = Cstat[L/cmH2O] × Raw[cmH2O/L/s] = Vt/1000/(Pplat − PEEP) × (Ppeak − Pplat)/flow, seconds, rounded to 2 dp, throws if Pplat <= PEEP, flow <= 0 or Ppeak < Pplat) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0062 created locally but git proxy rejected tag push).
+
+---
+gen: 0063
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: corrected-minute-ventilation
+outcome: accepted
+metrics: lines=733 dead=-1 cap=1500 headroom=767
+note: Added correctedMinuteVentilation (VEcorr = VE × PaCO2 / 40, L/min, rounded to 1 dp, throws if VE or PaCO2 < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0063 created locally but git proxy rejected tag push).

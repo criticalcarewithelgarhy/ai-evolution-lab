@@ -638,3 +638,12 @@ outcome: accepted
 metrics: lines=4227 dead=0
 note: Added fluid_overload_percent() (Goldstein FO% = (cumulative in − out, L) / admission weight × 100) with UI card showing net balance and grading < 0 net removal, < 5 minimal, 5–10 moderate, ≥ 10 overload (mortality signal, consider de-resuscitation/RRT), ≥ 20 severe, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0069 tag push was rejected (403) by the git proxy.
 ---
+---
+gen: wild-0070
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: add kdigo creatinine aki stage
+outcome: accepted
+metrics: lines=4289 dead=0
+note: Added aki_creatinine_ratio() (current / baseline serum creatinine) with UI card staging KDIGO 1 (≥ 1.5× or rise ≥ 0.3 mg/dL), 2 (≥ 2×), 3 (≥ 3×, Cr ≥ 4.0 or on RRT) and reminding to stage on the worse of creatinine and urine output criteria, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0070 tag push hung up at the git proxy.
+---

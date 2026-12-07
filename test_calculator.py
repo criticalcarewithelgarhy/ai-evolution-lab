@@ -72,6 +72,7 @@ from calculator import (
     henderson_hydrogen,
     allowable_blood_loss,
     serum_ascites_albumin_gradient,
+    lights_criteria,
     corrected_phenytoin,
     vasoactive_inotropic_score,
     ckd_epi_egfr,
@@ -1138,3 +1139,25 @@ def test_shunt_fraction_bad_contents():
         shunt_fraction(20, 21, 15)
     with pytest.raises(ValueError):
         shunt_fraction(20, 18, 20)
+
+
+def test_lights_exudate_by_protein():
+    # 4.0 / 6.0 = 0.67 > 0.5 → exudate
+    assert lights_criteria(4.0, 6.0, 100, 200) == (0.67, 0.5, True)
+
+
+def test_lights_transudate():
+    # 2.0/7.0 = 0.29, 80/200 = 0.4, 80 < 148 (⅔ × 222) → transudate
+    assert lights_criteria(2.0, 7.0, 80, 200) == (0.29, 0.4, False)
+
+
+def test_lights_exudate_by_ldh_uln_only():
+    # ratios 0.43 / 0.5 but fluid LDH 160 > ⅔ × 222 = 148 → exudate
+    assert lights_criteria(3.0, 7.0, 160, 320)[2] is True
+
+
+def test_lights_bad_input():
+    with pytest.raises(ValueError):
+        lights_criteria(3.0, 0, 100, 200)
+    with pytest.raises(ValueError):
+        lights_criteria(-1, 7.0, 100, 200)

@@ -880,6 +880,28 @@ def serum_ascites_albumin_gradient(serum_albumin: float, ascites_albumin: float)
     return round(serum_albumin - ascites_albumin, 1)
 
 
+def lights_criteria(
+    fluid_protein: float, serum_protein: float, fluid_ldh: float, serum_ldh: float,
+    ldh_uln: float = 222,
+) -> tuple:
+    """
+    Light's criteria (1972) for pleural effusion. Returns
+    (protein ratio, LDH ratio, exudate) where exudate is True if ANY of:
+    fluid/serum protein > 0.5, fluid/serum LDH > 0.6, fluid LDH > 2/3 × serum LDH ULN.
+    Protein in g/dL, LDH in U/L. Sensitive (~98%) but ~25% of diuresed heart-failure
+    transudates are misclassified as exudates — check serum-effusion albumin gradient > 1.2.
+    """
+    if serum_protein <= 0 or serum_ldh <= 0 or ldh_uln <= 0:
+        raise ValueError("Serum protein, serum LDH and LDH ULN must be positive")
+    if fluid_protein < 0 or fluid_ldh < 0:
+        raise ValueError("Pleural fluid values must be non-negative")
+    protein_ratio = round(fluid_protein / serum_protein, 2)
+    ldh_ratio = round(fluid_ldh / serum_ldh, 2)
+    exudate = (fluid_protein / serum_protein > 0.5 or fluid_ldh / serum_ldh > 0.6
+               or fluid_ldh > 2 / 3 * ldh_uln)
+    return protein_ratio, ldh_ratio, exudate
+
+
 def allowable_blood_loss(
     weight: float, sex: str, initial_hct: float, target_hct: float
 ) -> float:

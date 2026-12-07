@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1655,6 +1655,34 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Light's Criteria (Pleural Effusion)</h2>
+    <div class="formula">Exudate if fluid/serum protein &gt; 0.5, fluid/serum LDH &gt; 0.6, or fluid LDH &gt; ⅔ × ULN</div>
+    <form method="POST" action="/#lights">
+      <input type="hidden" name="calc" value="lights">
+      <div class="field"><label>Pleural fluid protein (g/dL)</label>
+        <input type="number" name="lights_fp" step="0.1" value="{{ form.lights_fp or '' }}" placeholder="3.5"></div>
+      <div class="field"><label>Serum protein (g/dL)</label>
+        <input type="number" name="lights_sp" step="0.1" value="{{ form.lights_sp or '' }}" placeholder="6.5"></div>
+      <div class="field"><label>Pleural fluid LDH (U/L)</label>
+        <input type="number" name="lights_fl" step="1" value="{{ form.lights_fl or '' }}" placeholder="250"></div>
+      <div class="field"><label>Serum LDH (U/L)</label>
+        <input type="number" name="lights_sl" step="1" value="{{ form.lights_sl or '' }}" placeholder="200"></div>
+      <div class="field"><label>Serum LDH upper limit of normal (U/L)</label>
+        <input type="number" name="lights_uln" step="1" value="{{ form.lights_uln or '' }}" placeholder="222"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.lights is defined %}
+    <div class="result" id="lights">
+      <span class="val">{{ results.lights }}</span>
+      <div class="interp">Protein ratio {{ results.lights_pr }} · LDH ratio {{ results.lights_lr }}</div>
+      <div class="interp {{ results.lights_cls }}">{{ results.lights_interp }}</div>
+    </div>
+    {% elif results.lights_error is defined %}
+    <div class="error">{{ results.lights_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -1686,7 +1714,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0066 · 2026-12-06 · Added: pulmonary shunt fraction</span>
+  <span>gen-wild-0067 · 2026-12-07 · Added: Light's criteria</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2110,6 +2138,14 @@ def _saag_interp(v, protein):
         if protein >= 2.5: return "≥ 1.1 g/dL with protein ≥ 2.5 — post-sinusoidal: cardiac ascites or Budd–Chiari", "warn"
         return "≥ 1.1 g/dL with protein < 2.5 — cirrhotic ascites; protein < 1.5 raises SBP risk", "warn"
     return "< 1.1 g/dL — non-portal: carcinomatosis, TB, pancreatitis, nephrotic syndrome", "crit"
+
+
+def _lights_interp(exudate, protein_ratio, ldh_ratio):
+    if not exudate:
+        return "Transudate", "Transudate — heart failure, cirrhosis, nephrotic syndrome; treat the cause", "normal"
+    if protein_ratio <= 0.65 and ldh_ratio <= 0.8:
+        return "Exudate", "Borderline exudate — if on diuretics consider HF transudate; check serum-effusion albumin gradient > 1.2", "warn"
+    return "Exudate", "Exudate — infection/empyema, malignancy, PE, inflammatory; send cell count, pH, glucose, culture, cytology", "crit"
 
 
 def _crcl_interp(v):
@@ -2755,6 +2791,19 @@ def index():
             results.update(saag=v, saag_interp=interp, saag_cls=cls)
         except Exception as e:
             results["saag_error"] = str(e)
+
+    elif calc == "lights":
+        try:
+            uln = form.get("lights_uln", "").strip()
+            pr, lr, ex = lights_criteria(
+                float(form["lights_fp"]), float(form["lights_sp"]),
+                float(form["lights_fl"]), float(form["lights_sl"]),
+                float(uln) if uln else 222,
+            )
+            label, interp, cls = _lights_interp(ex, pr, lr)
+            results.update(lights=label, lights_pr=pr, lights_lr=lr, lights_interp=interp, lights_cls=cls)
+        except Exception as e:
+            results["lights_error"] = str(e)
 
     elif calc == "crcl":
         try:

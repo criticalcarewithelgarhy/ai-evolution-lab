@@ -624,3 +624,12 @@ outcome: accepted
 metrics: lines=725 dead=0
 note: Simplified first (lines were 722, past the 720 threshold) by deleting test_crcl_male and test_crcl_female (their exact 87.5/74.4 asserts are duplicated by test_crcl_sex_case_and_whitespace, now annotated with the CG arithmetic), then made creatinine_clearance raise "Age above 120 years is implausible — it looks like age in months; enter age in years" for ages 216–1440 (18–120 years in months, e.g. 600 for a 50-year-old previously got only "check for a typo"), with a test added; age 150 still gets the generic message and valid outputs are unchanged; lines now 725, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0066
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: explain-map-entered-in-kpa
+outcome: accepted
+metrics: lines=727 dead=0
+note: Simplified first (lines were 725, past the 720 threshold) by folding the duplicate-sex app test into the duplicate-fields test, merging the two anion-gap happy-path tests, deleting two duplicated happy-path asserts and merging app.py's two calc-normalisation lines (725 → 719), then made mean_arterial_pressure raise "Systolic below 30 mmHg — were the values entered in kPa?" when SBP is 4–30 with DBP 1.4–SBP (e.g. 16/10.7 kPa previously got only "Systolic outside 30–300"), with a test added; SBP 0/-5 and 16/80 keep the generic message and valid outputs are unchanged; lines now 727, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

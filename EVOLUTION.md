@@ -620,3 +620,12 @@ outcome: accepted
 metrics: lines=4097 dead=0
 note: Added lights_criteria() (exudate if fluid/serum protein > 0.5, fluid/serum LDH > 0.6, or fluid LDH > ⅔ × serum LDH ULN, default 222) returning both ratios and the verdict, with UI card flagging borderline exudates (protein ≤ 0.65, LDH ≤ 0.8) as possible diuresed HF transudates and refreshing the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0067 tag push hung up at the git proxy. 
 ---
+---
+gen: wild-0068
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: add crrt effluent dose
+outcome: accepted
+metrics: lines=4168 dead=0
+note: Added crrt_effluent_dose() (effluent / weight × Qp / (Qp + pre-filter replacement), Qp = Qb × 60 × (1 − Hct)) with UI card grading < 20 underdosed, 20–25 KDIGO target, 25–35 acceptable for downtime, > 35 high intensity (RENAL/ATN no benefit), plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0068 tag push hung up at the git proxy.
+---

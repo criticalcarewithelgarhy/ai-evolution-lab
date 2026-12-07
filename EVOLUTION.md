@@ -543,3 +543,12 @@ outcome: accepted
 metrics: gen=0056 lines=749 dead=0 cap=1500 headroom=751
 note: Added transtubular_potassium_gradient ((UK/PK)/(Uosm/Posm), validated) with two tests, distinguishing renal from non-renal potassium loss in dyskalaemia; tag gen-headless-0057 could not be pushed (proxy hangs up on tag pushes).
 ---
+---
+gen: 0058
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: add vasoactive inotropic score
+outcome: accepted
+metrics: gen=0057 lines=765 dead=0 cap=1500 headroom=735
+note: Added vasoactive_inotropic_score (dopa + dobu + 100×(epi + norepi) + 10×milrinone + 10000×vasopressin, keyword doses validated non-negative) with two tests, quantifying cumulative vasopressor/inotrope support in shock alongside the haemodynamic panel.
+---

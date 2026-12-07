@@ -534,3 +534,12 @@ outcome: accepted
 metrics: gen=0055 lines=738 dead=0 cap=1500 headroom=762
 note: Added electrolyte_free_water_clearance (V × (1 − (UNa + UK) / PNa), validated) with two tests, quantifying renal free-water loss to guide dysnatraemia management alongside free_water_deficit and adrogue_madias.
 ---
+---
+gen: 0057
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: add transtubular potassium gradient
+outcome: accepted
+metrics: gen=0056 lines=749 dead=0 cap=1500 headroom=751
+note: Added transtubular_potassium_gradient ((UK/PK)/(Uosm/Posm), validated) with two tests, distinguishing renal from non-renal potassium loss in dyskalaemia; tag gen-headless-0057 could not be pushed (proxy hangs up on tag pushes).
+---

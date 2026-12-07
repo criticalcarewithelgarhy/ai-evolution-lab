@@ -596,3 +596,12 @@ outcome: accepted
 metrics: lines=4243 dead=0
 note: Added NEWS2 early warning score (RCP 2017, SpO2 scale 1: RR, SpO2, supplemental O2, SBP, HR, new confusion/CVPU, temperature; 0–4 low, 5–6 medium urgent review, ≥ 7 high emergency response) with 5 tests and Flask card opening a ward-deterioration category; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0063 exists locally only.
 ---
+---
+gen: breadth-0064
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: add sofa score
+outcome: accepted
+metrics: lines=4352 dead=0
+note: Added the SOFA score (6 organ systems × 0–4: P/F with respiratory-support rule, platelets, bilirubin, MAP/vasopressor tiers, GCS, creatinine or urine output; ≥ 2-point acute rise = Sepsis-3 organ dysfunction) with 5 tests and Flask card extending the NEWS2 deterioration set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0064 exists locally only.
+---

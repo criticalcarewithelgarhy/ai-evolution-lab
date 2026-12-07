@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1711,6 +1711,30 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Fluid Overload %</h2>
+    <div class="formula">FO% = (fluid in − fluid out) / admission weight × 100</div>
+    <form method="POST" action="/#fo">
+      <input type="hidden" name="calc" value="fo">
+      <div class="field"><label>Cumulative fluid in (L)</label>
+        <input type="number" name="fo_in" step="0.1" value="{{ form.fo_in or '' }}" placeholder="12"></div>
+      <div class="field"><label>Cumulative fluid out (L)</label>
+        <input type="number" name="fo_out" step="0.1" value="{{ form.fo_out or '' }}" placeholder="4"></div>
+      <div class="field"><label>Admission weight (kg)</label>
+        <input type="number" name="fo_wt" step="0.1" value="{{ form.fo_wt or '' }}" placeholder="80"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.fo is defined %}
+    <div class="result" id="fo">
+      <span class="val">{{ results.fo }}</span><span class="unit">% fluid overload</span>
+      <div class="interp {{ results.fo_cls }}">{{ results.fo_interp }}</div>
+      <div class="interp">Net balance {{ results.fo_net }} L — include blood products, drugs and nutrition; insensible losses not counted</div>
+    </div>
+    {% elif results.fo_error is defined %}
+    <div class="error">{{ results.fo_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -1742,7 +1766,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0068 · 2026-12-07 · Added: CRRT effluent dose</span>
+  <span>gen-wild-0069 · 2026-12-07 · Added: fluid overload %</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2181,6 +2205,14 @@ def _crrt_interp(v):
     if v <= 25:  return "KDIGO target range (20–25 mL/kg/h)", "normal"
     if v <= 35:  return "Above target (25–35) — acceptable if allowing for downtime", "warn"
     return "High intensity (> 35) — no survival benefit (RENAL, ATN trials); watch drug/electrolyte losses", "warn"
+
+
+def _fo_interp(v):
+    if v < 0:    return "Negative cumulative balance — net fluid removal", "normal"
+    if v < 5:    return "Minimal fluid accumulation (< 5%)", "normal"
+    if v < 10:   return "Moderate fluid accumulation (5–10%) — reassess ongoing fluids", "warn"
+    if v < 20:   return "Fluid overload ≥ 10% — associated with higher mortality; consider de-resuscitation / diuresis / RRT", "crit"
+    return "Severe fluid overload (≥ 20%) — strongly consider fluid removal (diuretics or RRT)", "crit"
 
 
 def _crcl_interp(v):
@@ -2851,6 +2883,15 @@ def index():
             results.update(crrt=v, crrt_interp=interp, crrt_cls=cls)
         except Exception as e:
             results["crrt_error"] = str(e)
+
+    elif calc == "fo":
+        try:
+            fin, fout = float(form["fo_in"]), float(form["fo_out"])
+            v = fluid_overload_percent(fin, fout, float(form["fo_wt"]))
+            interp, cls = _fo_interp(v)
+            results.update(fo=v, fo_net=round(fin - fout, 1), fo_interp=interp, fo_cls=cls)
+        except Exception as e:
+            results["fo_error"] = str(e)
 
     elif calc == "crcl":
         try:

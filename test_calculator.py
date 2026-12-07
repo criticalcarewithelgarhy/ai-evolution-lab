@@ -77,6 +77,7 @@ from calculator import (
     vasoactive_inotropic_score,
     ckd_epi_egfr,
     crrt_effluent_dose,
+    fluid_overload_percent,
     creatinine_clearance,
     DISCLAIMER,
 )
@@ -1177,3 +1178,20 @@ def test_crrt_dose_predilution_correction():
 def test_crrt_dose_bad_weight():
     with pytest.raises(ValueError):
         crrt_effluent_dose(2000, 0)
+
+
+def test_fluid_overload_positive():
+    # 12 L in, 4 L out, 80 kg → 8 / 80 × 100 = 10.0%
+    assert fluid_overload_percent(12, 4, 80) == 10.0
+
+
+def test_fluid_overload_negative_balance():
+    # 3 L in, 5 L out, 70 kg → −2 / 70 × 100 = −2.9%
+    assert fluid_overload_percent(3, 5, 70) == -2.9
+
+
+def test_fluid_overload_bad_input():
+    with pytest.raises(ValueError):
+        fluid_overload_percent(5, 2, 0)
+    with pytest.raises(ValueError):
+        fluid_overload_percent(-1, 2, 70)

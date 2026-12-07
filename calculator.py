@@ -1018,6 +1018,20 @@ def crrt_effluent_dose(
     return round(effluent_rate / weight * plasma_flow / (plasma_flow + predilution_rate), 1)
 
 
+def fluid_overload_percent(fluid_in: float, fluid_out: float, weight: float) -> float:
+    """
+    Fluid overload (%) = (cumulative fluid in − fluid out) / admission weight × 100 (Goldstein 2001).
+    fluid in/out in L (1 L ≈ 1 kg), weight = ICU admission (baseline) weight in kg.
+    ≥ 10% is associated with higher mortality in critically ill adults and children and
+    is a common trigger for de-resuscitation or RRT; ≥ 20% severe.
+    """
+    if fluid_in < 0 or fluid_out < 0:
+        raise ValueError("Fluid volumes must be non-negative")
+    if weight <= 0:
+        raise ValueError("Weight must be positive")
+    return round((fluid_in - fluid_out) / weight * 100, 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

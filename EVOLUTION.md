@@ -622,3 +622,12 @@ outcome: accepted
 metrics: lines=1078 dead=0
 note: The narrow-pulse-pressure branch of the MAP interpretation returned before the hypertensive-crisis check, so SBP 130 / DBP 125 (DBP > 120) read only warn "pulse pressure < 10" with no crisis flag; both flags are now evaluated together (crisis forces crit), with app tests, leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0064
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: raw-normal-ag-defers-to-corrected
+outcome: accepted
+metrics: lines=1093 dead=0
+note: With albumin entered, a raw AG of 8–12 still got its own label (Na 140, Cl 112, HCO3 18, albumin 2.0: raw AG 10 read "normal-AG (hyperchloraemic) acidosis?" while the corrected AG 15 is a high-AG acidosis, the opposite workup), so the raw normal-band line now defers to the albumin-corrected AG (keeping "acidosis present" as warn when HCO3 < 22), extending gen 51, with tests, leaving all AG numerical output unchanged.
+---

@@ -1,7 +1,4 @@
-"""
-ICU Calculator — generation 0 seed.
-Four formulas: MAP, P/F ratio, anion gap, creatinine clearance (Cockcroft-Gault).
-"""
+"""ICU Calculator formulas: seed MAP, P/F, anion gap, CrCl (Cockcroft-Gault) plus later ICU additions."""
 
 import math
 

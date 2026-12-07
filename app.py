@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1683,6 +1683,34 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>CRRT Effluent Dose</h2>
+    <div class="formula">Dose = effluent / wt × Qp / (Qp + Q_pre); Qp = Qb × 60 × (1 − Hct)</div>
+    <form method="POST" action="/#crrt">
+      <input type="hidden" name="calc" value="crrt">
+      <div class="field"><label>Effluent rate (mL/h)</label>
+        <input type="number" name="crrt_eff" step="10" value="{{ form.crrt_eff or '' }}" placeholder="2000"></div>
+      <div class="field"><label>Weight (kg)</label>
+        <input type="number" name="crrt_wt" step="0.1" value="{{ form.crrt_wt or '' }}" placeholder="80"></div>
+      <div class="field"><label>Pre-filter replacement / PBP (mL/h, optional)</label>
+        <input type="number" name="crrt_pre" step="10" value="{{ form.crrt_pre or '' }}" placeholder="0"></div>
+      <div class="field"><label>Blood flow Qb (mL/min, default 150)</label>
+        <input type="number" name="crrt_qb" step="10" value="{{ form.crrt_qb or '' }}" placeholder="150"></div>
+      <div class="field"><label>Haematocrit (%, default 30)</label>
+        <input type="number" name="crrt_hct" step="1" value="{{ form.crrt_hct or '' }}" placeholder="30"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.crrt is defined %}
+    <div class="result" id="crrt">
+      <span class="val">{{ results.crrt }}</span><span class="unit">mL/kg/h delivered</span>
+      <div class="interp {{ results.crrt_cls }}">{{ results.crrt_interp }}</div>
+      <div class="interp">Prescribe ≈ 25–30 mL/kg/h to offset filter downtime and clotting</div>
+    </div>
+    {% elif results.crrt_error is defined %}
+    <div class="error">{{ results.crrt_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -1714,7 +1742,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0067 · 2026-12-07 · Added: Light's criteria</span>
+  <span>gen-wild-0068 · 2026-12-07 · Added: CRRT effluent dose</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2146,6 +2174,13 @@ def _lights_interp(exudate, protein_ratio, ldh_ratio):
     if protein_ratio <= 0.65 and ldh_ratio <= 0.8:
         return "Exudate", "Borderline exudate — if on diuretics consider HF transudate; check serum-effusion albumin gradient > 1.2", "warn"
     return "Exudate", "Exudate — infection/empyema, malignancy, PE, inflammatory; send cell count, pH, glucose, culture, cytology", "crit"
+
+
+def _crrt_interp(v):
+    if v < 20:   return "Below KDIGO target (< 20 mL/kg/h) — underdosed", "crit"
+    if v <= 25:  return "KDIGO target range (20–25 mL/kg/h)", "normal"
+    if v <= 35:  return "Above target (25–35) — acceptable if allowing for downtime", "warn"
+    return "High intensity (> 35) — no survival benefit (RENAL, ATN trials); watch drug/electrolyte losses", "warn"
 
 
 def _crcl_interp(v):
@@ -2804,6 +2839,18 @@ def index():
             results.update(lights=label, lights_pr=pr, lights_lr=lr, lights_interp=interp, lights_cls=cls)
         except Exception as e:
             results["lights_error"] = str(e)
+
+    elif calc == "crrt":
+        try:
+            opt = lambda k, d: float(form.get(k) or d)
+            v = crrt_effluent_dose(
+                float(form["crrt_eff"]), float(form["crrt_wt"]), opt("crrt_pre", 0),
+                opt("crrt_qb", 150), opt("crrt_hct", 30),
+            )
+            interp, cls = _crrt_interp(v)
+            results.update(crrt=v, crrt_interp=interp, crrt_cls=cls)
+        except Exception as e:
+            results["crrt_error"] = str(e)
 
     elif calc == "crcl":
         try:

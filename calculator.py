@@ -996,6 +996,28 @@ def ckd_epi_egfr(creatinine: float, age: float, sex: str) -> float:
     return round(egfr * (1.012 if female else 1), 1)
 
 
+def crrt_effluent_dose(
+    effluent_rate: float, weight: float, predilution_rate: float = 0,
+    blood_flow: float = 150, hematocrit: float = 30,
+) -> float:
+    """
+    CRRT delivered effluent dose (mL/kg/h) = effluent rate / weight × predilution factor.
+    Predilution factor = Qp / (Qp + Q_pre), plasma flow Qp = Qb × 60 × (1 − Hct/100).
+    effluent and predilution replacement in mL/h, blood flow in mL/min, haematocrit in %.
+    KDIGO 2012: deliver 20–25 mL/kg/h (prescribe ≈ 25–30 to allow for downtime).
+    """
+    if effluent_rate < 0 or predilution_rate < 0:
+        raise ValueError("Flow rates must be non-negative")
+    if weight <= 0:
+        raise ValueError("Weight must be positive")
+    if blood_flow <= 0:
+        raise ValueError("Blood flow must be positive")
+    if not (0 <= hematocrit < 100):
+        raise ValueError("Haematocrit must be between 0 and 100")
+    plasma_flow = blood_flow * 60 * (1 - hematocrit / 100)
+    return round(effluent_rate / weight * plasma_flow / (plasma_flow + predilution_rate), 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

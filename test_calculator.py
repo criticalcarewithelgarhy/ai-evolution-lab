@@ -76,6 +76,7 @@ from calculator import (
     corrected_phenytoin,
     vasoactive_inotropic_score,
     ckd_epi_egfr,
+    crrt_effluent_dose,
     creatinine_clearance,
     DISCLAIMER,
 )
@@ -1161,3 +1162,18 @@ def test_lights_bad_input():
         lights_criteria(3.0, 0, 100, 200)
     with pytest.raises(ValueError):
         lights_criteria(-1, 7.0, 100, 200)
+
+
+def test_crrt_dose_post_dilution():
+    # 2000 mL/h effluent, 80 kg, no predilution → 25.0 mL/kg/h
+    assert crrt_effluent_dose(2000, 80) == 25.0
+
+
+def test_crrt_dose_predilution_correction():
+    # Qb 200, Hct 30 → Qp 8400 mL/h; pre 1000 → factor 0.8936; 25 × 0.8936 = 22.3
+    assert crrt_effluent_dose(2000, 80, 1000, 200, 30) == 22.3
+
+
+def test_crrt_dose_bad_weight():
+    with pytest.raises(ValueError):
+        crrt_effluent_dose(2000, 0)

@@ -631,3 +631,11 @@ outcome: accepted
 metrics: lines=1093 dead=0
 note: With albumin entered, a raw AG of 8–12 still got its own label (Na 140, Cl 112, HCO3 18, albumin 2.0: raw AG 10 read "normal-AG (hyperchloraemic) acidosis?" while the corrected AG 15 is a high-AG acidosis, the opposite workup), so the raw normal-band line now defers to the albumin-corrected AG (keeping "acidosis present" as warn when HCO3 < 22), extending gen 51, with tests, leaving all AG numerical output unchanged.
 ---
+gen: accuracy-0065
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: raw-high-ag-defers-when-albumin-high
+outcome: accepted
+metrics: lines=1108 dead=0
+note: Albumin > 4 g/dL (haemoconcentration) raises the raw AG, so Na 140, Cl 102, HCO3 24, albumin 5.5 read raw AG 14 "Elevated — high AG acidosis" while the albumin-corrected AG 10.3 is normal; when the corrected AG is ≤ 12 the raw line now defers to it (keeping "acidosis present" as warn when HCO3 < 22), extending gens 51/64, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

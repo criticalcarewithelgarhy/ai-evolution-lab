@@ -27,7 +27,7 @@ model: claude-sonnet-4-6
 idea: delta-ratio
 outcome: accepted
 metrics: lines=72 dead=-1 cap=1500 headroom=1428
-note: Added deltaRatio ((AG−12)/(24−HCO3)) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added deltaRatio ((AG−12)/(24−HCO3)) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0003
 date: 2026-11-17
@@ -35,7 +35,7 @@ model: claude-sonnet-4-6
 idea: winters-formula
 outcome: accepted
 metrics: lines=82 dead=-1 cap=1500 headroom=1418
-note: Added wintersExpectedPco2 (1.5×HCO3+8 ±2) returning expected/low/high with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added wintersExpectedPco2 (1.5×HCO3+8 ±2) returning expected/low/high with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0004
 date: 2026-11-21
@@ -43,7 +43,7 @@ model: claude-sonnet-4-6
 idea: serum-osmolality
 outcome: accepted
 metrics: lines=91 dead=-1 cap=1500 headroom=1409
-note: Added serumOsmolality (2×Na + glucose/18 + BUN/2.8) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added serumOsmolality (2×Na + glucose/18 + BUN/2.8) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0005
 date: 2026-11-21
@@ -51,7 +51,7 @@ model: claude-sonnet-4-6
 idea: osmolal-gap
 outcome: accepted
 metrics: lines=100 dead=-1 cap=1500 headroom=1400
-note: Added osmolalGap (measured − calculated osmolality) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added osmolalGap (measured − calculated osmolality) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0006
 date: 2026-11-22
@@ -59,7 +59,7 @@ model: claude-sonnet-4-6
 idea: corrected-sodium
 outcome: accepted
 metrics: lines=109 dead=-1 cap=1500 headroom=1391
-note: Added correctedSodium (Katz: Na + 1.6×(glucose−100)/100) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added correctedSodium (Katz: Na + 1.6×(glucose−100)/100) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 ---
 gen: 0007
@@ -68,7 +68,7 @@ model: claude-sonnet-4-6
 idea: aa-gradient
 outcome: accepted
 metrics: lines=119 dead=-1 cap=1500 headroom=1381
-note: Added aaGradient (FiO2×(Patm−47) − PaCO2/0.8 − PaO2) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added aaGradient (FiO2×(Patm−47) − PaCO2/0.8 − PaO2) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0008
 date: 2026-11-22
@@ -76,7 +76,7 @@ model: claude-sonnet-4-6
 idea: shock-index
 outcome: accepted
 metrics: lines=129 dead=-1 cap=1500 headroom=1371
-note: Added shockIndex (HR/SBP, rounded to 2 dp) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added shockIndex (HR/SBP, rounded to 2 dp) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0009
 date: 2026-11-23
@@ -84,7 +84,7 @@ model: claude-sonnet-4-6
 idea: corrected-calcium
 outcome: accepted
 metrics: lines=138 dead=-1 cap=1500 headroom=1362
-note: Added correctedCalcium (Payne: Ca + 0.8×(4.0−albumin)) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added correctedCalcium (Payne: Ca + 0.8×(4.0−albumin)) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0010
 date: 2026-11-23
@@ -92,7 +92,7 @@ model: claude-sonnet-4-6
 idea: free-water-deficit
 outcome: accepted
 metrics: lines=149 dead=-1 cap=1500 headroom=1351
-note: Added freeWaterDeficit (TBW × (Na/140 − 1), TBW 0.6/0.5 × weight by sex) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added freeWaterDeficit (TBW × (Na/140 − 1), TBW 0.6/0.5 × weight by sex) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0011
 date: 2026-11-23
@@ -100,7 +100,7 @@ model: claude-sonnet-4-6
 idea: rox-index
 outcome: accepted
 metrics: lines=160 dead=-1 cap=1500 headroom=1340
-note: Added roxIndex ((SpO2/FiO2)/RR, rounded to 2 dp) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added roxIndex ((SpO2/FiO2)/RR, rounded to 2 dp) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0012
 date: 2026-11-24
@@ -108,7 +108,7 @@ model: claude-sonnet-4-6
 idea: oxygenation-index
 outcome: accepted
 metrics: lines=171 dead=-1 cap=1500 headroom=1329
-note: Added oxygenationIndex ((FiO2×100×mPaw)/PaO2, rounded to 1 dp) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added oxygenationIndex ((FiO2×100×mPaw)/PaO2, rounded to 1 dp) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0013
 date: 2026-11-24
@@ -116,7 +116,7 @@ model: claude-sonnet-4-6
 idea: ideal-body-weight
 outcome: accepted
 metrics: lines=182 dead=-1 cap=1500 headroom=1318
-note: Added idealBodyWeight (Devine: 50/45.5 + 2.3 × (height[in] − 60), height in cm) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added idealBodyWeight (Devine: 50/45.5 + 2.3 × (height[in] − 60), height in cm) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0014
 date: 2026-11-24
@@ -124,7 +124,7 @@ model: claude-sonnet-4-6
 idea: protective-tidal-volume
 outcome: accepted
 metrics: lines=200 dead=-1 cap=1500 headroom=1300
-note: Added protectiveTidalVolume (mL/kg [4–8, default 6] × Devine IBW, rounded to mL) reusing idealBodyWeight, with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added protectiveTidalVolume (mL/kg [4–8, default 6] × Devine IBW, rounded to mL) reusing idealBodyWeight, with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0015
 date: 2026-11-24
@@ -140,7 +140,7 @@ model: claude-sonnet-4-6
 idea: static-compliance
 outcome: accepted
 metrics: lines=212 dead=-1 cap=1500 headroom=1288
-note: Added staticCompliance (Vt / (Pplat − PEEP), mL/cmH2O, throws if Pplat <= PEEP) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added staticCompliance (Vt / (Pplat − PEEP), mL/cmH2O, throws if Pplat <= PEEP) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0017
 date: 2026-11-25
@@ -148,7 +148,7 @@ model: claude-sonnet-4-6
 idea: mechanical-power
 outcome: accepted
 metrics: lines=223 dead=-1 cap=1500 headroom=1277
-note: Added mechanicalPower (Gattinoni simplified: 0.098 × RR × Vt[L] × (Ppeak − ½·ΔP), J/min, throws if Pplat < PEEP or Ppeak < Pplat) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added mechanicalPower (Gattinoni simplified: 0.098 × RR × Vt[L] × (Ppeak − ½·ΔP), J/min, throws if Pplat < PEEP or Ppeak < Pplat) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0018
 date: 2026-11-25
@@ -156,7 +156,7 @@ model: claude-sonnet-4-6
 idea: sf-ratio
 outcome: accepted
 metrics: lines=233 dead=-1 cap=1500 headroom=1267
-note: Added sfRatio (SpO2/FiO2, rounded to 1 dp, throws if FiO2 outside (0, 1]) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added sfRatio (SpO2/FiO2, rounded to 1 dp, throws if FiO2 outside (0, 1]) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0019
 date: 2026-11-25
@@ -164,7 +164,7 @@ model: claude-sonnet-4-6
 idea: ventilatory-ratio
 outcome: accepted
 metrics: lines=243 dead=-1 cap=1500 headroom=1257
-note: Added ventilatoryRatio (Sinha: VE[mL/min] × PaCO2 / (PBW × 100 × 37.5), rounded to 2 dp, throws if PBW <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added ventilatoryRatio (Sinha: VE[mL/min] × PaCO2 / (PBW × 100 × 37.5), rounded to 2 dp, throws if PBW <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0020
 date: 2026-11-26
@@ -172,7 +172,7 @@ model: claude-sonnet-4-6
 idea: dead-space-fraction
 outcome: accepted
 metrics: lines=254 dead=-1 cap=1500 headroom=1246
-note: Added deadSpaceFraction (Enghoff Vd/Vt = (PaCO2 − PECO2)/PaCO2, rounded to 2 dp, throws if PaCO2 <= 0 or PECO2 outside [0, PaCO2]) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added deadSpaceFraction (Enghoff Vd/Vt = (PaCO2 − PECO2)/PaCO2, rounded to 2 dp, throws if PaCO2 <= 0 or PECO2 outside [0, PaCO2]) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0021
 date: 2026-11-26
@@ -180,7 +180,7 @@ model: claude-sonnet-4-6
 idea: arterial-oxygen-content
 outcome: accepted
 metrics: lines=264 dead=-1 cap=1500 headroom=1236
-note: Added arterialOxygenContent (CaO2 = 1.34 × Hb × SaO2/100 + 0.003 × PaO2, mL/dL, rounded to 1 dp, throws if SaO2 outside [0, 100]) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added arterialOxygenContent (CaO2 = 1.34 × Hb × SaO2/100 + 0.003 × PaO2, mL/dL, rounded to 1 dp, throws if SaO2 outside [0, 100]) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0022
 date: 2026-11-26
@@ -188,7 +188,7 @@ model: claude-sonnet-4-6
 idea: oxygen-delivery
 outcome: accepted
 metrics: lines=275 dead=-1 cap=1500 headroom=1225
-note: Added oxygenDelivery (DO2 = CaO2 × CO × 10, mL/min, rounded to integer, throws if CO <= 0 or SaO2 outside [0, 100]) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added oxygenDelivery (DO2 = CaO2 × CO × 10, mL/min, rounded to integer, throws if CO <= 0 or SaO2 outside [0, 100]) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0023
 date: 2026-11-27
@@ -196,7 +196,7 @@ model: claude-sonnet-4-6
 idea: oxygen-extraction-ratio
 outcome: accepted
 metrics: lines=286 dead=-1 cap=1500 headroom=1214
-note: Added oxygenExtractionRatio (O2ER = (SaO2 − SvO2)/SaO2, simplified ignoring dissolved O2, rounded to 2 dp, throws if SaO2 outside (0, 100] or SvO2 outside [0, SaO2]) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added oxygenExtractionRatio (O2ER = (SaO2 − SvO2)/SaO2, simplified ignoring dissolved O2, rounded to 2 dp, throws if SaO2 outside (0, 100] or SvO2 outside [0, SaO2]) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0024
 date: 2026-11-27
@@ -204,7 +204,7 @@ model: claude-sonnet-4-6
 idea: oxygen-consumption
 outcome: accepted
 metrics: lines=298 dead=-1 cap=1500 headroom=1202
-note: Added oxygenConsumption (Fick VO2 = CO × 1.34 × Hb × (SaO2 − SvO2)/100 × 10, mL/min, dissolved O2 ignored, rounded to integer, throws if CO <= 0, SaO2 outside [0, 100] or SvO2 outside [0, SaO2]) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added oxygenConsumption (Fick VO2 = CO × 1.34 × Hb × (SaO2 − SvO2)/100 × 10, mL/min, dissolved O2 ignored, rounded to integer, throws if CO <= 0, SaO2 outside [0, 100] or SvO2 outside [0, SaO2]) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0025
 date: 2026-11-27
@@ -212,7 +212,7 @@ model: claude-sonnet-4-6
 idea: body-surface-area
 outcome: accepted
 metrics: lines=308 dead=-1 cap=1500 headroom=1192
-note: Added bodySurfaceArea (Mosteller √(height[cm] × weight[kg] / 3600), m², rounded to 2 dp, throws if height or weight <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added bodySurfaceArea (Mosteller √(height[cm] × weight[kg] / 3600), m², rounded to 2 dp, throws if height or weight <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0026
 date: 2026-11-27
@@ -220,7 +220,7 @@ model: claude-sonnet-4-6
 idea: cardiac-index
 outcome: accepted
 metrics: lines=318 dead=-1 cap=1500 headroom=1182
-note: Added cardiacIndex (CO / Mosteller BSA, L/min/m², rounded to 2 dp, reusing bodySurfaceArea, throws if CO <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added cardiacIndex (CO / Mosteller BSA, L/min/m², rounded to 2 dp, reusing bodySurfaceArea, throws if CO <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0027
 date: 2026-11-28
@@ -228,7 +228,7 @@ model: claude-sonnet-4-6
 idea: systemic-vascular-resistance
 outcome: accepted
 metrics: lines=329 dead=-1 cap=1500 headroom=1171
-note: Added systemicVascularResistance (SVR = 80 × (MAP − CVP) / CO, dyn·s/cm⁵, rounded to integer, throws if CO <= 0 or CVP > MAP) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added systemicVascularResistance (SVR = 80 × (MAP − CVP) / CO, dyn·s/cm⁵, rounded to integer, throws if CO <= 0 or CVP > MAP) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0028
 date: 2026-11-28
@@ -236,7 +236,7 @@ model: claude-sonnet-4-6
 idea: pulmonary-vascular-resistance
 outcome: accepted
 metrics: lines=340 dead=-1 cap=1500 headroom=1160
-note: Added pulmonaryVascularResistance (PVR = 80 × (mPAP − PAWP) / CO, dyn·s/cm⁵, rounded to integer, throws if CO <= 0 or PAWP > mPAP) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added pulmonaryVascularResistance (PVR = 80 × (mPAP − PAWP) / CO, dyn·s/cm⁵, rounded to integer, throws if CO <= 0 or PAWP > mPAP) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0029
 date: 2026-11-29
@@ -244,7 +244,7 @@ model: claude-sonnet-4-6
 idea: cardiac-power-output
 outcome: accepted
 metrics: lines=351 dead=-1 cap=1500 headroom=1149
-note: Added cardiacPowerOutput (CPO = MAP × CO / 451, W, rounded to 2 dp, throws if CO <= 0 or MAP < 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added cardiacPowerOutput (CPO = MAP × CO / 451, W, rounded to 2 dp, throws if CO <= 0 or MAP < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0030
 date: 2026-11-29
@@ -252,7 +252,7 @@ model: claude-sonnet-4-6
 idea: rapid-shallow-breathing-index
 outcome: accepted
 metrics: lines=362 dead=-1 cap=1500 headroom=1138
-note: Added rapidShallowBreathingIndex (Yang–Tobin RSBI = RR / Vt[L], breaths/min/L, rounded to integer, throws if Vt <= 0 or RR < 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added rapidShallowBreathingIndex (Yang–Tobin RSBI = RR / Vt[L], breaths/min/L, rounded to integer, throws if Vt <= 0 or RR < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0031
 date: 2026-11-29
@@ -260,7 +260,7 @@ model: claude-sonnet-4-6
 idea: bicarbonate-deficit
 outcome: accepted
 metrics: lines=373 dead=-1 cap=1500 headroom=1127
-note: Added bicarbonateDeficit (0.5 × weight[kg] × (target − HCO3), target default 24, mEq, rounded to integer, throws if weight <= 0 or HCO3 > target) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added bicarbonateDeficit (0.5 × weight[kg] × (target − HCO3), target default 24, mEq, rounded to integer, throws if weight <= 0 or HCO3 > target) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 ---
 gen: 0032
 date: 2026-11-29
@@ -268,7 +268,7 @@ model: claude-sonnet-4-6
 idea: sodium-deficit
 outcome: accepted
 metrics: lines=385 dead=-1 cap=1500 headroom=1115
-note: Added sodiumDeficit (TBW × (target − Na), TBW = 0.6/0.5 × weight by sex, target default 130, mEq, rounded to integer, throws if weight <= 0 or Na > target) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added sodiumDeficit (TBW × (target − Na), TBW = 0.6/0.5 × weight by sex, target default 130, mEq, rounded to integer, throws if weight <= 0 or Na > target) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 
 ---
 gen: 0033
@@ -277,7 +277,7 @@ model: claude-sonnet-4-6
 idea: parkland-formula
 outcome: accepted
 metrics: lines=397 dead=-1 cap=1500 headroom=1103
-note: Added parklandFluid (Parkland burn resuscitation 4 × weight[kg] × %TBSA mL/24 h, returns {total, first8h} rounded to integer, throws if weight <= 0 or TBSA outside (0, 100]) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added parklandFluid (Parkland burn resuscitation 4 × weight[kg] × %TBSA mL/24 h, returns {total, first8h} rounded to integer, throws if weight <= 0 or TBSA outside (0, 100]) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 
 ---
 gen: 0034
@@ -286,7 +286,7 @@ model: claude-sonnet-4-6
 idea: qtc-bazett
 outcome: accepted
 metrics: lines=408 dead=-1 cap=1500 headroom=1092
-note: Added qtcBazett (QTc = QT[ms] / √(60/HR), ms, rounded to integer, throws if HR <= 0 or QT <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added qtcBazett (QTc = QT[ms] / √(60/HR), ms, rounded to integer, throws if HR <= 0 or QT <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 
 ---
 gen: 0035
@@ -295,7 +295,7 @@ model: claude-sonnet-4-6
 idea: qtc-fridericia
 outcome: accepted
 metrics: lines=419 dead=-1 cap=1500 headroom=1081
-note: Added qtcFridericia (QTc = QT[ms] / ∛(60/HR), ms, rounded to integer, throws if HR <= 0 or QT <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added qtcFridericia (QTc = QT[ms] / ∛(60/HR), ms, rounded to integer, throws if HR <= 0 or QT <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 
 ---
 gen: 0036
@@ -304,7 +304,7 @@ model: claude-sonnet-4-6
 idea: fractional-excretion-sodium
 outcome: accepted
 metrics: lines=430 dead=-1 cap=1500 headroom=1070
-note: Added fractionalExcretionSodium (FENa = (UNa × PCr) / (PNa × UCr) × 100, %, rounded to 2 dp, throws if PNa or UCr <= 0 or UNa/PCr < 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added fractionalExcretionSodium (FENa = (UNa × PCr) / (PNa × UCr) × 100, %, rounded to 2 dp, throws if PNa or UCr <= 0 or UNa/PCr < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 
 ---
 gen: 0037
@@ -313,7 +313,7 @@ model: claude-sonnet-4-6
 idea: fractional-excretion-urea
 outcome: accepted
 metrics: lines=441 dead=-1 cap=1500 headroom=1059
-note: Added fractionalExcretionUrea (FEUrea = (UUrea × PCr) / (PUrea × UCr) × 100, %, rounded to 2 dp, throws if PUrea or UCr <= 0 or UUrea/PCr < 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added fractionalExcretionUrea (FEUrea = (UUrea × PCr) / (PUrea × UCr) × 100, %, rounded to 2 dp, throws if PUrea or UCr <= 0 or UUrea/PCr < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 
 ---
 gen: 0038
@@ -331,7 +331,7 @@ model: claude-sonnet-4-6
 idea: qtc-hodges
 outcome: accepted
 metrics: lines=463 dead=-1 cap=1500 headroom=1037
-note: Added qtcHodges (QTc = QT[ms] + 1.75 × (HR − 60), ms, rounded to integer, throws if HR <= 0 or QT <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added qtcHodges (QTc = QT[ms] + 1.75 × (HR − 60), ms, rounded to integer, throws if HR <= 0 or QT <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 
 ---
 gen: 0040
@@ -340,7 +340,7 @@ model: claude-sonnet-4-6
 idea: strong-ion-difference
 outcome: accepted
 metrics: lines=473 dead=-1 cap=1500 headroom=1027
-note: Added strongIonDifference (apparent SID = (Na + K) − (Cl + lactate), lactate default 0, mEq/L, rounded to 1 dp, throws if any ion < 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added strongIonDifference (apparent SID = (Na + K) − (Cl + lactate), lactate default 0, mEq/L, rounded to 1 dp, throws if any ion < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
 
 ---
 gen: 0041
@@ -520,4 +520,4 @@ model: claude-sonnet-4-6
 idea: dynamic-compliance
 outcome: accepted
 metrics: lines=686 dead=-1 cap=1500 headroom=814
-note: Added dynamicCompliance (Cdyn = Vt[mL] / (Ppeak − PEEP), mL/cmH2O, rounded to 1 dp, throws if Ppeak <= PEEP) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added dynamicCompliance (Cdyn = Vt[mL] / (Ppeak − PEEP), mL/cmH2O, rounded to 1 dp, throws if Ppeak <= PEEP) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).

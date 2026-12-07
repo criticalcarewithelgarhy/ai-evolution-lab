@@ -6,7 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
-    four_ts_hit,
+    four_ts_hit, isth_dic_score,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1244,3 +1244,26 @@ def test_four_ts_high():
 def test_four_ts_bad_input():
     with pytest.raises(ValueError):
         four_ts_hit(3, 0, 0, 0)
+
+
+def test_isth_dic_normal():
+    assert isth_dic_score(250, 0, 1, 3.0) == 0
+
+
+def test_isth_dic_max():
+    assert isth_dic_score(30, 3, 8, 0.8) == 8
+
+
+def test_isth_dic_boundaries():
+    # plt 50 (1) + moderate D-dimer (2) + PT +3 s (1) + fibrinogen 1.0 (0) = 4
+    assert isth_dic_score(50, 2, 3, 1.0) == 4
+
+
+def test_isth_dic_overt():
+    # plt 99 (1) + strong D-dimer (3) + PT +6 s (1) = 5
+    assert isth_dic_score(99, 3, 6, 1.5) == 5
+
+
+def test_isth_dic_bad_input():
+    with pytest.raises(ValueError):
+        isth_dic_score(150, 1, 1, 2.0)

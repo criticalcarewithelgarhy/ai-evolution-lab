@@ -1098,3 +1098,22 @@ def four_ts_hit(thrombocytopenia: int, timing: int, thrombosis: int, other_cause
     if any(i not in (0, 1, 2) for i in items):
         raise ValueError("Each 4Ts item must be scored 0, 1 or 2")
     return sum(items)
+
+
+def isth_dic_score(platelets: float, fibrin_marker: int, pt_prolongation_s: float, fibrinogen_g_l: float) -> int:
+    """
+    ISTH overt DIC score (Taylor 2001); use only when an underlying disorder associated with DIC is present.
+    Platelets (×10⁹/L): ≥ 100 = 0, 50–99 = 1, < 50 = 2.
+    Fibrin-related marker (e.g. D-dimer): 0 = no increase, 2 = moderate increase, 3 = strong increase.
+    PT prolongation over upper limit (s): < 3 = 0, 3–6 = 1, > 6 = 2.
+    Fibrinogen (g/L): ≥ 1.0 = 0, < 1.0 = 1.
+    ≥ 5 compatible with overt DIC (repeat daily); < 5 suggestive of non-overt DIC (repeat in 1–2 days).
+    """
+    if platelets < 0 or pt_prolongation_s < 0 or fibrinogen_g_l < 0:
+        raise ValueError("Platelets, PT prolongation and fibrinogen must be non-negative")
+    if fibrin_marker not in (0, 2, 3):
+        raise ValueError("Fibrin marker must be scored 0, 2 or 3")
+    plt = 0 if platelets >= 100 else 1 if platelets >= 50 else 2
+    pt = 0 if pt_prolongation_s < 3 else 1 if pt_prolongation_s <= 6 else 2
+    fib = 1 if fibrinogen_g_l < 1.0 else 0
+    return plt + fibrin_marker + pt + fib

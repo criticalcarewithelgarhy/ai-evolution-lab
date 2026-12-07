@@ -552,3 +552,12 @@ outcome: accepted
 metrics: gen=0057 lines=765 dead=0 cap=1500 headroom=735
 note: Added vasoactive_inotropic_score (dopa + dobu + 100×(epi + norepi) + 10×milrinone + 10000×vasopressin, keyword doses validated non-negative) with two tests, quantifying cumulative vasopressor/inotrope support in shock alongside the haemodynamic panel.
 ---
+---
+gen: 0059
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: add serum ascites albumin gradient
+outcome: accepted
+metrics: gen=0058 lines=776 dead=0 cap=1500 headroom=724
+note: Added SAAG (serum minus ascitic albumin) with validation and tests to help classify ascites in cirrhotic ICU patients.
+---

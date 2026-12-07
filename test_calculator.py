@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    four_ts_hit,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1226,3 +1227,20 @@ def test_sofa_resp_capped_without_support_and_urine_output():
 def test_sofa_bad_input():
     with pytest.raises(ValueError):
         sofa_score(300, 0, 200, 1.0, 80, 16, 1.0)
+
+
+def test_four_ts_low():
+    assert four_ts_hit(1, 0, 0, 1) == 2
+
+
+def test_four_ts_intermediate():
+    assert four_ts_hit(2, 1, 0, 1) == 4
+
+
+def test_four_ts_high():
+    assert four_ts_hit(2, 2, 2, 2) == 8
+
+
+def test_four_ts_bad_input():
+    with pytest.raises(ValueError):
+        four_ts_hit(3, 0, 0, 0)

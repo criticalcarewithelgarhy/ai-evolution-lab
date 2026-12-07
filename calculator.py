@@ -1082,3 +1082,19 @@ def sofa_score(pf: float, respiratory_support: int, platelets: float, bilirubin_
             raise ValueError("Urine output must be non-negative")
         renal = max(renal, 4 if urine_output_ml_day < 200 else 3 if urine_output_ml_day < 500 else 0)
     return resp + coag + liver + cv + cns + renal
+
+
+def four_ts_hit(thrombocytopenia: int, timing: int, thrombosis: int, other_causes: int) -> int:
+    """
+    4Ts pre-test probability score for heparin-induced thrombocytopenia (Lo 2006), each item 0–2 (total 0–8).
+    Thrombocytopenia: fall > 50 % and nadir ≥ 20 = 2; fall 30–50 % or nadir 10–19 = 1; fall < 30 % or nadir < 10 = 0.
+    Timing: onset day 5–10 or ≤ 1 day with heparin in past 30 d = 2; unclear / > day 10 / ≤ 1 day with exposure 30–100 d ago = 1;
+    < 4 days without recent exposure = 0.
+    Thrombosis: new proven thrombosis, skin necrosis or systemic reaction to UFH bolus = 2; progressive/recurrent/suspected = 1.
+    Other causes: none apparent = 2; possible = 1; definite = 0.
+    0–3 low (NPV ≈ 99 %), 4–5 intermediate, 6–8 high probability.
+    """
+    items = (thrombocytopenia, timing, thrombosis, other_causes)
+    if any(i not in (0, 1, 2) for i in items):
+        raise ValueError("Each 4Ts item must be scored 0, 1 or 2")
+    return sum(items)

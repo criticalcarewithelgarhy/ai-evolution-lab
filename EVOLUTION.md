@@ -648,3 +648,13 @@ outcome: accepted
 metrics: lines=1128 dead=0
 note: Validation allows PaO2 up to FiO2 × 800, but PaO2 cannot exceed the sea-level alveolar maximum FiO2 × (760 − 47) = FiO2 × 713 even with PaCO2 0, so PaO2 150 "on room air" (typical air-bubble artefact) gave P/F 714.3 shown green "Normal"; the P/F interpretation now keeps the band but flags PaO2 > FiO2 × 713 crit "air bubble in sample, FiO₂ underestimated, or hyperbaric?", with app tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0067
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: ag-interp-hco3-below-5-decimal-slip
+outcome: accepted
+metrics: lines=1144 dead=0
+note: HCO3 < 5 passes validation (0 must still compute) but is below most analysers' reportable range and is where a decimal slip lands (2.4 for 24 with Na 140, Cl 104 -> AG 33.6 "Markedly elevated", a false high-AG acidosis); the raw AG line now appends "HCO₃ < 5 mEq/L … verify (decimal slip, e.g. 2.4 for 24?)" as crit, with or without albumin, with app tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

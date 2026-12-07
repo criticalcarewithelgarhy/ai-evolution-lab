@@ -538,6 +538,7 @@ def _o2er_interp(v):
 
 def _uo_interp(v, hours):
     if v >= 0.5: return "≥ 0.5 mL/kg/h — adequate urine output", "normal"
+    if v == 0 and hours >= 12: return "Anuria for ≥ 12 h — KDIGO AKI stage 3 (urine criterion)", "crit"
     if v < 0.3 and hours >= 24: return "< 0.3 mL/kg/h for ≥ 24 h — KDIGO AKI stage 3 (urine criterion)", "crit"
     if v < 0.5 and hours >= 12: return "< 0.5 mL/kg/h for ≥ 12 h — KDIGO AKI stage 2 (urine criterion)", "crit"
     if hours >= 6: return "< 0.5 mL/kg/h for ≥ 6 h — KDIGO AKI stage 1 (urine criterion)", "warn"

@@ -23,6 +23,8 @@ def _require_finite(*values: float) -> None:
 def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
     """MAP = DBP + 1/3 (SBP - DBP)"""
     _require_finite(systolic, diastolic)
+    if 4 <= systolic < 30 and 1.4 <= diastolic < systolic:  # e.g. 16/10.7 kPa (= 120/80 mmHg)
+        raise ValueError("Systolic below 30 mmHg — were the values entered in kPa? Enter mmHg (1 kPa ≈ 7.5 mmHg)")
     if not (30 <= systolic <= 300):
         raise ValueError("Systolic outside 30–300 mmHg is implausible — check for a typo")
     if not (10 <= diastolic <= 200):

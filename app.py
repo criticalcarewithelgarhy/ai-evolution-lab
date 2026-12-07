@@ -274,8 +274,7 @@ def too_large(_e):
 def index():
     results = {}
     form = request.form  # empty on GET
-    calc = form.get("calc") if len(form.getlist("calc")) == 1 else None  # "calc=map&calc=pf" is ambiguous
-    calc = calc.strip().lower() if calc else calc  # " MAP" previously got "Unknown calculator selection"
+    calc = form.get("calc", "").strip().lower() if len(form.getlist("calc")) == 1 else None  # " MAP" ok; "calc=map&calc=pf" ambiguous
 
     if calc in CALCS:
         fn, keys, interp_fn = CALCS[calc]

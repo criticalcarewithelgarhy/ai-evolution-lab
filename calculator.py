@@ -1038,3 +1038,47 @@ def news2(resp_rate: float, spo2: float, supplemental_o2: int, systolic: float, 
     score += (3 if temperature_c <= 35.0 else 1 if temperature_c <= 36.0 else 0 if temperature_c <= 38.0
               else 1 if temperature_c <= 39.0 else 2)
     return score
+
+
+def sofa_score(pf: float, respiratory_support: int, platelets: float, bilirubin_mg_dl: float,
+               map_mmhg: float, gcs: int, creatinine_mg_dl: float, urine_output_ml_day: float = None,
+               dopamine: float = 0, dobutamine: float = 0, epinephrine: float = 0,
+               norepinephrine: float = 0) -> int:
+    """
+    Sequential Organ Failure Assessment (SOFA, Vincent 1996) — 6 organ systems, each 0–4 (total 0–24).
+    Resp P/F: ≥ 400 = 0, < 400 = 1, < 300 = 2, < 200 + resp support = 3, < 100 + resp support = 4.
+    Platelets (×10⁹/L): < 150 = 1, < 100 = 2, < 50 = 3, < 20 = 4.
+    Bilirubin (mg/dL): 1.2–1.9 = 1, 2.0–5.9 = 2, 6.0–11.9 = 3, ≥ 12 = 4.
+    CV (vasopressors µg/kg/min): MAP < 70 = 1; dopamine ≤ 5 or any dobutamine = 2;
+    dopamine > 5 or epi/norepi ≤ 0.1 = 3; dopamine > 15 or epi/norepi > 0.1 = 4.
+    GCS: 13–14 = 1, 10–12 = 2, 6–9 = 3, < 6 = 4.
+    Creatinine (mg/dL): 1.2–1.9 = 1, 2.0–3.4 = 2, 3.5–4.9 = 3, ≥ 5 = 4; UO < 500 mL/d = 3, < 200 = 4.
+    Acute rise ≥ 2 points = organ dysfunction (Sepsis-3).
+    """
+    if min(pf, map_mmhg, creatinine_mg_dl) <= 0 or min(platelets, bilirubin_mg_dl) < 0:
+        raise ValueError("P/F, MAP and creatinine must be positive; platelets and bilirubin non-negative")
+    if not (3 <= gcs <= 15):
+        raise ValueError("GCS must be between 3 and 15")
+    if min(dopamine, dobutamine, epinephrine, norepinephrine) < 0:
+        raise ValueError("Vasopressor doses must be non-negative")
+    resp = 0 if pf >= 400 else 1 if pf >= 300 else 2
+    if respiratory_support and pf < 200:
+        resp = 4 if pf < 100 else 3
+    coag = 0 if platelets >= 150 else 1 if platelets >= 100 else 2 if platelets >= 50 else 3 if platelets >= 20 else 4
+    liver = 0 if bilirubin_mg_dl < 1.2 else 1 if bilirubin_mg_dl < 2 else 2 if bilirubin_mg_dl < 6 else 3 if bilirubin_mg_dl < 12 else 4
+    if dopamine > 15 or epinephrine > 0.1 or norepinephrine > 0.1:
+        cv = 4
+    elif dopamine > 5 or epinephrine > 0 or norepinephrine > 0:
+        cv = 3
+    elif dopamine > 0 or dobutamine > 0:
+        cv = 2
+    else:
+        cv = 1 if map_mmhg < 70 else 0
+    cns = 0 if gcs == 15 else 1 if gcs >= 13 else 2 if gcs >= 10 else 3 if gcs >= 6 else 4
+    renal = (0 if creatinine_mg_dl < 1.2 else 1 if creatinine_mg_dl < 2 else 2 if creatinine_mg_dl < 3.5
+             else 3 if creatinine_mg_dl < 5 else 4)
+    if urine_output_ml_day is not None:
+        if urine_output_ml_day < 0:
+            raise ValueError("Urine output must be non-negative")
+        renal = max(renal, 4 if urine_output_ml_day < 200 else 3 if urine_output_ml_day < 500 else 0)
+    return resp + coag + liver + cv + cns + renal

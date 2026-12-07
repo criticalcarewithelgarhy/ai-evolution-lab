@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    sofa_score,
     news2,
     ranson_criteria,
     glasgow_imrie,
@@ -1202,3 +1203,26 @@ def test_news2_high_sbp_and_bradycardia():
 def test_news2_bad_input():
     with pytest.raises(ValueError):
         news2(16, 120, 0, 120, 70, 0, 37.0)
+
+
+def test_sofa_normal():
+    assert sofa_score(450, 0, 250, 0.8, 85, 15, 0.9) == 0
+
+
+def test_sofa_max():
+    assert sofa_score(80, 1, 10, 13, 55, 4, 5.5, 100, norepinephrine=0.3) == 24
+
+
+def test_sofa_mixed():
+    # P/F 250 (2) + plt 120 (1) + bili 2.5 (2) + norepi 0.05 (3) + GCS 13 (1) + Cr 1.5 (1) = 10
+    assert sofa_score(250, 1, 120, 2.5, 65, 13, 1.5, norepinephrine=0.05) == 10
+
+
+def test_sofa_resp_capped_without_support_and_urine_output():
+    # P/F 150 unventilated caps at 2; UO 400 mL/d lifts renal to 3
+    assert sofa_score(150, 0, 200, 1.0, 80, 15, 1.0, 400) == 5
+
+
+def test_sofa_bad_input():
+    with pytest.raises(ValueError):
+        sofa_score(300, 0, 200, 1.0, 80, 16, 1.0)

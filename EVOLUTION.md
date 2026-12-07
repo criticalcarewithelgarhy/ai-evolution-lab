@@ -614,3 +614,12 @@ outcome: accepted
 metrics: lines=4427 dead=0
 note: Added the 4Ts pre-test probability score for heparin-induced thrombocytopenia (thrombocytopenia, timing, thrombosis, other causes, each 0–2; 0–3 low, 4–5 intermediate, 6–8 high) with 4 tests and Flask card opening a haematology/anticoagulation category; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0065 exists locally only.
 ---
+---
+gen: breadth-0066
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: add isth dic score
+outcome: accepted
+metrics: lines=4490 dead=0
+note: Added the ISTH overt DIC score (platelets ≥ 100/50–99/< 50, D-dimer none/moderate/strong 0/2/3, PT prolongation < 3/3–6/> 6 s, fibrinogen < 1 g/L; ≥ 5 compatible with overt DIC) with 5 tests and Flask card extending the 4Ts haematology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0066 exists locally only.
+---

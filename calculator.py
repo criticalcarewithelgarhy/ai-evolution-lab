@@ -93,6 +93,8 @@ def creatinine_clearance(
         raise ValueError("Cockcroft-Gault is validated only for adults (age ≥ 18) — use a paediatric formula")
     if 1900 <= age <= 2100:  # e.g. 1975 typed into the age box got only "above 120 years"
         raise ValueError("Age looks like a birth year — enter age in years (e.g. 50), not 1975")
+    if 216 <= age <= 1440:  # 18–120 years in months, e.g. 600 for a 50-year-old
+        raise ValueError("Age above 120 years is implausible — it looks like age in months; enter age in years")
     if age > 120:
         raise ValueError("Age above 120 years is implausible — check for a typo")
     sex_key = sex.strip().lower() if isinstance(sex, str) else ""

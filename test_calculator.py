@@ -146,16 +146,6 @@ def test_anion_gap_chloride_not_below_sodium():
     assert anion_gap(126, 125, 2) == -1.0
 
 
-def test_crcl_male():
-    # 50yo, 70kg, Cr 1.0 → 87.5  (Cockcroft-Gault: (90×70)/72)
-    assert creatinine_clearance(50, 70, 1.0, "male") == 87.5
-
-
-def test_crcl_female():
-    # Same but female → 74.4  (87.5 × 0.85)
-    assert creatinine_clearance(50, 70, 1.0, "female") == 74.4
-
-
 def test_crcl_creatinine_unit_confusion():
     with pytest.raises(ValueError):
         creatinine_clearance(50, 70, 88, "male")  # µmol/L typed as mg/dL
@@ -200,7 +190,7 @@ def test_crcl_invalid_sex_rejected(sex):
         creatinine_clearance(50, 70, 1.0, sex)
 
 
-def test_crcl_sex_case_and_whitespace():
+def test_crcl_sex_case_and_whitespace():  # CG: (140-50)×70/72 = 87.5; female × 0.85 = 74.4
     assert creatinine_clearance(50, 70, 1.0, " Female ") == 74.4
     assert creatinine_clearance(50, 70, 1.0, "M") == 87.5
 
@@ -423,3 +413,10 @@ def test_app_dash_inside_value_gets_specific_error(client):
         assert "contains a &#39;-&#39;" in html and "93.3" not in html
     html = client.post("/", data={"calc": "map", "sbp": "120+5", "dbp": "80"}).get_data(as_text=True)
     assert "contains a &#39;+&#39;" in html and "must be a number" not in html
+
+
+def test_crcl_age_in_months_explained():
+    for months in (216, 600, 1440):  # 18–120 years typed in months got only "above 120 years"
+        with pytest.raises(ValueError, match="months"):
+            creatinine_clearance(months, 70, 1.0, "male")
+    assert creatinine_clearance(120, 72, 1.0, "male") == 20.0  # boundary age still accepted

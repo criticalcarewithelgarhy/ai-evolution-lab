@@ -531,3 +531,12 @@ outcome: accepted
 metrics: lines=698 dead=-1 cap=1500 headroom=802
 note: Added airwayResistance (Raw = (Ppeak − Pplat) / flow[L/s], cmH2O/L/s, rounded to 1 dp, throws if flow <= 0 or Ppeak < Pplat) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0061 created locally but git proxy rejected tag push).
 
+
+---
+gen: 0062
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: respiratory-time-constant
+outcome: accepted
+metrics: lines=712 dead=-1 cap=1500 headroom=788
+note: Added respiratoryTimeConstant (τ = Cstat[L/cmH2O] × Raw[cmH2O/L/s] = Vt/1000/(Pplat − PEEP) × (Ppeak − Pplat)/flow, seconds, rounded to 2 dp, throws if Pplat <= PEEP, flow <= 0 or Ppeak < Pplat) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0062 created locally but git proxy rejected tag push).

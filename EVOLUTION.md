@@ -618,3 +618,12 @@ outcome: accepted
 metrics: lines=1398 dead=0
 note: The CrCl card's interpretation now flags Cockcroft-Gault CrCl ≥ 130 mL/min as augmented renal clearance (risk of underdosing renally cleared drugs, common in young septic/trauma ICU patients) instead of plain "Normal", changing only the interpretation text so CrCl numerical output is unchanged, adding 1 line to stay under the 1400 threshold with all 134 tests passing; tag gen-0065 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0066
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: refresh calculator docstring
+outcome: accepted
+metrics: lines=1395 dead=0
+note: Replaced calculator.py's stale 4-line module docstring ("generation 0 seed", "Four formulas") with an accurate one-liner naming the seed formulas plus later ICU additions, a documentation-only cleanup cutting 3 lines to add headroom below the 1400 threshold with all 134 tests passing and no formula output changed.
+---

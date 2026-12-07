@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    adjusted_body_weight,
     serum_ascites_albumin_gradient,
     vasoactive_inotropic_score,
     transtubular_potassium_gradient,
@@ -646,3 +647,13 @@ def test_serum_ascites_albumin_gradient():
 def test_serum_ascites_albumin_gradient_bad_input():
     with pytest.raises(ValueError):
         serum_ascites_albumin_gradient(0, 1.2)
+
+
+def test_adjusted_body_weight():
+    # Male 175 cm, 120 kg: IBW 70.6 → 70.6 + 0.4 * 49.4 = 90.4
+    assert adjusted_body_weight(120, 175, "m") == 90.4
+
+
+def test_adjusted_body_weight_bad_input():
+    with pytest.raises(ValueError):
+        adjusted_body_weight(0, 175, "m")

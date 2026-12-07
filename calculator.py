@@ -474,3 +474,11 @@ def serum_ascites_albumin_gradient(serum_albumin: float, ascites_albumin: float)
     if serum_albumin <= 0 or ascites_albumin < 0:
         raise ValueError("Serum albumin must be positive and ascitic albumin non-negative")
     return round(serum_albumin - ascites_albumin, 1)
+
+
+def adjusted_body_weight(weight: float, height_cm: float, sex: str) -> float:
+    """AdjBW (kg) = IBW + 0.4 * (actual - IBW), IBW = ARDSNet PBW; for dosing in obesity"""
+    if weight <= 0:
+        raise ValueError("Weight must be positive")
+    ibw = predicted_body_weight(height_cm, sex)
+    return round(ibw + 0.4 * (weight - ibw), 1)

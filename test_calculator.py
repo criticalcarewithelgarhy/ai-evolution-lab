@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    transtubular_potassium_gradient,
     electrolyte_free_water_clearance,
     corrected_phenytoin,
     henderson_hydrogen_ion,
@@ -613,3 +614,13 @@ def test_electrolyte_free_water_clearance():
 def test_electrolyte_free_water_clearance_bad_input():
     with pytest.raises(ValueError):
         electrolyte_free_water_clearance(2000, 50, 20, 0)
+
+
+def test_transtubular_potassium_gradient():
+    # UK 40, PK 4, Uosm 600, Posm 300 → (40/4) / (600/300) = 5.0
+    assert transtubular_potassium_gradient(40, 4, 600, 300) == 5.0
+
+
+def test_transtubular_potassium_gradient_bad_input():
+    with pytest.raises(ValueError):
+        transtubular_potassium_gradient(40, 0, 600, 300)

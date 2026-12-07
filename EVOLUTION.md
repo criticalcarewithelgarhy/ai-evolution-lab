@@ -615,3 +615,12 @@ outcome: accepted
 metrics: lines=722 dead=0
 note: Simplified first (lines were 722, past the 720 threshold) by deleting a duplicated pf_ratio(100, 0.5) == 200.0 assert and the happy-path CrCl 87.5 assert pair in the multiple-decimal-points app test, then made app.py _num report "contains a '+'" (alongside the existing '-' case) for values like "120+5" instead of the bare "must be a number", with a Flask test-client test added; formula outputs unchanged; lines still 722, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0065
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: explain-age-entered-in-months
+outcome: accepted
+metrics: lines=725 dead=0
+note: Simplified first (lines were 722, past the 720 threshold) by deleting test_crcl_male and test_crcl_female (their exact 87.5/74.4 asserts are duplicated by test_crcl_sex_case_and_whitespace, now annotated with the CG arithmetic), then made creatinine_clearance raise "Age above 120 years is implausible — it looks like age in months; enter age in years" for ages 216–1440 (18–120 years in months, e.g. 600 for a 50-year-old previously got only "check for a typo"), with a test added; age 150 still gets the generic message and valid outputs are unchanged; lines now 725, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

@@ -588,6 +588,7 @@ def _crcl_interp(v):
     if v < 30:   return "Stage 4 CKD — severe", "crit"
     if v < 60:   return "Stage 3 CKD — moderate", "warn"
     if v < 90:   return "Stage 2 CKD — mild", "warn"
+    if v >= 130: return "Augmented renal clearance (≥ 130 mL/min) — risk of underdosing renally cleared drugs", "warn"
     return "Normal (≥ 90 mL/min)", "normal"
 
 

@@ -6,7 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
-    four_ts_hit, isth_dic_score,
+    four_ts_hit, isth_dic_score, plasmic_score,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1267,3 +1267,28 @@ def test_isth_dic_overt():
 def test_isth_dic_bad_input():
     with pytest.raises(ValueError):
         isth_dic_score(150, 1, 1, 2.0)
+
+
+def test_plasmic_high():
+    # classic TTP: plt 12, haemolysis, no cancer, no transplant, MCV 85, INR 1.1, Cr 1.2 = 7
+    assert plasmic_score(12, 1, 0, 0, 85, 1.1, 1.2) == 7
+
+
+def test_plasmic_low():
+    # plt 80, no haemolysis, cancer, transplant, MCV 95, INR 2.0, Cr 3.0 = 0
+    assert plasmic_score(80, 0, 1, 1, 95, 2.0, 3.0) == 0
+
+
+def test_plasmic_boundaries():
+    # plt 30 (0), MCV 90 (0), INR 1.5 (0), Cr 2.0 (0); haemolysis + no cancer + no transplant = 3
+    assert plasmic_score(30, 1, 0, 0, 90, 1.5, 2.0) == 3
+
+
+def test_plasmic_intermediate():
+    # plt 20, haemolysis, no cancer, transplant (0), MCV 88, INR 1.2, Cr 2.5 (0) = 5
+    assert plasmic_score(20, 1, 0, 1, 88, 1.2, 2.5) == 5
+
+
+def test_plasmic_bad_input():
+    with pytest.raises(ValueError):
+        plasmic_score(20, 2, 0, 0, 88, 1.2, 1.0)

@@ -1117,3 +1117,20 @@ def isth_dic_score(platelets: float, fibrin_marker: int, pt_prolongation_s: floa
     pt = 0 if pt_prolongation_s < 3 else 1 if pt_prolongation_s <= 6 else 2
     fib = 1 if fibrinogen_g_l < 1.0 else 0
     return plt + fibrin_marker + pt + fib
+
+
+def plasmic_score(platelets: float, haemolysis: int, active_cancer: int, transplant: int,
+                  mcv: float, inr: float, creatinine_mg_dl: float) -> int:
+    """
+    PLASMIC score for pre-test probability of severe ADAMTS13 deficiency / TTP (Bendapudi 2017), total 0–7.
+    One point each: platelets < 30 ×10⁹/L; haemolysis (reticulocytes > 2.5 %, undetectable haptoglobin
+    or indirect bilirubin > 2 mg/dL); NO active cancer; NO solid-organ or stem-cell transplant;
+    MCV < 90 fL; INR < 1.5; creatinine < 2.0 mg/dL.
+    0–4 low (≈ 0–4 % severe ADAMTS13 deficiency), 5 intermediate (≈ 5–24 %), 6–7 high (≈ 62–82 %).
+    """
+    if any(f not in (0, 1) for f in (haemolysis, active_cancer, transplant)):
+        raise ValueError("Haemolysis, active cancer and transplant must be 0 or 1")
+    if platelets < 0 or mcv <= 0 or inr <= 0 or creatinine_mg_dl <= 0:
+        raise ValueError("Platelets must be non-negative; MCV, INR and creatinine must be positive")
+    return (int(platelets < 30) + haemolysis + (1 - active_cancer) + (1 - transplant)
+            + int(mcv < 90) + int(inr < 1.5) + int(creatinine_mg_dl < 2.0))

@@ -623,3 +623,12 @@ outcome: accepted
 metrics: lines=4490 dead=0
 note: Added the ISTH overt DIC score (platelets ≥ 100/50–99/< 50, D-dimer none/moderate/strong 0/2/3, PT prolongation < 3/3–6/> 6 s, fibrinogen < 1 g/L; ≥ 5 compatible with overt DIC) with 5 tests and Flask card extending the 4Ts haematology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0066 exists locally only.
 ---
+---
+gen: breadth-0067
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: add plasmic score
+outcome: accepted
+metrics: lines=4552 dead=0
+note: Added the PLASMIC score for TTP / severe ADAMTS13 deficiency (platelets < 30, haemolysis, no active cancer, no transplant, MCV < 90, INR < 1.5, creatinine < 2.0 mg/dL; 0–4 low, 5 intermediate, 6–7 high) with 5 tests and Flask card extending the 4Ts/ISTH DIC haematology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0067 exists locally only.
+---

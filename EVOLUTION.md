@@ -629,3 +629,12 @@ outcome: accepted
 metrics: lines=4168 dead=0
 note: Added crrt_effluent_dose() (effluent / weight × Qp / (Qp + pre-filter replacement), Qp = Qb × 60 × (1 − Hct)) with UI card grading < 20 underdosed, 20–25 KDIGO target, 25–35 acceptable for downtime, > 35 high intensity (RENAL/ATN no benefit), plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0068 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0069
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: add fluid overload percent
+outcome: accepted
+metrics: lines=4227 dead=0
+note: Added fluid_overload_percent() (Goldstein FO% = (cumulative in − out, L) / admission weight × 100) with UI card showing net balance and grading < 0 net removal, < 5 minimal, 5–10 moderate, ≥ 10 overload (mortality signal, consider de-resuscitation/RRT), ≥ 20 severe, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0069 tag push was rejected (403) by the git proxy.
+---

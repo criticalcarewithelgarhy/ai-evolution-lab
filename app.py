@@ -251,7 +251,7 @@ def _num(form, key):
         raise ValueError(f"Value for {key} must be a number") from None
     if not math.isfinite(v):  # float() accepts "nan", "inf", "infinity"
         raise ValueError(f"Value for {key} must be a finite number, not '{raw}'")
-    if v < 0:  # "-120" reached the formulas and got misleading "fields swapped?" messages
+    if raw.startswith("-"):  # "-120" got misleading "swapped?" hints; "-0" slipped past v < 0
         raise ValueError(f"Value for {key} cannot be negative — enter a positive measurement")
     return v
 

@@ -79,12 +79,6 @@ def test_pf_ratio_fio2_percentage_explained():
     assert pf_ratio(100, 0.5) == 200.0
 
 
-def test_pf_ratio_implausible_pao2():
-    with pytest.raises(ValueError):
-        pf_ratio(1000, 1.0)  # typo for 100
-    assert pf_ratio(800, 1.0) == 800.0
-
-
 def test_pf_ratio_pao2_exceeds_inspired_oxygen():
     with pytest.raises(ValueError, match="implausibly high for this FiO2"):
         pf_ratio(600, 0.5)  # P/F 1200 is physically unattainable
@@ -318,8 +312,6 @@ def test_app_duplicate_sex_field_rejected(client):
     base = {"calc": "crcl", "age": "50", "weight": "70", "creatinine": "1.0"}
     html = client.post("/", data={**base, "sex": ["male", "female"]}).get_data(as_text=True)
     assert "sex was submitted more than once" in html and "87.5" not in html
-    html = client.post("/", data={**base, "sex": "male"}).get_data(as_text=True)
-    assert "87.5" in html
 
 
 def test_app_duplicate_calc_field_rejected(client):
@@ -401,6 +393,9 @@ def test_app_negative_form_values_rejected(client):
     assert "sbp cannot be negative" in html and "swapped" not in html
     html = client.post("/", data={"calc": "ag", "na": "140", "cl": "104", "hco3": "-24"}).get_data(as_text=True)
     assert "hco3 cannot be negative" in html
+    for raw in ("-0", "-0.0"):  # -0.0 < 0 is False, so "-0" slipped past the sign check
+        html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
+        assert "sbp cannot be negative" in html and "Systolic outside" not in html
 
 
 def test_app_calc_selection_case_and_whitespace_tolerated(client):

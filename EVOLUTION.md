@@ -609,3 +609,12 @@ outcome: accepted
 metrics: lines=1397 dead=0
 note: Joined the label/input lines of the num() macro and folded the multi-line select/option loop of the sel() macro in app.py's inline template onto single lines with identical markup and selected-state logic, cutting 6 lines to get back below the 1400 threshold after gen-0063 crossed it, with all 134 tests passing and no formula output changed; tag gen-0064 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0065
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: flag augmented renal clearance
+outcome: accepted
+metrics: lines=1398 dead=0
+note: The CrCl card's interpretation now flags Cockcroft-Gault CrCl ≥ 130 mL/min as augmented renal clearance (risk of underdosing renally cleared drugs, common in young septic/trauma ICU patients) instead of plain "Normal", changing only the interpretation text so CrCl numerical output is unchanged, adding 1 line to stay under the 1400 threshold with all 134 tests passing; tag gen-0065 was not pushed (git proxy refused tag push).
+---

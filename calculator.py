@@ -1032,6 +1032,19 @@ def fluid_overload_percent(fluid_in: float, fluid_out: float, weight: float) -> 
     return round((fluid_in - fluid_out) / weight * 100, 1)
 
 
+def aki_creatinine_ratio(baseline_creatinine: float, current_creatinine: float) -> float:
+    """
+    KDIGO AKI creatinine criterion: ratio = current serum creatinine / baseline creatinine.
+    Both in mg/dL. KDIGO 2012 staging: stage 1 = 1.5–1.9 × baseline (or rise ≥ 0.3 mg/dL in 48 h);
+    stage 2 = 2.0–2.9 ×; stage 3 = ≥ 3.0 ×, creatinine ≥ 4.0 mg/dL, or initiation of RRT.
+    """
+    if baseline_creatinine <= 0:
+        raise ValueError("Baseline creatinine must be positive")
+    if current_creatinine <= 0:
+        raise ValueError("Current creatinine must be positive")
+    return round(current_creatinine / baseline_creatinine, 2)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

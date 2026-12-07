@@ -78,6 +78,7 @@ from calculator import (
     ckd_epi_egfr,
     crrt_effluent_dose,
     fluid_overload_percent,
+    aki_creatinine_ratio,
     creatinine_clearance,
     DISCLAIMER,
 )
@@ -1195,3 +1196,18 @@ def test_fluid_overload_bad_input():
         fluid_overload_percent(5, 2, 0)
     with pytest.raises(ValueError):
         fluid_overload_percent(-1, 2, 70)
+
+
+def test_aki_ratio_stage2():
+    # baseline 1.0, current 2.4 → 2.4 × baseline (KDIGO stage 2)
+    assert aki_creatinine_ratio(1.0, 2.4) == 2.4
+
+
+def test_aki_ratio_rounding():
+    # baseline 0.9, current 1.4 → 1.556 → 1.56 (stage 1)
+    assert aki_creatinine_ratio(0.9, 1.4) == 1.56
+
+
+def test_aki_ratio_bad_baseline():
+    with pytest.raises(ValueError):
+        aki_creatinine_ratio(0, 1.5)

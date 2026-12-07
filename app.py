@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1735,6 +1735,34 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>KDIGO AKI (Creatinine)</h2>
+    <div class="formula">Ratio = current Cr / baseline Cr; stage 1 ≥ 1.5× or +0.3 mg/dL, 2 ≥ 2×, 3 ≥ 3× or Cr ≥ 4.0</div>
+    <form method="POST" action="/#aki">
+      <input type="hidden" name="calc" value="aki">
+      <div class="field"><label>Baseline creatinine (mg/dL)</label>
+        <input type="number" name="aki_base" step="0.01" value="{{ form.aki_base or '' }}" placeholder="1.0"></div>
+      <div class="field"><label>Current creatinine (mg/dL)</label>
+        <input type="number" name="aki_cur" step="0.01" value="{{ form.aki_cur or '' }}" placeholder="2.4"></div>
+      <div class="field"><label>On renal replacement therapy?</label>
+        <select name="aki_rrt">
+          <option value="no" {% if form.aki_rrt != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.aki_rrt == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.aki is defined %}
+    <div class="result" id="aki">
+      <span class="val">{{ results.aki }}</span><span class="unit">× baseline</span>
+      <div class="interp {{ results.aki_cls }}">{{ results.aki_interp }}</div>
+      <div class="interp">Rise {{ results.aki_delta }} mg/dL — stage on the worse of creatinine and urine output criteria</div>
+    </div>
+    {% elif results.aki_error is defined %}
+    <div class="error">{{ results.aki_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -1766,7 +1794,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0069 · 2026-12-07 · Added: fluid overload %</span>
+  <span>gen-wild-0070 · 2026-12-07 · Added: KDIGO AKI creatinine stage</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2213,6 +2241,16 @@ def _fo_interp(v):
     if v < 10:   return "Moderate fluid accumulation (5–10%) — reassess ongoing fluids", "warn"
     if v < 20:   return "Fluid overload ≥ 10% — associated with higher mortality; consider de-resuscitation / diuresis / RRT", "crit"
     return "Severe fluid overload (≥ 20%) — strongly consider fluid removal (diuretics or RRT)", "crit"
+
+
+def _aki_interp(v, base, cur, rrt):
+    delta = cur - base
+    if rrt or v >= 3 or cur >= 4.0:
+        return "KDIGO stage 3 — ≥ 3× baseline, Cr ≥ 4.0 mg/dL or on RRT", "crit"
+    if v >= 2:   return "KDIGO stage 2 — 2.0–2.9× baseline", "crit"
+    if v >= 1.5 or delta >= 0.3:
+        return "KDIGO stage 1 — 1.5–1.9× baseline (within 7 d) or rise ≥ 0.3 mg/dL (within 48 h)", "warn"
+    return "No AKI by creatinine criteria — check urine output", "normal"
 
 
 def _crcl_interp(v):
@@ -2892,6 +2930,15 @@ def index():
             results.update(fo=v, fo_net=round(fin - fout, 1), fo_interp=interp, fo_cls=cls)
         except Exception as e:
             results["fo_error"] = str(e)
+
+    elif calc == "aki":
+        try:
+            base, cur = float(form["aki_base"]), float(form["aki_cur"])
+            v = aki_creatinine_ratio(base, cur)
+            interp, cls = _aki_interp(v, base, cur, form.get("aki_rrt") == "yes")
+            results.update(aki=v, aki_delta=round(cur - base, 2), aki_interp=interp, aki_cls=cls)
+        except Exception as e:
+            results["aki_error"] = str(e)
 
     elif calc == "crcl":
         try:

@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    serum_ascites_albumin_gradient,
     vasoactive_inotropic_score,
     transtubular_potassium_gradient,
     electrolyte_free_water_clearance,
@@ -635,3 +636,13 @@ def test_vasoactive_inotropic_score():
 def test_vasoactive_inotropic_score_bad_input():
     with pytest.raises(ValueError):
         vasoactive_inotropic_score(dopamine=-1)
+
+
+def test_serum_ascites_albumin_gradient():
+    # Serum albumin 3.0, ascitic albumin 1.2 g/dL → 1.8 (portal hypertension)
+    assert serum_ascites_albumin_gradient(3.0, 1.2) == 1.8
+
+
+def test_serum_ascites_albumin_gradient_bad_input():
+    with pytest.raises(ValueError):
+        serum_ascites_albumin_gradient(0, 1.2)

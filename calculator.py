@@ -467,3 +467,10 @@ def vasoactive_inotropic_score(
         raise ValueError("Doses must be non-negative")
     return round(dopamine + dobutamine + 100 * (epinephrine + norepinephrine)
                  + 10 * milrinone + 10000 * vasopressin, 1)
+
+
+def serum_ascites_albumin_gradient(serum_albumin: float, ascites_albumin: float) -> float:
+    """SAAG (g/dL) = serum albumin - ascitic albumin; >= 1.1 suggests portal hypertension"""
+    if serum_albumin <= 0 or ascites_albumin < 0:
+        raise ValueError("Serum albumin must be positive and ascitic albumin non-negative")
+    return round(serum_albumin - ascites_albumin, 1)

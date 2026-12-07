@@ -844,3 +844,22 @@ def test_raw_normal_ag_with_albumin_entered_defers_to_corrected(v, hco3, cls):
         "albumin": "2.0"}).get_data(as_text=True)
     assert "10.0" in html and "15.0" in html and "hyperchloraemic" not in html
     assert "high AG acidosis" in html
+
+
+@pytest.mark.parametrize("cl,hco3,alb,cls", [(102, 24, 5.5, "normal"), (106, 20, 5.0, "warn")])
+def test_raw_high_ag_defers_to_corrected_when_albumin_high(cl, hco3, alb, cls):
+    # Albumin > 4 raises the raw AG: Na 140, Cl 102, HCO3 24, albumin 5.5 -> raw AG 14 read
+    # "high AG acidosis" while the corrected AG 10.3 is normal; the raw line now defers
+    from app import _ag_interp, app
+    from calculator import corrected_anion_gap
+    v, c = anion_gap(140, cl, hco3), corrected_anion_gap(140, cl, hco3, alb)
+    assert v > 12 and c <= 12
+    text, k = _ag_interp(v, hco3=hco3, albumin_known=True, corr=c)
+    assert "high AG acidosis" not in text and "see albumin-corrected AG" in text and k == cls
+    assert ("acidosis present" in text) is (hco3 < 22)
+    # unchanged when the corrected AG is also high, or without albumin
+    assert "high AG acidosis" in _ag_interp(14.0, hco3=18, albumin_known=True, corr=15.0)[0]
+    assert "high AG acidosis" in _ag_interp(14.0, hco3=18)[0]
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": str(cl), "hco3": str(hco3),
+        "albumin": str(alb)}).get_data(as_text=True)
+    assert str(v) in html and str(c) in html and "high AG acidosis" not in html

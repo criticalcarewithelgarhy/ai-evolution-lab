@@ -248,7 +248,7 @@ def _pf_interp(v, pao2=None):
         return "Above ARDS range (> 300) but PaO₂ < 80 mmHg — hypoxaemia", "warn"
     return "Normal (> 300)", "normal"
 
-def _ag_interp(v, corrected=False, hco3=None, albumin_known=False):
+def _ag_interp(v, corrected=False, hco3=None, albumin_known=False, corr=None):
     # A low albumin-CORRECTED AG cannot be hypoalbuminaemia (already corrected for);
     # point to the remaining causes instead (IgG paraprotein, lithium/bromide, lab error)
     # Even albumin 0 lowers the AG by only ~10 mEq/L (2.5 per g/dL), so a NEGATIVE AG cannot be
@@ -260,9 +260,12 @@ def _ag_interp(v, corrected=False, hco3=None, albumin_known=False):
     # (Na 140, Cl 108, HCO3 26, albumin 4.5 -> raw AG 6 blamed a normal albumin); defer to the corrected AG
     # Same for a RAW normal AG: Na 140, Cl 112, HCO3 18, albumin 2.0 -> raw AG 10 read "normal-AG
     # (hyperchloraemic) acidosis?" while the corrected AG 15 is a high-AG acidosis (opposite workup)
-    if v <= 12 and albumin_known and not corrected:
+    # Albumin > 4 (haemoconcentration) RAISES the raw AG: Na 140, Cl 102, HCO3 24, albumin 5.5 -> raw
+    # AG 14 read "high AG acidosis" while the corrected AG 10.3 is normal; defer the raw line then too
+    if albumin_known and not corrected and (v <= 12 or (corr is not None and corr <= 12)):
         low = hco3 is not None and hco3 < 22
-        return ("Low (< 8) — " if v < 8 else "Uncorrected 8–12 — ") + ("HCO₃ < 22, acidosis present; "
+        return ("Low (< 8) — " if v < 8 else "Uncorrected 8–12 — " if v <= 12 else
+                "Uncorrected > 12 (albumin > 4 raises AG) — ") + ("HCO₃ < 22, acidosis present; "
                 if low else "") + "see albumin-corrected AG", "warn" if v < 8 or low else "normal"
     if v < 8 and hco3 is not None and hco3 < 22:
         return ("Low (< 8) but HCO₃ < 22 — acidosis present; " + ("paraprotein, lithium/bromide or lab error?"
@@ -355,7 +358,7 @@ def index():
                 c = corrected_anion_gap(float(form["na"]), float(form["cl"]),
                                         float(form["hco3"]), float(form["albumin"]))
                 ci, cc = _ag_interp(c, corrected=True, hco3=float(form["hco3"]))
-                interp, cls = _ag_interp(v, hco3=float(form["hco3"]), albumin_known=True)
+                interp, cls = _ag_interp(v, hco3=float(form["hco3"]), albumin_known=True, corr=c)
                 results.update(ag_corr=c, ag_corr_interp=ci, ag_corr_cls=cc, ag_interp=interp, ag_cls=cls)
         except Exception as e:
             results["ag_error"] = str(e)

@@ -512,3 +512,12 @@ idea: mean-perfusion-pressure
 outcome: accepted
 metrics: lines=676 dead=-1 cap=1500 headroom=824
 note: Added meanPerfusionPressure (MPP = MAP − CVP, mmHg, rounded to 1 dp, throws if MAP or CVP < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0059 created locally but git proxy rejected tag push).
+
+---
+gen: 0060
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: dynamic-compliance
+outcome: accepted
+metrics: lines=686 dead=-1 cap=1500 headroom=814
+note: Added dynamicCompliance (Cdyn = Vt[mL] / (Ppeak − PEEP), mL/cmH2O, rounded to 1 dp, throws if Ppeak <= PEEP) with two tests; four original formulas untouched, oracle 16/16 passing.

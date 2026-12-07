@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    vasoactive_inotropic_score,
     transtubular_potassium_gradient,
     electrolyte_free_water_clearance,
     corrected_phenytoin,
@@ -624,3 +625,13 @@ def test_transtubular_potassium_gradient():
 def test_transtubular_potassium_gradient_bad_input():
     with pytest.raises(ValueError):
         transtubular_potassium_gradient(40, 0, 600, 300)
+
+
+def test_vasoactive_inotropic_score():
+    # Norepi 0.1, dobutamine 5, vasopressin 0.0004 U/kg/min → 10 + 5 + 4 = 19.0
+    assert vasoactive_inotropic_score(dobutamine=5, norepinephrine=0.1, vasopressin=0.0004) == 19.0
+
+
+def test_vasoactive_inotropic_score_bad_input():
+    with pytest.raises(ValueError):
+        vasoactive_inotropic_score(dopamine=-1)

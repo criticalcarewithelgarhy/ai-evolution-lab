@@ -455,3 +455,15 @@ def transtubular_potassium_gradient(urine_k: float, plasma_k: float, urine_osm: 
     if urine_k < 0 or min(plasma_k, urine_osm, plasma_osm) <= 0:
         raise ValueError("Urine K must be non-negative; plasma K and osmolalities positive")
     return round((urine_k / plasma_k) / (urine_osm / plasma_osm), 1)
+
+
+def vasoactive_inotropic_score(
+    dopamine: float = 0, dobutamine: float = 0, epinephrine: float = 0,
+    norepinephrine: float = 0, milrinone: float = 0, vasopressin: float = 0,
+) -> float:
+    """VIS = dopa + dobu + 100*epi + 100*norepi + 10*milrinone + 10000*vaso (mcg/kg/min; vaso U/kg/min)"""
+    doses = (dopamine, dobutamine, epinephrine, norepinephrine, milrinone, vasopressin)
+    if min(doses) < 0:
+        raise ValueError("Doses must be non-negative")
+    return round(dopamine + dobutamine + 100 * (epinephrine + norepinephrine)
+                 + 10 * milrinone + 10000 * vasopressin, 1)

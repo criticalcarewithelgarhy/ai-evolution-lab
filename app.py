@@ -258,9 +258,12 @@ def _ag_interp(v, corrected=False, hco3=None, albumin_known=False):
     # "hypoalbuminaemia?"); uncorrected, hypoalbuminaemia can mask a high-AG acidosis
     # Once albumin is entered, the RAW low AG must not still ask "hypoalbuminaemia?"/"enter albumin"
     # (Na 140, Cl 108, HCO3 26, albumin 4.5 -> raw AG 6 blamed a normal albumin); defer to the corrected AG
-    if v < 8 and albumin_known and not corrected:
-        return "Low (< 8) — " + ("HCO₃ < 22, acidosis present; " if hco3 is not None and hco3 < 22
-                                 else "") + "see albumin-corrected AG", "warn"
+    # Same for a RAW normal AG: Na 140, Cl 112, HCO3 18, albumin 2.0 -> raw AG 10 read "normal-AG
+    # (hyperchloraemic) acidosis?" while the corrected AG 15 is a high-AG acidosis (opposite workup)
+    if v <= 12 and albumin_known and not corrected:
+        low = hco3 is not None and hco3 < 22
+        return ("Low (< 8) — " if v < 8 else "Uncorrected 8–12 — ") + ("HCO₃ < 22, acidosis present; "
+                if low else "") + "see albumin-corrected AG", "warn" if v < 8 or low else "normal"
     if v < 8 and hco3 is not None and hco3 < 22:
         return ("Low (< 8) but HCO₃ < 22 — acidosis present; " + ("paraprotein, lithium/bromide or lab error?"
                 if corrected else "hypoalbuminaemia may mask a high AG — enter albumin")), "warn"

@@ -622,7 +622,7 @@ def test_raw_low_ag_with_albumin_entered_not_hypoalbuminaemia(data, raw, acid):
     text, c = _ag_interp(6.0, hco3=float(data["hco3"]), albumin_known=True)
     assert "hypoalbuminaemia" not in text and "enter albumin" not in text and c == "warn"
     assert "see albumin-corrected AG" in text and ("acidosis present" in text) is acid
-    assert _ag_interp(10.0, hco3=24, albumin_known=True) == _ag_interp(10.0, hco3=24)
+    assert _ag_interp(10.0, hco3=24, albumin_known=True)[1] == _ag_interp(10.0, hco3=24)[1] == "normal"
     html = app.test_client().post("/", data={"calc": "ag", **data}).get_data(as_text=True)
     assert raw in html and "hypoalbuminaemia?" not in html and "enter albumin" not in html
     assert "see albumin-corrected AG" in html
@@ -826,3 +826,21 @@ def test_map_interp_crisis_not_masked_by_narrow_pulse_pressure(sbp, dbp):
     assert text.startswith(_map_interp(v)[0])
     html = app.test_client().post("/", data={"calc": "map", "sbp": str(sbp), "dbp": str(dbp)}).get_data(as_text=True)
     assert str(v) in html and "hypertensive crisis" in html and "pulse pressure &lt; 10" in html
+
+
+@pytest.mark.parametrize("v,hco3,cls", [(10.0, 18, "warn"), (12.0, 21.9, "warn"), (8.0, 24, "normal"),
+                                        (6.0, 26, "warn")])
+def test_raw_normal_ag_with_albumin_entered_defers_to_corrected(v, hco3, cls):
+    # Na 140, Cl 112, HCO3 18, albumin 2.0: raw AG 10 read "normal-AG (hyperchloraemic) acidosis?"
+    # while the corrected AG 15 is a high-AG acidosis; the raw line now defers to the corrected AG
+    from app import _ag_interp, app
+    from calculator import corrected_anion_gap
+    text, c = _ag_interp(v, hco3=hco3, albumin_known=True)
+    assert "hyperchloraemic" not in text and "see albumin-corrected AG" in text and c == cls
+    assert ("acidosis present" in text) is (hco3 < 22)
+    assert "hyperchloraemic" in _ag_interp(10.0, hco3=18)[0]  # unchanged without albumin
+    assert anion_gap(140, 112, 18) == 10.0 and corrected_anion_gap(140, 112, 18, 2.0) == 15.0
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "112", "hco3": "18",
+        "albumin": "2.0"}).get_data(as_text=True)
+    assert "10.0" in html and "15.0" in html and "hyperchloraemic" not in html
+    assert "high AG acidosis" in html

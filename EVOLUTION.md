@@ -611,3 +611,12 @@ outcome: accepted
 metrics: lines=4020 dead=0
 note: Added shunt_fraction() (Berggren Qs/Qt = (CcO2 − CaO2)/(CcO2 − CvO2) × 100) with UI card deriving CcO2 from the alveolar gas equation PAO2 and reusing arterial_oxygen_content for all three contents, grading < 5 normal, 5–10 mild, 10–20 moderate, 20–30 large, > 30 severe and flagging FiO2 < 1.0 as venous admixture, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0066 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0067
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: add lights criteria pleural
+outcome: accepted
+metrics: lines=4097 dead=0
+note: Added lights_criteria() (exudate if fluid/serum protein > 0.5, fluid/serum LDH > 0.6, or fluid LDH > ⅔ × serum LDH ULN, default 222) returning both ratios and the verdict, with UI card flagging borderline exudates (protein ≤ 0.65, LDH ≤ 0.8) as possible diuresed HF transudates and refreshing the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0067 tag push hung up at the git proxy. 
+---

@@ -424,6 +424,13 @@ function arterialAlveolarRatio(pao2, fio2, paco2, patm = 760, rq = 0.8) {
     return Math.round((pao2 / pAO2) * 100) / 100;
 }
 
+function correctedMinuteVentilation(ve, paco2) {
+    // Corrected minute ventilation (L/min): VE × PaCO2 / 40 — normalises VE to eucapnia; > 10 suggests high dead space / CO2 production
+    if (ve < 0) throw new Error("Minute ventilation must be >= 0");
+    if (paco2 < 0) throw new Error("PaCO2 must be >= 0");
+    return Math.round((ve * paco2 / 40) * 10) / 10;
+}
+
 function creatinineClearance(age, weight, creatinine, sex) {
     if (creatinine <= 0) throw new Error("Creatinine must be > 0");
     const crcl = ((140 - age) * weight) / (72 * creatinine);
@@ -431,4 +438,4 @@ function creatinineClearance(age, weight, creatinine, sex) {
     return Math.round(adjusted * 10) / 10;
 }
 
-module.exports = { DISCLAIMER, meanArterialPressure, pfRatio, anionGap, correctedAnionGap, deltaRatio, wintersExpectedPco2, serumOsmolality, osmolalGap, correctedSodium, sfRatio, aaGradient, shockIndex, correctedCalcium, freeWaterDeficit, roxIndex, oxygenationIndex, idealBodyWeight, protectiveTidalVolume, adjustedBodyWeight, drivingPressure, staticCompliance, dynamicCompliance, airwayResistance, respiratoryTimeConstant, mechanicalPower, ventilatoryRatio, deadSpaceFraction, arterialOxygenContent, oxygenDelivery, oxygenExtractionRatio, oxygenConsumption, bodySurfaceArea, cardiacIndex, systemicVascularResistance, pulmonaryVascularResistance, cardiacPowerOutput, rapidShallowBreathingIndex, bicarbonateDeficit, sodiumDeficit, parklandFluid, qtcBazett, qtcFridericia, qtcFramingham, qtcHodges, fractionalExcretionSodium, fractionalExcretionUrea, strongIonDifference, cerebralPerfusionPressure, meanPerfusionPressure, lactateClearance, urineOutputRate, pulsePressureVariation, strokeVolume, strokeVolumeIndex, systemicVascularResistanceIndex, pulmonaryVascularResistanceIndex, cardiacPowerIndex, oxygenDeliveryIndex, oxygenConsumptionIndex, transpulmonaryPressure, oxygenSaturationIndex, pco2Gap, hendersonHasselbalchPh, alveolarOxygen, arterialAlveolarRatio, creatinineClearance };
+module.exports = { DISCLAIMER, meanArterialPressure, pfRatio, anionGap, correctedAnionGap, deltaRatio, wintersExpectedPco2, serumOsmolality, osmolalGap, correctedSodium, sfRatio, aaGradient, shockIndex, correctedCalcium, freeWaterDeficit, roxIndex, oxygenationIndex, idealBodyWeight, protectiveTidalVolume, adjustedBodyWeight, drivingPressure, staticCompliance, dynamicCompliance, airwayResistance, respiratoryTimeConstant, mechanicalPower, ventilatoryRatio, deadSpaceFraction, arterialOxygenContent, oxygenDelivery, oxygenExtractionRatio, oxygenConsumption, bodySurfaceArea, cardiacIndex, systemicVascularResistance, pulmonaryVascularResistance, cardiacPowerOutput, rapidShallowBreathingIndex, bicarbonateDeficit, sodiumDeficit, parklandFluid, qtcBazett, qtcFridericia, qtcFramingham, qtcHodges, fractionalExcretionSodium, fractionalExcretionUrea, strongIonDifference, cerebralPerfusionPressure, meanPerfusionPressure, lactateClearance, urineOutputRate, pulsePressureVariation, strokeVolume, strokeVolumeIndex, systemicVascularResistanceIndex, pulmonaryVascularResistanceIndex, cardiacPowerIndex, oxygenDeliveryIndex, oxygenConsumptionIndex, transpulmonaryPressure, oxygenSaturationIndex, pco2Gap, hendersonHasselbalchPh, alveolarOxygen, arterialAlveolarRatio, correctedMinuteVentilation, creatinineClearance };

@@ -605,3 +605,12 @@ outcome: accepted
 metrics: lines=4352 dead=0
 note: Added the SOFA score (6 organ systems × 0–4: P/F with respiratory-support rule, platelets, bilirubin, MAP/vasopressor tiers, GCS, creatinine or urine output; ≥ 2-point acute rise = Sepsis-3 organ dysfunction) with 5 tests and Flask card extending the NEWS2 deterioration set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0064 exists locally only.
 ---
+---
+gen: breadth-0065
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: add 4ts hit score
+outcome: accepted
+metrics: lines=4427 dead=0
+note: Added the 4Ts pre-test probability score for heparin-induced thrombocytopenia (thrombocytopenia, timing, thrombosis, other causes, each 0–2; 0–3 low, 4–5 intermediate, 6–8 high) with 4 tests and Flask card opening a haematology/anticoagulation category; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0065 exists locally only.
+---

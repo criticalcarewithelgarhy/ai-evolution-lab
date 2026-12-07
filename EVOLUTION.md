@@ -521,3 +521,13 @@ idea: dynamic-compliance
 outcome: accepted
 metrics: lines=686 dead=-1 cap=1500 headroom=814
 note: Added dynamicCompliance (Cdyn = Vt[mL] / (Ppeak − PEEP), mL/cmH2O, rounded to 1 dp, throws if Ppeak <= PEEP) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0060 created locally but git proxy rejected tag push).
+
+---
+gen: 0061
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: airway-resistance
+outcome: accepted
+metrics: lines=698 dead=-1 cap=1500 headroom=802
+note: Added airwayResistance (Raw = (Ppeak − Pplat) / flow[L/s], cmH2O/L/s, rounded to 1 dp, throws if flow <= 0 or Ppeak < Pplat) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0061 created locally but git proxy rejected tag push).
+

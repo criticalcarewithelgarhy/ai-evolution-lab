@@ -360,12 +360,20 @@ def index():
         try:
             v = anion_gap(float(form["na"]), float(form["cl"]), float(form["hco3"]))
             interp, cls = _ag_interp(v, hco3=float(form["hco3"]))
+            # HCO3 < 5 is below most analysers' reportable range ("< 5"), and a decimal slip
+            # (2.4 for 24: Na 140, Cl 104 -> AG 33.6 "Markedly elevated") invents a high-AG
+            # acidosis; it still computes (oracle/extreme DKA), but the raw line now asks to verify
+            hco3_note = (" — HCO₃ < 5 mEq/L: below most labs' reportable range; verify "
+                         "(decimal slip, e.g. 2.4 for 24?)") if float(form["hco3"]) < 5 else ""
+            interp, cls = interp + hco3_note, ("crit" if hco3_note else cls)
             results.update(ag=v, ag_interp=interp, ag_cls=cls)
             if form.get("albumin", "").strip():
                 c = corrected_anion_gap(float(form["na"]), float(form["cl"]),
                                         float(form["hco3"]), float(form["albumin"]))
                 ci, cc = _ag_interp(c, corrected=True, hco3=float(form["hco3"]))
                 interp, cls = _ag_interp(v, hco3=float(form["hco3"]), albumin_known=True, corr=c)
+                if hco3_note:
+                    interp, cls = interp + hco3_note, "crit"
                 results.update(ag_corr=c, ag_corr_interp=ci, ag_corr_cls=cc, ag_interp=interp, ag_cls=cls)
         except Exception as e:
             results["ag_error"] = str(e)

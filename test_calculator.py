@@ -882,3 +882,18 @@ def test_pf_interp_pao2_above_alveolar_maximum(pao2, fio2, flag):
     assert cls == ("crit" if flag else _pf_interp(v, pao2)[1])
     html = flask_app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
     assert str(v) in html and ("air bubble in sample" in html) == flag
+
+
+@pytest.mark.parametrize("hco3,alb,flag", [("2.4", "", True), ("0", "", True), ("4.9", "3.0", True),
+                                           ("5", "", False), ("24", "", False), ("24", "2.0", False)])
+def test_ag_interp_flags_hco3_below_reportable_range(hco3, alb, flag):
+    # HCO3 2.4 (decimal slip for 24) with Na 140, Cl 104 -> AG 33.6 read "Markedly elevated", a
+    # false high-AG acidosis; < 5 is below most labs' reportable range, so the raw line asks to verify
+    from app import app
+    v = anion_gap(140, 104, float(hco3))
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "104", "hco3": hco3,
+        "albumin": alb}).get_data(as_text=True)
+    assert str(v) in html and ("decimal slip, e.g. 2.4 for 24" in html) == flag
+    assert anion_gap(140, 104, 2.4) == 33.6 and anion_gap(140, 100, 0) == 40.0  # numbers unchanged
+    if flag:
+        assert 'interp crit">' in html.split('id="ag"')[1].split("decimal slip")[0]

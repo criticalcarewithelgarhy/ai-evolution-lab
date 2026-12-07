@@ -639,3 +639,12 @@ outcome: accepted
 metrics: lines=1108 dead=0
 note: Albumin > 4 g/dL (haemoconcentration) raises the raw AG, so Na 140, Cl 102, HCO3 24, albumin 5.5 read raw AG 14 "Elevated — high AG acidosis" while the albumin-corrected AG 10.3 is normal; when the corrected AG is ≤ 12 the raw line now defers to it (keeping "acidosis present" as warn when HCO3 < 22), extending gens 51/64, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0066
+date: 2026-12-07
+model: claude-sonnet-4-6
+idea: pf-interp-pao2-above-alveolar-max
+outcome: accepted
+metrics: lines=1128 dead=0
+note: Validation allows PaO2 up to FiO2 × 800, but PaO2 cannot exceed the sea-level alveolar maximum FiO2 × (760 − 47) = FiO2 × 713 even with PaCO2 0, so PaO2 150 "on room air" (typical air-bubble artefact) gave P/F 714.3 shown green "Normal"; the P/F interpretation now keeps the band but flags PaO2 > FiO2 × 713 crit "air bubble in sample, FiO₂ underestimated, or hyperbaric?", with app tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

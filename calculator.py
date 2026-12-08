@@ -1134,3 +1134,19 @@ def plasmic_score(platelets: float, haemolysis: int, active_cancer: int, transpl
         raise ValueError("Platelets must be non-negative; MCV, INR and creatinine must be positive")
     return (int(platelets < 30) + haemolysis + (1 - active_cancer) + (1 - transplant)
             + int(mcv < 90) + int(inr < 1.5) + int(creatinine_mg_dl < 2.0))
+
+
+def reticulocyte_production_index(retic_percent: float, haematocrit: float, normal_hct: float = 45.0) -> float:
+    """
+    Reticulocyte production index (RPI) = retic % × (Hct / normal Hct) / maturation correction.
+    Maturation correction by Hct: ≥ 40 % = 1.0, 35–39 = 1.5, 25–34 = 2.0, 15–24 = 2.5, < 15 = 3.0.
+    In anaemia: RPI < 2 hypoproliferative (inadequate marrow response); ≥ 2 adequate
+    (haemolysis or blood loss); > 3 brisk regeneration.
+    """
+    if retic_percent < 0:
+        raise ValueError("Reticulocyte percentage must be non-negative")
+    if not 0 < haematocrit <= 100 or not 0 < normal_hct <= 100:
+        raise ValueError("Haematocrit must be between 0 and 100 %")
+    maturation = 1.0 if haematocrit >= 40 else 1.5 if haematocrit >= 35 else 2.0 if haematocrit >= 25 \
+        else 2.5 if haematocrit >= 15 else 3.0
+    return round(retic_percent * (haematocrit / normal_hct) / maturation, 2)

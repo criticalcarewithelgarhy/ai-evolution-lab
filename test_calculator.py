@@ -6,7 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
-    four_ts_hit, isth_dic_score, plasmic_score,
+    four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1292,3 +1292,24 @@ def test_plasmic_intermediate():
 def test_plasmic_bad_input():
     with pytest.raises(ValueError):
         plasmic_score(20, 2, 0, 0, 88, 1.2, 1.0)
+
+
+def test_rpi_normal_hct():
+    # retic 2 %, Hct 45 -> 2 × 1 / 1.0 = 2.0
+    assert reticulocyte_production_index(2, 45) == pytest.approx(2.0)
+
+
+def test_rpi_anaemia():
+    # retic 6 %, Hct 30 -> 6 × 30/45 / 2.0 = 2.0
+    assert reticulocyte_production_index(6, 30) == pytest.approx(2.0)
+
+
+def test_rpi_maturation_boundaries():
+    # Hct 35 -> factor 1.5: 4.5 × 35/45 / 1.5 = 2.333 -> 2.33; Hct 14 -> factor 3.0: 9 × 14/45 / 3 = 0.93
+    assert reticulocyte_production_index(4.5, 35) == pytest.approx(2.33)
+    assert reticulocyte_production_index(9, 14) == pytest.approx(0.93)
+
+
+def test_rpi_bad_input():
+    with pytest.raises(ValueError):
+        reticulocyte_production_index(2, 0)

@@ -668,3 +668,13 @@ outcome: accepted
 metrics: lines=1159 dead=0
 note: DBP 10–39 passes validation but a wide pulse pressure hid it behind a normal MAP (SBP 160 / DBP 35 -> MAP 76.7 shown green "Normal"), although DBP < 40 signals vasodilatory shock or aortic regurgitation and threatens coronary perfusion; the MAP interpretation now keeps the band but flags it warn (crit kept) "low diastolic pressure; coronary perfusion at risk", with app tests, leaving all MAP numerical output unchanged.
 ---
+
+---
+gen: accuracy-0069
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: pf-interp-pao2-below-60-resp-failure
+outcome: accepted
+metrics: lines=1173 dead=0
+note: PaO2 < 60 mmHg is hypoxaemic respiratory failure whatever the P/F band, yet PaO2 55 on room air (P/F 261.9) read only warn "Mild hypoxaemia"; the Berlin-band labels now keep the band but append "PaO₂ < 60 mmHg: hypoxaemic respiratory failure (SpO₂ < ~90%)" and flag it crit, with app tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

@@ -647,3 +647,12 @@ outcome: accepted
 metrics: lines=4289 dead=0
 note: Added aki_creatinine_ratio() (current / baseline serum creatinine) with UI card staging KDIGO 1 (≥ 1.5× or rise ≥ 0.3 mg/dL), 2 (≥ 2×), 3 (≥ 3×, Cr ≥ 4.0 or on RRT) and reminding to stage on the worse of creatinine and urine output criteria, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0070 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0071
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: add arterial alveolar ratio
+outcome: accepted
+metrics: lines=4329 dead=0
+note: Added arterial_alveolar_ratio() (a/A = PaO2 / PAO2 via the alveolar gas equation) shown on the A–a gradient card as an FiO2-independent companion, grading ≥ 0.75 normal, 0.35–0.75 impaired, < 0.35 severe/refractory, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0071 tag push hung up at the git proxy.
+---

@@ -31,9 +31,7 @@ def anion_gap(sodium: float, chloride: float, bicarbonate: float) -> float:
     return round(sodium - (chloride + bicarbonate), 1)
 
 
-def corrected_anion_gap(
-    sodium: float, chloride: float, bicarbonate: float, albumin: float
-) -> float:
+def corrected_anion_gap(sodium: float, chloride: float, bicarbonate: float, albumin: float) -> float:
     """
     Albumin-corrected anion gap: AG + 2.5 * (4.0 - albumin)
     Corrects for hypoalbuminaemia, common in ICU patients.
@@ -450,9 +448,7 @@ def co2_gap(pcvco2: float, paco2: float) -> float:
     return round(pcvco2 - paco2, 1)
 
 
-def creatinine_clearance(
-    age: float, weight: float, creatinine: float, sex: str
-) -> float:
+def creatinine_clearance(age: float, weight: float, creatinine: float, sex: str) -> float:
     """
     Cockcroft-Gault: CrCl = [(140 - age) * weight] / (72 * Cr)
     Multiply by 0.85 for female.

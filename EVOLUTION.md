@@ -641,3 +641,12 @@ outcome: accepted
 metrics: lines=4605 dead=0
 note: Added the reticulocyte production index (RPI = retic % × Hct/45 / maturation factor 1.0/1.5/2.0/2.5/3.0 by Hct band; < 2 hypoproliferative, 2–3 adequate, > 3 brisk regeneration) with 4 tests and Flask card extending the 4Ts/ISTH DIC/PLASMIC haematology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0068 exists locally only.
 ---
+---
+gen: breadth-0069
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: add mentzer index
+outcome: accepted
+metrics: lines=4649 dead=0
+note: Added the Mentzer index (MCV / RBC; < 13 thalassaemia trait, > 13 iron deficiency, 13 indeterminate) with 3 tests and Flask card extending the 4Ts/ISTH DIC/PLASMIC/RPI haematology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0069 exists locally only.
+---

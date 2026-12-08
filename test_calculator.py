@@ -81,6 +81,7 @@ from calculator import (
     crrt_effluent_dose,
     fluid_overload_percent,
     aki_creatinine_ratio,
+    sodium_correction_rate,
     creatinine_clearance,
     DISCLAIMER,
 )
@@ -1247,3 +1248,20 @@ def test_pleural_albumin_gradient_bad_input():
         serum_effusion_albumin_gradient(0, 1.0)
     with pytest.raises(ValueError):
         serum_effusion_albumin_gradient(3.0, -0.1)
+
+
+def test_sodium_rate_rising():
+    # 118 → 124 over 12 h → +12.0 mmol/L/24 h
+    assert sodium_correction_rate(118, 124, 12) == 12.0
+
+
+def test_sodium_rate_falling():
+    # 160 → 155 over 24 h → −5.0 mmol/L/24 h
+    assert sodium_correction_rate(160, 155, 24) == -5.0
+
+
+def test_sodium_rate_bad_input():
+    with pytest.raises(ValueError):
+        sodium_correction_rate(120, 126, 0)
+    with pytest.raises(ValueError):
+        sodium_correction_rate(0, 126, 6)

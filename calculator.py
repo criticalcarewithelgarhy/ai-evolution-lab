@@ -1079,6 +1079,20 @@ def aki_creatinine_ratio(baseline_creatinine: float, current_creatinine: float) 
     return round(current_creatinine / baseline_creatinine, 2)
 
 
+def sodium_correction_rate(initial_sodium: float, current_sodium: float, hours: float) -> float:
+    """
+    Sodium correction rate (mmol/L per 24 h) = (current Na − initial Na) / hours × 24.
+    Positive = rising, negative = falling. In chronic hyponatraemia limit the rise to
+    ≤ 8–10 mmol/L in 24 h (≤ 8 if high ODS risk) to avoid osmotic demyelination;
+    in hypernatraemia lower by ≤ 10–12 mmol/L per 24 h (≈ 0.5 mmol/L/h).
+    """
+    if initial_sodium <= 0 or current_sodium <= 0:
+        raise ValueError("Sodium values must be positive")
+    if hours <= 0:
+        raise ValueError("Elapsed hours must be positive")
+    return round((current_sodium - initial_sodium) / hours * 24, 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

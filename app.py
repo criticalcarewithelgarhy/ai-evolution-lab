@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1771,6 +1771,30 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Sodium Correction Rate</h2>
+    <div class="formula">Rate = (current Na − initial Na) / hours × 24; hypoNa rise ≤ 8–10, hyperNa fall ≤ 10–12 mmol/L/24 h</div>
+    <form method="POST" action="/#nar">
+      <input type="hidden" name="calc" value="nar">
+      <div class="field"><label>Initial sodium (mmol/L)</label>
+        <input type="number" name="nar_init" step="0.1" value="{{ form.nar_init or '' }}" placeholder="118"></div>
+      <div class="field"><label>Current sodium (mmol/L)</label>
+        <input type="number" name="nar_cur" step="0.1" value="{{ form.nar_cur or '' }}" placeholder="124"></div>
+      <div class="field"><label>Hours elapsed</label>
+        <input type="number" name="nar_hours" step="0.5" value="{{ form.nar_hours or '' }}" placeholder="12"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.nar is defined %}
+    <div class="result" id="nar">
+      <span class="val">{{ results.nar }}</span><span class="unit">mmol/L per 24 h</span>
+      <div class="interp {{ results.nar_cls }}">{{ results.nar_interp }}</div>
+      <div class="interp">Change so far {{ results.nar_delta }} mmol/L — recheck Na every 2–4 h during active correction</div>
+    </div>
+    {% elif results.nar_error is defined %}
+    <div class="error">{{ results.nar_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Creatinine Clearance</h2>
     <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
@@ -1802,7 +1826,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0072 · 2026-12-08 · Added: pleural serum-effusion albumin gradient</span>
+  <span>gen-wild-0073 · 2026-12-08 · Added: sodium correction rate</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2275,6 +2299,19 @@ def _aki_interp(v, base, cur, rrt):
     if v >= 1.5 or delta >= 0.3:
         return "KDIGO stage 1 — 1.5–1.9× baseline (within 7 d) or rise ≥ 0.3 mg/dL (within 48 h)", "warn"
     return "No AKI by creatinine criteria — check urine output", "normal"
+
+
+def _nar_interp(v, init):
+    if v > 0 and init < 135:
+        if v > 10: return "Overcorrection — rise > 10 mmol/L/24 h; ODS risk, consider re-lowering (D5W ± desmopressin)", "crit"
+        if v > 8:  return "Upper limit — rise 8–10 mmol/L/24 h; too fast if high ODS risk (alcohol, malnutrition, hypoK, liver disease)", "warn"
+        return "Within safe rise for hyponatraemia (≤ 8 mmol/L/24 h)", "normal"
+    if v < 0 and init > 145:
+        if v < -12: return "Too rapid — fall > 12 mmol/L/24 h; cerebral oedema risk in chronic hypernatraemia", "crit"
+        if v < -10: return "Upper limit — fall 10–12 mmol/L/24 h", "warn"
+        return "Within safe fall for hypernatraemia (≤ 10 mmol/L/24 h)", "normal"
+    if abs(v) > 10: return "Rapid sodium shift (> 10 mmol/L/24 h) — review fluids and urine output", "warn"
+    return "Sodium change within usual limits", "normal"
 
 
 def _crcl_interp(v):
@@ -2974,6 +3011,15 @@ def index():
             results.update(aki=v, aki_delta=round(cur - base, 2), aki_interp=interp, aki_cls=cls)
         except Exception as e:
             results["aki_error"] = str(e)
+
+    elif calc == "nar":
+        try:
+            init, cur = float(form["nar_init"]), float(form["nar_cur"])
+            v = sodium_correction_rate(init, cur, float(form["nar_hours"]))
+            interp, cls = _nar_interp(v, init)
+            results.update(nar=v, nar_delta=round(cur - init, 1), nar_interp=interp, nar_cls=cls)
+        except Exception as e:
+            results["nar_error"] = str(e)
 
     elif calc == "crcl":
         try:

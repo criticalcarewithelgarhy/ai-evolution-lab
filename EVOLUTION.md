@@ -654,3 +654,12 @@ outcome: accepted
 metrics: lines=1399 dead=0
 note: The delta-ratio card now passes the computed anion gap as an extra to _dr_interp, showing it and flagging when AG ≤ 12 that Δ/Δ is not applicable (no high-AG acidosis), changing only interpretation text with all 134 tests passing and adding 2 lines to land at 1399, just under the 1400 threshold; tag gen-0069 was not pushed (git proxy refused tag push).
 ---
+---
+gen: 0070
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: unwrap wrapped function signatures
+outcome: accepted
+metrics: lines=1395 dead=0
+note: Joined the two calculator.py signatures still wrapped across three lines (corrected_anion_gap, creatinine_clearance) onto single lines to match every other formula, a formatting-only cleanup cutting 4 lines for headroom below the 1400 threshold with all 134 tests passing and CrCl/corrected-AG outputs unchanged; tag gen-0070 was not pushed (git proxy refused tag push).
+---

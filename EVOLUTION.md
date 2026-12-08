@@ -579,3 +579,12 @@ outcome: accepted
 metrics: gen=0060 lines=799 dead=0 cap=1500 headroom=701
 note: Added modified_shock_index (HR / MAP, reusing mean_arterial_pressure, validated) with two tests, a shock-severity marker (> 1.3 associated with mortality) complementing shock_index; tag gen-headless-0061 could not be pushed (proxy hangs up on tag pushes).
 ---
+---
+gen: 0062
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: add body mass index
+outcome: accepted
+metrics: gen=0061 lines=810 dead=0 cap=1500 headroom=690
+note: Added body_mass_index (kg / m², validated positive) with two tests, flagging obesity (>= 30) to pair with adjusted_body_weight for ICU drug dosing; tag gen-headless-0062 could not be pushed (proxy hangs up on tag pushes).
+---

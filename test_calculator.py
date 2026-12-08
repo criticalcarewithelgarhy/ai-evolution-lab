@@ -82,6 +82,7 @@ from calculator import (
     fluid_overload_percent,
     aki_creatinine_ratio,
     sodium_correction_rate,
+    urea_reduction_ratio,
     creatinine_clearance,
     DISCLAIMER,
 )
@@ -1265,3 +1266,20 @@ def test_sodium_rate_bad_input():
         sodium_correction_rate(120, 126, 0)
     with pytest.raises(ValueError):
         sodium_correction_rate(0, 126, 6)
+
+
+def test_urr_adequate():
+    # BUN 80 → 24 → 56 / 80 = 70.0%
+    assert urea_reduction_ratio(80, 24) == 70.0
+
+
+def test_urr_inadequate():
+    # BUN 90 → 40 → 50 / 90 = 55.6%
+    assert urea_reduction_ratio(90, 40) == 55.6
+
+
+def test_urr_bad_input():
+    with pytest.raises(ValueError):
+        urea_reduction_ratio(0, 20)
+    with pytest.raises(ValueError):
+        urea_reduction_ratio(80, -1)

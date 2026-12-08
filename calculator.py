@@ -1093,6 +1093,19 @@ def sodium_correction_rate(initial_sodium: float, current_sodium: float, hours: 
     return round((current_sodium - initial_sodium) / hours * 24, 1)
 
 
+def urea_reduction_ratio(pre_bun: float, post_bun: float) -> float:
+    """
+    Urea reduction ratio (URR, %) = (pre-dialysis BUN − post-dialysis BUN) / pre-dialysis BUN × 100.
+    BUN (or urea) in any consistent unit. Intermittent haemodialysis adequacy (KDOQI):
+    URR ≥ 65% (≈ Kt/V ≥ 1.2) per session is the minimum target; < 65% suggests underdialysis.
+    Post-dialysis sample must be drawn after slowing blood flow to avoid recirculation error.
+    """
+    if pre_bun <= 0:
+        raise ValueError("Pre-dialysis BUN must be positive")
+    if post_bun < 0:
+        raise ValueError("Post-dialysis BUN must be non-negative")
+    return round((pre_bun - post_bun) / pre_bun * 100, 1)
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

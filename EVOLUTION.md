@@ -674,3 +674,12 @@ outcome: accepted
 metrics: lines=4434 dead=0
 note: Added sodium_correction_rate() ((current − initial Na) / hours × 24, mmol/L/24 h) with UI card flagging hyponatraemia rises > 8 as upper limit and > 10 as ODS-risk overcorrection, and hypernatraemia falls > 10 / > 12 as too rapid, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0073 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0074
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: add urea reduction ratio
+outcome: accepted
+metrics: lines=4489 dead=0
+note: Added urea_reduction_ratio() ((pre − post BUN) / pre × 100) with UI card grading < 60 inadequate, 60–65 below KDOQI minimum, ≥ 65 adequate (≈ Kt/V 1.2) and a post-sample recirculation caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0074 tag push hung up at the git proxy.
+---

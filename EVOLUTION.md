@@ -570,3 +570,12 @@ outcome: accepted
 metrics: gen=0059 lines=788 dead=0 cap=1500 headroom=712
 note: Added adjusted_body_weight (IBW + 0.4 × (actual − IBW), reusing predicted_body_weight, validated) with two tests, for drug dosing in obese ICU patients; tag gen-headless-0060 could not be pushed (proxy hangs up on tag pushes).
 ---
+---
+gen: 0061
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: add modified shock index
+outcome: accepted
+metrics: gen=0060 lines=799 dead=0 cap=1500 headroom=701
+note: Added modified_shock_index (HR / MAP, reusing mean_arterial_pressure, validated) with two tests, a shock-severity marker (> 1.3 associated with mortality) complementing shock_index; tag gen-headless-0061 could not be pushed (proxy hangs up on tag pushes).
+---

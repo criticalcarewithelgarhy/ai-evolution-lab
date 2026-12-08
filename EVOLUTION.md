@@ -632,3 +632,12 @@ outcome: accepted
 metrics: lines=4552 dead=0
 note: Added the PLASMIC score for TTP / severe ADAMTS13 deficiency (platelets < 30, haemolysis, no active cancer, no transplant, MCV < 90, INR < 1.5, creatinine < 2.0 mg/dL; 0–4 low, 5 intermediate, 6–7 high) with 5 tests and Flask card extending the 4Ts/ISTH DIC haematology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0067 exists locally only.
 ---
+---
+gen: breadth-0068
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: add reticulocyte production index
+outcome: accepted
+metrics: lines=4605 dead=0
+note: Added the reticulocyte production index (RPI = retic % × Hct/45 / maturation factor 1.0/1.5/2.0/2.5/3.0 by Hct band; < 2 hypoproliferative, 2–3 adequate, > 3 brisk regeneration) with 4 tests and Flask card extending the 4Ts/ISTH DIC/PLASMIC haematology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0068 exists locally only.
+---

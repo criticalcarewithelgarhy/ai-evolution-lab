@@ -7,6 +7,7 @@ A generation that breaks any test is rejected entirely.
 import pytest
 from calculator import (
     adjusted_body_weight,
+    modified_shock_index,
     serum_ascites_albumin_gradient,
     vasoactive_inotropic_score,
     transtubular_potassium_gradient,
@@ -657,3 +658,13 @@ def test_adjusted_body_weight():
 def test_adjusted_body_weight_bad_input():
     with pytest.raises(ValueError):
         adjusted_body_weight(0, 175, "m")
+
+
+def test_modified_shock_index():
+    # HR 120, BP 90/60 → MAP 70.0 → 120 / 70 = 1.71
+    assert modified_shock_index(120, 90, 60) == 1.71
+
+
+def test_modified_shock_index_bad_input():
+    with pytest.raises(ValueError):
+        modified_shock_index(0, 90, 60)

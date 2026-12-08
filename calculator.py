@@ -482,3 +482,10 @@ def adjusted_body_weight(weight: float, height_cm: float, sex: str) -> float:
         raise ValueError("Weight must be positive")
     ibw = predicted_body_weight(height_cm, sex)
     return round(ibw + 0.4 * (weight - ibw), 1)
+
+
+def modified_shock_index(heart_rate: float, systolic: float, diastolic: float) -> float:
+    """Modified shock index = HR / MAP; > 1.3 associated with higher mortality"""
+    if heart_rate <= 0:
+        raise ValueError("Heart rate must be positive")
+    return round(heart_rate / mean_arterial_pressure(systolic, diastolic), 2)

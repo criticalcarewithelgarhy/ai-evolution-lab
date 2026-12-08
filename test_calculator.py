@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    body_mass_index,
     adjusted_body_weight,
     modified_shock_index,
     serum_ascites_albumin_gradient,
@@ -668,3 +669,13 @@ def test_modified_shock_index():
 def test_modified_shock_index_bad_input():
     with pytest.raises(ValueError):
         modified_shock_index(0, 90, 60)
+
+
+def test_body_mass_index():
+    # 120 kg, 175 cm → 120 / 1.75^2 = 39.18 → 39.2
+    assert body_mass_index(120, 175) == 39.2
+
+
+def test_body_mass_index_bad_input():
+    with pytest.raises(ValueError):
+        body_mass_index(120, 0)

@@ -489,3 +489,10 @@ def modified_shock_index(heart_rate: float, systolic: float, diastolic: float) -
     if heart_rate <= 0:
         raise ValueError("Heart rate must be positive")
     return round(heart_rate / mean_arterial_pressure(systolic, diastolic), 2)
+
+
+def body_mass_index(weight: float, height_cm: float) -> float:
+    """BMI (kg/m^2) = kg / m^2; >= 30 obese (consider adjusted_body_weight for dosing)"""
+    if weight <= 0 or height_cm <= 0:
+        raise ValueError("Weight and height must be positive")
+    return round(weight / (height_cm / 100) ** 2, 1)

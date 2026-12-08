@@ -636,3 +636,12 @@ outcome: accepted
 metrics: lines=1396 dead=0
 note: The urine output card's interpretation now flags zero urine output for ≥ 12 h as KDIGO AKI stage 3 (anuria criterion), which previously fell through to stage 1 or 2 text, changing only interpretation text and adding 1 line to stay under the 1400 threshold with all 134 tests passing; tag gen-0067 was not pushed (git proxy refused tag push). 
 ---
+---
+gen: 0068
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: flag intracranial hypertension cpp
+outcome: accepted
+metrics: lines=1397 dead=0
+note: The CPP card now passes the entered ICP as an extra to _cpp_interp and appends a Brain Trauma Foundation note (escalating to crit) when ICP > 22 mmHg, since an "in-target" CPP can mask intracranial hypertension, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; tag gen-0068 was not pushed (git proxy refused tag push).
+---

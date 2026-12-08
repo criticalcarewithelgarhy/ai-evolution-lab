@@ -52,11 +52,6 @@ def test_map_implausibly_narrow_pulse_pressure():
     assert mean_arterial_pressure(85, 80) == 81.7
 
 
-def test_pf_ratio_ards():
-    # PaO2 60, FiO2 0.8 → 75 (severe ARDS)
-    assert pf_ratio(60, 0.8) == 75.0
-
-
 def test_pf_ratio_subatmospheric_fio2():
     with pytest.raises(ValueError):
         pf_ratio(100, 0.05)  # typo for 0.5
@@ -77,7 +72,7 @@ def test_pf_ratio_pao2_exceeds_inspired_oxygen():
 def test_pf_ratio_implausible_low_pao2():
     with pytest.raises(ValueError):
         pf_ratio(13, 0.21)  # kPa typed as mmHg
-    assert pf_ratio(20, 0.5) == 40.0
+    assert pf_ratio(20, 0.5) == 40.0 and pf_ratio(60, 0.8) == 75.0  # 75: severe ARDS
 
 
 def test_anion_gap_normal():
@@ -143,6 +138,8 @@ def test_crcl_implausible_low_creatinine():
         with pytest.raises(ValueError, match="mmol/L"):
             creatinine_clearance(50, 70, cr, "male")
     assert creatinine_clearance(50, 72, 0.1, "male") == 900.0
+    with pytest.raises(ValueError, match="above 1000"):
+        creatinine_clearance(18, 400, 0.1, "male")  # each input passes; CrCl 6778 cannot
 
 
 @pytest.mark.parametrize("weight", [70000, 7])  # grams typed as kg; typo for 70
@@ -243,6 +240,9 @@ def test_app_exponent_notation_rejected(client):
     assert "exponent notation" in html and "93.3" not in html
     html = client.post("/", data={"calc": "map", "sbp": "120", "dbp": "8E1"}).get_data(as_text=True)
     assert "exponent notation" in html
+    for raw in ("pending", "see chart"):  # words containing "e" were called exponent notation
+        html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
+        assert "remove units or letters" in html and "exponent" not in html
 
 
 def test_app_nan_and_inf_text_named_by_field(client):
@@ -293,11 +293,6 @@ def test_map_implausibly_wide_pulse_pressure():
     with pytest.raises(ValueError, match="above 200"):
         mean_arterial_pressure(280, 20)  # e.g. typo for 180/20 or 280/120
     assert mean_arterial_pressure(250, 50) == 116.7
-
-
-def test_crcl_implausibly_high_result_rejected():
-    with pytest.raises(ValueError, match="above 1000"):
-        creatinine_clearance(18, 400, 0.1, "male")  # each input passes; CrCl 6778 cannot
 
 
 def test_app_negative_anion_gap_flagged_not_hypoalbuminaemia(client):

@@ -229,8 +229,6 @@ def _num(form, key):
         raise ValueError(f"Value for {key} contains non-ASCII characters — enter plain digits 0-9")
     if "_" in raw:  # float() silently accepts "1_20" as 120
         raise ValueError(f"Value for {key} contains an underscore — enter digits only")
-    if "e" in raw.lower():  # float() silently accepts "1e2" as 100
-        raise ValueError(f"Value for {key} uses exponent notation — enter a plain decimal number")
     try:
         v = float(raw)
     except ValueError:
@@ -250,6 +248,8 @@ def _num(form, key):
         if any(c.isspace() for c in raw):  # "12 0" (stray space) only got the generic message
             raise ValueError(f"Value for {key} must be a number but contains a space — remove it (e.g. 120, not 12 0)") from None
         raise ValueError(f"Value for {key} must be a number") from None
+    if "e" in raw.lower():  # "1e2" parses as 100; checked after parsing so "pending" isn't called exponent notation
+        raise ValueError(f"Value for {key} uses exponent notation — enter a plain decimal number")
     if not math.isfinite(v):  # float() accepts "nan", "inf", "infinity"
         raise ValueError(f"Value for {key} must be a finite number, not '{raw}'")
     if raw.startswith("-"):  # "-120" got misleading "swapped?" hints; "-0" slipped past v < 0

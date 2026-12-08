@@ -21,11 +21,7 @@ def client():
 
 
 def test_map_typical():
-    assert mean_arterial_pressure(120, 80) == 93.3
-
-
-def test_map_hypotension():
-    assert mean_arterial_pressure(90, 60) == 70.0
+    assert mean_arterial_pressure(120, 80) == 93.3 and mean_arterial_pressure(90, 60) == 70.0
 
 
 def test_map_implausible_systolic():
@@ -43,16 +39,11 @@ def test_map_kpa_entry_explained():
     assert mean_arterial_pressure(30, 15) == 20.0
 
 
-def test_map_implausible_diastolic_floor():
-    with pytest.raises(ValueError):
-        mean_arterial_pressure(120, 8)  # typo for 120/80
-    assert mean_arterial_pressure(70, 10) == 30.0
-
-
-def test_map_implausible_diastolic_ceiling():
-    with pytest.raises(ValueError):
-        mean_arterial_pressure(290, 250)  # implausible diastolic
-    assert mean_arterial_pressure(250, 200) == 216.7
+@pytest.mark.parametrize("sbp,dbp", [(120, 8), (290, 250)])  # typo for 120/80; implausible DBP
+def test_map_implausible_diastolic(sbp, dbp):
+    with pytest.raises(ValueError, match="Diastolic outside"):
+        mean_arterial_pressure(sbp, dbp)
+    assert mean_arterial_pressure(70, 10) == 30.0 and mean_arterial_pressure(250, 200) == 216.7
 
 
 def test_map_implausibly_narrow_pulse_pressure():
@@ -148,19 +139,17 @@ def test_crcl_creatinine_unit_confusion():
 def test_crcl_implausible_low_creatinine():
     with pytest.raises(ValueError):
         creatinine_clearance(50, 70, 0.01, "male")  # typo for 0.1/1.0
+    for cr in (0.02, 0.088):  # mmol/L typed as mg/dL previously got only "misplaced decimal"
+        with pytest.raises(ValueError, match="mmol/L"):
+            creatinine_clearance(50, 70, cr, "male")
     assert creatinine_clearance(50, 72, 0.1, "male") == 900.0
 
 
-def test_crcl_implausible_weight():
-    with pytest.raises(ValueError):
-        creatinine_clearance(50, 70000, 1.0, "male")  # grams typed as kg
-    assert creatinine_clearance(50, 400, 1.0, "male") == 500.0
-
-
-def test_crcl_implausible_low_weight():
-    with pytest.raises(ValueError):
-        creatinine_clearance(50, 7, 1.0, "male")  # typo for 70
-    assert creatinine_clearance(50, 20, 1.0, "male") == 25.0
+@pytest.mark.parametrize("weight", [70000, 7])  # grams typed as kg; typo for 70
+def test_crcl_implausible_weight(weight):
+    with pytest.raises(ValueError, match="Weight"):
+        creatinine_clearance(50, weight, 1.0, "male")
+    assert creatinine_clearance(50, 400, 1.0, "male") == 500.0 and creatinine_clearance(50, 20, 1.0, "male") == 25.0
 
 
 def test_crcl_pediatric_age_rejected():

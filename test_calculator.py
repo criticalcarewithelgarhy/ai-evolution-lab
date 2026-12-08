@@ -642,7 +642,7 @@ def test_map_interp_narrow_pulse_pressure(sbp, dbp, cls):
     assert c == cls and ("pulse pressure < 10" in text) is (sbp - dbp < 10)
     assert text.startswith(_map_interp(v)[0])
     assert _map_interp(v, 120, 80) == _map_interp(v)  # boundary: PP >= 10 unchanged
-    assert _map_interp(70.0, 75, 65) == _map_interp(70.0)
+    assert _map_interp(70.0, 100, 90) == _map_interp(70.0)  # PP = 10 boundary (SBP ≥ 90)
     html = app.test_client().post("/", data={"calc": "map", "sbp": str(sbp), "dbp": str(dbp)}).get_data(as_text=True)
     assert str(v) in html and ("pulse pressure &lt; 10" in html) is (sbp - dbp < 10)
 
@@ -941,3 +941,18 @@ def test_ag_interp_normal_ag_high_hco3_flags_alkalosis(v, hco3, alk):
     html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "90",
         "hco3": "40"}).get_data(as_text=True)
     assert "10.0" in html and "HCO₃ &gt; 28" in html
+
+
+@pytest.mark.parametrize("sbp,dbp,flag,cls", [(88, 70, True, "warn"), (89.9, 60, True, "warn"),
+                                              (80, 40, True, "crit"), (90, 70, False, "normal"),
+                                              (120, 80, False, "normal")])
+def test_map_interp_flags_systolic_hypotension(sbp, dbp, flag, cls):
+    # SBP 88 / DBP 70 -> MAP 76 was shown green "Normal" although SBP < 90 mmHg is hypotension
+    from app import _map_interp, app
+    v = mean_arterial_pressure(sbp, dbp)
+    text, k = _map_interp(v, sbp, dbp)
+    assert ("SBP < 90 mmHg" in text) is flag and k == cls
+    assert text.startswith(_map_interp(v)[0])
+    assert mean_arterial_pressure(88, 70) == 76.0  # numbers unchanged
+    html = app.test_client().post("/", data={"calc": "map", "sbp": sbp, "dbp": dbp}).get_data(as_text=True)
+    assert str(v) in html and ("systolic hypotension" in html) is flag

@@ -222,6 +222,11 @@ def _map_interp(v, sbp=None, dbp=None):
         if dbp < 40:
             text += " — DBP < 40 mmHg: low diastolic pressure (vasodilation / aortic regurgitation?); coronary perfusion at risk"
             cls = "crit" if cls == "crit" else "warn"
+        # SBP < 90 is systolic hypotension (shock criterion alongside MAP < 65) whatever the MAP:
+        # SBP 88 / DBP 70 -> MAP 76 was shown green "Normal", hiding hypotension; keep the band, flag it
+        if sbp < 90:
+            text += " — SBP < 90 mmHg: systolic hypotension; assess perfusion"
+            cls = "crit" if cls == "crit" else "warn"
         if sbp > 180 or dbp > 120:
             text += " — SBP > 180 or DBP > 120 mmHg: hypertensive crisis range; assess for end-organ damage"
             cls = "crit"

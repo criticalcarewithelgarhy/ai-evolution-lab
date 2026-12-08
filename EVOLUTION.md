@@ -558,3 +558,12 @@ idea: body-mass-index
 outcome: accepted
 metrics: lines=735 dead=-1 cap=1500 headroom=765
 note: Added bodyMassIndex (BMI = weight[kg] / height[m]², kg/m², rounded to 1 dp, throws if height or weight <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0064 created locally but git proxy rejected tag push).
+
+---
+gen: 0065
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: tidal-volume-per-kg
+outcome: accepted
+metrics: lines=746 dead=-1 cap=1500 headroom=754
+note: Added tidalVolumePerKg (Vt[mL] / Devine IBW, mL/kg PBW, reusing idealBodyWeight for height validation, rounded to 1 dp, throws if Vt <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0065 created locally but git proxy rejected tag push).

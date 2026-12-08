@@ -1173,3 +1173,18 @@ def absolute_neutrophil_count(wbc: float, segs_percent: float, bands_percent: fl
     if segs_percent < 0 or bands_percent < 0 or segs_percent + bands_percent > 100:
         raise ValueError("Neutrophil percentages must be 0–100 % in total")
     return round(wbc * (segs_percent + bands_percent) / 100, 2)
+
+
+def corrected_count_increment(pre_platelets: float, post_platelets: float, bsa: float,
+                              platelets_transfused: float) -> int:
+    """
+    Corrected count increment (CCI) after platelet transfusion
+    = (post − pre count, ×10⁹/L × 1000 → /µL) × BSA (m²) / platelets transfused (×10¹¹).
+    1-h CCI < 7500 (or 24-h < 4500) on two consecutive ABO-compatible transfusions
+    suggests platelet refractoriness (1-h failure → immune/HLA; 24-h only → non-immune consumption).
+    """
+    if pre_platelets < 0 or post_platelets < 0:
+        raise ValueError("Platelet counts must be non-negative")
+    if bsa <= 0 or platelets_transfused <= 0:
+        raise ValueError("BSA and platelet dose must be positive")
+    return round((post_platelets - pre_platelets) * 1000 * bsa / platelets_transfused)

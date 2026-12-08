@@ -7,7 +7,7 @@ A generation that breaks any test is rejected entirely.
 import pytest
 from calculator import (
     four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index,
-    absolute_neutrophil_count,
+    absolute_neutrophil_count, corrected_count_increment,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1344,3 +1344,18 @@ def test_anc_severe_neutropenia():
 def test_anc_bad_input():
     with pytest.raises(ValueError):
         absolute_neutrophil_count(5.0, 80, 30)
+
+
+def test_cci_adequate():
+    # pre 10, post 40 (×10⁹/L), BSA 1.8, 3×10¹¹ -> 30000 × 1.8 / 3 = 18000
+    assert corrected_count_increment(10, 40, 1.8, 3) == 18000
+
+
+def test_cci_refractory():
+    # pre 8, post 15, BSA 2.0, 4×10¹¹ -> 7000 × 2 / 4 = 3500
+    assert corrected_count_increment(8, 15, 2.0, 4) == 3500
+
+
+def test_cci_bad_input():
+    with pytest.raises(ValueError):
+        corrected_count_increment(10, 40, 1.8, 0)

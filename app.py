@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2084,10 +2084,35 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Platelet Corrected Count Increment</h2>
+    <div class="formula">CCI = (post − pre plt ×10⁹/L × 1000) × BSA / dose (×10¹¹) — 1 h &lt; 7500 or 24 h &lt; 4500 → refractory</div>
+    <form method="POST" action="/#cci">
+      <input type="hidden" name="calc" value="cci">
+      <div class="field"><label>Pre-transfusion platelets (×10⁹/L)</label><input type="number" step="any" name="cci_pre" value="{{ form.cci_pre }}" required></div>
+      <div class="field"><label>Post-transfusion platelets (×10⁹/L)</label><input type="number" step="any" name="cci_post" value="{{ form.cci_post }}" required></div>
+      <div class="field"><label>BSA (m²)</label><input type="number" step="any" name="cci_bsa" value="{{ form.cci_bsa }}" required></div>
+      <div class="field"><label>Platelets transfused (×10¹¹, ≈ 3–4 per adult dose)</label><input type="number" step="any" name="cci_dose" value="{{ form.cci_dose or 3 }}" required></div>
+      <div class="field"><label>Sample timing</label><select name="cci_time">
+        <option value="1" {% if form.cci_time != '24' %}selected{% endif %}>10–60 min post</option>
+        <option value="24" {% if form.cci_time == '24' %}selected{% endif %}>18–24 h post</option>
+      </select></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.cci is defined %}
+    <div class="result" id="cci">
+      <span class="val">{{ results.cci }}</span>
+      <div class="interp {{ results.cci_cls }}">{{ results.cci_interp }}</div>
+    </div>
+    {% elif results.cci_error is defined %}
+    <div class="error">{{ results.cci_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0070 · 2026-12-08 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC</span>
+  <span>gen-breadth-0071 · 2026-12-08 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2564,6 +2589,16 @@ def _anc_interp(v):
     if v < 1.0: return f"ANC {v} — moderate neutropenia; increased infection risk", "warn"
     if v < 1.5: return f"ANC {v} — mild neutropenia", "warn"
     return f"ANC {v} — normal", "normal"
+
+
+def _cci_interp(v, hours):
+    cut = 4500 if hours == 24 else 7500
+    when = "18–24 h" if hours == 24 else "1 h"
+    if v < cut:
+        cause = ("non-immune consumption likely (sepsis, DIC, splenomegaly, fever, bleeding)" if hours == 24
+                 else "consider immune (HLA/HPA) refractoriness — send HLA antibody screen, use HLA-matched platelets")
+        return f"Poor {when} increment (< {cut}) — {cause}; refractoriness if repeated on two ABO-compatible transfusions", "crit"
+    return f"Adequate {when} increment (≥ {cut})", "normal"
 
 @app.route("/", methods=["GET", "POST"])
 def index():
@@ -3231,6 +3266,15 @@ def index():
             results.update(anc=v, anc_interp=interp, anc_cls=cls)
         except Exception as e:
             results["anc_error"] = str(e)
+
+    elif calc == "cci":
+        try:
+            v = corrected_count_increment(float(form["cci_pre"]), float(form["cci_post"]),
+                                          float(form["cci_bsa"]), float(form["cci_dose"]))
+            interp, cls = _cci_interp(v, 24 if form.get("cci_time") == "24" else 1)
+            results.update(cci=v, cci_interp=interp, cci_cls=cls)
+        except Exception as e:
+            results["cci_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

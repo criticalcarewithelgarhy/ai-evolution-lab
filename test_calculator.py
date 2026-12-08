@@ -912,3 +912,19 @@ def test_map_interp_flags_low_diastolic(sbp, dbp, flag, cls):
     assert mean_arterial_pressure(160, 35) == 76.7  # numbers unchanged
     html = app.test_client().post("/", data={"calc": "map", "sbp": sbp, "dbp": dbp}).get_data(as_text=True)
     assert str(v) in html and ("low diastolic pressure" in html) is flag
+
+
+@pytest.mark.parametrize("pao2,fio2,flag", [(55, 0.21, True), (59.9, 0.4, True), (45, 0.6, True),
+                                            (60, 0.21, False), (60, 0.8, False), (80, 0.4, False)])
+def test_pf_interp_pao2_below_60_flags_respiratory_failure(pao2, fio2, flag):
+    # PaO2 55 on room air (P/F 261.9) read only warn "Mild hypoxaemia" although PaO2 < 60 mmHg
+    # is hypoxaemic respiratory failure; the band is kept, the reading is flagged crit
+    from app import _pf_interp, app
+    v = pf_ratio(pao2, fio2)
+    text, c = _pf_interp(v, pao2, fio2)
+    assert ("respiratory failure" in text) is flag
+    assert text.split(" ")[0] == _pf_interp(v)[0].split(" ")[0]  # same Berlin band
+    assert c == ("crit" if flag else _pf_interp(v)[1])
+    assert pf_ratio(55, 0.21) == 261.9  # numbers unchanged
+    html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
+    assert str(v) in html and ("hypoxaemic respiratory failure" in html) is flag

@@ -252,9 +252,14 @@ def _pf_interp(v, pao2=None, fio2=None):
     # P/F ≤ 300 with PaO2 ≥ 80 is not hypoxaemia (PaO2 150 on FiO2 0.6 -> P/F 250 read "Mild
     # hypoxaemia"): the PaO2 is normal only because of supplemental O2, i.e. impaired oxygenation
     h = "oxygenation impairment" if pao2 is not None and pao2 >= 80 else "hypoxaemia"
-    if v <= 100: return f"Severe {h} (≤ 100)" + c, "crit"
-    if v <= 200: return f"Moderate {h} (100–200)" + c, "warn"
-    if v <= 300: return f"Mild {h} (200–300)" + c, "warn"
+    # PaO2 < 60 mmHg is hypoxaemic respiratory failure whatever the P/F band: PaO2 55 on room air
+    # (P/F 261.9) read only warn "Mild hypoxaemia", underselling a PaO2 on the steep part of the
+    # oxyhaemoglobin curve (SpO2 < ~90%); keep the band but flag it crit
+    rf = (" — PaO₂ < 60 mmHg: hypoxaemic respiratory failure (SpO₂ < ~90%)"
+          if pao2 is not None and pao2 < 60 else "")
+    if v <= 100: return f"Severe {h} (≤ 100)" + c + rf, "crit"
+    if v <= 200: return f"Moderate {h} (100–200)" + c + rf, "crit" if rf else "warn"
+    if v <= 300: return f"Mild {h} (200–300)" + c + rf, "crit" if rf else "warn"
     # P/F > 300 is not "Normal" when PaO2 itself is low: PaO2 70 on room air -> P/F 333 was shown
     # green although PaO2 < 80 mmHg is hypoxaemia (normal P/F ~400-500); flag it instead
     if pao2 is not None and pao2 < 80:

@@ -91,6 +91,8 @@ def creatinine_clearance(
         raise ValueError("Weight below 20 kg is implausible for an adult — check for a typo")
     if weight > 400:
         raise ValueError("Weight above 400 kg is implausible — was it entered in grams or pounds?")
+    if age <= 0:  # 0 / negative age is a missing or mistyped value, not a child
+        raise ValueError("Age must be above 0 years — check for a missing or mistyped value")
     if age < 18:
         raise ValueError("Cockcroft-Gault is validated only for adults (age ≥ 18) — use a paediatric formula")
     if 1900 <= age <= 2100:  # e.g. 1975 typed into the age box got only "above 120 years"

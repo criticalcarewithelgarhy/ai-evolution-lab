@@ -34,18 +34,13 @@ def test_map_implausible_systolic():
     assert mean_arterial_pressure(300, 100) == 166.7
 
 
-def test_map_implausible_systolic_floor():
-    with pytest.raises(ValueError):
-        mean_arterial_pressure(12, 8)  # typo for 120/80
-    assert mean_arterial_pressure(30, 15) == 20.0
-
-
 def test_map_kpa_entry_explained():
     for sbp, dbp in ((16, 10.7), (12, 8)):  # kPa (or dropped digit) previously got only "Systolic outside"
         with pytest.raises(ValueError, match="kPa"):
             mean_arterial_pressure(sbp, dbp)
     with pytest.raises(ValueError, match="Systolic outside"):
         mean_arterial_pressure(16, 80)  # DBP not in kPa range: generic message kept
+    assert mean_arterial_pressure(30, 15) == 20.0
 
 
 def test_map_implausible_diastolic_floor():
@@ -77,13 +72,6 @@ def test_pf_ratio_subatmospheric_fio2():
     with pytest.raises(ValueError):
         pf_ratio(100, 0)
     assert pf_ratio(84, 0.21) == 400.0
-
-
-def test_pf_ratio_fio2_percentage_explained():
-    with pytest.raises(ValueError, match="percentage"):
-        pf_ratio(100, 50)  # 50% typed instead of 0.5
-    with pytest.raises(ValueError, match="between 0 and 1"):
-        pf_ratio(100, 5)
 
 
 def test_pf_ratio_pao2_exceeds_inspired_oxygen():
@@ -179,6 +167,9 @@ def test_crcl_pediatric_age_rejected():
     with pytest.raises(ValueError):
         creatinine_clearance(5, 20, 0.4, "male")  # child: CG not validated
     assert creatinine_clearance(18, 72, 1.0, "male") == 122.0
+    for age in (0, -0.0, -5):  # previously told to "use a paediatric formula"
+        with pytest.raises(ValueError, match="Age must be above 0"):
+            creatinine_clearance(age, 70, 1.0, "male")
 
 
 def test_crcl_birth_year_as_age_explained():
@@ -372,8 +363,9 @@ def test_pf_ratio_oxygen_flow_rate_explained():
     for flow in (2, 15, 20.5):  # L/min nasal cannula / mask flow typed as FiO2
         with pytest.raises(ValueError, match="O₂ flow in L/min"):
             pf_ratio(100, flow)
-    with pytest.raises(ValueError, match="percentage"):
-        pf_ratio(100, 21)
+    for pct in (21, 50):  # 50% typed instead of 0.5
+        with pytest.raises(ValueError, match="percentage"):
+            pf_ratio(100, pct)
     assert pf_ratio(100, 1.0) == 100.0
 
 

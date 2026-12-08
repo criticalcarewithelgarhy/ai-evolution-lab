@@ -506,3 +506,10 @@ def mechanical_power(
         raise ValueError("RR and VT must be positive and peak >= plateau")
     dp = driving_pressure(plateau, peep)
     return round(0.098 * resp_rate * tidal_volume_ml / 1000 * (peak - 0.5 * dp), 1)
+
+
+def oxygen_consumption(cardiac_output: float, hemoglobin: float, sao2: float, svo2: float) -> float:
+    """Fick VO2 (mL O2/min) = CO * 10 * 1.34 * Hb * (SaO2 - SvO2) / 100; normal ~250 mL/min"""
+    if cardiac_output <= 0 or hemoglobin <= 0 or not (0 < svo2 <= sao2 <= 100):
+        raise ValueError("CO and Hb must be positive and 0 < SvO2 <= SaO2 <= 100")
+    return round(cardiac_output * 10 * 1.34 * hemoglobin * (sao2 - svo2) / 100)

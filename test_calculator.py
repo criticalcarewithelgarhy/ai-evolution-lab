@@ -7,6 +7,7 @@ A generation that breaks any test is rejected entirely.
 import pytest
 from calculator import (
     mechanical_power,
+    oxygen_consumption,
     body_mass_index,
     adjusted_body_weight,
     modified_shock_index,
@@ -690,3 +691,13 @@ def test_mechanical_power():
 def test_mechanical_power_bad_input():
     with pytest.raises(ValueError):
         mechanical_power(20, 500, 20, 25, 10)
+
+
+def test_oxygen_consumption():
+    # CO 5, Hb 10, SaO2 98, SvO2 70 → 5*10*1.34*10*0.28 = 187.6 → 188
+    assert oxygen_consumption(5, 10, 98, 70) == 188
+
+
+def test_oxygen_consumption_bad_input():
+    with pytest.raises(ValueError):
+        oxygen_consumption(5, 10, 70, 98)

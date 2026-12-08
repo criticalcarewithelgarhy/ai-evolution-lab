@@ -3,7 +3,7 @@
  * The oracle (test_oracle.test.js) is the locked reference.
  */
 
-const { meanArterialPressure, pfRatio, anionGap, correctedAnionGap, deltaRatio, wintersExpectedPco2, serumOsmolality, osmolalGap, correctedSodium, sfRatio, aaGradient, shockIndex, correctedCalcium, freeWaterDeficit, roxIndex, oxygenationIndex, idealBodyWeight, protectiveTidalVolume, adjustedBodyWeight, drivingPressure, staticCompliance, dynamicCompliance, airwayResistance, respiratoryTimeConstant, mechanicalPower, ventilatoryRatio, deadSpaceFraction, arterialOxygenContent, oxygenDelivery, oxygenExtractionRatio, oxygenConsumption, bodySurfaceArea, bodyMassIndex, cardiacIndex, systemicVascularResistance, pulmonaryVascularResistance, cardiacPowerOutput, rapidShallowBreathingIndex, bicarbonateDeficit, sodiumDeficit, parklandFluid, qtcBazett, qtcFridericia, qtcFramingham, qtcHodges, fractionalExcretionSodium, fractionalExcretionUrea, strongIonDifference, cerebralPerfusionPressure, meanPerfusionPressure, lactateClearance, urineOutputRate, pulsePressureVariation, strokeVolume, strokeVolumeIndex, systemicVascularResistanceIndex, pulmonaryVascularResistanceIndex, cardiacPowerIndex, oxygenDeliveryIndex, oxygenConsumptionIndex, transpulmonaryPressure, oxygenSaturationIndex, pco2Gap, hendersonHasselbalchPh, alveolarOxygen, arterialAlveolarRatio, correctedMinuteVentilation, creatinineClearance, DISCLAIMER } =
+const { meanArterialPressure, pfRatio, anionGap, correctedAnionGap, deltaRatio, wintersExpectedPco2, serumOsmolality, osmolalGap, correctedSodium, sfRatio, aaGradient, shockIndex, correctedCalcium, freeWaterDeficit, roxIndex, oxygenationIndex, idealBodyWeight, protectiveTidalVolume, tidalVolumePerKg, adjustedBodyWeight, drivingPressure, staticCompliance, dynamicCompliance, airwayResistance, respiratoryTimeConstant, mechanicalPower, ventilatoryRatio, deadSpaceFraction, arterialOxygenContent, oxygenDelivery, oxygenExtractionRatio, oxygenConsumption, bodySurfaceArea, bodyMassIndex, cardiacIndex, systemicVascularResistance, pulmonaryVascularResistance, cardiacPowerOutput, rapidShallowBreathingIndex, bicarbonateDeficit, sodiumDeficit, parklandFluid, qtcBazett, qtcFridericia, qtcFramingham, qtcHodges, fractionalExcretionSodium, fractionalExcretionUrea, strongIonDifference, cerebralPerfusionPressure, meanPerfusionPressure, lactateClearance, urineOutputRate, pulsePressureVariation, strokeVolume, strokeVolumeIndex, systemicVascularResistanceIndex, pulmonaryVascularResistanceIndex, cardiacPowerIndex, oxygenDeliveryIndex, oxygenConsumptionIndex, transpulmonaryPressure, oxygenSaturationIndex, pco2Gap, hendersonHasselbalchPh, alveolarOxygen, arterialAlveolarRatio, correctedMinuteVentilation, creatinineClearance, DISCLAIMER } =
     require("./calculator");
 
 test("MAP typical", () => {
@@ -175,6 +175,17 @@ test("protective tidal volume default 6 mL/kg", () => {
 
 test("protective tidal volume out-of-range mL/kg", () => {
     expect(() => protectiveTidalVolume(175, "male", 10)).toThrow();
+});
+
+test("tidal volume per kg PBW", () => {
+    // IBW 70.5 kg (175 cm male); 500 / 70.5 = 7.09 → 7.1
+    expect(tidalVolumePerKg(500, 175, "male")).toBe(7.1);
+    // IBW 52.4 kg (160 cm female); 420 / 52.4 = 8.02 → 8.0
+    expect(tidalVolumePerKg(420, 160, "female")).toBe(8.0);
+});
+
+test("tidal volume per kg bad Vt", () => {
+    expect(() => tidalVolumePerKg(0, 175, "male")).toThrow();
 });
 
 test("adjusted body weight obese male", () => {

@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2064,10 +2064,30 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Absolute Neutrophil Count</h2>
+    <div class="formula">ANC = WBC × (segs % + bands %) / 100 — &lt; 1.5 neutropenia, &lt; 0.5 severe</div>
+    <form method="POST" action="/#anc">
+      <input type="hidden" name="calc" value="anc">
+      <div class="field"><label>WBC (×10⁹/L)</label><input type="number" step="any" name="anc_wbc" value="{{ form.anc_wbc }}" required></div>
+      <div class="field"><label>Segmented neutrophils (%)</label><input type="number" step="any" name="anc_segs" value="{{ form.anc_segs }}" required></div>
+      <div class="field"><label>Bands (%)</label><input type="number" step="any" name="anc_bands" value="{{ form.anc_bands or 0 }}"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.anc is defined %}
+    <div class="result" id="anc">
+      <span class="val">{{ results.anc }} ×10⁹/L</span>
+      <div class="interp {{ results.anc_cls }}">{{ results.anc_interp }}</div>
+    </div>
+    {% elif results.anc_error is defined %}
+    <div class="error">{{ results.anc_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0069 · 2026-12-08 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer</span>
+  <span>gen-breadth-0070 · 2026-12-08 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2537,6 +2557,13 @@ def _mentzer_interp(v):
     if v < 13: return f"Mentzer {v} — suggests thalassaemia trait (confirm with Hb electrophoresis)", "warn"
     if v > 13: return f"Mentzer {v} — suggests iron deficiency anaemia (check ferritin)", "warn"
     return f"Mentzer {v} — indeterminate", "normal"
+
+
+def _anc_interp(v):
+    if v < 0.5: return f"ANC {v} — severe neutropenia; if febrile treat as neutropenic sepsis (empirical antibiotics within 1 h)", "crit"
+    if v < 1.0: return f"ANC {v} — moderate neutropenia; increased infection risk", "warn"
+    if v < 1.5: return f"ANC {v} — mild neutropenia", "warn"
+    return f"ANC {v} — normal", "normal"
 
 @app.route("/", methods=["GET", "POST"])
 def index():
@@ -3195,6 +3222,15 @@ def index():
             results.update(mentzer=v, mentzer_interp=interp, mentzer_cls=cls)
         except Exception as e:
             results["mentzer_error"] = str(e)
+
+    elif calc == "anc":
+        try:
+            v = absolute_neutrophil_count(float(form["anc_wbc"]), float(form["anc_segs"]),
+                                          float(form.get("anc_bands") or 0))
+            interp, cls = _anc_interp(v)
+            results.update(anc=v, anc_interp=interp, anc_cls=cls)
+        except Exception as e:
+            results["anc_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

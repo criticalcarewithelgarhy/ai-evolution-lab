@@ -1160,3 +1160,16 @@ def mentzer_index(mcv: float, rbc: float) -> float:
     if mcv <= 0 or rbc <= 0:
         raise ValueError("MCV and RBC count must be positive")
     return round(mcv / rbc, 1)
+
+
+def absolute_neutrophil_count(wbc: float, segs_percent: float, bands_percent: float = 0.0) -> float:
+    """
+    Absolute neutrophil count (ANC, ×10⁹/L) = WBC (×10⁹/L) × (segmented % + bands %) / 100.
+    ≥ 1.5 normal; 1.0–1.5 mild, 0.5–1.0 moderate, < 0.5 severe neutropenia
+    (< 0.5 with fever = febrile neutropenia emergency).
+    """
+    if wbc < 0:
+        raise ValueError("WBC must be non-negative")
+    if segs_percent < 0 or bands_percent < 0 or segs_percent + bands_percent > 100:
+        raise ValueError("Neutrophil percentages must be 0–100 % in total")
+    return round(wbc * (segs_percent + bands_percent) / 100, 2)

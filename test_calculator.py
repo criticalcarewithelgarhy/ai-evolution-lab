@@ -7,6 +7,7 @@ A generation that breaks any test is rejected entirely.
 import pytest
 from calculator import (
     four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index,
+    absolute_neutrophil_count,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1328,3 +1329,18 @@ def test_mentzer_iron_deficiency():
 def test_mentzer_bad_input():
     with pytest.raises(ValueError):
         mentzer_index(70, 0)
+
+
+def test_anc_with_bands():
+    # WBC 4.0, segs 30 %, bands 5 % -> 1.4
+    assert absolute_neutrophil_count(4.0, 30, 5) == pytest.approx(1.4)
+
+
+def test_anc_severe_neutropenia():
+    # WBC 1.2, segs 20 % -> 0.24
+    assert absolute_neutrophil_count(1.2, 20) == pytest.approx(0.24)
+
+
+def test_anc_bad_input():
+    with pytest.raises(ValueError):
+        absolute_neutrophil_count(5.0, 80, 30)

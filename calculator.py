@@ -1150,3 +1150,13 @@ def reticulocyte_production_index(retic_percent: float, haematocrit: float, norm
     maturation = 1.0 if haematocrit >= 40 else 1.5 if haematocrit >= 35 else 2.0 if haematocrit >= 25 \
         else 2.5 if haematocrit >= 15 else 3.0
     return round(retic_percent * (haematocrit / normal_hct) / maturation, 2)
+
+
+def mentzer_index(mcv: float, rbc: float) -> float:
+    """
+    Mentzer index = MCV (fL) / RBC count (×10¹²/L), for microcytic anaemia.
+    < 13 suggests thalassaemia trait; > 13 suggests iron deficiency anaemia; 13 indeterminate.
+    """
+    if mcv <= 0 or rbc <= 0:
+        raise ValueError("MCV and RBC count must be positive")
+    return round(mcv / rbc, 1)

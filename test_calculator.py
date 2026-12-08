@@ -6,7 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
-    four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index,
+    four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1313,3 +1313,18 @@ def test_rpi_maturation_boundaries():
 def test_rpi_bad_input():
     with pytest.raises(ValueError):
         reticulocyte_production_index(2, 0)
+
+
+def test_mentzer_thalassaemia_trait():
+    # MCV 65, RBC 6.0 -> 10.8
+    assert mentzer_index(65, 6.0) == pytest.approx(10.8)
+
+
+def test_mentzer_iron_deficiency():
+    # MCV 70, RBC 3.5 -> 20.0
+    assert mentzer_index(70, 3.5) == pytest.approx(20.0)
+
+
+def test_mentzer_bad_input():
+    with pytest.raises(ValueError):
+        mentzer_index(70, 0)

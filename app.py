@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2045,10 +2045,29 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Mentzer Index</h2>
+    <div class="formula">Mentzer = MCV (fL) / RBC (×10¹²/L) — &lt; 13 thalassaemia trait, &gt; 13 iron deficiency</div>
+    <form method="POST" action="/#mentzer">
+      <input type="hidden" name="calc" value="mentzer">
+      <div class="field"><label>MCV (fL)</label><input type="number" step="any" name="mz_mcv" value="{{ form.mz_mcv }}" required></div>
+      <div class="field"><label>RBC (×10¹²/L)</label><input type="number" step="any" name="mz_rbc" value="{{ form.mz_rbc }}" required></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.mentzer is defined %}
+    <div class="result" id="mentzer">
+      <span class="val">{{ results.mentzer }}</span>
+      <div class="interp {{ results.mentzer_cls }}">{{ results.mentzer_interp }}</div>
+    </div>
+    {% elif results.mentzer_error is defined %}
+    <div class="error">{{ results.mentzer_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0068 · 2026-12-08 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI</span>
+  <span>gen-breadth-0069 · 2026-12-08 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2512,6 +2531,12 @@ def _rpi_interp(v):
     if v < 2: return f"RPI {v} — hypoproliferative / inadequate marrow response (iron, B12/folate, marrow failure, CKD)", "warn"
     if v <= 3: return f"RPI {v} — adequate marrow response; consider haemolysis or blood loss", "normal"
     return f"RPI {v} — brisk regeneration; suggests haemolysis or recovery from acute blood loss", "normal"
+
+
+def _mentzer_interp(v):
+    if v < 13: return f"Mentzer {v} — suggests thalassaemia trait (confirm with Hb electrophoresis)", "warn"
+    if v > 13: return f"Mentzer {v} — suggests iron deficiency anaemia (check ferritin)", "warn"
+    return f"Mentzer {v} — indeterminate", "normal"
 
 @app.route("/", methods=["GET", "POST"])
 def index():
@@ -3162,6 +3187,14 @@ def index():
             results.update(rpi=v, rpi_interp=interp, rpi_cls=cls)
         except Exception as e:
             results["rpi_error"] = str(e)
+
+    elif calc == "mentzer":
+        try:
+            v = mentzer_index(float(form["mz_mcv"]), float(form["mz_rbc"]))
+            interp, cls = _mentzer_interp(v)
+            results.update(mentzer=v, mentzer_interp=interp, mentzer_cls=cls)
+        except Exception as e:
+            results["mentzer_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

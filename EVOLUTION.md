@@ -588,3 +588,12 @@ outcome: accepted
 metrics: gen=0061 lines=810 dead=0 cap=1500 headroom=690
 note: Added body_mass_index (kg / m², validated positive) with two tests, flagging obesity (>= 30) to pair with adjusted_body_weight for ICU drug dosing; tag gen-headless-0062 could not be pushed (proxy hangs up on tag pushes).
 ---
+---
+gen: 0063
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: add mechanical power
+outcome: accepted
+metrics: gen=0062 lines=824 dead=0 cap=1500 headroom=676
+note: Added mechanical_power (simplified Gattinoni 0.098 × RR × VT(L) × (Ppeak − ½ driving pressure), reusing driving_pressure, validated) with two tests, quantifying ventilator-induced lung injury risk (> 17 J/min); tag gen-headless-0063 could not be pushed (proxy hangs up on tag pushes).
+---

@@ -650,3 +650,12 @@ outcome: accepted
 metrics: lines=4649 dead=0
 note: Added the Mentzer index (MCV / RBC; < 13 thalassaemia trait, > 13 iron deficiency, 13 indeterminate) with 3 tests and Flask card extending the 4Ts/ISTH DIC/PLASMIC/RPI haematology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0069 exists locally only.
 ---
+---
+gen: breadth-0070
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: add absolute neutrophil count
+outcome: accepted
+metrics: lines=4700 dead=0
+note: Added absolute neutrophil count (ANC = WBC × (segs % + bands %) / 100; ≥ 1.5 normal, 1.0–1.5 mild, 0.5–1.0 moderate, < 0.5 severe neutropenia with febrile-neutropenia warning) with 3 tests and Flask card extending the 4Ts/ISTH DIC/PLASMIC/RPI/Mentzer haematology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0070 exists locally only.
+---

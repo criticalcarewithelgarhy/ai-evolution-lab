@@ -65,8 +65,7 @@ def test_pf_ratio_pao2_exceeds_inspired_oxygen():
         pf_ratio(600, 0.5)  # P/F 1200 is physically unattainable
     with pytest.raises(ValueError, match="implausibly high for this FiO2"):
         pf_ratio(500, 0.21)
-    assert pf_ratio(400, 0.5) == 800.0
-    assert pf_ratio(160, 0.21) == 761.9
+    assert pf_ratio(400, 0.5) == 800.0 and pf_ratio(160, 0.21) == 761.9
 
 
 def test_pf_ratio_implausible_low_pao2():
@@ -76,10 +75,8 @@ def test_pf_ratio_implausible_low_pao2():
 
 
 def test_anion_gap_normal():
-    # Na 140, Cl 104, HCO3 24 → 12
-    assert anion_gap(140, 104, 24) == 12.0
-    # DKA-like: Na 138, Cl 98, HCO3 10 → 30
-    assert anion_gap(138, 98, 10) == 30.0
+    # Na 140, Cl 104, HCO3 24 → 12; DKA-like: Na 138, Cl 98, HCO3 10 → 30
+    assert anion_gap(140, 104, 24) == 12.0 and anion_gap(138, 98, 10) == 30.0
 
 
 def test_anion_gap_implausible_sodium():
@@ -93,8 +90,7 @@ def test_anion_gap_implausible_sodium():
 def test_anion_gap_implausible_chloride():
     with pytest.raises(ValueError):
         anion_gap(140, 1040, 24)
-    assert anion_gap(140, 50, 24) == 66.0
-    assert anion_gap(200, 160, 24) == 16.0
+    assert anion_gap(140, 50, 24) == 66.0 and anion_gap(200, 160, 24) == 16.0
 
 
 @pytest.mark.parametrize("hco3", [240, 0.24, 0])  # typo / misplaced decimal for 24
@@ -173,8 +169,7 @@ def test_crcl_invalid_sex_rejected(sex):
 
 
 def test_crcl_sex_case_and_whitespace():  # CG: (140-50)×70/72 = 87.5; female × 0.85 = 74.4
-    assert creatinine_clearance(50, 70, 1.0, " Female ") == 74.4
-    assert creatinine_clearance(50, 70, 1.0, "M") == 87.5
+    assert creatinine_clearance(50, 70, 1.0, " Female ") == 74.4 and creatinine_clearance(50, 70, 1.0, "M") == 87.5
 
 
 @pytest.mark.parametrize("call", [
@@ -338,9 +333,10 @@ def test_app_unit_suffix_gets_specific_error(client):
         assert "must be a number" in html and "contains a space" in html and "remove units" not in html
 
 
-def test_app_slash_in_value_gets_specific_error(client):
-    html = client.post("/", data={"calc": "map", "sbp": "120/80", "dbp": "80"}).get_data(as_text=True)
-    assert "contains a &#39;/&#39;" in html and "93.3" not in html
+def test_app_stray_symbol_in_value_named(client):
+    for raw, ch in (("120/80", "/"), ("(120)", "("), ("120!", "!"), ("#80", "#")):  # symbols other than "/" got only the bare "must be a number"
+        html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
+        assert f"contains a &#39;{ch}&#39;" in html and "93.3" not in html
 
 
 def test_pf_ratio_oxygen_flow_rate_explained():

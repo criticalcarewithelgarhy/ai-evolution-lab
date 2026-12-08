@@ -247,6 +247,9 @@ def _num(form, key):
             raise ValueError(f"Value for {key} must be a number — remove units or letters (e.g. 120, not 120 mmHg)") from None
         if any(c.isspace() for c in raw):  # "12 0" (stray space) only got the generic message
             raise ValueError(f"Value for {key} must be a number but contains a space — remove it (e.g. 120, not 12 0)") from None
+        bad = next((c for c in raw if not (c.isdigit() or c in ".+-")), None)  # "(120)", "120!", "#80"
+        if bad:
+            raise ValueError(f"Value for {key} contains a '{bad}' — enter digits only (e.g. 120)") from None
         raise ValueError(f"Value for {key} must be a number") from None
     if "e" in raw.lower():  # "1e2" parses as 100; checked after parsing so "pending" isn't called exponent notation
         raise ValueError(f"Value for {key} uses exponent notation — enter a plain decimal number")

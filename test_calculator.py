@@ -928,3 +928,16 @@ def test_pf_interp_pao2_below_60_flags_respiratory_failure(pao2, fio2, flag):
     assert pf_ratio(55, 0.21) == 261.9  # numbers unchanged
     html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
     assert str(v) in html and ("hypoxaemic respiratory failure" in html) is flag
+
+
+@pytest.mark.parametrize("v,hco3,alk", [(10.0, 40, True), (12.0, 28.1, True), (8.0, 35, True),
+                                        (10.0, 28, False), (10.0, 24, False), (10.0, None, False)])
+def test_ag_interp_normal_ag_high_hco3_flags_alkalosis(v, hco3, alk):
+    # Na 140, Cl 90, HCO3 40 -> AG 10 was shown green "Normal", hiding a metabolic alkalosis
+    from app import _ag_interp, app
+    text, c = _ag_interp(v, hco3=hco3)
+    assert ("metabolic alkalosis" in text) is alk and c == ("warn" if alk else "normal")
+    assert _ag_interp(10.0, corrected=True, hco3=40)[1] == "warn"
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "90",
+        "hco3": "40"}).get_data(as_text=True)
+    assert "10.0" in html and "HCO₃ &gt; 28" in html

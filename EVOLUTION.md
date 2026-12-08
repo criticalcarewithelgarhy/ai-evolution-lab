@@ -658,3 +658,13 @@ outcome: accepted
 metrics: lines=1144 dead=0
 note: HCO3 < 5 passes validation (0 must still compute) but is below most analysers' reportable range and is where a decimal slip lands (2.4 for 24 with Na 140, Cl 104 -> AG 33.6 "Markedly elevated", a false high-AG acidosis); the raw AG line now appends "HCO₃ < 5 mEq/L … verify (decimal slip, e.g. 2.4 for 24?)" as crit, with or without albumin, with app tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0068
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: map-interp-low-diastolic-flag
+outcome: accepted
+metrics: lines=1159 dead=0
+note: DBP 10–39 passes validation but a wide pulse pressure hid it behind a normal MAP (SBP 160 / DBP 35 -> MAP 76.7 shown green "Normal"), although DBP < 40 signals vasodilatory shock or aortic regurgitation and threatens coronary perfusion; the MAP interpretation now keeps the band but flags it warn (crit kept) "low diastolic pressure; coronary perfusion at risk", with app tests, leaving all MAP numerical output unchanged.
+---

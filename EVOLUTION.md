@@ -576,3 +576,12 @@ idea: pulse-pressure
 outcome: accepted
 metrics: lines=759 dead=-1 cap=1500 headroom=741
 note: Added pulsePressure (PP = SBP − DBP, mmHg, rounded to 1 dp, throws if SBP or DBP < 0 or DBP > SBP) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0066 created locally but git proxy rejected tag push).
+
+---
+gen: 0067
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: fick-cardiac-output
+outcome: accepted
+metrics: lines=773 dead=-1 cap=1500 headroom=727
+note: Added fickCardiacOutput (CO = VO2 / (1.34 × Hb × (SaO2 − SvO2)/100 × 10), L/min, dissolved O2 ignored, rounded to 2 dp, throws if VO2 or Hb <= 0, SaO2 outside [0, 100] or SvO2 outside [0, SaO2)) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0067 created locally but git proxy rejected tag push).

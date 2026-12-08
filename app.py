@@ -401,11 +401,12 @@ def _win_interp(expected, measured):
     if measured < expected - 2: return f"PaCO₂ {measured:g} below {rng} — concomitant respiratory alkalosis", "warn"
     return f"Appropriate respiratory compensation ({rng})", "normal"
 
-def _dr_interp(v):
-    if v < 0.4:  return "< 0.4 — hyperchloraemic normal-AG acidosis", "warn"
-    if v < 1:    return "0.4–1 — mixed high-AG + normal-AG acidosis", "warn"
-    if v <= 2:   return "1–2 — pure high-AG metabolic acidosis", "normal"
-    return "> 2 — concurrent metabolic alkalosis", "crit"
+def _dr_interp(v, ag=None):
+    note = "" if ag is None else f" · AG {ag:.1f}" + (" — AG not elevated (≤ 12), Δ/Δ not applicable" if ag <= 12 else "")
+    if v < 0.4:  return "< 0.4 — hyperchloraemic normal-AG acidosis" + note, "warn"
+    if v < 1:    return "0.4–1 — mixed high-AG + normal-AG acidosis" + note, "warn"
+    if v <= 2:   return "1–2 — pure high-AG metabolic acidosis" + note, "normal"
+    return "> 2 — concurrent metabolic alkalosis" + note, "crit"
 
 def _aa_interp(v, age):
     limit = age / 4 + 4 if age is not None else 15
@@ -613,7 +614,8 @@ CALCS = {
             lambda f: corrected_sodium(_n(f, "cna_na"), _n(f, "glucose"), 2.4)),
     "win": (lambda f: winters_formula(_n(f, "win_hco3")), _win_interp, lambda f: _opt(f, "win_paco2")),
     "malk": (lambda f: alkalosis_expected_paco2(_n(f, "malk_hco3")), _win_interp, lambda f: _opt(f, "malk_paco2")),
-    "dr": (lambda f: delta_ratio(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3")), _dr_interp),
+    "dr": (lambda f: delta_ratio(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3")), _dr_interp,
+           lambda f: anion_gap(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3"))),
     "aa": (lambda f: aa_gradient(_n(f, "aa_pao2"), _n(f, "aa_paco2"), _n(f, "aa_fio2")), _aa_interp, lambda f: _opt(f, "aa_age")),
     "osm": (lambda f: serum_osmolality(_n(f, "osm_na"), _n(f, "osm_glu"), _n(f, "osm_bun")), _osm_interp, lambda f: _opt(f, "osm_meas")),
     "cca": (lambda f: corrected_calcium(_n(f, "cca_ca"), _n(f, "cca_alb")), _cca_interp),

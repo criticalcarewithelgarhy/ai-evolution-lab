@@ -678,3 +678,12 @@ outcome: accepted
 metrics: lines=1173 dead=0
 note: PaO2 < 60 mmHg is hypoxaemic respiratory failure whatever the P/F band, yet PaO2 55 on room air (P/F 261.9) read only warn "Mild hypoxaemia"; the Berlin-band labels now keep the band but append "PaO₂ < 60 mmHg: hypoxaemic respiratory failure (SpO₂ < ~90%)" and flag it crit, with app tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0070
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: ag-interp-normal-ag-high-hco3-alkalosis
+outcome: accepted
+metrics: lines=1185 dead=0
+note: A normal AG with HCO3 > 28 (Na 140, Cl 90, HCO3 40 -> AG 10) was shown green "Normal (8–12 mEq/L)", hiding a metabolic alkalosis or renal compensation for chronic respiratory acidosis, the mirror of the existing HCO3 < 22 normal-AG acidosis flag; the raw and corrected AG labels now read "Normal AG but HCO₃ > 28 — metabolic alkalosis (or compensated respiratory acidosis)?" as warn, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

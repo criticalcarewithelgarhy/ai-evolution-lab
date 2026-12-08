@@ -687,3 +687,12 @@ outcome: accepted
 metrics: lines=1185 dead=0
 note: A normal AG with HCO3 > 28 (Na 140, Cl 90, HCO3 40 -> AG 10) was shown green "Normal (8–12 mEq/L)", hiding a metabolic alkalosis or renal compensation for chronic respiratory acidosis, the mirror of the existing HCO3 < 22 normal-AG acidosis flag; the raw and corrected AG labels now read "Normal AG but HCO₃ > 28 — metabolic alkalosis (or compensated respiratory acidosis)?" as warn, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0071
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: map-interp-systolic-hypotension-flag
+outcome: accepted
+metrics: lines=1200 dead=0
+note: SBP < 90 mmHg is systolic hypotension (a shock criterion alongside MAP < 65) whatever the MAP, yet SBP 88 / DBP 70 -> MAP 76 was shown green "Normal (70–100 mmHg)"; the MAP interpretation now keeps the band but flags it warn (crit kept) "SBP < 90 mmHg: systolic hypotension; assess perfusion", with app tests (the PP = 10 boundary check moved from 75/65 to 100/90 to keep its intent), leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

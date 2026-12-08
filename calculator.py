@@ -923,6 +923,19 @@ def lights_criteria(
     return protein_ratio, ldh_ratio, exudate
 
 
+def serum_effusion_albumin_gradient(serum_albumin: float, pleural_albumin: float) -> float:
+    """
+    Serum-effusion (pleural) albumin gradient (g/dL) = serum albumin − pleural fluid albumin.
+    Both in g/dL, drawn within a few hours. Gradient > 1.2 g/dL indicates a transudate even when
+    Light's criteria suggest an exudate — reclassifies most diuresed heart-failure effusions (Roth 1990).
+    """
+    if serum_albumin <= 0:
+        raise ValueError("Serum albumin must be positive")
+    if pleural_albumin < 0:
+        raise ValueError("Pleural albumin must be non-negative")
+    return round(serum_albumin - pleural_albumin, 1)
+
+
 def allowable_blood_loss(
     weight: float, sex: str, initial_hct: float, target_hct: float
 ) -> float:

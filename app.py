@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1670,6 +1670,10 @@ TEMPLATE = """<!DOCTYPE html>
         <input type="number" name="lights_sl" step="1" value="{{ form.lights_sl or '' }}" placeholder="200"></div>
       <div class="field"><label>Serum LDH upper limit of normal (U/L)</label>
         <input type="number" name="lights_uln" step="1" value="{{ form.lights_uln or '' }}" placeholder="222"></div>
+      <div class="field"><label>Serum albumin (g/dL, optional — for albumin gradient)</label>
+        <input type="number" name="lights_sa" step="0.1" value="{{ form.lights_sa or '' }}" placeholder="3.2"></div>
+      <div class="field"><label>Pleural fluid albumin (g/dL, optional)</label>
+        <input type="number" name="lights_pa" step="0.1" value="{{ form.lights_pa or '' }}" placeholder="1.5"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.lights is defined %}
@@ -1677,6 +1681,9 @@ TEMPLATE = """<!DOCTYPE html>
       <span class="val">{{ results.lights }}</span>
       <div class="interp">Protein ratio {{ results.lights_pr }} · LDH ratio {{ results.lights_lr }}</div>
       <div class="interp {{ results.lights_cls }}">{{ results.lights_interp }}</div>
+      {% if results.lights_grad is defined %}
+      <div class="interp {{ results.lights_grad_cls }}">Serum-effusion albumin gradient {{ results.lights_grad }} g/dL — {{ results.lights_grad_interp }}</div>
+      {% endif %}
     </div>
     {% elif results.lights_error is defined %}
     <div class="error">{{ results.lights_error }}</div>
@@ -1795,7 +1802,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0071 · 2026-12-08 · Added: a/A oxygen tension ratio</span>
+  <span>gen-wild-0072 · 2026-12-08 · Added: pleural serum-effusion albumin gradient</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2227,6 +2234,16 @@ def _lights_interp(exudate, protein_ratio, ldh_ratio):
     if protein_ratio <= 0.65 and ldh_ratio <= 0.8:
         return "Exudate", "Borderline exudate — if on diuretics consider HF transudate; check serum-effusion albumin gradient > 1.2", "warn"
     return "Exudate", "Exudate — infection/empyema, malignancy, PE, inflammatory; send cell count, pH, glucose, culture, cytology", "crit"
+
+
+def _pleural_albumin_interp(grad, exudate):
+    if grad > 1.2 and exudate:
+        return "> 1.2 reclassifies this Light's exudate as a transudate (likely diuresed heart failure)", "warn"
+    if grad > 1.2:
+        return "> 1.2 supports transudate", "normal"
+    if exudate:
+        return "≤ 1.2 supports a true exudate", "crit"
+    return "≤ 1.2 — discordant with transudate; review clinically", "warn"
 
 
 def _crrt_interp(v):
@@ -2920,6 +2937,11 @@ def index():
             )
             label, interp, cls = _lights_interp(ex, pr, lr)
             results.update(lights=label, lights_pr=pr, lights_lr=lr, lights_interp=interp, lights_cls=cls)
+            sa, pa = form.get("lights_sa", "").strip(), form.get("lights_pa", "").strip()
+            if sa and pa:
+                grad = serum_effusion_albumin_gradient(float(sa), float(pa))
+                g_interp, g_cls = _pleural_albumin_interp(grad, ex)
+                results.update(lights_grad=grad, lights_grad_interp=g_interp, lights_grad_cls=g_cls)
         except Exception as e:
             results["lights_error"] = str(e)
 

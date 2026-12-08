@@ -74,6 +74,7 @@ from calculator import (
     allowable_blood_loss,
     serum_ascites_albumin_gradient,
     lights_criteria,
+    serum_effusion_albumin_gradient,
     corrected_phenytoin,
     vasoactive_inotropic_score,
     ckd_epi_egfr,
@@ -1229,3 +1230,20 @@ def test_aa_ratio_bad_input():
         arterial_alveolar_ratio(90, 40, 0)
     with pytest.raises(ValueError):
         arterial_alveolar_ratio(50, 200, 0.21)
+
+
+def test_pleural_albumin_gradient_transudate():
+    # serum 3.2, pleural 1.5 → 1.7 g/dL (> 1.2 → transudate)
+    assert serum_effusion_albumin_gradient(3.2, 1.5) == 1.7
+
+
+def test_pleural_albumin_gradient_exudate():
+    # serum 3.0, pleural 2.4 → 0.6 g/dL (≤ 1.2 → true exudate)
+    assert serum_effusion_albumin_gradient(3.0, 2.4) == 0.6
+
+
+def test_pleural_albumin_gradient_bad_input():
+    with pytest.raises(ValueError):
+        serum_effusion_albumin_gradient(0, 1.0)
+    with pytest.raises(ValueError):
+        serum_effusion_albumin_gradient(3.0, -0.1)

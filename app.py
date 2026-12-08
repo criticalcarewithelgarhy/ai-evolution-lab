@@ -216,6 +216,12 @@ def _map_interp(v, sbp=None, dbp=None):
         if sbp - dbp < 10:
             text += " — pulse pressure < 10 mmHg: damped line, entry error or LVAD? (formula unreliable)"
             cls = "crit" if cls == "crit" else "warn"
+        # DBP < 40 with a wide pulse pressure (SBP 160 / DBP 35 -> MAP 76.7) was shown green "Normal",
+        # yet a very low diastolic pressure signals vasodilatory shock or aortic regurgitation and
+        # threatens coronary perfusion (diastolic-filling dependent); keep the band but flag it
+        if dbp < 40:
+            text += " — DBP < 40 mmHg: low diastolic pressure (vasodilation / aortic regurgitation?); coronary perfusion at risk"
+            cls = "crit" if cls == "crit" else "warn"
         if sbp > 180 or dbp > 120:
             text += " — SBP > 180 or DBP > 120 mmHg: hypertensive crisis range; assess for end-organ damage"
             cls = "crit"

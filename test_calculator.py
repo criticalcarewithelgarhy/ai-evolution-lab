@@ -897,3 +897,18 @@ def test_ag_interp_flags_hco3_below_reportable_range(hco3, alb, flag):
     assert anion_gap(140, 104, 2.4) == 33.6 and anion_gap(140, 100, 0) == 40.0  # numbers unchanged
     if flag:
         assert 'interp crit">' in html.split('id="ag"')[1].split("decimal slip")[0]
+
+
+@pytest.mark.parametrize("sbp,dbp,flag,cls", [(160, 35, True, "warn"), (90, 30, True, "crit"),
+                                              (200, 35, True, "crit"), (130, 40, False, "normal"),
+                                              (120, 80, False, "normal")])
+def test_map_interp_flags_low_diastolic(sbp, dbp, flag, cls):
+    # SBP 160 / DBP 35 -> MAP 76.7 was shown green "Normal" despite a diastolic < 40 mmHg
+    from app import _map_interp, app
+    v = mean_arterial_pressure(sbp, dbp)
+    text, k = _map_interp(v, sbp, dbp)
+    assert ("DBP < 40 mmHg" in text) is flag and k == cls
+    assert text.startswith(_map_interp(v)[0])
+    assert mean_arterial_pressure(160, 35) == 76.7  # numbers unchanged
+    html = app.test_client().post("/", data={"calc": "map", "sbp": sbp, "dbp": dbp}).get_data(as_text=True)
+    assert str(v) in html and ("low diastolic pressure" in html) is flag

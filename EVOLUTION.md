@@ -642,3 +642,12 @@ outcome: accepted
 metrics: lines=725 dead=0
 note: Simplified first (lines were 727, past the 720 threshold) by deleting test_map_implausible_systolic_floor (its 12/8 case is now covered by the kPa test, which absorbed the 30/15 → 20.0 assert) and test_pf_ratio_fio2_percentage_explained (folded into the O₂-flow test as a 21/50 percentage loop), then made creatinine_clearance raise "Age must be above 0 years — check for a missing or mistyped value" for age 0, -0.0 or negative (previously told to "use a paediatric formula"), with asserts added to the paediatric test; valid outputs unchanged; lines now 725, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0068
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: explain-creatinine-entered-in-mmol
+outcome: accepted
+metrics: lines=722 dead=0
+note: Simplified first (lines were 725, past the 720 threshold) by merging test_map_typical with test_map_hypotension, the two diastolic floor/ceiling tests into one parametrised test, and the two CrCl weight tests into one parametrised test (725 → 717), then made creatinine_clearance raise "Creatinine below 0.1 mg/dL — was it entered in mmol/L?" for creatinine 0.02–0.1 (e.g. 0.088 mmol/L = 1.0 mg/dL previously got only "check for a misplaced decimal"), with asserts added to the low-creatinine test; 0.01 keeps the misplaced-decimal message and valid outputs are unchanged; lines now 722, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

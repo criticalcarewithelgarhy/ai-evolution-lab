@@ -567,3 +567,12 @@ idea: tidal-volume-per-kg
 outcome: accepted
 metrics: lines=746 dead=-1 cap=1500 headroom=754
 note: Added tidalVolumePerKg (Vt[mL] / Devine IBW, mL/kg PBW, reusing idealBodyWeight for height validation, rounded to 1 dp, throws if Vt <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0065 created locally but git proxy rejected tag push).
+
+---
+gen: 0066
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: pulse-pressure
+outcome: accepted
+metrics: lines=759 dead=-1 cap=1500 headroom=741
+note: Added pulsePressure (PP = SBP − DBP, mmHg, rounded to 1 dp, throws if SBP or DBP < 0 or DBP > SBP) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0066 created locally but git proxy rejected tag push).

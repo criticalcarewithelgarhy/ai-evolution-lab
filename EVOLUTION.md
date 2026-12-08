@@ -659,3 +659,13 @@ outcome: accepted
 metrics: lines=4700 dead=0
 note: Added absolute neutrophil count (ANC = WBC × (segs % + bands %) / 100; ≥ 1.5 normal, 1.0–1.5 mild, 0.5–1.0 moderate, < 0.5 severe neutropenia with febrile-neutropenia warning) with 3 tests and Flask card extending the 4Ts/ISTH DIC/PLASMIC/RPI/Mentzer haematology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0070 exists locally only.
 ---
+
+---
+gen: breadth-0071
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: add platelet corrected count increment
+outcome: accepted
+metrics: lines=4760 dead=0
+note: Added the platelet corrected count increment (CCI = Δplatelets ×10⁹/L × 1000 × BSA / dose ×10¹¹; 1-h < 7500 suggests immune refractoriness, 24-h < 4500 non-immune consumption) with 3 tests and Flask card with timing selector extending the 4Ts/ISTH DIC/PLASMIC/RPI/Mentzer/ANC haematology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0071 exists locally only.
+---

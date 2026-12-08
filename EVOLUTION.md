@@ -651,3 +651,13 @@ outcome: accepted
 metrics: lines=722 dead=0
 note: Simplified first (lines were 725, past the 720 threshold) by merging test_map_typical with test_map_hypotension, the two diastolic floor/ceiling tests into one parametrised test, and the two CrCl weight tests into one parametrised test (725 → 717), then made creatinine_clearance raise "Creatinine below 0.1 mg/dL — was it entered in mmol/L?" for creatinine 0.02–0.1 (e.g. 0.088 mmol/L = 1.0 mg/dL previously got only "check for a misplaced decimal"), with asserts added to the low-creatinine test; 0.01 keeps the misplaced-decimal message and valid outputs are unchanged; lines now 722, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0069
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: exponent-check-after-parse
+outcome: accepted
+metrics: lines=722 dead=0
+note: Simplified first (lines were 722, past the 720 threshold) by folding test_pf_ratio_ards into the low-PaO2 test and test_crcl_implausibly_high_result_rejected into the low-creatinine test, then moved app.py _num's exponent-notation check to after float parsing so words containing an "e" (e.g. "pending", "see chart", "unknown") now get "remove units or letters" instead of the misleading "uses exponent notation" while "1.2e2"/"8E1" are still rejected, with asserts added to the exponent app test; formula outputs unchanged; lines held at 722, still past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

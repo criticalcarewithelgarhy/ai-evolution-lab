@@ -549,3 +549,12 @@ idea: corrected-minute-ventilation
 outcome: accepted
 metrics: lines=733 dead=-1 cap=1500 headroom=767
 note: Added correctedMinuteVentilation (VEcorr = VE × PaCO2 / 40, L/min, rounded to 1 dp, throws if VE or PaCO2 < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0063 created locally but git proxy rejected tag push).
+
+---
+gen: 0064
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: body-mass-index
+outcome: accepted
+metrics: lines=735 dead=-1 cap=1500 headroom=765
+note: Added bodyMassIndex (BMI = weight[kg] / height[m]², kg/m², rounded to 1 dp, throws if height or weight <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0064 created locally but git proxy rejected tag push).

@@ -158,11 +158,12 @@ TEMPLATE = """{% macro result(key, unit="") %}
       {{ num("dr_hco3", "Bicarbonate HCO₃⁻ (mEq/L)", "10", "0.1") }}
   {% endcall %}
 
-  {% call card("aa", "A–a Gradient", "A–a = FiO₂ × (760 − 47) − PaCO₂ / 0.8 − PaO₂", "mmHg") %}
+  {% call card("aa", "A–a Gradient", "A–a = FiO₂ × (P<sub>atm</sub> − 47) − PaCO₂ / 0.8 − PaO₂", "mmHg") %}
       {{ num("aa_pao2", "PaO₂ (mmHg)", "90") }}
       {{ num("aa_paco2", "PaCO₂ (mmHg)", "40") }}
       {{ num("aa_fio2", "FiO₂ (0.21 – 1.0)", "0.21", "0.01") }}
       {{ num("aa_age", "Age (years, optional)", "50") }}
+      {{ num("aa_patm", "Barometric Pressure (mmHg, optional; sea level 760)", "760") }}
   {% endcall %}
 
   {% call card("osm", "Serum Osmolality", "Osm = 2 × Na⁺ + Glucose / 18 + BUN / 2.8", "mOsm/kg") %}
@@ -616,7 +617,7 @@ CALCS = {
     "malk": (lambda f: alkalosis_expected_paco2(_n(f, "malk_hco3")), _win_interp, lambda f: _opt(f, "malk_paco2")),
     "dr": (lambda f: delta_ratio(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3")), _dr_interp,
            lambda f: anion_gap(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3"))),
-    "aa": (lambda f: aa_gradient(_n(f, "aa_pao2"), _n(f, "aa_paco2"), _n(f, "aa_fio2")), _aa_interp, lambda f: _opt(f, "aa_age")),
+    "aa": (lambda f: aa_gradient(_n(f, "aa_pao2"), _n(f, "aa_paco2"), _n(f, "aa_fio2"), _opt(f, "aa_patm") or 760), _aa_interp, lambda f: _opt(f, "aa_age")),
     "osm": (lambda f: serum_osmolality(_n(f, "osm_na"), _n(f, "osm_glu"), _n(f, "osm_bun")), _osm_interp, lambda f: _opt(f, "osm_meas")),
     "cca": (lambda f: corrected_calcium(_n(f, "cca_ca"), _n(f, "cca_alb")), _cca_interp),
     "pbw": (lambda f: predicted_body_weight(_n(f, "pbw_ht"), f.get("pbw_sex", "male")), _pbw_interp),

@@ -652,5 +652,5 @@ model: claude-sonnet-4-6
 idea: show AG in delta ratio
 outcome: accepted
 metrics: lines=1399 dead=0
-note: The delta-ratio card now passes the computed anion gap as an extra to _dr_interp, showing it and flagging when AG ≤ 12 that Δ/Δ is not applicable (no high-AG acidosis), changing only interpretation text with all 134 tests passing and adding 2 lines to land at 1399, just under the 1400 threshold.
+note: The delta-ratio card now passes the computed anion gap as an extra to _dr_interp, showing it and flagging when AG ≤ 12 that Δ/Δ is not applicable (no high-AG acidosis), changing only interpretation text with all 134 tests passing and adding 2 lines to land at 1399, just under the 1400 threshold; tag gen-0069 was not pushed (git proxy refused tag push).
 ---

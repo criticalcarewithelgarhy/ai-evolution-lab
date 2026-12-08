@@ -663,3 +663,13 @@ outcome: accepted
 metrics: lines=1395 dead=0
 note: Joined the two calculator.py signatures still wrapped across three lines (corrected_anion_gap, creatinine_clearance) onto single lines to match every other formula, a formatting-only cleanup cutting 4 lines for headroom below the 1400 threshold with all 134 tests passing and CrCl/corrected-AG outputs unchanged; tag gen-0070 was not pushed (git proxy refused tag push).
 ---
+
+---
+gen: 0071
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: add aa barometric pressure
+outcome: accepted
+metrics: lines=1397 dead=0
+note: The A–a gradient card gained an optional barometric pressure field (default 760 mmHg) passed to aa_gradient()'s existing patm parameter so the alveolar gas equation is correct at altitude, with the formula label now showing Patm and one smoke-test assertion (FiO2 0.3, Patm 630 → 34.9) added, all 134 tests passing and no protected formula output changed, adding 2 lines to stay under the 1400 threshold; tag gen-0071 was not pushed (git proxy refused tag push).
+---

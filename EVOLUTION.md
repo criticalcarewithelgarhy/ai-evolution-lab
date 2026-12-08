@@ -597,3 +597,12 @@ outcome: accepted
 metrics: gen=0062 lines=824 dead=0 cap=1500 headroom=676
 note: Added mechanical_power (simplified Gattinoni 0.098 × RR × VT(L) × (Ppeak − ½ driving pressure), reusing driving_pressure, validated) with two tests, quantifying ventilator-induced lung injury risk (> 17 J/min); tag gen-headless-0063 could not be pushed (proxy hangs up on tag pushes).
 ---
+---
+gen: 0064
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: add oxygen consumption
+outcome: accepted
+metrics: gen=0063 lines=835 dead=0 cap=1500 headroom=665
+note: Added oxygen_consumption (Fick VO2 = CO × 10 × 1.34 × Hb × (SaO2 − SvO2) / 100, validated) with two tests, completing the DO2/O2ER oxygen-transport panel; tag gen-headless-0064 could not be pushed (proxy hangs up on tag pushes).
+---

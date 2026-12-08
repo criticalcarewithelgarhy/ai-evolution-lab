@@ -656,3 +656,12 @@ outcome: accepted
 metrics: lines=4329 dead=0
 note: Added arterial_alveolar_ratio() (a/A = PaO2 / PAO2 via the alveolar gas equation) shown on the A–a gradient card as an FiO2-independent companion, grading ≥ 0.75 normal, 0.35–0.75 impaired, < 0.35 severe/refractory, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0071 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0072
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: add pleural albumin gradient
+outcome: accepted
+metrics: lines=4370 dead=0
+note: Added serum_effusion_albumin_gradient() (serum − pleural fluid albumin, g/dL) as optional inputs on the Light's criteria card, flagging > 1.2 as reclassifying a Light's exudate to a transudate (diuresed heart failure, Roth 1990) and ≤ 1.2 as a true exudate, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0072 tag push hung up at the git proxy.
+---

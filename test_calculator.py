@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    mechanical_power,
     body_mass_index,
     adjusted_body_weight,
     modified_shock_index,
@@ -679,3 +680,13 @@ def test_body_mass_index():
 def test_body_mass_index_bad_input():
     with pytest.raises(ValueError):
         body_mass_index(120, 0)
+
+
+def test_mechanical_power():
+    # RR 20, VT 500 mL, Ppeak 30, Pplat 25, PEEP 10 → 0.098*20*0.5*(30-7.5) = 22.05 → 22.1
+    assert mechanical_power(20, 500, 30, 25, 10) == 22.1
+
+
+def test_mechanical_power_bad_input():
+    with pytest.raises(ValueError):
+        mechanical_power(20, 500, 20, 25, 10)

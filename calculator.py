@@ -496,3 +496,13 @@ def body_mass_index(weight: float, height_cm: float) -> float:
     if weight <= 0 or height_cm <= 0:
         raise ValueError("Weight and height must be positive")
     return round(weight / (height_cm / 100) ** 2, 1)
+
+
+def mechanical_power(
+    resp_rate: float, tidal_volume_ml: float, peak: float, plateau: float, peep: float
+) -> float:
+    """Simplified MP (J/min) = 0.098 * RR * VT(L) * (Ppeak - 0.5 * (Pplat - PEEP)); > 17 harmful"""
+    if resp_rate <= 0 or tidal_volume_ml <= 0 or peak < plateau:
+        raise ValueError("RR and VT must be positive and peak >= plateau")
+    dp = driving_pressure(plateau, peep)
+    return round(0.098 * resp_rate * tidal_volume_ml / 1000 * (peak - 0.5 * dp), 1)

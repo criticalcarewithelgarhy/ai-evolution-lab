@@ -665,3 +665,12 @@ outcome: accepted
 metrics: lines=4370 dead=0
 note: Added serum_effusion_albumin_gradient() (serum − pleural fluid albumin, g/dL) as optional inputs on the Light's criteria card, flagging > 1.2 as reclassifying a Light's exudate to a transudate (diuresed heart failure, Roth 1990) and ≤ 1.2 as a true exudate, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0072 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0073
+date: 2026-12-08
+model: claude-sonnet-4-6
+idea: add sodium correction rate
+outcome: accepted
+metrics: lines=4434 dead=0
+note: Added sodium_correction_rate() ((current − initial Na) / hours × 24, mmol/L/24 h) with UI card flagging hyponatraemia rises > 8 as upper limit and > 10 as ODS-risk overcorrection, and hypernatraemia falls > 10 / > 12 as too rapid, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0073 tag push hung up at the git proxy.
+---

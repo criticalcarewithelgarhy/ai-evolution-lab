@@ -24,6 +24,7 @@ from calculator import (
     respiratory_alkalosis_compensation,
     delta_ratio,
     aa_gradient,
+    arterial_alveolar_ratio,
     corrected_sodium,
     free_water_deficit,
     total_body_water,
@@ -1211,3 +1212,20 @@ def test_aki_ratio_rounding():
 def test_aki_ratio_bad_baseline():
     with pytest.raises(ValueError):
         aki_creatinine_ratio(0, 1.5)
+
+
+def test_aa_ratio_room_air():
+    # FiO2 0.21, PaCO2 40 → PAO2 = 149.73 − 50 = 99.73; PaO2 90 → 0.90
+    assert arterial_alveolar_ratio(90, 40, 0.21) == 0.9
+
+
+def test_aa_ratio_high_fio2():
+    # FiO2 1.0, PaCO2 40 → PAO2 = 713 − 50 = 663; PaO2 200 → 0.30
+    assert arterial_alveolar_ratio(200, 40, 1.0) == 0.3
+
+
+def test_aa_ratio_bad_input():
+    with pytest.raises(ValueError):
+        arterial_alveolar_ratio(90, 40, 0)
+    with pytest.raises(ValueError):
+        arterial_alveolar_ratio(50, 200, 0.21)

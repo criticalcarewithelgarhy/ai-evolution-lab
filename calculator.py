@@ -160,6 +160,27 @@ def aa_gradient(
     return round(alveolar - pao2, 1)
 
 
+def arterial_alveolar_ratio(
+    pao2: float, paco2: float, fio2: float, patm: float = 760, rq: float = 0.8
+) -> float:
+    """
+    Arterial/alveolar O2 tension ratio (a/A) = PaO2 / PAO2,
+    PAO2 = FiO2 × (Patm − 47) − PaCO2 / RQ (alveolar gas equation, as in aa_gradient).
+    Normal > 0.75; unlike the A–a gradient it stays roughly constant as FiO2 changes,
+    so it compares oxygenation across FiO2 settings. < 0.35 suggests refractory hypoxaemia.
+    """
+    if not (0 < fio2 <= 1):
+        raise ValueError("FiO2 must be between 0 and 1")
+    if paco2 < 0:
+        raise ValueError("PaCO2 must be non-negative")
+    if pao2 < 0:
+        raise ValueError("PaO2 must be non-negative")
+    alveolar = fio2 * (patm - 47) - paco2 / rq
+    if alveolar <= 0:
+        raise ValueError("Alveolar PO2 must be positive")
+    return round(pao2 / alveolar, 2)
+
+
 def corrected_sodium(sodium: float, glucose: float) -> float:
     """
     Sodium corrected for hyperglycaemia (Katz).

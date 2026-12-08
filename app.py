@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -320,7 +320,7 @@ TEMPLATE = """<!DOCTYPE html>
 
   <div class="card">
     <h2>A–a Gradient</h2>
-    <div class="formula">A–a = FiO₂ × (760 − 47) − PaCO₂/0.8 − PaO₂</div>
+    <div class="formula">A–a = FiO₂ × (760 − 47) − PaCO₂/0.8 − PaO₂; a/A = PaO₂ / PAO₂</div>
     <form method="POST" action="/#aa">
       <input type="hidden" name="calc" value="aa">
       <div class="field"><label>PaO₂ (mmHg)</label>
@@ -337,6 +337,7 @@ TEMPLATE = """<!DOCTYPE html>
     <div class="result" id="aa">
       <span class="val">{{ results.aa }}</span><span class="unit">mmHg</span>
       <div class="interp {{ results.aa_cls }}">{{ results.aa_interp }}</div>
+      {% if results.aar is defined %}<div class="interp {{ results.aar_cls }}">a/A ratio {{ results.aar }} — {{ results.aar_interp }}</div>{% endif %}
     </div>
     {% elif results.aa_error is defined %}
     <div class="error">{{ results.aa_error }}</div>
@@ -1794,7 +1795,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0070 · 2026-12-07 · Added: KDIGO AKI creatinine stage</span>
+  <span>gen-wild-0071 · 2026-12-08 · Added: a/A oxygen tension ratio</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2243,6 +2244,12 @@ def _fo_interp(v):
     return "Severe fluid overload (≥ 20%) — strongly consider fluid removal (diuretics or RRT)", "crit"
 
 
+def _aar_interp(v):
+    if v >= 0.75: return "normal (≥ 0.75), FiO2-independent", "normal"
+    if v >= 0.35: return "impaired gas exchange (0.35–0.75)", "warn"
+    return "severe / refractory hypoxaemia (< 0.35)", "crit"
+
+
 def _aki_interp(v, base, cur, rrt):
     delta = cur - base
     if rrt or v >= 3 or cur >= 4.0:
@@ -2374,6 +2381,12 @@ def index():
             age_str = form.get("aa_age", "").strip()
             interp, cls = _aa_interp(v, float(age_str) if age_str else None)
             results.update(aa=v, aa_interp=interp, aa_cls=cls)
+            try:
+                r = arterial_alveolar_ratio(float(form["aa_pao2"]), float(form["aa_paco2"]), float(form["aa_fio2"]))
+                r_interp, r_cls = _aar_interp(r)
+                results.update(aar=r, aar_interp=r_interp, aar_cls=r_cls)
+            except ValueError:
+                pass
         except Exception as e:
             results["aa_error"] = str(e)
 

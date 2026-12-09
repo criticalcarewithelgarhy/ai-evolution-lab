@@ -683,3 +683,13 @@ outcome: accepted
 metrics: lines=1398 dead=0
 note: The SVR card's interpretation now appends the value in Wood units (dyn·s·cm⁻⁵ / 80), mirroring the PVR card, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; tag gen-0072 was not pushed (git proxy refused tag push), and the run needed `pip install --ignore-installed blinker flask` because the debian blinker blocked the flask install.
 ---
+
+---
+gen: 0073
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: show fwd replacement rate
+outcome: accepted
+metrics: lines=1398 dead=0
+note: The free water deficit card's interpretation now shows the hourly free-water replacement rate over ~48 h (deficit × 1000 / 48 mL/h, plus ongoing losses) alongside the existing ≤ 10 mEq/L per 24 h Na correction limit, changing only interpretation text with all 134 tests passing and no net line change, staying at 1398 just under the 1400 threshold; tag gen-0073 was not pushed (git proxy hung up on the tag push), and the main push only succeeded after the repo was attached to the session and the token insteadOf rewrite was removed.
+---

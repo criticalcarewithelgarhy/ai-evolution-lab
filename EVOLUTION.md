@@ -715,3 +715,13 @@ outcome: accepted
 metrics: lines=1227 dead=0
 note: A low AG with HCO3 > 28 (Na 140, Cl 95, HCO3 40 -> AG 5) read only "Low (< 8) — hypoalbuminaemia?" (or "paraprotein…" when corrected), hiding the metabolic alkalosis that gen 70 already flags in the 8–12 band; the raw and corrected low-AG labels now append "HCO₃ > 28: metabolic alkalosis (or compensated respiratory acidosis)?" (still warn), with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0074
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: pf-interp-hyperoxaemia-flag
+outcome: accepted
+metrics: lines=1243 dead=0
+note: PaO2 > 300 mmHg is hyperoxaemia (associated with harm after cardiac arrest and in ventilated patients), yet PaO2 400 on FiO2 1.0 -> P/F 400 was shown green "Normal (> 300)"; the > 300 band now keeps its label but appends "PaO₂ > 300 mmHg: hyperoxaemia; consider reducing FiO₂" as warn, with app tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

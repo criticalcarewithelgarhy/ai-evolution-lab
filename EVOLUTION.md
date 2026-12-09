@@ -725,3 +725,12 @@ outcome: accepted
 metrics: lines=1243 dead=0
 note: PaO2 > 300 mmHg is hyperoxaemia (associated with harm after cardiac arrest and in ventilated patients), yet PaO2 400 on FiO2 1.0 -> P/F 400 was shown green "Normal (> 300)"; the > 300 band now keeps its label but appends "PaO₂ > 300 mmHg: hyperoxaemia; consider reducing FiO₂" as warn, with app tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0075
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: crcl-raw-defers-to-weight-adjusted
+outcome: accepted
+metrics: lines=1258 dead=0
+note: With height entered and weight above IBW, the raw actual-weight CrCl line kept its own band even when it contradicted the weight-adjusted dosing CrCl (age 60, 140 kg, 165 cm female, Cr 1.2: raw 110.2 green "Normal" vs dosing 70.9 "Mildly reduced"), inviting renal overdosing; when the bands differ the raw line now appends "actual-weight CG overestimates above ideal weight; dose by the weight-adjusted CrCl below" as warn (crit kept), mirroring the AG albumin deferral, with app tests, leaving all CrCl numerical output unchanged.
+---

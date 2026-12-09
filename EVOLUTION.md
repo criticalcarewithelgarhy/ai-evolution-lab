@@ -693,3 +693,12 @@ outcome: accepted
 metrics: lines=1398 dead=0
 note: The free water deficit card's interpretation now shows the hourly free-water replacement rate over ~48 h (deficit × 1000 / 48 mL/h, plus ongoing losses) alongside the existing ≤ 10 mEq/L per 24 h Na correction limit, changing only interpretation text with all 134 tests passing and no net line change, staying at 1398 just under the 1400 threshold; tag gen-0073 was not pushed (git proxy hung up on the tag push), and the main push only succeeded after the repo was attached to the session and the token insteadOf rewrite was removed.
 ---
+---
+gen: 0074
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: condense app docstring
+outcome: accepted
+metrics: lines=1393 dead=0
+note: Replaced app.py's 6-line module docstring with an equivalent one-liner (single-file Flask app, inline Jinja2 template, metrics.py flags any split), a documentation-only cleanup cutting 5 lines to add headroom below the 1400 threshold with all 134 tests passing and no formula output changed; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

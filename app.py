@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2139,10 +2139,48 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>HEART Score (Chest Pain MACE Risk)</h2>
+    <div class="formula">History + ECG + Age + Risk factors + Troponin (0–2 each) — 0–3 low · 4–6 moderate · 7–10 high</div>
+    <form method="POST" action="/#heart">
+      <input type="hidden" name="calc" value="heart">
+      <div class="field"><label>History</label><select name="ht_hist">
+        <option value="0" {% if form.ht_hist not in ('1', '2') %}selected{% endif %}>Slightly suspicious (0)</option>
+        <option value="1" {% if form.ht_hist == '1' %}selected{% endif %}>Moderately suspicious (1)</option>
+        <option value="2" {% if form.ht_hist == '2' %}selected{% endif %}>Highly suspicious (2)</option>
+      </select></div>
+      <div class="field"><label>ECG</label><select name="ht_ecg">
+        <option value="0" {% if form.ht_ecg not in ('1', '2') %}selected{% endif %}>Normal (0)</option>
+        <option value="1" {% if form.ht_ecg == '1' %}selected{% endif %}>Non-specific repolarisation / BBB / LVH / paced (1)</option>
+        <option value="2" {% if form.ht_ecg == '2' %}selected{% endif %}>Significant ST deviation (2)</option>
+      </select></div>
+      <div class="field"><label>Age (years)</label><input type="number" step="any" name="ht_age" value="{{ form.ht_age }}" required></div>
+      <div class="field"><label>Risk factors (HTN, hyperlipidaemia, DM, obesity BMI &gt; 30, smoking, family history)</label><input type="number" step="1" min="0" name="ht_rf" value="{{ form.ht_rf or 0 }}" required></div>
+      <div class="field"><label>Known atherosclerotic disease (prior MI/PCI/CABG, stroke/TIA, PAD)</label><select name="ht_athero">
+        <option value="0" {% if form.ht_athero != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.ht_athero == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Initial troponin</label><select name="ht_trop">
+        <option value="0" {% if form.ht_trop not in ('1', '2') %}selected{% endif %}>≤ normal limit (0)</option>
+        <option value="1" {% if form.ht_trop == '1' %}selected{% endif %}>1–3× normal limit (1)</option>
+        <option value="2" {% if form.ht_trop == '2' %}selected{% endif %}>&gt; 3× normal limit (2)</option>
+      </select></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.heart is defined %}
+    <div class="result" id="heart">
+      <span class="val">{{ results.heart }} / 10</span>
+      <div class="interp {{ results.heart_cls }}">{{ results.heart_interp }}</div>
+    </div>
+    {% elif results.heart_error is defined %}
+    <div class="error">{{ results.heart_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0072 · 2026-12-09 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana</span>
+  <span>gen-breadth-0073 · 2026-12-09 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2634,6 +2672,11 @@ def _khorana_interp(v):
     if v >= 3: return f"Khorana {v} — high VTE risk (≈ 7 % at 6 months); consider primary thromboprophylaxis (apixaban/rivaroxaban/LMWH) if bleeding risk acceptable", "crit"
     if v >= 1: return f"Khorana {v} — intermediate VTE risk (≈ 2 % at 6 months)", "warn"
     return f"Khorana {v} — low VTE risk (≈ 0.3–0.8 % at 6 months)", "normal"
+
+def _heart_interp(v):
+    if v >= 7: return f"HEART {v} — high risk (≈ 50–65 % 6-week MACE); early invasive strategy / cardiology review", "crit"
+    if v >= 4: return f"HEART {v} — moderate risk (≈ 12–17 % 6-week MACE); admit for observation and serial troponins", "warn"
+    return f"HEART {v} — low risk (≈ 1.7 % 6-week MACE); consider early discharge with follow-up", "normal"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -3320,6 +3363,15 @@ def index():
             results.update(khorana=v, khorana_interp=interp, khorana_cls=cls)
         except Exception as e:
             results["khorana_error"] = str(e)
+
+    elif calc == "heart":
+        try:
+            v = heart_score(int(form.get("ht_hist") or 0), int(form.get("ht_ecg") or 0), float(form["ht_age"]),
+                            int(form.get("ht_rf") or 0), int(form.get("ht_athero") or 0), int(form.get("ht_trop") or 0))
+            interp, cls = _heart_interp(v)
+            results.update(heart=v, heart_interp=interp, heart_cls=cls)
+        except Exception as e:
+            results["heart_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

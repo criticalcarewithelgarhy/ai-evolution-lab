@@ -7,7 +7,7 @@ A generation that breaks any test is rejected entirely.
 import pytest
 from calculator import (
     four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index,
-    absolute_neutrophil_count, corrected_count_increment, khorana_score,
+    absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1378,3 +1378,23 @@ def test_khorana_esa_counts_once():
 def test_khorana_bad_input():
     with pytest.raises(ValueError):
         khorana_score(3, 200, 12, 0, 7, 25)
+
+
+def test_heart_low_risk():
+    # history 1, ECG 0, age 40 (0), 1 risk factor (1), troponin 0 -> 2
+    assert heart_score(1, 0, 40, 1, 0, 0) == 2
+
+
+def test_heart_high_risk():
+    # history 2, ECG 2, age 70 (2), 1 RF but known CAD (2), troponin 2 -> 10
+    assert heart_score(2, 2, 70, 1, 1, 2) == 10
+
+
+def test_heart_moderate_age_boundary():
+    # history 1, ECG 1, age 45 (1), 3 RF (2), troponin 0 -> 5
+    assert heart_score(1, 1, 45, 3, 0, 0) == 5
+
+
+def test_heart_bad_input():
+    with pytest.raises(ValueError):
+        heart_score(3, 0, 50, 0, 0, 0)

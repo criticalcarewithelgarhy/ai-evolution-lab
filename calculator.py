@@ -1207,3 +1207,25 @@ def khorana_score(cancer_site_risk: int, platelets: float, haemoglobin_g_dl: flo
         raise ValueError("Platelets and WBC must be non-negative; Hb and BMI must be positive")
     return (cancer_site_risk + int(platelets >= 350) + int(haemoglobin_g_dl < 10 or esa_use == 1)
             + int(wbc > 11) + int(bmi >= 35))
+
+
+def heart_score(history: int, ecg: int, age: float, risk_factors: int, known_atherosclerosis: int,
+                troponin: int) -> int:
+    """
+    HEART score for 6-week major adverse cardiac events in undifferentiated chest pain.
+    History 0–2 (slightly / moderately / highly suspicious); ECG 0–2 (normal / non-specific
+    repolarisation / significant ST deviation); Age < 45 = 0, 45–64 = 1, ≥ 65 = 2;
+    Risk factors: none = 0, 1–2 = 1, ≥ 3 or known atherosclerotic disease = 2;
+    Troponin 0–2 (≤ normal limit / 1–3× / > 3× normal limit).
+    0–3 low (≈ 1.7 % MACE); 4–6 moderate (≈ 12–17 %); 7–10 high (≈ 50–65 %).
+    """
+    for name, v in (("History", history), ("ECG", ecg), ("Troponin", troponin)):
+        if v not in (0, 1, 2):
+            raise ValueError(f"{name} points must be 0, 1 or 2")
+    if known_atherosclerosis not in (0, 1):
+        raise ValueError("Known atherosclerosis must be 0 or 1")
+    if age < 0 or risk_factors < 0:
+        raise ValueError("Age and risk-factor count must be non-negative")
+    age_pts = 0 if age < 45 else 1 if age < 65 else 2
+    rf_pts = 2 if risk_factors >= 3 or known_atherosclerosis == 1 else 1 if risk_factors >= 1 else 0
+    return history + ecg + age_pts + rf_pts + troponin

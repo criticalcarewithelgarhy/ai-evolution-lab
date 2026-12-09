@@ -269,6 +269,10 @@ def _pf_interp(v, pao2=None, fio2=None):
     # green although PaO2 < 80 mmHg is hypoxaemia (normal P/F ~400-500); flag it instead
     if pao2 is not None and pao2 < 80:
         return "Above ARDS range (> 300) but PaO₂ < 80 mmHg — hypoxaemia", "warn"
+    # PaO2 > 300 mmHg is hyperoxaemia (PaO2 400 on FiO2 1.0 -> P/F 400 was shown green "Normal"),
+    # associated with harm after cardiac arrest/in ventilated patients; flag it so FiO2 is titrated
+    if pao2 is not None and pao2 > 300:
+        return "Normal (> 300) — PaO₂ > 300 mmHg: hyperoxaemia; consider reducing FiO₂", "warn"
     return "Normal (> 300)", "normal"
 
 def _ag_interp(v, corrected=False, hco3=None, albumin_known=False, corr=None):

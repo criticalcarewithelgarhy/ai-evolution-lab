@@ -987,3 +987,20 @@ def test_ag_interp_low_ag_high_hco3_flags_alkalosis(v, hco3, corrected, flag):
         "hco3": "40"}).get_data(as_text=True)
     assert "5.0" in html and "HCO₃ &gt; 28: metabolic alkalosis" in html
     assert anion_gap(140, 95, 40) == 5.0
+
+
+@pytest.mark.parametrize("pao2,fio2,flag", [(400, 1.0, True), (300.1, 0.6, True), (450, 0.8, True),
+                                            (120, 0.3, False), (100, 0.21, False), (250, 0.5, False)])
+def test_pf_interp_flags_hyperoxaemia(pao2, fio2, flag):
+    # PaO2 400 on FiO2 1.0 -> P/F 400 was shown green "Normal" despite hyperoxaemia (PaO2 > 300)
+    from app import _pf_interp, app
+    v = pf_ratio(pao2, fio2)
+    text, c = _pf_interp(v, pao2, fio2)
+    assert ("hyperoxaemia" in text) is flag
+    assert text.startswith(_pf_interp(v)[0].split(" —")[0])  # same band
+    if flag:
+        assert c == "warn"
+    assert "hyperoxaemia" not in _pf_interp(v)[0]  # unchanged without PaO2
+    assert pf_ratio(400, 1.0) == 400.0  # numbers unchanged
+    html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
+    assert str(v) in html and ("hyperoxaemia" in html) is flag

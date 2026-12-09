@@ -83,6 +83,7 @@ from calculator import (
     aki_creatinine_ratio,
     sodium_correction_rate,
     urea_reduction_ratio,
+    daugirdas_kt_v,
     creatinine_clearance,
     DISCLAIMER,
 )
@@ -1283,3 +1284,22 @@ def test_urr_bad_input():
         urea_reduction_ratio(0, 20)
     with pytest.raises(ValueError):
         urea_reduction_ratio(80, -1)
+
+
+def test_ktv_daugirdas():
+    # R = 0.3; −ln(0.3 − 0.032) + (4 − 1.05) × 3 / 70 = 1.3168 + 0.1264 = 1.44
+    assert daugirdas_kt_v(80, 24, 4, 3, 70) == 1.44
+
+
+def test_ktv_no_uf():
+    # R = 0.5, t = 3 → −ln(0.476) = 0.74
+    assert daugirdas_kt_v(60, 30, 3, 0, 70) == 0.74
+
+
+def test_ktv_bad_input():
+    with pytest.raises(ValueError):
+        daugirdas_kt_v(80, 24, 0, 3, 70)
+    with pytest.raises(ValueError):
+        daugirdas_kt_v(80, 2, 4, 3, 70)
+    with pytest.raises(ValueError):
+        daugirdas_kt_v(80, 24, 4, -1, 70)

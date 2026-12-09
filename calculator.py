@@ -3,6 +3,8 @@ ICU Calculator — generation 0 seed.
 Four formulas: MAP, P/F ratio, anion gap, creatinine clearance (Cockcroft-Gault).
 """
 
+import math
+
 DISCLAIMER = "EXPERIMENTAL — NOT FOR CLINICAL USE"
 
 
@@ -1105,6 +1107,29 @@ def urea_reduction_ratio(pre_bun: float, post_bun: float) -> float:
     if post_bun < 0:
         raise ValueError("Post-dialysis BUN must be non-negative")
     return round((pre_bun - post_bun) / pre_bun * 100, 1)
+
+
+def daugirdas_kt_v(
+    pre_bun: float, post_bun: float, hours: float, uf_litres: float, post_weight: float
+) -> float:
+    """
+    Single-pool Kt/V (Daugirdas second generation, 1993):
+    spKt/V = −ln(R − 0.008 × t) + (4 − 3.5 × R) × UF / W
+    R = post/pre BUN, t = session hours, UF = ultrafiltration volume (L), W = post weight (kg).
+    KDOQI minimum spKt/V 1.2 per thrice-weekly session (target 1.4).
+    """
+    if pre_bun <= 0 or post_bun <= 0:
+        raise ValueError("BUN values must be positive")
+    if hours <= 0 or post_weight <= 0:
+        raise ValueError("Session hours and post-dialysis weight must be positive")
+    if uf_litres < 0:
+        raise ValueError("Ultrafiltration volume must be non-negative")
+    r = post_bun / pre_bun
+    inner = r - 0.008 * hours
+    if inner <= 0:
+        raise ValueError("Post/pre BUN ratio too low for session length")
+    return round(-math.log(inner) + (4 - 3.5 * r) * uf_litres / post_weight, 2)
+
 
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str

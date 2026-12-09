@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1796,19 +1796,30 @@ TEMPLATE = """<!DOCTYPE html>
 
   <div class="card">
     <h2>Urea Reduction Ratio (Dialysis)</h2>
-    <div class="formula">URR = (pre BUN − post BUN) / pre BUN × 100; target ≥ 65%</div>
+    <div class="formula">URR = (pre BUN − post BUN) / pre BUN × 100; target ≥ 65%<br>spKt/V = −ln(R − 0.008t) + (4 − 3.5R) × UF / W, R = post/pre; target ≥ 1.2</div>
     <form method="POST" action="/#urr">
       <input type="hidden" name="calc" value="urr">
       <div class="field"><label>Pre-dialysis BUN (mg/dL)</label>
         <input type="number" name="urr_pre" step="0.1" value="{{ form.urr_pre or '' }}" placeholder="80"></div>
       <div class="field"><label>Post-dialysis BUN (mg/dL)</label>
         <input type="number" name="urr_post" step="0.1" value="{{ form.urr_post or '' }}" placeholder="24"></div>
+      <div class="field"><label>Session length (h, optional — for Kt/V)</label>
+        <input type="number" name="urr_hours" step="0.1" value="{{ form.urr_hours or '' }}" placeholder="4"></div>
+      <div class="field"><label>Ultrafiltration (L, optional)</label>
+        <input type="number" name="urr_uf" step="0.1" value="{{ form.urr_uf or '' }}" placeholder="3"></div>
+      <div class="field"><label>Post-dialysis weight (kg, optional)</label>
+        <input type="number" name="urr_wt" step="0.1" value="{{ form.urr_wt or '' }}" placeholder="70"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.urr is defined %}
     <div class="result" id="urr">
       <span class="val">{{ results.urr }}</span><span class="unit">%</span>
       <div class="interp {{ results.urr_cls }}">{{ results.urr_interp }}</div>
+      {% if results.ktv is defined %}
+      <div class="interp {{ results.ktv_cls }}">spKt/V (Daugirdas II) {{ results.ktv }} — {{ results.ktv_interp }}</div>
+      {% elif results.ktv_error is defined %}
+      <div class="interp warn">Kt/V: {{ results.ktv_error }}</div>
+      {% endif %}
       <div class="interp">Draw post sample after slowing blood flow (avoid recirculation); URR 65% ≈ Kt/V 1.2</div>
     </div>
     {% elif results.urr_error is defined %}
@@ -1848,7 +1859,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0074 · 2026-12-08 · Added: urea reduction ratio</span>
+  <span>gen-wild-0075 · 2026-12-09 · Added: Daugirdas Kt/V</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2341,6 +2352,13 @@ def _urr_interp(v):
     if v < 60:   return "< 60% — inadequate dialysis; review access, blood flow, session time", "crit"
     if v < 65:   return "60–65% — below KDOQI minimum (≥ 65%)", "warn"
     return "≥ 65% — adequate per-session dialysis dose (KDOQI)", "normal"
+
+
+def _ktv_interp(v):
+    if v < 1.0:  return "< 1.0 — inadequate; increase time, blood flow or dialyser size", "crit"
+    if v < 1.2:  return "1.0–1.2 — below KDOQI minimum (≥ 1.2)", "warn"
+    if v < 1.4:  return "1.2–1.4 — meets minimum; KDOQI target 1.4", "normal"
+    return "≥ 1.4 — at/above KDOQI target dose", "normal"
 
 
 def _crcl_interp(v):
@@ -3055,6 +3073,16 @@ def index():
             v = urea_reduction_ratio(float(form["urr_pre"]), float(form["urr_post"]))
             interp, cls = _urr_interp(v)
             results.update(urr=v, urr_interp=interp, urr_cls=cls)
+            if form.get("urr_hours") and form.get("urr_wt"):
+                try:
+                    k = daugirdas_kt_v(
+                        float(form["urr_pre"]), float(form["urr_post"]), float(form["urr_hours"]),
+                        float(form.get("urr_uf") or 0), float(form["urr_wt"]),
+                    )
+                    ki, kc = _ktv_interp(k)
+                    results.update(ktv=k, ktv_interp=ki, ktv_cls=kc)
+                except Exception as e:
+                    results["ktv_error"] = str(e)
         except Exception as e:
             results["urr_error"] = str(e)
 

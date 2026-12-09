@@ -701,3 +701,12 @@ outcome: accepted
 metrics: lines=4604 dead=0
 note: Added target_respiratory_rate() (new RR = current RR × current PaCO2 / target PaCO2, assuming constant Vt, dead space and VCO2) with a ventilator UI card grading < 8 very low, 8–30 achievable, 30–35 auto-PEEP risk, > 35 consider permissive hypercapnia, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0076 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0077
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: add venous arterial co2 gap
+outcome: accepted
+metrics: lines=4655 dead=0
+note: Added venous_arterial_co2_gap() (Pv-aCO2 = central venous PCO2 − PaCO2, mmHg) with a UI card beside the O2 extraction card grading < 0 implausible sampling, ≤ 6 adequate flow, > 6 inadequate cardiac output/tissue flow even with ScvO2 ≥ 70%, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0077 tag push hung up at the git proxy.
+---

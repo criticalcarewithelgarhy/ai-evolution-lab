@@ -683,3 +683,12 @@ outcome: accepted
 metrics: lines=4489 dead=0
 note: Added urea_reduction_ratio() ((pre − post BUN) / pre × 100) with UI card grading < 60 inadequate, 60–65 below KDOQI minimum, ≥ 65 adequate (≈ Kt/V 1.2) and a post-sample recirculation caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0074 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0075
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: add daugirdas kt v
+outcome: accepted
+metrics: lines=4548 dead=0
+note: Added daugirdas_kt_v() (second-generation single-pool Kt/V = −ln(R − 0.008 × t) + (4 − 3.5R) × UF / W) as optional session-time / UF / post-weight inputs on the URR card, grading < 1.0 inadequate, 1.0–1.2 below KDOQI minimum, 1.2–1.4 meets minimum, ≥ 1.4 at target, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions).
+---

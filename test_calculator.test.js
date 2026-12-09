@@ -3,7 +3,7 @@
  * The oracle (test_oracle.test.js) is the locked reference.
  */
 
-const { meanArterialPressure, pfRatio, anionGap, correctedAnionGap, deltaRatio, wintersExpectedPco2, serumOsmolality, osmolalGap, correctedSodium, sfRatio, aaGradient, shockIndex, correctedCalcium, freeWaterDeficit, roxIndex, oxygenationIndex, idealBodyWeight, protectiveTidalVolume, tidalVolumePerKg, adjustedBodyWeight, drivingPressure, staticCompliance, dynamicCompliance, airwayResistance, respiratoryTimeConstant, mechanicalPower, ventilatoryRatio, deadSpaceFraction, arterialOxygenContent, oxygenDelivery, oxygenExtractionRatio, oxygenConsumption, fickCardiacOutput, bodySurfaceArea, bodyMassIndex, cardiacIndex, systemicVascularResistance, pulmonaryVascularResistance, cardiacPowerOutput, rapidShallowBreathingIndex, bicarbonateDeficit, sodiumDeficit, parklandFluid, qtcBazett, qtcFridericia, qtcFramingham, qtcHodges, fractionalExcretionSodium, fractionalExcretionUrea, strongIonDifference, cerebralPerfusionPressure, meanPerfusionPressure, lactateClearance, urineOutputRate, pulsePressureVariation, strokeVolume, strokeVolumeIndex, systemicVascularResistanceIndex, pulmonaryVascularResistanceIndex, cardiacPowerIndex, oxygenDeliveryIndex, oxygenConsumptionIndex, transpulmonaryPressure, oxygenSaturationIndex, pco2Gap, hendersonHasselbalchPh, alveolarOxygen, arterialAlveolarRatio, correctedMinuteVentilation, pulsePressure, electrolyteFreeWaterClearance, urineAnionGap, transtubularPotassiumGradient, creatinineClearance, DISCLAIMER } =
+const { meanArterialPressure, pfRatio, anionGap, correctedAnionGap, deltaRatio, wintersExpectedPco2, serumOsmolality, osmolalGap, correctedSodium, sfRatio, aaGradient, shockIndex, correctedCalcium, freeWaterDeficit, roxIndex, oxygenationIndex, idealBodyWeight, protectiveTidalVolume, tidalVolumePerKg, adjustedBodyWeight, drivingPressure, staticCompliance, dynamicCompliance, airwayResistance, respiratoryTimeConstant, mechanicalPower, ventilatoryRatio, deadSpaceFraction, arterialOxygenContent, oxygenDelivery, oxygenExtractionRatio, oxygenConsumption, fickCardiacOutput, bodySurfaceArea, bodyMassIndex, cardiacIndex, systemicVascularResistance, pulmonaryVascularResistance, cardiacPowerOutput, rapidShallowBreathingIndex, bicarbonateDeficit, sodiumDeficit, parklandFluid, qtcBazett, qtcFridericia, qtcFramingham, qtcHodges, fractionalExcretionSodium, fractionalExcretionUrea, strongIonDifference, cerebralPerfusionPressure, meanPerfusionPressure, lactateClearance, urineOutputRate, pulsePressureVariation, strokeVolume, strokeVolumeIndex, systemicVascularResistanceIndex, pulmonaryVascularResistanceIndex, cardiacPowerIndex, oxygenDeliveryIndex, oxygenConsumptionIndex, transpulmonaryPressure, oxygenSaturationIndex, pco2Gap, hendersonHasselbalchPh, alveolarOxygen, arterialAlveolarRatio, correctedMinuteVentilation, pulsePressure, electrolyteFreeWaterClearance, urineAnionGap, urineOsmolalGap, transtubularPotassiumGradient, creatinineClearance, DISCLAIMER } =
     require("./calculator");
 
 test("MAP typical", () => {
@@ -678,6 +678,16 @@ test("urine anion gap", () => {
 test("urine anion gap invalid input", () => {
     expect(() => urineAnionGap(-1, 30, 90)).toThrow();
     expect(() => urineAnionGap(40, 30, -5)).toThrow();
+});
+
+test("urine osmolal gap", () => {
+    // 400 − (2 × (40 + 30) + 280/2.8 + 0/18) = 400 − 240 = 160 mOsm/kg
+    expect(urineOsmolalGap(400, 40, 30, 280)).toBe(160.0);
+});
+
+test("urine osmolal gap invalid input", () => {
+    expect(() => urineOsmolalGap(-1, 40, 30, 280)).toThrow();
+    expect(() => urineOsmolalGap(400, 40, 30, 280, -5)).toThrow();
 });
 
 test("transtubular potassium gradient", () => {

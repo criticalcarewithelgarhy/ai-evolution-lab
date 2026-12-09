@@ -606,3 +606,12 @@ outcome: accepted
 metrics: gen=0063 lines=835 dead=0 cap=1500 headroom=665
 note: Added oxygen_consumption (Fick VO2 = CO × 10 × 1.34 × Hb × (SaO2 − SvO2) / 100, validated) with two tests, completing the DO2/O2ER oxygen-transport panel; tag gen-headless-0064 could not be pushed (proxy hangs up on tag pushes).
 ---
+---
+gen: 0065
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: add oxygen saturation index
+outcome: accepted
+metrics: gen=0064 lines=847 dead=0 cap=1500 headroom=653
+note: Added oxygen_saturation_index (FiO2 × 100 × MAwP / SpO2, reusing sf_ratio validation) with two tests, a non-invasive oxygenation_index surrogate when no ABG is available; tag gen-headless-0065 could not be pushed (proxy hangs up on tag pushes).
+---

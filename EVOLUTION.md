@@ -687,3 +687,12 @@ outcome: accepted
 metrics: lines=4905 dead=0
 note: Added the HEART score for 6-week MACE risk in undifferentiated chest pain (history/ECG/troponin 0–2, age < 45/45–64/≥ 65, risk factors 0/1–2/≥ 3 or known atherosclerosis; 0–3 low, 4–6 moderate, 7–10 high) with 4 tests and Flask card opening a cardiology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0073 exists locally only.
 ---
+---
+gen: breadth-0074
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: add timi ua-nstemi score
+outcome: accepted
+metrics: lines=4982 dead=0
+note: Added the TIMI risk score for UA/NSTEMI (age ≥ 65, ≥ 3 CAD risk factors, known CAD ≥ 50 %, aspirin in 7 d, ≥ 2 anginal episodes/24 h, ST deviation ≥ 0.5 mm, positive marker; 14-day events ≈ 4.7–40.9 %, ≥ 3 favours early invasive) with 4 tests and Flask card extending the HEART cardiology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0074 exists locally only.
+---

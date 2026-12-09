@@ -593,4 +593,4 @@ model: claude-sonnet-4-6
 idea: electrolyte-free-water-clearance
 outcome: accepted
 metrics: lines=786 dead=-1 cap=1500 headroom=714
-note: Added electrolyteFreeWaterClearance (EFWC = V × (1 − (UNa + UK) / PNa), L, rounded to 2 dp, throws if V < 0, UNa or UK < 0, or PNa <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added electrolyteFreeWaterClearance (EFWC = V × (1 − (UNa + UK) / PNa), L, rounded to 2 dp, throws if V < 0, UNa or UK < 0, or PNa <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0068 created locally but git proxy rejected tag push).

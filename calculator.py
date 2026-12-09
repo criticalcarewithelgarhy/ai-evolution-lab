@@ -513,3 +513,11 @@ def oxygen_consumption(cardiac_output: float, hemoglobin: float, sao2: float, sv
     if cardiac_output <= 0 or hemoglobin <= 0 or not (0 < svo2 <= sao2 <= 100):
         raise ValueError("CO and Hb must be positive and 0 < SvO2 <= SaO2 <= 100")
     return round(cardiac_output * 10 * 1.34 * hemoglobin * (sao2 - svo2) / 100)
+
+
+def oxygen_saturation_index(spo2: float, fio2: float, mean_airway_pressure: float) -> float:
+    """OSI = FiO2 * 100 * mean airway pressure / SpO2; non-invasive OI surrogate"""
+    if mean_airway_pressure <= 0:
+        raise ValueError("Mean airway pressure must be positive")
+    sf_ratio(spo2, fio2)  # validates SpO2 and FiO2
+    return round(fio2 * 100 * mean_airway_pressure / spo2, 1)

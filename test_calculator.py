@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    oxygen_saturation_index,
     mechanical_power,
     oxygen_consumption,
     body_mass_index,
@@ -701,3 +702,13 @@ def test_oxygen_consumption():
 def test_oxygen_consumption_bad_input():
     with pytest.raises(ValueError):
         oxygen_consumption(5, 10, 70, 98)
+
+
+def test_oxygen_saturation_index():
+    # FiO2 0.6, MAwP 15, SpO2 90 → 0.6*100*15/90 = 10.0
+    assert oxygen_saturation_index(90, 0.6, 15) == 10.0
+
+
+def test_oxygen_saturation_index_bad_input():
+    with pytest.raises(ValueError):
+        oxygen_saturation_index(0, 0.6, 15)

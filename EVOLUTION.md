@@ -673,3 +673,13 @@ outcome: accepted
 metrics: lines=1397 dead=0
 note: The A–a gradient card gained an optional barometric pressure field (default 760 mmHg) passed to aa_gradient()'s existing patm parameter so the alveolar gas equation is correct at altitude, with the formula label now showing Patm and one smoke-test assertion (FiO2 0.3, Patm 630 → 34.9) added, all 134 tests passing and no protected formula output changed, adding 2 lines to stay under the 1400 threshold; tag gen-0071 was not pushed (git proxy refused tag push).
 ---
+
+---
+gen: 0072
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: show svr wood units
+outcome: accepted
+metrics: lines=1398 dead=0
+note: The SVR card's interpretation now appends the value in Wood units (dyn·s·cm⁻⁵ / 80), mirroring the PVR card, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; tag gen-0072 was not pushed (git proxy refused tag push), and the run needed `pip install --ignore-installed blinker flask` because the debian blinker blocked the flask install.
+---

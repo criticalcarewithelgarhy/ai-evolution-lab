@@ -702,3 +702,12 @@ outcome: accepted
 metrics: lines=1393 dead=0
 note: Replaced app.py's 6-line module docstring with an equivalent one-liner (single-file Flask app, inline Jinja2 template, metrics.py flags any split), a documentation-only cleanup cutting 5 lines to add headroom below the 1400 threshold with all 134 tests passing and no formula output changed; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+---
+gen: 0075
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: flag persistent hyperlactataemia
+outcome: accepted
+metrics: lines=1394 dead=0
+note: The lactate clearance card now passes the repeat lactate as an extra to _lac_interp and appends a persistent-hyperlactataemia note (downgrading "adequate clearance" from normal to warn) when the repeat value is still ≥ 2 mmol/L, since ≥ 10% clearance from a high baseline can mask ongoing hypoperfusion, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

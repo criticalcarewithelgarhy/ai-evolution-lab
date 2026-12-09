@@ -83,10 +83,8 @@ def creatinine_clearance(
     weight in kg, creatinine in mg/dL.
     """
     _require_finite(age, weight, creatinine)
-    if 0.02 <= creatinine < 0.1:  # e.g. 0.088 mmol/L (= 1.0 mg/dL) only got "misplaced decimal"
-        raise ValueError("Creatinine below 0.1 mg/dL — was it entered in mmol/L? Enter mg/dL (1 mg/dL ≈ 0.088 mmol/L)")
-    if creatinine < 0.1:
-        raise ValueError("Creatinine below 0.1 mg/dL is implausible — check for a misplaced decimal")
+    if creatinine < 0.1:  # 0.02–0.1 is likely mmol/L, e.g. 0.088 mmol/L (= 1.0 mg/dL)
+        raise ValueError("Creatinine below 0.1 mg/dL" + (" — was it entered in mmol/L? Enter mg/dL (1 mg/dL ≈ 0.088 mmol/L)" if creatinine >= 0.02 else " is implausible — check for a misplaced decimal"))
     if creatinine > 30:
         raise ValueError("Creatinine above 30 mg/dL is implausible — was it entered in µmol/L?")
     if weight < 20:

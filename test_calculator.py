@@ -328,7 +328,7 @@ def test_app_unit_suffix_gets_specific_error(client):
 
 
 def test_app_stray_symbol_in_value_named(client):
-    for raw, ch in (("120/80", "/"), ("(120)", "("), ("120!", "!"), ("#80", "#")):  # symbols other than "/" got only the bare "must be a number"
+    for raw, ch in (("120/80", "/"), ("(120)", "("), ("120!", "!"), ("#80", "#"), ("12\x000", "\\x00"), ("120\x7f", "\\x7f")):  # control chars were echoed invisibly
         html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
         assert f"contains a &#39;{ch}&#39;" in html and "93.3" not in html
     for raw in (".", "-", "+."):  # no digits at all previously got only the bare "must be a number"
@@ -388,3 +388,4 @@ def test_crcl_age_in_months_explained():
     for months in (216, 600, 1440):  # 18–120 years typed in months got only "above 120 years"
         with pytest.raises(ValueError, match="months"):
             creatinine_clearance(months, 70, 1.0, "male")
+

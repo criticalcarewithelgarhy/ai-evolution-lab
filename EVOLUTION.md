@@ -612,3 +612,12 @@ idea: transtubular-potassium-gradient
 outcome: accepted
 metrics: lines=809 dead=-1 cap=1500 headroom=691
 note: Added transtubularPotassiumGradient (TTKG = (UK / PK) / (Uosm / Posm), rounded to 1 dp, throws if UK < 0 or PK, Uosm, Posm <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0070 created locally but git proxy rejected tag push).
+
+---
+gen: 0071
+date: 2026-12-09
+model: runtime-selected
+idea: urine-osmolal-gap
+outcome: accepted
+metrics: lines=820 dead=-1 cap=1500 headroom=680
+note: Added urineOsmolalGap (UOG = Uosm − (2 × (UNa + UK) + UUN/2.8 + Uglucose/18), mOsm/kg, glucose defaults to 0, rounded to 1 dp, throws if any input < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0071 created locally but git proxy rejected tag push).

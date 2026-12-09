@@ -110,6 +110,8 @@ def test_anion_gap_swapped_chloride_bicarbonate_explained():
         anion_gap(140, 24, 104)  # previously only "Chloride outside 50–160"
     with pytest.raises(ValueError, match="Chloride outside"):
         anion_gap(140, 10, 24)
+    with pytest.raises(ValueError, match="Na⁺ and HCO₃⁻ fields swapped"):
+        anion_gap(24, 104, 140)  # previously only "Sodium outside 90–200"
 
 
 def test_anion_gap_chloride_not_below_sodium():

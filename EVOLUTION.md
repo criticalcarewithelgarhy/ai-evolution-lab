@@ -696,3 +696,12 @@ outcome: accepted
 metrics: lines=1200 dead=0
 note: SBP < 90 mmHg is systolic hypotension (a shock criterion alongside MAP < 65) whatever the MAP, yet SBP 88 / DBP 70 -> MAP 76 was shown green "Normal (70–100 mmHg)"; the MAP interpretation now keeps the band but flags it warn (crit kept) "SBP < 90 mmHg: systolic hypotension; assess perfusion", with app tests (the PP = 10 boundary check moved from 75/65 to 100/90 to keep its intent), leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0072
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: ag-delta-ratio-mid-band-combined
+outcome: accepted
+metrics: lines=1212 dead=0
+note: A delta ratio of 0.4–0.8 was silent (Na 140, Cl 108, HCO3 16 -> AG 16, ratio 0.50 read as a simple high-AG acidosis), although the standard reading of that band is a combined high-AG + normal-AG acidosis (or renal-failure acidosis); the elevated/markedly elevated AG labels now append it, extending gen 54, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

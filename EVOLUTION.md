@@ -671,3 +671,13 @@ outcome: accepted
 metrics: lines=722 dead=0
 note: Simplified first (lines were 722, past the 720 threshold) by joining paired happy-path asserts in four tests onto single lines, then made app.py _num name the first stray symbol for values like "(120)", "120!" or "#80" ("contains a '(' — enter digits only") instead of the bare "must be a number", replacing the slash-only app test with a looped test covering "/" and the new symbols; formula outputs unchanged; lines held at 722, still past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0071
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: explain-digitless-form-value
+outcome: accepted
+metrics: lines=721 dead=0
+note: Simplified first (lines were 722, past the 720 threshold) by folding test_app_underscore_in_number_rejected into the non-ASCII app test's loop and deleting an anion_gap -10.0 assert duplicated by the negative-gap app test, then made app.py _num's final fallback (now reached only by digit-less input like ".", "-" or "+.") say "must be a number but contains no digits" instead of the bare "must be a number", with a loop added to the stray-symbol app test; formula outputs unchanged; lines now 721, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

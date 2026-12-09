@@ -533,3 +533,11 @@ def kdigo_aki_stage(baseline_cr: float, current_cr: float) -> int:
     if ratio >= 2:
         return 2
     return int(ratio >= 1.5 or current_cr - baseline_cr >= 0.3)
+
+
+def allowable_blood_loss(weight: float, sex: str, initial_hct: float, target_hct: float) -> float:
+    """ABL (mL) = EBV * (Hct_i - Hct_t) / Hct_i; EBV = 70 mL/kg male, 65 mL/kg female"""
+    if weight <= 0 or not (0 < target_hct < initial_hct):
+        raise ValueError("Weight must be positive and 0 < target Hct < initial Hct")
+    ebv = weight * (65 if _is_female(sex) else 70)
+    return round(ebv * (initial_hct - target_hct) / initial_hct)

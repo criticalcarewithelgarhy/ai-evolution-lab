@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    allowable_blood_loss,
     kdigo_aki_stage,
     oxygen_saturation_index,
     mechanical_power,
@@ -726,3 +727,14 @@ def test_kdigo_aki_stage():
 def test_kdigo_aki_stage_bad_input():
     with pytest.raises(ValueError):
         kdigo_aki_stage(0, 1.0)
+
+
+def test_allowable_blood_loss():
+    # 70 kg male, Hct 40 → 30: EBV 4900 * 10/40 = 1225; female EBV 4550 → 1137.5 → 1138
+    assert allowable_blood_loss(70, "m", 40, 30) == 1225
+    assert allowable_blood_loss(70, "f", 40, 30) == 1138
+
+
+def test_allowable_blood_loss_bad_input():
+    with pytest.raises(ValueError):
+        allowable_blood_loss(70, "m", 30, 40)

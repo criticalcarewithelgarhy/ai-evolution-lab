@@ -44,6 +44,7 @@ from calculator import (
     fractional_excretion_urea,
     qtc_bazett,
     rapid_shallow_breathing_index,
+    target_respiratory_rate,
     qtc_fridericia,
     qtc_framingham,
     ventilatory_ratio,
@@ -1303,3 +1304,20 @@ def test_ktv_bad_input():
         daugirdas_kt_v(80, 2, 4, 3, 70)
     with pytest.raises(ValueError):
         daugirdas_kt_v(80, 24, 4, -1, 70)
+
+
+def test_target_rr_lower_paco2():
+    # 16 × 55 / 40 = 22
+    assert target_respiratory_rate(16, 55, 40) == 22.0
+
+
+def test_target_rr_raise_paco2():
+    # 20 × 30 / 40 = 15
+    assert target_respiratory_rate(20, 30, 40) == 15.0
+
+
+def test_target_rr_bad_input():
+    with pytest.raises(ValueError):
+        target_respiratory_rate(0, 55, 40)
+    with pytest.raises(ValueError):
+        target_respiratory_rate(16, 55, 0)

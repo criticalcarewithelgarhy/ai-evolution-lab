@@ -505,6 +505,20 @@ def ventilatory_ratio(minute_ventilation: float, paco2: float, pbw: float) -> fl
     return round(minute_ventilation * paco2 / (pbw * 100 * 37.5), 2)
 
 
+def target_respiratory_rate(current_rr: float, current_paco2: float, target_paco2: float) -> float:
+    """
+    Ventilator rate needed to reach a target PaCO2 (breaths/min) = current RR × current PaCO2 / target PaCO2.
+    Assumes constant tidal volume, dead space and CO2 production (alveolar ventilation ∝ 1 / PaCO2).
+    Rates > 35 breaths/min risk dynamic hyperinflation (auto-PEEP); in ARDS accept permissive
+    hypercapnia (pH ≥ 7.20–7.25) rather than raising Vt above 6–8 mL/kg PBW.
+    """
+    if current_rr <= 0:
+        raise ValueError("Respiratory rate must be positive")
+    if current_paco2 <= 0 or target_paco2 <= 0:
+        raise ValueError("PaCO2 values must be positive")
+    return round(current_rr * current_paco2 / target_paco2, 1)
+
+
 def dead_space_fraction(paco2: float, peco2: float) -> float:
     """
     Physiological dead space fraction (Enghoff modification of Bohr) =

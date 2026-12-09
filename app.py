@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -782,6 +782,29 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.rsbi_error is defined %}
     <div class="error">{{ results.rsbi_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Target Respiratory Rate for PaCO₂</h2>
+    <div class="formula">RR_new = RR × PaCO₂ / PaCO₂_target</div>
+    <form method="POST" action="/#trr">
+      <input type="hidden" name="calc" value="trr">
+      <div class="field"><label>Current Set Rate (breaths/min)</label>
+        <input type="number" name="trr_rr" value="{{ form.trr_rr or '' }}" placeholder="16"></div>
+      <div class="field"><label>Current PaCO₂ (mmHg)</label>
+        <input type="number" name="trr_paco2" value="{{ form.trr_paco2 or '' }}" placeholder="55"></div>
+      <div class="field"><label>Target PaCO₂ (mmHg)</label>
+        <input type="number" name="trr_target" value="{{ form.trr_target or '' }}" placeholder="40"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.trr is defined %}
+    <div class="result" id="trr">
+      <span class="val">{{ results.trr }}</span><span class="unit">breaths/min</span>
+      <div class="interp {{ results.trr_cls }}">{{ results.trr_interp }}</div>
+    </div>
+    {% elif results.trr_error is defined %}
+    <div class="error">{{ results.trr_error }}</div>
     {% endif %}
   </div>
 
@@ -1859,7 +1882,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0075 · 2026-12-09 · Added: Daugirdas Kt/V</span>
+  <span>gen-wild-0076 · 2026-12-09 · Added: target respiratory rate for PaCO₂</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2021,6 +2044,12 @@ def _rsbi_interp(v):
     if v < 80:   return "< 80 — favourable for extubation", "normal"
     if v < 105:  return "80–105 — likely to wean; borderline", "warn"
     return "≥ 105 — predicts weaning failure", "crit"
+
+def _trr_interp(v):
+    if v < 8:    return "< 8 — very low rate; check for reduced CO₂ production or a spontaneous rate above set", "warn"
+    if v <= 30:  return "8–30 — achievable; recheck ABG after ~20–30 min (assumes constant Vt and dead space)", "normal"
+    if v <= 35:  return "30–35 — high rate; watch for auto-PEEP and short expiratory time", "warn"
+    return "> 35 — unlikely achievable without auto-PEEP; consider permissive hypercapnia or reducing dead space", "crit"
 
 def _vr_interp(v):
     if v <= 1.5: return "≤ 1.5 — near-normal ventilatory efficiency", "normal"
@@ -2656,6 +2685,14 @@ def index():
             results.update(rsbi=v, rsbi_interp=interp, rsbi_cls=cls)
         except Exception as e:
             results["rsbi_error"] = str(e)
+
+    elif calc == "trr":
+        try:
+            v = target_respiratory_rate(float(form["trr_rr"]), float(form["trr_paco2"]), float(form["trr_target"]))
+            interp, cls = _trr_interp(v)
+            results.update(trr=v, trr_interp=interp, trr_cls=cls)
+        except Exception as e:
+            results["trr_error"] = str(e)
 
     elif calc == "vr":
         try:

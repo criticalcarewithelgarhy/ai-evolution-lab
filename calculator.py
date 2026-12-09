@@ -1229,3 +1229,21 @@ def heart_score(history: int, ecg: int, age: float, risk_factors: int, known_ath
     age_pts = 0 if age < 45 else 1 if age < 65 else 2
     rf_pts = 2 if risk_factors >= 3 or known_atherosclerosis == 1 else 1 if risk_factors >= 1 else 0
     return history + ecg + age_pts + rf_pts + troponin
+
+
+def timi_ua_nstemi(age: float, risk_factors: int, known_cad: int, aspirin_7d: int,
+                   severe_angina: int, st_deviation: int, positive_marker: int) -> int:
+    """
+    TIMI risk score for unstable angina / NSTEMI (0–7), Antman 2000.
+    +1 each: age ≥ 65; ≥ 3 CAD risk factors (family history, HTN, hyperlipidaemia, DM, smoking);
+    known CAD (stenosis ≥ 50 %); aspirin use in past 7 days; ≥ 2 anginal episodes in 24 h;
+    ST deviation ≥ 0.5 mm; elevated cardiac marker. Flags: 1 = present, 0 = absent.
+    14-day death/MI/urgent revascularisation: 0–1 ≈ 4.7 %, 2 ≈ 8.3 %, 3 ≈ 13.2 %,
+    4 ≈ 19.9 %, 5 ≈ 26.2 %, 6–7 ≈ 40.9 %. ≥ 3 favours early invasive strategy.
+    """
+    flags = (known_cad, aspirin_7d, severe_angina, st_deviation, positive_marker)
+    if any(f not in (0, 1) for f in flags):
+        raise ValueError("Clinical criteria must be 0 or 1")
+    if age < 0 or risk_factors < 0:
+        raise ValueError("Age and risk-factor count must be non-negative")
+    return int(age >= 65) + int(risk_factors >= 3) + sum(flags)

@@ -75,6 +75,7 @@ from calculator import (
     henderson_hydrogen,
     allowable_blood_loss,
     serum_ascites_albumin_gradient,
+    meld_na,
     lights_criteria,
     serum_effusion_albumin_gradient,
     corrected_phenytoin,
@@ -1339,3 +1340,25 @@ def test_co2_gap_bad_input():
         venous_arterial_co2_gap(0, 40)
     with pytest.raises(ValueError):
         venous_arterial_co2_gap(45, -1)
+
+
+def test_meld_na_floor():
+    # all values < 1 floored to 1 → MELD(i) 0.643 → 6; Na ignored when MELD ≤ 11
+    assert meld_na(0.5, 0.9, 0.6, 130) == 6
+
+
+def test_meld_na_sodium_adjusted():
+    # MELD(i) = 2.18 → 22; 22 + 1.32×7 − 0.033×22×7 = 26.16 → 26
+    assert meld_na(3.0, 1.5, 2.0, 130) == 26
+
+
+def test_meld_na_dialysis_and_cap():
+    assert meld_na(1.0, 1.0, 1.0, 140, dialysis=True) == 20
+    assert meld_na(40, 8, 6, 120) == 40
+
+
+def test_meld_na_bad_input():
+    with pytest.raises(ValueError):
+        meld_na(0, 1.5, 1.0, 135)
+    with pytest.raises(ValueError):
+        meld_na(2, 1.5, 1.0, 0)

@@ -1157,6 +1157,31 @@ def daugirdas_kt_v(
     return round(-math.log(inner) + (4 - 3.5 * r) * uf_litres / post_weight, 2)
 
 
+def meld_na(
+    bilirubin: float, inr: float, creatinine: float, sodium: float, dialysis: bool = False
+) -> int:
+    """
+    MELD-Na (UNOS 2016). MELD(i) = 0.957 ln(Cr) + 0.378 ln(bilirubin) + 1.120 ln(INR) + 0.643,
+    rounded to 0.1 then × 10. Bilirubin/INR/Cr < 1 are set to 1; Cr capped at 4.0 mg/dL
+    (set to 4.0 if dialysed ≥ 2×/week or CVVHD in the past week). If MELD > 11:
+    MELD-Na = MELD + 1.32 × (137 − Na) − 0.033 × MELD × (137 − Na), Na bounded 125–137.
+    Bilirubin and Cr in mg/dL, Na in mmol/L. Result capped at 40.
+    """
+    if bilirubin <= 0 or inr <= 0 or creatinine <= 0:
+        raise ValueError("Bilirubin, INR and creatinine must be positive")
+    if sodium <= 0:
+        raise ValueError("Sodium must be positive")
+    cr = 4.0 if dialysis else min(max(creatinine, 1.0), 4.0)
+    bili = max(bilirubin, 1.0)
+    inr_ = max(inr, 1.0)
+    meld_i = 0.957 * math.log(cr) + 0.378 * math.log(bili) + 1.120 * math.log(inr_) + 0.643
+    meld = round(meld_i, 1) * 10
+    if meld > 11:
+        na = min(max(sodium, 125), 137)
+        meld = meld + 1.32 * (137 - na) - 0.033 * meld * (137 - na)
+    return min(int(round(meld)), 40)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

@@ -696,3 +696,12 @@ outcome: accepted
 metrics: lines=4982 dead=0
 note: Added the TIMI risk score for UA/NSTEMI (age ≥ 65, ≥ 3 CAD risk factors, known CAD ≥ 50 %, aspirin in 7 d, ≥ 2 anginal episodes/24 h, ST deviation ≥ 0.5 mm, positive marker; 14-day events ≈ 4.7–40.9 %, ≥ 3 favours early invasive) with 4 tests and Flask card extending the HEART cardiology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0074 exists locally only.
 ---
+---
+gen: breadth-0075
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: add timi stemi score
+outcome: accepted
+metrics: lines=5059 dead=0
+note: Added the TIMI risk score for STEMI (Morrow 2000: age 65–74 = 2 / ≥ 75 = 3, DM/HTN/angina 1, SBP < 100 = 3, HR > 100 = 2, Killip II–IV = 2, weight < 67 kg 1, anterior STE/LBBB 1, reperfusion > 4 h 1; 0–14 with 30-day mortality ≈ 0.8–35.9 %) with 4 tests and Flask card extending the HEART/TIMI UA-NSTEMI cardiology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0075 exists locally only.
+---

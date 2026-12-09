@@ -971,3 +971,19 @@ def test_ag_interp_delta_ratio_mid_band_flags_combined_acidosis(v, hco3, flag):
         "hco3": "16"}).get_data(as_text=True)
     assert "16.0" in html and "delta ratio 0.50 (0.4–0.8)" in html
     assert anion_gap(140, 108, 16) == 16.0
+
+
+@pytest.mark.parametrize("v,hco3,corrected,flag", [(5.0, 40, False, True), (7.9, 28.1, False, True),
+                                                   (3.0, 35, True, True), (5.0, 28, False, False),
+                                                   (5.0, None, False, False), (5.0, 24, True, False)])
+def test_ag_interp_low_ag_high_hco3_flags_alkalosis(v, hco3, corrected, flag):
+    # Na 140, Cl 95, HCO3 40 -> AG 5 read only "Low (< 8) — hypoalbuminaemia?", hiding the
+    # metabolic alkalosis that the 8-12 band already flags (HCO3 > 28)
+    from app import _ag_interp, app
+    text, c = _ag_interp(v, corrected=corrected, hco3=hco3)
+    assert text.startswith("Low (< 8)") and ("metabolic alkalosis" in text) is flag and c == "warn"
+    assert ("hypoalbuminaemia" in text) is (not corrected)
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "95",
+        "hco3": "40"}).get_data(as_text=True)
+    assert "5.0" in html and "HCO₃ &gt; 28: metabolic alkalosis" in html
+    assert anion_gap(140, 95, 40) == 5.0

@@ -293,8 +293,13 @@ def _ag_interp(v, corrected=False, hco3=None, albumin_known=False, corr=None):
     if v < 8 and hco3 is not None and hco3 < 22:
         return ("Low (< 8) but HCO₃ < 22 — acidosis present; " + ("paraprotein, lithium/bromide or lab error?"
                 if corrected else "hypoalbuminaemia may mask a high AG — enter albumin")), "warn"
-    if v < 8 and corrected: return "Low (< 8) — paraprotein, lithium/bromide or lab error?", "warn"
-    if v < 8:    return "Low (< 8) — hypoalbuminaemia?", "warn"
+    # A low AG with HCO3 > 28 (Na 140, Cl 95, HCO3 40 -> AG 5) read only "hypoalbuminaemia?", hiding the
+    # metabolic alkalosis the 8–12 band already flags (gen 70); hypoalbuminaemia itself causes a mild one
+    if v < 8:
+        alk = (" — HCO₃ > 28: metabolic alkalosis (or compensated respiratory acidosis)?"
+               if hco3 is not None and hco3 > 28 else "")
+        return ("Low (< 8) — paraprotein, lithium/bromide or lab error?" if corrected
+                else "Low (< 8) — hypoalbuminaemia?") + alk, "warn"
     # A normal AG with HCO3 < 22 is not "normal": it is a normal-AG (hyperchloraemic) acidosis
     # (diarrhoea, saline, RTA), e.g. Na 140, Cl 115, HCO3 15 -> AG 10 was shown green "Normal"
     if v <= 12 and hco3 is not None and hco3 < 22:

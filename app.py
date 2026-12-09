@@ -441,8 +441,8 @@ def _si_interp(v):
 
 def _fwd_interp(v):
     if v <= 0:  return "No free water deficit (Na ≤ 140)", "normal"
-    if v <= 3:  return "Mild deficit — correct Na ≤ 10 mEq/L per 24 h", "warn"
-    return "Significant deficit — correct Na ≤ 10 mEq/L per 24 h", "crit"
+    if v <= 3:  return f"Mild deficit — replace over ~48 h (~{v * 1000 / 48:.0f} mL/h free water + ongoing losses); correct Na ≤ 10 mEq/L per 24 h", "warn"
+    return f"Significant deficit — replace over ~48 h (~{v * 1000 / 48:.0f} mL/h free water + ongoing losses); correct Na ≤ 10 mEq/L per 24 h", "crit"
 
 def _rox_interp(v):
     if v >= 4.88: return "≥ 4.88 — HFNC success likely", "normal"

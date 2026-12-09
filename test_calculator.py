@@ -254,7 +254,7 @@ def test_huge_integers_raise_valueerror_not_overflow(call):
 
 
 def test_app_non_ascii_digits_rejected(client):
-    for raw, msg in (("١٢٠", "non-ASCII"), ("１２０", "non-ASCII"), ("1_20", "underscore")):  # Arabic-Indic / fullwidth 120
+    for raw, msg in (("١٢٠", "non-ASCII"), ("１２０", "non-ASCII"), ("1_20", "underscore"), ("120–80", "&#39;–&#39;"), ("12\u00a00", "&#39;\\xa0&#39;")):  # Arabic-Indic / fullwidth 120; en dash / invisible NBSP now named
         html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
         assert msg in html and "93.3" not in html
 
@@ -272,11 +272,7 @@ def test_app_duplicate_form_fields_rejected(client):
     assert "more than once" in html and "93.3" not in html
     html = client.post("/", data={"calc": "crcl", "age": "50", "weight": "70", "creatinine": "1.0", "sex": ["male", "female"]}).get_data(as_text=True)
     assert "sex was submitted more than once" in html and "87.5" not in html
-
-
-def test_app_duplicate_calc_field_rejected(client):
-    data = {"calc": ["map", "pf"], "sbp": "120", "dbp": "80", "pao2": "100", "fio2": "0.5"}
-    html = client.post("/", data=data).get_data(as_text=True)
+    html = client.post("/", data={"calc": ["map", "pf"], "sbp": "120", "dbp": "80"}).get_data(as_text=True)
     assert "selection was submitted more than once" in html and "93.3" not in html
 
 
@@ -294,9 +290,8 @@ def test_app_negative_anion_gap_flagged_not_hypoalbuminaemia(client):
 
 
 def test_anion_gap_never_returns_negative_zero():
-    import math
     v = anion_gap(140, 115.04, 25)  # true gap -0.04 previously rounded to -0.0, shown as "-0.0"
-    assert v == 0.0 and math.copysign(1, v) == 1.0
+    assert v == 0.0 and str(v) == "0.0"
 
 
 def test_anion_gap_implausibly_high_gap():

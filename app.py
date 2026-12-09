@@ -225,8 +225,8 @@ def _num(form, key):
         raise ValueError(f"Missing value for {key}")
     if len(raw) > 12:  # "0000000000120" parses as 120; huge strings get echoed back
         raise ValueError(f"Value for {key} is too long — enter at most 12 characters")
-    if not raw.isascii():  # float() silently accepts "١٢٠" or fullwidth "１２０" as 120
-        raise ValueError(f"Value for {key} contains non-ASCII characters — enter plain digits 0-9")
+    if not raw.isascii():  # float() silently accepts "١٢٠" or fullwidth "１２０" as 120; !r shows an invisible NBSP as '\xa0'
+        raise ValueError(f"Value for {key} contains non-ASCII characters (first: {next(c for c in raw if not c.isascii())!r}) — enter plain digits 0-9")
     if "_" in raw:  # float() silently accepts "1_20" as 120
         raise ValueError(f"Value for {key} contains an underscore — enter digits only")
     try:

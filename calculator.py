@@ -541,3 +541,12 @@ def allowable_blood_loss(weight: float, sex: str, initial_hct: float, target_hct
         raise ValueError("Weight must be positive and 0 < target Hct < initial Hct")
     ebv = weight * (65 if _is_female(sex) else 70)
     return round(ebv * (initial_hct - target_hct) / initial_hct)
+
+
+def meld_score(bilirubin: float, inr: float, creatinine: float) -> int:
+    """MELD = 3.78 ln(bili) + 11.2 ln(INR) + 9.57 ln(Cr) + 6.43; values < 1 set to 1, Cr capped at 4"""
+    if bilirubin <= 0 or inr <= 0 or creatinine <= 0:
+        raise ValueError("Bilirubin, INR and creatinine must be positive")
+    from math import log
+    bili, inr, cr = max(bilirubin, 1.0), max(inr, 1.0), min(max(creatinine, 1.0), 4.0)
+    return round(3.78 * log(bili) + 11.2 * log(inr) + 9.57 * log(cr) + 6.43)

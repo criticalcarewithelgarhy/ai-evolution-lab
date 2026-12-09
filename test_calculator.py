@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    meld_score,
     allowable_blood_loss,
     kdigo_aki_stage,
     oxygen_saturation_index,
@@ -738,3 +739,15 @@ def test_allowable_blood_loss():
 def test_allowable_blood_loss_bad_input():
     with pytest.raises(ValueError):
         allowable_blood_loss(70, "m", 30, 40)
+
+
+def test_meld_score():
+    # Bili 2, INR 1.5, Cr 1.0 → 2.62 + 4.54 + 0 + 6.43 = 13.59 → 14; floors at 1, Cr cap 4 → 6 and 20
+    assert meld_score(2.0, 1.5, 1.0) == 14
+    assert meld_score(0.5, 0.9, 0.8) == 6
+    assert meld_score(1.0, 1.0, 6.0) == 20
+
+
+def test_meld_score_bad_input():
+    with pytest.raises(ValueError):
+        meld_score(0, 1.5, 1.0)

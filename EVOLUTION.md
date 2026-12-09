@@ -669,3 +669,12 @@ outcome: accepted
 metrics: lines=4760 dead=0
 note: Added the platelet corrected count increment (CCI = Δplatelets ×10⁹/L × 1000 × BSA / dose ×10¹¹; 1-h < 7500 suggests immune refractoriness, 24-h < 4500 non-immune consumption) with 3 tests and Flask card with timing selector extending the 4Ts/ISTH DIC/PLASMIC/RPI/Mentzer/ANC haematology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0071 exists locally only.
 ---
+---
+gen: breadth-0072
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: add khorana score
+outcome: accepted
+metrics: lines=4827 dead=0
+note: Added the Khorana score for chemotherapy-associated VTE risk (cancer site 0/1/2, platelets ≥ 350, Hb < 10 or ESA, WBC > 11, BMI ≥ 35; 0 low, 1–2 intermediate, ≥ 3 high risk) with 4 tests and Flask card extending the haematology/anticoagulation set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0072 exists locally only.
+---

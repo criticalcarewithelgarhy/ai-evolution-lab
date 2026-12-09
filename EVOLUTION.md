@@ -710,3 +710,12 @@ outcome: accepted
 metrics: lines=4655 dead=0
 note: Added venous_arterial_co2_gap() (Pv-aCO2 = central venous PCO2 − PaCO2, mmHg) with a UI card beside the O2 extraction card grading < 0 implausible sampling, ≤ 6 adequate flow, > 6 inadequate cardiac output/tissue flow even with ScvO2 ≥ 70%, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0077 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0078
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: add meld na score
+outcome: accepted
+metrics: lines=4732 dead=0
+note: Added meld_na() (UNOS 2016: MELD = 10 × (0.957 ln Cr + 0.378 ln bili + 1.120 ln INR + 0.643) with values < 1 floored, Cr capped at 4 or set to 4 on dialysis, then if > 11 MELD + 1.32(137 − Na) − 0.033·MELD·(137 − Na), Na bounded 125–137, capped at 40) with a UI card beside SAAG grading 90-day mortality bands and warning it is not for acute liver failure, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0078 tag push hung up at the git proxy.
+---

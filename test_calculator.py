@@ -7,7 +7,7 @@ A generation that breaks any test is rejected entirely.
 import pytest
 from calculator import (
     four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index,
-    absolute_neutrophil_count, corrected_count_increment,
+    absolute_neutrophil_count, corrected_count_increment, khorana_score,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1359,3 +1359,22 @@ def test_cci_refractory():
 def test_cci_bad_input():
     with pytest.raises(ValueError):
         corrected_count_increment(10, 40, 1.8, 0)
+
+
+def test_khorana_high_risk():
+    # pancreas (2) + plt 400 (1) + Hb 9.5 (1) + WBC 8 + BMI 24 -> 4
+    assert khorana_score(2, 400, 9.5, 0, 8, 24) == 4
+
+
+def test_khorana_low_risk():
+    assert khorana_score(0, 250, 13, 0, 7, 26) == 0
+
+
+def test_khorana_esa_counts_once():
+    # Hb < 10 and ESA use together score only 1; lung (1) + BMI 36 (1) + WBC 12 (1) -> 4
+    assert khorana_score(1, 200, 9, 1, 12, 36) == 4
+
+
+def test_khorana_bad_input():
+    with pytest.raises(ValueError):
+        khorana_score(3, 200, 12, 0, 7, 25)

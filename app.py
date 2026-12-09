@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2109,10 +2109,40 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Khorana Score (Cancer VTE Risk)</h2>
+    <div class="formula">Site (stomach/pancreas 2; lung/lymphoma/gyn/bladder/testis 1) + plt ≥ 350 + Hb &lt; 10 or ESA + WBC &gt; 11 + BMI ≥ 35 — ≥ 3 high risk</div>
+    <form method="POST" action="/#khorana">
+      <input type="hidden" name="calc" value="khorana">
+      <div class="field"><label>Cancer site</label><select name="kh_site">
+        <option value="0" {% if form.kh_site not in ('1', '2') %}selected{% endif %}>Other (0)</option>
+        <option value="1" {% if form.kh_site == '1' %}selected{% endif %}>Lung, lymphoma, gynaecological, bladder, testicular (1)</option>
+        <option value="2" {% if form.kh_site == '2' %}selected{% endif %}>Stomach, pancreas (2)</option>
+      </select></div>
+      <div class="field"><label>Pre-chemo platelets (×10⁹/L)</label><input type="number" step="any" name="kh_plt" value="{{ form.kh_plt }}" required></div>
+      <div class="field"><label>Haemoglobin (g/dL)</label><input type="number" step="any" name="kh_hb" value="{{ form.kh_hb }}" required></div>
+      <div class="field"><label>Erythropoiesis-stimulating agent use</label><select name="kh_esa">
+        <option value="0" {% if form.kh_esa != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.kh_esa == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Pre-chemo WBC (×10⁹/L)</label><input type="number" step="any" name="kh_wbc" value="{{ form.kh_wbc }}" required></div>
+      <div class="field"><label>BMI (kg/m²)</label><input type="number" step="any" name="kh_bmi" value="{{ form.kh_bmi }}" required></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.khorana is defined %}
+    <div class="result" id="khorana">
+      <span class="val">{{ results.khorana }} / 6</span>
+      <div class="interp {{ results.khorana_cls }}">{{ results.khorana_interp }}</div>
+    </div>
+    {% elif results.khorana_error is defined %}
+    <div class="error">{{ results.khorana_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0071 · 2026-12-08 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI</span>
+  <span>gen-breadth-0072 · 2026-12-09 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2599,6 +2629,12 @@ def _cci_interp(v, hours):
                  else "consider immune (HLA/HPA) refractoriness — send HLA antibody screen, use HLA-matched platelets")
         return f"Poor {when} increment (< {cut}) — {cause}; refractoriness if repeated on two ABO-compatible transfusions", "crit"
     return f"Adequate {when} increment (≥ {cut})", "normal"
+
+def _khorana_interp(v):
+    if v >= 3: return f"Khorana {v} — high VTE risk (≈ 7 % at 6 months); consider primary thromboprophylaxis (apixaban/rivaroxaban/LMWH) if bleeding risk acceptable", "crit"
+    if v >= 1: return f"Khorana {v} — intermediate VTE risk (≈ 2 % at 6 months)", "warn"
+    return f"Khorana {v} — low VTE risk (≈ 0.3–0.8 % at 6 months)", "normal"
+
 
 @app.route("/", methods=["GET", "POST"])
 def index():
@@ -3275,6 +3311,15 @@ def index():
             results.update(cci=v, cci_interp=interp, cci_cls=cls)
         except Exception as e:
             results["cci_error"] = str(e)
+
+    elif calc == "khorana":
+        try:
+            v = khorana_score(int(form.get("kh_site") or 0), float(form["kh_plt"]), float(form["kh_hb"]),
+                              int(form.get("kh_esa") or 0), float(form["kh_wbc"]), float(form["kh_bmi"]))
+            interp, cls = _khorana_interp(v)
+            results.update(khorana=v, khorana_interp=interp, khorana_cls=cls)
+        except Exception as e:
+            results["khorana_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

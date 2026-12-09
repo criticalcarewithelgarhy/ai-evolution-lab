@@ -1188,3 +1188,22 @@ def corrected_count_increment(pre_platelets: float, post_platelets: float, bsa: 
     if bsa <= 0 or platelets_transfused <= 0:
         raise ValueError("BSA and platelet dose must be positive")
     return round((post_platelets - pre_platelets) * 1000 * bsa / platelets_transfused)
+
+
+def khorana_score(cancer_site_risk: int, platelets: float, haemoglobin_g_dl: float, esa_use: int,
+                  wbc: float, bmi: float) -> int:
+    """
+    Khorana score for chemotherapy-associated VTE risk in ambulatory cancer patients.
+    Cancer site: 2 = very high risk (stomach, pancreas), 1 = high risk (lung, lymphoma,
+    gynaecological, bladder, testicular), 0 = other. +1 each: pre-chemo platelets ≥ 350 ×10⁹/L,
+    Hb < 10 g/dL or ESA use, WBC > 11 ×10⁹/L, BMI ≥ 35 kg/m².
+    0 low risk; 1–2 intermediate; ≥ 3 high risk (consider thromboprophylaxis).
+    """
+    if cancer_site_risk not in (0, 1, 2):
+        raise ValueError("Cancer site risk must be 0, 1 or 2")
+    if esa_use not in (0, 1):
+        raise ValueError("ESA use must be 0 or 1")
+    if platelets < 0 or haemoglobin_g_dl <= 0 or wbc < 0 or bmi <= 0:
+        raise ValueError("Platelets and WBC must be non-negative; Hb and BMI must be positive")
+    return (cancer_site_risk + int(platelets >= 350) + int(haemoglobin_g_dl < 10 or esa_use == 1)
+            + int(wbc > 11) + int(bmi >= 35))

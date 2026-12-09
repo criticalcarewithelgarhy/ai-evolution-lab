@@ -624,3 +624,12 @@ outcome: accepted
 metrics: gen=0065 lines=866 dead=0 cap=1500 headroom=634
 note: Added kdigo_aki_stage (creatinine-based KDIGO stage 0-3: >= 3x or >= 4.0 mg/dL, >= 2x, >= 1.5x or +0.3, validated) with two tests, staging AKI alongside urine_output_rate and FENa; tag gen-headless-0066 could not be pushed (proxy hangs up on tag pushes).
 ---
+---
+gen: 0067
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: add allowable blood loss
+outcome: accepted
+metrics: gen=0066 lines=879 dead=0 cap=1500 headroom=621
+note: Added allowable_blood_loss (EBV × (Hct_i − Hct_t) / Hct_i, EBV 70 mL/kg male / 65 female via _is_female, validated) with two tests, guiding transfusion thresholds in bleeding ICU patients.
+---

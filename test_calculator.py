@@ -1004,3 +1004,17 @@ def test_pf_interp_flags_hyperoxaemia(pao2, fio2, flag):
     assert pf_ratio(400, 1.0) == 400.0  # numbers unchanged
     html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
     assert str(v) in html and ("hyperoxaemia" in html) is flag
+
+
+@pytest.mark.parametrize("wt, height, sex, flag", [
+    ("140", "165", "female", True),   # raw 110.2 Normal vs adjusted 70.9 Mildly reduced
+    ("70", "175", "male", False),     # ideal-weight basis, same band
+    ("50", "175", "male", False),     # below IBW: actual weight used
+])
+def test_app_crcl_raw_defers_to_weight_adjusted_band(wt, height, sex, flag):
+    # Above IBW the raw actual-weight CrCl band contradicted the weight-adjusted dosing CrCl
+    from app import app
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "60", "weight": wt,
+        "creatinine": "1.2", "sex": sex, "height": height}).get_data(as_text=True)
+    assert str(creatinine_clearance(60, float(wt), 1.2, sex)) in html
+    assert ("dose by the weight-adjusted CrCl" in html) == flag

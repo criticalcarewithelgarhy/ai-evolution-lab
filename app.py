@@ -433,6 +433,13 @@ def index():
                 a = creatinine_clearance(float(form["age"]), exact,
                                          float(form["creatinine"]), form.get("sex", ""))
                 ai, ac = _crcl_interp(a, float(form["creatinine"]))
+                # Above IBW the raw actual-weight line overstates the dosing CrCl, and its band could
+                # contradict the weight-adjusted line (age 60, 140 kg, 165 cm female, Cr 1.2: raw 110.2
+                # green "Normal" vs dosing CrCl 70.9 "Mildly reduced"); flag the raw line then
+                if basis != "actual" and _crcl_interp(v)[0] != _crcl_interp(a)[0]:
+                    results["crcl_interp"] = interp + (" — actual-weight CG overestimates above ideal "
+                                                       "weight; dose by the weight-adjusted CrCl below")
+                    results["crcl_cls"] = "crit" if cls == "crit" else "warn"
                 results.update(crcl_adj=a, crcl_adj_interp=ai, crcl_adj_cls=ac,
                                crcl_basis=basis, crcl_wt=wt)
         except Exception as e:

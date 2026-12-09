@@ -594,3 +594,12 @@ idea: electrolyte-free-water-clearance
 outcome: accepted
 metrics: lines=786 dead=-1 cap=1500 headroom=714
 note: Added electrolyteFreeWaterClearance (EFWC = V × (1 − (UNa + UK) / PNa), L, rounded to 2 dp, throws if V < 0, UNa or UK < 0, or PNa <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0068 created locally but git proxy rejected tag push).
+
+---
+gen: 0069
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: urine-anion-gap
+outcome: accepted
+metrics: lines=797 dead=-1 cap=1500 headroom=703
+note: Added urineAnionGap (UAG = UNa + UK − UCl, mEq/L, rounded to 1 dp, throws if any input < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0069 created locally but git proxy rejected tag push).

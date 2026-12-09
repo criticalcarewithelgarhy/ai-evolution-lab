@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2216,10 +2216,47 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>TIMI Score (STEMI)</h2>
+    <div class="formula">Age 65–74 = 2 / ≥ 75 = 3 · DM/HTN/angina 1 · SBP &lt; 100 = 3 · HR &gt; 100 = 2 · Killip II–IV = 2 · weight &lt; 67 kg 1 · anterior STE/LBBB 1 · reperfusion &gt; 4 h 1 (0–14, 30-day mortality)</div>
+    <form method="POST" action="/#timis">
+      <input type="hidden" name="calc" value="timis">
+      <div class="field"><label>Age (years)</label><input type="number" step="any" name="ts_age" value="{{ form.ts_age }}" required></div>
+      <div class="field"><label>Systolic BP (mmHg)</label><input type="number" step="any" name="ts_sbp" value="{{ form.ts_sbp }}" required></div>
+      <div class="field"><label>Heart rate (bpm)</label><input type="number" step="any" name="ts_hr" value="{{ form.ts_hr }}" required></div>
+      <div class="field"><label>Weight (kg)</label><input type="number" step="any" name="ts_wt" value="{{ form.ts_wt }}" required></div>
+      <div class="field"><label>History of diabetes, hypertension or angina</label><select name="ts_hx">
+        <option value="0" {% if form.ts_hx != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.ts_hx == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Killip class II–IV</label><select name="ts_killip">
+        <option value="0" {% if form.ts_killip != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.ts_killip == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Anterior ST elevation or LBBB</label><select name="ts_ant">
+        <option value="0" {% if form.ts_ant != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.ts_ant == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Time to reperfusion &gt; 4 h</label><select name="ts_late">
+        <option value="0" {% if form.ts_late != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.ts_late == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.timis is defined %}
+    <div class="result" id="timis">
+      <span class="val">{{ results.timis }} / 14</span>
+      <div class="interp {{ results.timis_cls }}">{{ results.timis_interp }}</div>
+    </div>
+    {% elif results.timis_error is defined %}
+    <div class="error">{{ results.timis_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0074 · 2026-12-09 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI</span>
+  <span>gen-breadth-0075 · 2026-12-09 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2722,6 +2759,12 @@ def _timi_interp(v):
     if v >= 5: return f"TIMI {v} — high risk (≈ {risk} % 14-day death/MI/urgent revascularisation); early invasive strategy", "crit"
     if v >= 3: return f"TIMI {v} — intermediate risk (≈ {risk} % 14-day events); early invasive strategy favoured", "warn"
     return f"TIMI {v} — low risk (≈ {risk} % 14-day events); consider ischaemia-guided approach", "normal"
+
+def _timis_interp(v):
+    risk = {0: 0.8, 1: 1.6, 2: 2.2, 3: 4.4, 4: 7.3, 5: 12.4, 6: 16.1, 7: 23.4, 8: 26.8}.get(v, 35.9)
+    if v >= 5: return f"TIMI-STEMI {v} — high risk (≈ {risk} % 30-day mortality); urgent reperfusion and CCU-level care", "crit"
+    if v >= 3: return f"TIMI-STEMI {v} — intermediate risk (≈ {risk} % 30-day mortality)", "warn"
+    return f"TIMI-STEMI {v} — low risk (≈ {risk} % 30-day mortality)", "normal"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -3427,6 +3470,16 @@ def index():
             results.update(timi=v, timi_interp=interp, timi_cls=cls)
         except Exception as e:
             results["timi_error"] = str(e)
+
+    elif calc == "timis":
+        try:
+            v = timi_stemi(float(form["ts_age"]), int(form.get("ts_hx") or 0), float(form["ts_sbp"]),
+                           float(form["ts_hr"]), int(form.get("ts_killip") or 0), float(form["ts_wt"]),
+                           int(form.get("ts_ant") or 0), int(form.get("ts_late") or 0))
+            interp, cls = _timis_interp(v)
+            results.update(timis=v, timis_interp=interp, timis_cls=cls)
+        except Exception as e:
+            results["timis_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

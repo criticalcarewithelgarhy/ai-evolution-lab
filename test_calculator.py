@@ -7,7 +7,7 @@ A generation that breaks any test is rejected entirely.
 import pytest
 from calculator import (
     four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index,
-    absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi,
+    absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1418,3 +1418,23 @@ def test_timi_age_boundary():
 def test_timi_bad_input():
     with pytest.raises(ValueError):
         timi_ua_nstemi(60, 1, 2, 0, 0, 0, 0)
+
+
+def test_timi_stemi_low_risk():
+    # age 50, no history, SBP 130, HR 80, Killip I, 80 kg, inferior, early -> 0
+    assert timi_stemi(50, 0, 130, 80, 0, 80, 0, 0) == 0
+
+
+def test_timi_stemi_max():
+    # age 80 (3) + hx (1) + SBP 90 (3) + HR 110 (2) + Killip (2) + 60 kg (1) + anterior (1) + late (1) -> 14
+    assert timi_stemi(80, 1, 90, 110, 1, 60, 1, 1) == 14
+
+
+def test_timi_stemi_boundaries():
+    # age 65 (2), SBP 100 (0), HR 100 (0), weight 67 (0), anterior (1) -> 3
+    assert timi_stemi(65, 0, 100, 100, 0, 67, 1, 0) == 3
+
+
+def test_timi_stemi_bad_input():
+    with pytest.raises(ValueError):
+        timi_stemi(60, 2, 120, 80, 0, 70, 0, 0)

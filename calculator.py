@@ -1247,3 +1247,23 @@ def timi_ua_nstemi(age: float, risk_factors: int, known_cad: int, aspirin_7d: in
     if age < 0 or risk_factors < 0:
         raise ValueError("Age and risk-factor count must be non-negative")
     return int(age >= 65) + int(risk_factors >= 3) + sum(flags)
+
+
+def timi_stemi(age: float, dm_htn_angina: int, sbp: float, hr: float, killip_2_4: int,
+               weight: float, anterior_ste_or_lbbb: int, time_to_treatment_gt_4h: int) -> int:
+    """
+    TIMI risk score for STEMI (0–14), Morrow 2000 (InTIME II).
+    Age 65–74 = 2, ≥ 75 = 3; DM / HTN / angina history = 1; SBP < 100 mmHg = 3;
+    HR > 100 bpm = 2; Killip class II–IV = 2; weight < 67 kg = 1;
+    anterior STE or LBBB = 1; time to reperfusion > 4 h = 1. Flags: 1 = present, 0 = absent.
+    30-day mortality: 0 ≈ 0.8 %, 1 ≈ 1.6 %, 2 ≈ 2.2 %, 3 ≈ 4.4 %, 4 ≈ 7.3 %,
+    5 ≈ 12.4 %, 6 ≈ 16.1 %, 7 ≈ 23.4 %, 8 ≈ 26.8 %, > 8 ≈ 35.9 %.
+    """
+    flags = (dm_htn_angina, killip_2_4, anterior_ste_or_lbbb, time_to_treatment_gt_4h)
+    if any(f not in (0, 1) for f in flags):
+        raise ValueError("Clinical criteria must be 0 or 1")
+    if age < 0 or sbp <= 0 or hr <= 0 or weight <= 0:
+        raise ValueError("Age must be non-negative; SBP, HR and weight must be positive")
+    age_pts = 3 if age >= 75 else 2 if age >= 65 else 0
+    return (age_pts + dm_htn_angina + (3 if sbp < 100 else 0) + (2 if hr > 100 else 0)
+            + 2 * killip_2_4 + int(weight < 67) + anterior_ste_or_lbbb + time_to_treatment_gt_4h)

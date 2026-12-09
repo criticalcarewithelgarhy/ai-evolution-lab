@@ -633,3 +633,12 @@ outcome: accepted
 metrics: gen=0066 lines=879 dead=0 cap=1500 headroom=621
 note: Added allowable_blood_loss (EBV × (Hct_i − Hct_t) / Hct_i, EBV 70 mL/kg male / 65 female via _is_female, validated) with two tests, guiding transfusion thresholds in bleeding ICU patients.
 ---
+---
+gen: 0068
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: add meld score
+outcome: accepted
+metrics: gen=0067 lines=894 dead=0 cap=1500 headroom=606
+note: Added meld_score (original UNOS MELD, values < 1 floored to 1, creatinine capped at 4, validated) with two tests, stratifying liver-failure severity in ICU patients alongside SAAG; tag gen-headless-0068 could not be pushed (proxy hangs up on tag pushes).
+---

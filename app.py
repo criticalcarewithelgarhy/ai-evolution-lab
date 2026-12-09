@@ -329,6 +329,10 @@ def _delta_ratio_note(v, hco3):
         return ""
     r = (v - 12) / (24 - hco3)
     if r < 0.4:  return f" — delta ratio {r:.2f} < 0.4: co-existing normal-AG acidosis?"
+    # 0.4–0.8 was silent (Na 140, Cl 108, HCO3 16 -> AG 16, ratio 0.50 read as a simple high-AG
+    # acidosis), yet the standard reading of this band is a combined high-AG + normal-AG acidosis
+    # (or the acidosis of renal failure); a pure high-AG acidosis gives ~0.8–2
+    if r < 0.8:  return f" — delta ratio {r:.2f} (0.4–0.8): possible combined high-AG + normal-AG acidosis (or renal failure)"
     if r > 2:    return f" — delta ratio {r:.2f} > 2: co-existing metabolic alkalosis?"
     return ""
 

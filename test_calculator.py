@@ -956,3 +956,18 @@ def test_map_interp_flags_systolic_hypotension(sbp, dbp, flag, cls):
     assert mean_arterial_pressure(88, 70) == 76.0  # numbers unchanged
     html = app.test_client().post("/", data={"calc": "map", "sbp": sbp, "dbp": dbp}).get_data(as_text=True)
     assert str(v) in html and ("systolic hypotension" in html) is flag
+
+
+@pytest.mark.parametrize("v,hco3,flag", [(16.0, 16, True), (16.0, 14, True), (16.0, 19, False),
+                                         (20.0, 14, False), (17.0, 19, False), (21.0, 10, True)])
+def test_ag_interp_delta_ratio_mid_band_flags_combined_acidosis(v, hco3, flag):
+    # Delta ratio 0.4-0.8 (AG 16, HCO3 16 -> 0.50) was silent; it suggests combined high-AG +
+    # normal-AG acidosis. 0.8 itself (AG 20, HCO3 14) and > 0.8 stay silent; < 0.4 keeps its label
+    from app import _ag_interp, app
+    text, c = _ag_interp(v, hco3=hco3)
+    assert ("combined high-AG + normal-AG" in text) is flag
+    assert c == ("crit" if v > 20 else "warn")
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "108",
+        "hco3": "16"}).get_data(as_text=True)
+    assert "16.0" in html and "delta ratio 0.50 (0.4–0.8)" in html
+    assert anion_gap(140, 108, 16) == 16.0

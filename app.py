@@ -541,10 +541,11 @@ def _uo_interp(v, hours):
     if hours >= 6: return "< 0.5 mL/kg/h for ≥ 6 h — KDIGO AKI stage 1 (urine criterion)", "warn"
     return "Oliguria (< 0.5 mL/kg/h) — KDIGO staging needs ≥ 6 h", "warn"
 
-def _lac_interp(v):
-    if v < 0:   return "Lactate rising — reassess perfusion and source control", "crit"
-    if v < 10:  return "< 10% — inadequate clearance, associated with higher sepsis mortality", "warn"
-    return "≥ 10% — adequate clearance; continue lactate-guided resuscitation", "normal"
+def _lac_interp(v, repeat=0):
+    note = f" · repeat lactate {repeat:g} mmol/L still ≥ 2 — persistent hyperlactataemia, aim to normalise" if repeat >= 2 else ""
+    if v < 0:   return "Lactate rising — reassess perfusion and source control" + note, "crit"
+    if v < 10:  return "< 10% — inadequate clearance, associated with higher sepsis mortality" + note, "warn"
+    return "≥ 10% — adequate clearance; continue lactate-guided resuscitation" + note, "warn" if note else "normal"
 
 def _vdvt_interp(v):
     if v <= 0.35: return "≤ 0.35 — normal dead space", "normal"
@@ -639,7 +640,7 @@ CALCS = {
     "ci": (lambda f: cardiac_index(_n(f, "ci_co"), _n(f, "ci_ht"), _n(f, "ci_wt")), _ci_interp),
     "o2er": (lambda f: oxygen_extraction_ratio(_n(f, "o2er_sao2"), _n(f, "o2er_svo2")), _o2er_interp),
     "uo": (lambda f: urine_output_rate(_n(f, "uo_vol"), _n(f, "uo_wt"), _n(f, "uo_hr")), _uo_interp, lambda f: _n(f, "uo_hr")),
-    "lac": (lambda f: lactate_clearance(_n(f, "lac_init"), _n(f, "lac_rep")), _lac_interp),
+    "lac": (lambda f: lactate_clearance(_n(f, "lac_init"), _n(f, "lac_rep")), _lac_interp, lambda f: _n(f, "lac_rep")),
     "vdvt": (lambda f: dead_space_fraction(_n(f, "vdvt_paco2"), _n(f, "vdvt_peco2")), _vdvt_interp),
     "hh": (lambda f: henderson_hasselbalch_ph(_n(f, "hh_hco3"), _n(f, "hh_paco2")), _hh_interp, lambda f: _opt(f, "hh_ph")),
     "sid": (lambda f: strong_ion_difference(_n(f, "sid_na"), _n(f, "sid_k"), _n(f, "sid_cl"), _opt(f, "sid_lac") or 0), _sid_interp),

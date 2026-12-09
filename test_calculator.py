@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    kdigo_aki_stage,
     oxygen_saturation_index,
     mechanical_power,
     oxygen_consumption,
@@ -712,3 +713,16 @@ def test_oxygen_saturation_index():
 def test_oxygen_saturation_index_bad_input():
     with pytest.raises(ValueError):
         oxygen_saturation_index(0, 0.6, 15)
+
+
+def test_kdigo_aki_stage():
+    # 1.0 → 2.2 = 2.2x → stage 2; 1.0 → 1.3 (+0.3) → stage 1; 1.5 → 4.0 → stage 3
+    assert kdigo_aki_stage(1.0, 2.2) == 2
+    assert kdigo_aki_stage(1.0, 1.3) == 1
+    assert kdigo_aki_stage(1.5, 4.0) == 3
+    assert kdigo_aki_stage(1.0, 1.1) == 0
+
+
+def test_kdigo_aki_stage_bad_input():
+    with pytest.raises(ValueError):
+        kdigo_aki_stage(0, 1.0)

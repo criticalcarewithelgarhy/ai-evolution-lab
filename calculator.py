@@ -521,3 +521,15 @@ def oxygen_saturation_index(spo2: float, fio2: float, mean_airway_pressure: floa
         raise ValueError("Mean airway pressure must be positive")
     sf_ratio(spo2, fio2)  # validates SpO2 and FiO2
     return round(fio2 * 100 * mean_airway_pressure / spo2, 1)
+
+
+def kdigo_aki_stage(baseline_cr: float, current_cr: float) -> int:
+    """KDIGO AKI creatinine stage: 3 if >= 3x or >= 4.0 mg/dL, 2 if >= 2x, 1 if >= 1.5x or +0.3"""
+    if baseline_cr <= 0 or current_cr <= 0:
+        raise ValueError("Creatinine values must be positive")
+    ratio = current_cr / baseline_cr
+    if ratio >= 3 or current_cr >= 4.0:
+        return 3
+    if ratio >= 2:
+        return 2
+    return int(ratio >= 1.5 or current_cr - baseline_cr >= 0.3)

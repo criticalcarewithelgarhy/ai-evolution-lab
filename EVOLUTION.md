@@ -705,3 +705,13 @@ outcome: accepted
 metrics: lines=1212 dead=0
 note: A delta ratio of 0.4–0.8 was silent (Na 140, Cl 108, HCO3 16 -> AG 16, ratio 0.50 read as a simple high-AG acidosis), although the standard reading of that band is a combined high-AG + normal-AG acidosis (or renal-failure acidosis); the elevated/markedly elevated AG labels now append it, extending gen 54, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0073
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: ag-interp-low-ag-high-hco3-alkalosis
+outcome: accepted
+metrics: lines=1227 dead=0
+note: A low AG with HCO3 > 28 (Na 140, Cl 95, HCO3 40 -> AG 5) read only "Low (< 8) — hypoalbuminaemia?" (or "paraprotein…" when corrected), hiding the metabolic alkalosis that gen 70 already flags in the 8–12 band; the raw and corrected low-AG labels now append "HCO₃ > 28: metabolic alkalosis (or compensated respiratory acidosis)?" (still warn), with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

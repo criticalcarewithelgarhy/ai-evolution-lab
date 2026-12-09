@@ -691,3 +691,13 @@ outcome: accepted
 metrics: lines=719 dead=0
 note: Simplified first (lines were 721, past the 720 threshold) by merging creatinine_clearance's two below-0.1 checks into one with the mmol/L vs misplaced-decimal message chosen inline (messages unchanged), then made app.py _num name a stray character with repr so invisible control characters like NUL or DEL ("12\x000", "120\x7f") are shown as '\x00' / '\x7f' instead of being echoed invisibly as "contains a ''", with cases added to the stray-symbol app test; formula outputs unchanged; lines now 719, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0073
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: explain-swapped-sodium-bicarbonate
+outcome: accepted
+metrics: lines=723 dead=0
+note: Lines were 719 (below the 720 threshold) so no deletion was needed; made anion_gap raise "Sodium below 90 with bicarbonate ≥ 90 — were the Na⁺ and HCO₃⁻ fields swapped?" for inputs like Na 24, HCO₃⁻ 140 (previously only "Sodium outside 90–200"), with an assert added to the swapped Cl⁻/HCO₃⁻ test; Na 14 with HCO₃⁻ 24 keeps the generic message and valid outputs are unchanged; lines now 723, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

@@ -1,10 +1,4 @@
-"""
-ICU Calculator — Flask app with Jinja2 template inline.
-Single file: routes, logic calls, and HTML all live here.
-
-Separation event: if an agent splits the template into templates/ or adds
-a .js file with formula logic, metrics.py will flag it.
-"""
+"""ICU Calculator — single-file Flask app: routes, formula calls and inline Jinja2 template (metrics.py flags any split)."""
 
 import re
 from flask import Flask, request, render_template_string

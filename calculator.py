@@ -576,6 +576,18 @@ def oxygen_extraction_ratio(sao2: float, svo2: float) -> float:
     return round((sao2 - svo2) / sao2 * 100, 1)
 
 
+def venous_arterial_co2_gap(pcvco2: float, paco2: float) -> float:
+    """
+    Venous-to-arterial CO2 gap (Pv-aCO2, "delta PCO2", mmHg) = central venous PCO2 − arterial PCO2.
+    Inversely related to cardiac output (Fick principle applied to CO2).
+    Normal ≤ 6 mmHg; > 6 mmHg suggests inadequate flow even when ScvO2 ≥ 70%.
+    Paired samples should be drawn simultaneously (ScvO2 from a CVC tip near the RA).
+    """
+    if pcvco2 <= 0 or paco2 <= 0:
+        raise ValueError("PCO2 values must be positive")
+    return round(pcvco2 - paco2, 1)
+
+
 def oxygen_consumption(cardiac_output: float, cao2: float, cvo2: float) -> float:
     """
     Oxygen consumption by reverse Fick (VO2, mL O2/min) = CO × (CaO2 − CvO2) × 10.

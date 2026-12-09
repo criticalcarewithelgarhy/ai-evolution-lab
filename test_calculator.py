@@ -45,6 +45,7 @@ from calculator import (
     qtc_bazett,
     rapid_shallow_breathing_index,
     target_respiratory_rate,
+    venous_arterial_co2_gap,
     qtc_fridericia,
     qtc_framingham,
     ventilatory_ratio,
@@ -1321,3 +1322,20 @@ def test_target_rr_bad_input():
         target_respiratory_rate(0, 55, 40)
     with pytest.raises(ValueError):
         target_respiratory_rate(16, 55, 0)
+
+
+def test_co2_gap_normal():
+    # 45 − 40 = 5
+    assert venous_arterial_co2_gap(45, 40) == 5.0
+
+
+def test_co2_gap_high():
+    # 52.5 − 41 = 11.5
+    assert venous_arterial_co2_gap(52.5, 41) == 11.5
+
+
+def test_co2_gap_bad_input():
+    with pytest.raises(ValueError):
+        venous_arterial_co2_gap(0, 40)
+    with pytest.raises(ValueError):
+        venous_arterial_co2_gap(45, -1)

@@ -615,3 +615,12 @@ outcome: accepted
 metrics: gen=0064 lines=847 dead=0 cap=1500 headroom=653
 note: Added oxygen_saturation_index (FiO2 × 100 × MAwP / SpO2, reusing sf_ratio validation) with two tests, a non-invasive oxygenation_index surrogate when no ABG is available; tag gen-headless-0065 could not be pushed (proxy hangs up on tag pushes).
 ---
+---
+gen: 0066
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: add kdigo aki stage
+outcome: accepted
+metrics: gen=0065 lines=866 dead=0 cap=1500 headroom=634
+note: Added kdigo_aki_stage (creatinine-based KDIGO stage 0-3: >= 3x or >= 4.0 mg/dL, >= 2x, >= 1.5x or +0.3, validated) with two tests, staging AKI alongside urine_output_rate and FENa; tag gen-headless-0066 could not be pushed (proxy hangs up on tag pushes).
+---

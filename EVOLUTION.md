@@ -701,3 +701,13 @@ outcome: accepted
 metrics: lines=723 dead=0
 note: Lines were 719 (below the 720 threshold) so no deletion was needed; made anion_gap raise "Sodium below 90 with bicarbonate ≥ 90 — were the Na⁺ and HCO₃⁻ fields swapped?" for inputs like Na 24, HCO₃⁻ 140 (previously only "Sodium outside 90–200"), with an assert added to the swapped Cl⁻/HCO₃⁻ test; Na 14 with HCO₃⁻ 24 keeps the generic message and valid outputs are unchanged; lines now 723, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0074
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: name-non-ascii-char-in-form-error
+outcome: accepted
+metrics: lines=720 dead=0
+note: Simplified first (lines were 723, past the 720 threshold) by folding test_app_duplicate_calc_field_rejected into the duplicate-fields app test and dropping the math import from the negative-zero test, then made app.py _num name the first non-ASCII character with repr (e.g. an en dash in "120–80" or an invisible NBSP in "12\xa00" shown as '\xa0') instead of the bare "contains non-ASCII characters", with cases added to the non-ASCII app test; formula outputs unchanged; lines now 720, at the threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

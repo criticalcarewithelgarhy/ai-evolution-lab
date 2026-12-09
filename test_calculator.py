@@ -102,8 +102,7 @@ def test_anion_gap_implausible_bicarbonate(hco3):
 
 def test_anion_gap_implausibly_negative():
     with pytest.raises(ValueError):
-        anion_gap(140, 130, 40)  # e.g. chloride typo of 130 for 103 → gap of -30
-    assert anion_gap(140, 120, 30) == -10.0
+        anion_gap(140, 130, 40)  # e.g. chloride typo of 130 for 103 → gap of -30; -10.0 checked in app test
 
 
 def test_anion_gap_swapped_chloride_bicarbonate_explained():
@@ -225,11 +224,6 @@ def test_app_decimal_comma_gets_specific_error(client):
     assert "must be a number" in html and "dot for decimals" not in html
 
 
-def test_app_underscore_in_number_rejected(client):
-    html = client.post("/", data={"calc": "map", "sbp": "1_20", "dbp": "80"}).get_data(as_text=True)
-    assert "underscore" in html and "93.3" not in html
-
-
 def test_app_exponent_notation_rejected(client):
     html = client.post("/", data={"calc": "map", "sbp": "1.2e2", "dbp": "80"}).get_data(as_text=True)
     assert "exponent notation" in html and "93.3" not in html
@@ -258,9 +252,9 @@ def test_huge_integers_raise_valueerror_not_overflow(call):
 
 
 def test_app_non_ascii_digits_rejected(client):
-    for raw in ("١٢٠", "１２０"):  # Arabic-Indic and fullwidth 120
+    for raw, msg in (("١٢٠", "non-ASCII"), ("１２０", "non-ASCII"), ("1_20", "underscore")):  # Arabic-Indic / fullwidth 120
         html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
-        assert "non-ASCII" in html and "93.3" not in html
+        assert msg in html and "93.3" not in html
 
 
 def test_app_overlong_form_values_rejected(client):
@@ -337,6 +331,9 @@ def test_app_stray_symbol_in_value_named(client):
     for raw, ch in (("120/80", "/"), ("(120)", "("), ("120!", "!"), ("#80", "#")):  # symbols other than "/" got only the bare "must be a number"
         html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
         assert f"contains a &#39;{ch}&#39;" in html and "93.3" not in html
+    for raw in (".", "-", "+."):  # no digits at all previously got only the bare "must be a number"
+        html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
+        assert "contains no digits" in html and "93.3" not in html
 
 
 def test_pf_ratio_oxygen_flow_rate_explained():

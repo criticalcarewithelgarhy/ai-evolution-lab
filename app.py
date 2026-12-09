@@ -250,7 +250,7 @@ def _num(form, key):
         bad = next((c for c in raw if not (c.isdigit() or c in ".+-")), None)  # "(120)", "120!", "#80"
         if bad:
             raise ValueError(f"Value for {key} contains a '{bad}' — enter digits only (e.g. 120)") from None
-        raise ValueError(f"Value for {key} must be a number") from None
+        raise ValueError(f"Value for {key} must be a number but contains no digits (e.g. 120, not '.' or '-')") from None  # only digit-less input like "." or "-" reaches here
     if "e" in raw.lower():  # "1e2" parses as 100; checked after parsing so "pending" isn't called exponent notation
         raise ValueError(f"Value for {key} uses exponent notation — enter a plain decimal number")
     if not math.isfinite(v):  # float() accepts "nan", "inf", "infinity"

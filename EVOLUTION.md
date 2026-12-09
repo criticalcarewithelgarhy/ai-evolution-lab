@@ -585,3 +585,12 @@ idea: fick-cardiac-output
 outcome: accepted
 metrics: lines=773 dead=-1 cap=1500 headroom=727
 note: Added fickCardiacOutput (CO = VO2 / (1.34 × Hb × (SaO2 − SvO2)/100 × 10), L/min, dissolved O2 ignored, rounded to 2 dp, throws if VO2 or Hb <= 0, SaO2 outside [0, 100] or SvO2 outside [0, SaO2)) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0067 created locally but git proxy rejected tag push).
+
+---
+gen: 0068
+date: 2026-12-09
+model: claude-sonnet-4-6
+idea: electrolyte-free-water-clearance
+outcome: accepted
+metrics: lines=786 dead=-1 cap=1500 headroom=714
+note: Added electrolyteFreeWaterClearance (EFWC = V × (1 − (UNa + UK) / PNa), L, rounded to 2 dp, throws if V < 0, UNa or UK < 0, or PNa <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.

@@ -571,11 +571,12 @@ def _sid_interp(v):
     return "> 44 — high SID; strong-ion metabolic alkalosis (e.g. Cl⁻ loss)", "warn"
 
 def _svr_interp(v):
-    if v < 500:   return "< 500 — markedly low; vasoplegia (e.g. septic shock), consider vasopressors", "crit"
-    if v < 800:   return "500–800 — low; vasodilatory state", "warn"
-    if v <= 1200: return "800–1200 — normal", "normal"
-    if v <= 1600: return "1200–1600 — raised; vasoconstriction (e.g. hypovolaemia, low output)", "warn"
-    return "> 1600 — markedly raised; consider cardiogenic shock or excess vasopressor", "crit"
+    wu = f" ({v / 80:.1f} Wood units)"
+    if v < 500:   return "< 500 — markedly low; vasoplegia (e.g. septic shock), consider vasopressors" + wu, "crit"
+    if v < 800:   return "500–800 — low; vasodilatory state" + wu, "warn"
+    if v <= 1200: return "800–1200 — normal" + wu, "normal"
+    if v <= 1600: return "1200–1600 — raised; vasoconstriction (e.g. hypovolaemia, low output)" + wu, "warn"
+    return "> 1600 — markedly raised; consider cardiogenic shock or excess vasopressor" + wu, "crit"
 
 def _pvr_interp(v):
     wu = f" ({v / 80:.1f} Wood units)"

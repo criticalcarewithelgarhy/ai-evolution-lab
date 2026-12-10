@@ -669,3 +669,13 @@ outcome: accepted
 metrics: gen=0070 lines=945 dead=0 cap=1500 headroom=555
 note: Added ckd_epi_egfr (CKD-EPI 2021 race-free, kappa/alpha by sex via _is_female, validated) with two tests, complementing Cockcroft-Gault CrCl and KDIGO staging for renal function assessment; tag gen-headless-0071 could not be pushed (proxy hangs up on tag pushes).
 ---
+
+---
+gen: 0072
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: add glucose infusion rate
+outcome: accepted
+metrics: gen=0071 lines=958 dead=0 cap=1500 headroom=542
+note: Added glucose_infusion_rate (dextrose % * 10 * mL/h / (60 * kg), validated inputs) with two tests to quantify dextrose load against hepatic glucose output; protocol note — setup inadvertently ran `git log -3` (only last 3 commit subjects seen), no history used in the decision.
+---

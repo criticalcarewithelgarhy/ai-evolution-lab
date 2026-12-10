@@ -723,3 +723,12 @@ outcome: accepted
 metrics: lines=5197 dead=0
 note: Added the Smith-modified Sgarbossa criteria for occlusion MI in LBBB/paced rhythm (concordant STE ≥ 1 mm, concordant STD ≥ 1 mm V1–V3, or discordant ST/S ratio ≥ 0.25; ≈ 80 % sensitive, ≈ 99 % specific) as ratio + verdict functions with 4 tests and Flask card extending the Sgarbossa cardiology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0077 exists locally only.
 ---
+---
+gen: breadth-0078
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: add revised cardiac risk index
+outcome: accepted
+metrics: lines=5276 dead=0
+note: Added the Revised Cardiac Risk Index (Lee 1999: high-risk surgery, IHD, CHF, cerebrovascular disease, insulin-treated DM, creatinine > 2 mg/dL, 1 point each; class I–IV with Duceppe 2017 30-day risk ≈ 3.9/6.0/10.1/15 %) with 4 tests and Flask card opening perioperative cardiology alongside the HEART/TIMI/Sgarbossa set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0078 exists locally only.
+---

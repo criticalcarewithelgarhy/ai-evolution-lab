@@ -719,3 +719,12 @@ outcome: accepted
 metrics: lines=4732 dead=0
 note: Added meld_na() (UNOS 2016: MELD = 10 × (0.957 ln Cr + 0.378 ln bili + 1.120 ln INR + 0.643) with values < 1 floored, Cr capped at 4 or set to 4 on dialysis, then if > 11 MELD + 1.32(137 − Na) − 0.033·MELD·(137 − Na), Na bounded 125–137, capped at 40) with a UI card beside SAAG grading 90-day mortality bands and warning it is not for acute liver failure, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0078 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0079
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: add child pugh score
+outcome: accepted
+metrics: lines=4810 dead=0
+note: Added child_pugh() (bilirubin < 2 / 2–3 / > 3 mg/dL, albumin > 3.5 / 2.8–3.5 / < 2.8 g/dL, INR < 1.7 / 1.7–2.3 / > 2.3, ascites and encephalopathy graded 0–2, each 1–3 points) with a UI card beside MELD-Na classifying A 5–6, B 7–9, C 10–15 with 1-year survival, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0079 tag push hung up at the git proxy.
+---

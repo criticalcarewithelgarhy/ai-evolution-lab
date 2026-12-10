@@ -721,3 +721,13 @@ outcome: accepted
 metrics: lines=718 dead=0
 note: Simplified first (lines were 720, at the threshold) by folding test_map_implausibly_wide_pulse_pressure into the narrow-pulse-pressure test and test_crcl_creatinine_unit_confusion into the low-creatinine test (renamed test_crcl_implausible_creatinine, now matching "µmol/L"), then made app.py's sex select mark Female as selected using the same trim/lowercase normalisation as creatinine_clearance, so a POST with sex " F" or "FEMALE" (computed as female, CrCl 74.4) is no longer redisplayed with Male selected, which a resubmit would have silently turned into a male calculation; test extended; formula outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0076
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: reject-nonpositive-pao2
+outcome: accepted
+metrics: lines=723 dead=0
+note: Lines were 718 (below the 720 threshold) so no deletion was needed; made pf_ratio raise "PaO2 must be above 0 mmHg — check for a missing or mistyped value" for PaO2 0, -0.0 or negative (a form value of "0" previously got the misleading "was it entered in kPa?" hint), with asserts added to the low-PaO2 test; valid outputs unchanged; lines now 723, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

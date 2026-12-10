@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    child_pugh_score,
     meld_na_score,
     meld_score,
     allowable_blood_loss,
@@ -764,3 +765,15 @@ def test_meld_na_score():
 def test_meld_na_score_bad_input():
     with pytest.raises(ValueError):
         meld_na_score(2.0, 1.5, 1.0, 0)
+
+
+def test_child_pugh_score():
+    # Bili 2.5 (2), alb 3.0 (2), INR 1.5 (1), mild ascites (2), no HE (1) → 8 (class B); best case 5, worst 15
+    assert child_pugh_score(2.5, 3.0, 1.5, 1, 0) == 8
+    assert child_pugh_score(1.0, 4.0, 1.0, 0, 0) == 5
+    assert child_pugh_score(4.0, 2.5, 2.5, 2, 2) == 15
+
+
+def test_child_pugh_score_bad_input():
+    with pytest.raises(ValueError):
+        child_pugh_score(1.0, 4.0, 1.0, 3, 0)

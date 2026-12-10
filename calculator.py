@@ -561,3 +561,14 @@ def meld_na_score(bilirubin: float, inr: float, creatinine: float, sodium: float
         return meld
     na = min(max(sodium, 125.0), 137.0)
     return round(meld + 1.32 * (137 - na) - 0.033 * meld * (137 - na))
+
+
+def child_pugh_score(bilirubin: float, albumin: float, inr: float, ascites: int, encephalopathy: int) -> int:
+    """Child-Pugh (5-15): bili <2/2-3/>3, albumin >3.5/2.8-3.5/<2.8, INR <1.7/1.7-2.3/>2.3,
+    ascites and encephalopathy 0 none, 1 mild/grade 1-2, 2 moderate/grade 3-4; A 5-6, B 7-9, C 10-15"""
+    if bilirubin <= 0 or albumin <= 0 or inr <= 0 or ascites not in (0, 1, 2) or encephalopathy not in (0, 1, 2):
+        raise ValueError("Labs must be positive; ascites and encephalopathy must be 0, 1 or 2")
+    bili = 1 + (bilirubin >= 2) + (bilirubin > 3)
+    alb = 1 + (albumin <= 3.5) + (albumin < 2.8)
+    inr_pts = 1 + (inr >= 1.7) + (inr > 2.3)
+    return int(bili + alb + inr_pts + ascites + encephalopathy + 2)

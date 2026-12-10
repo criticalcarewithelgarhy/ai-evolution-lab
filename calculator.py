@@ -1213,6 +1213,17 @@ def albi_score(bilirubin: float, albumin: float) -> float:
     return round(0.66 * math.log10(bilirubin * 17.1) - 0.085 * albumin * 10, 2)
 
 
+def maddrey_discriminant_function(pt_patient: float, pt_control: float, bilirubin: float) -> float:
+    """
+    Maddrey discriminant function for alcoholic hepatitis:
+    DF = 4.6 × (patient PT − control PT, seconds) + bilirubin (mg/dL).
+    DF ≥ 32 → severe alcoholic hepatitis (consider corticosteroids).
+    """
+    if pt_patient <= 0 or pt_control <= 0 or bilirubin <= 0:
+        raise ValueError("Prothrombin times and bilirubin must be positive")
+    return round(4.6 * (pt_patient - pt_control) + bilirubin, 1)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

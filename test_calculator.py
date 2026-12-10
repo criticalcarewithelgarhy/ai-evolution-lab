@@ -78,6 +78,7 @@ from calculator import (
     meld_na,
     child_pugh,
     albi_score,
+    maddrey_discriminant_function,
     lights_criteria,
     serum_effusion_albumin_gradient,
     corrected_phenytoin,
@@ -1400,3 +1401,16 @@ def test_albi_score_bad_input():
         albi_score(0, 3.5)
     with pytest.raises(ValueError):
         albi_score(1.0, -1)
+
+
+def test_maddrey_discriminant_function_values():
+    # 4.6 × (18 − 12) + 8 = 35.6 → severe
+    assert maddrey_discriminant_function(18, 12, 8) == 35.6
+    assert maddrey_discriminant_function(13, 12, 2) == 6.6
+
+
+def test_maddrey_discriminant_function_bad_input():
+    with pytest.raises(ValueError):
+        maddrey_discriminant_function(0, 12, 2)
+    with pytest.raises(ValueError):
+        maddrey_discriminant_function(15, 12, -1)

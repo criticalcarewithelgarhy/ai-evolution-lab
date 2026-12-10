@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1761,6 +1761,30 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Maddrey Discriminant Function</h2>
+    <div class="formula">DF = 4.6 × (patient PT − control PT, s) + bilirubin (mg/dL); ≥ 32 severe alcoholic hepatitis</div>
+    <form method="POST" action="/#maddrey">
+      <input type="hidden" name="calc" value="maddrey">
+      <div class="field"><label>Patient PT (s)</label>
+        <input type="number" name="mdf_pt" step="any" value="{{ form.mdf_pt or '' }}" placeholder="18"></div>
+      <div class="field"><label>Control PT (s)</label>
+        <input type="number" name="mdf_ctrl" step="any" value="{{ form.mdf_ctrl or '' }}" placeholder="12"></div>
+      <div class="field"><label>Bilirubin (mg/dL)</label>
+        <input type="number" name="mdf_bili" step="any" value="{{ form.mdf_bili or '' }}" placeholder="8"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.maddrey is defined %}
+    <div class="result" id="maddrey">
+      <span class="val">{{ results.maddrey }}</span><span class="unit">DF</span>
+      <div class="interp {{ results.maddrey_cls }}">{{ results.maddrey_interp }}</div>
+      <div class="interp">Alcoholic hepatitis only; reassess steroid response with the Lille score at day 7</div>
+    </div>
+    {% elif results.maddrey_error is defined %}
+    <div class="error">{{ results.maddrey_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Serum-Ascites Albumin Gradient</h2>
     <div class="formula">SAAG = serum albumin − ascitic albumin</div>
     <form method="POST" action="/#saag">
@@ -1988,7 +2012,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0080 · 2026-12-10 · Added: ALBI grade</span>
+  <span>gen-wild-0081 · 2026-12-10 · Added: Maddrey discriminant function</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2435,6 +2459,13 @@ def _albi_interp(v):
     if v <= -2.60: return "Grade 1 — good liver function (median OS ≈ 18–26 mo in HCC)", "normal"
     if v <= -1.39: return "Grade 2 — intermediate liver function", "warn"
     return "Grade 3 — poor liver function (median OS ≈ 5–6 mo in HCC)", "crit"
+
+
+def _maddrey_interp(v):
+    if v < 0: return "< 0 — implausible; check patient vs control PT", "warn"
+    if v < 32: return "< 32 — non-severe alcoholic hepatitis; corticosteroids not indicated", "normal"
+    if v < 54: return "≥ 32 — severe alcoholic hepatitis (≈ 30–50% 1-month mortality untreated); consider prednisolone", "crit"
+    return "≥ 54 — very severe; high mortality and steroid harm may outweigh benefit", "crit"
 
 
 def _saag_interp(v, protein):
@@ -3204,6 +3235,14 @@ def index():
             results.update(albi=v, albi_interp=interp, albi_cls=cls)
         except Exception as e:
             results["albi_error"] = str(e)
+
+    elif calc == "maddrey":
+        try:
+            v = maddrey_discriminant_function(float(form["mdf_pt"]), float(form["mdf_ctrl"]), float(form["mdf_bili"]))
+            interp, cls = _maddrey_interp(v)
+            results.update(maddrey=v, maddrey_interp=interp, maddrey_cls=cls)
+        except Exception as e:
+            results["maddrey_error"] = str(e)
 
     elif calc == "saag":
         try:

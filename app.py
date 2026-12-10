@@ -227,6 +227,12 @@ def _map_interp(v, sbp=None, dbp=None):
         if sbp < 90:
             text += " — SBP < 90 mmHg: systolic hypotension; assess perfusion"
             cls = "crit" if cls == "crit" else "warn"
+        # PP > 100 mmHg (SBP 170 / DBP 60 -> MAP 96.7 shown green "Normal") signals aortic
+        # regurgitation, a hyperdynamic circulation or stiff arteries, and the fixed 1/3 form factor
+        # of DBP + PP/3 is least reliable there; keep the band but flag it (measured MAP preferred)
+        if sbp - dbp > 100:
+            text += " — pulse pressure > 100 mmHg: wide (aortic regurgitation / hyperdynamic / stiff arteries?); estimate less reliable, use measured MAP"
+            cls = "crit" if cls == "crit" else "warn"
         if sbp > 180 or dbp > 120:
             text += " — SBP > 180 or DBP > 120 mmHg: hypertensive crisis range; assess for end-organ damage"
             cls = "crit"

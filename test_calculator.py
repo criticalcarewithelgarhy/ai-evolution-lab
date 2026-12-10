@@ -1018,3 +1018,20 @@ def test_app_crcl_raw_defers_to_weight_adjusted_band(wt, height, sex, flag):
         "creatinine": "1.2", "sex": sex, "height": height}).get_data(as_text=True)
     assert str(creatinine_clearance(60, float(wt), 1.2, sex)) in html
     assert ("dose by the weight-adjusted CrCl" in html) == flag
+
+
+@pytest.mark.parametrize("sbp,dbp,flag", [(170, 60, True), (160.5, 60, True), (160, 60, False), (180, 80, False),
+                                          (120, 80, False), (200, 90, True)])
+def test_map_interp_flags_wide_pulse_pressure(sbp, dbp, flag):
+    # SBP 170 / DBP 60 -> MAP 96.7 was shown green "Normal" despite a pulse pressure of 110 mmHg
+    from app import _map_interp, app
+    v = mean_arterial_pressure(sbp, dbp)
+    text, c = _map_interp(v, sbp, dbp)
+    assert ("pulse pressure > 100" in text) is flag
+    assert text.startswith(_map_interp(v)[0])  # same band
+    if flag:
+        assert c in ("warn", "crit")
+    assert c == "crit" if sbp > 180 else True
+    assert mean_arterial_pressure(170, 60) == 96.7  # numbers unchanged
+    html = app.test_client().post("/", data={"calc": "map", "sbp": sbp, "dbp": dbp}).get_data(as_text=True)
+    assert str(v) in html and ("pulse pressure &gt; 100" in html) is flag

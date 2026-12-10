@@ -76,6 +76,7 @@ from calculator import (
     allowable_blood_loss,
     serum_ascites_albumin_gradient,
     meld_na,
+    child_pugh,
     lights_criteria,
     serum_effusion_albumin_gradient,
     corrected_phenytoin,
@@ -1362,3 +1363,25 @@ def test_meld_na_bad_input():
         meld_na(0, 1.5, 1.0, 135)
     with pytest.raises(ValueError):
         meld_na(2, 1.5, 1.0, 0)
+
+
+def test_child_pugh_class_a():
+    assert child_pugh(1.0, 4.0, 1.1, 0, 0) == 5
+
+
+def test_child_pugh_class_b_and_c():
+    # bili 2.5 → 2, alb 3.0 → 2, INR 1.8 → 2, mild ascites → 2, no HE → 1
+    assert child_pugh(2.5, 3.0, 1.8, 1, 0) == 9
+    assert child_pugh(4.0, 2.5, 2.5, 2, 2) == 15
+
+
+def test_child_pugh_boundaries():
+    assert child_pugh(2.0, 3.5, 1.7, 0, 0) == 8
+    assert child_pugh(3.0, 2.8, 2.3, 0, 0) == 8
+
+
+def test_child_pugh_bad_input():
+    with pytest.raises(ValueError):
+        child_pugh(0, 3.0, 1.2, 0, 0)
+    with pytest.raises(ValueError):
+        child_pugh(1.0, 3.0, 1.2, 3, 0)

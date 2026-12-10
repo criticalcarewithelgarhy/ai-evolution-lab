@@ -1182,6 +1182,25 @@ def meld_na(
     return min(int(round(meld)), 40)
 
 
+def child_pugh(
+    bilirubin: float, albumin: float, inr: float, ascites: int, encephalopathy: int
+) -> int:
+    """
+    Child-Turcotte-Pugh score (5–15). Bilirubin mg/dL: < 2 → 1, 2–3 → 2, > 3 → 3.
+    Albumin g/dL: > 3.5 → 1, 2.8–3.5 → 2, < 2.8 → 3. INR: < 1.7 → 1, 1.7–2.3 → 2, > 2.3 → 3.
+    Ascites and encephalopathy graded 0 (none), 1 (mild / grade 1–2), 2 (moderate-severe /
+    grade 3–4) → 1, 2, 3 points. Class A 5–6, B 7–9, C 10–15.
+    """
+    if bilirubin <= 0 or albumin <= 0 or inr <= 0:
+        raise ValueError("Bilirubin, albumin and INR must be positive")
+    if ascites not in (0, 1, 2) or encephalopathy not in (0, 1, 2):
+        raise ValueError("Ascites and encephalopathy grades must be 0, 1 or 2")
+    score = 1 if bilirubin < 2 else 2 if bilirubin <= 3 else 3
+    score += 1 if albumin > 3.5 else 2 if albumin >= 2.8 else 3
+    score += 1 if inr < 1.7 else 2 if inr <= 2.3 else 3
+    return score + ascites + 1 + encephalopathy + 1
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1703,6 +1703,42 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Child-Pugh Score</h2>
+    <div class="formula">Bilirubin + albumin + INR + ascites + encephalopathy (1–3 points each); A 5–6, B 7–9, C 10–15</div>
+    <form method="POST" action="/#childpugh">
+      <input type="hidden" name="calc" value="childpugh">
+      <div class="field"><label>Bilirubin (mg/dL)</label>
+        <input type="number" name="cp_bili" step="any" value="{{ form.cp_bili or '' }}" placeholder="2.5"></div>
+      <div class="field"><label>Albumin (g/dL)</label>
+        <input type="number" name="cp_alb" step="any" value="{{ form.cp_alb or '' }}" placeholder="3.0"></div>
+      <div class="field"><label>INR</label>
+        <input type="number" name="cp_inr" step="any" value="{{ form.cp_inr or '' }}" placeholder="1.8"></div>
+      <div class="field"><label>Ascites</label>
+        <select name="cp_ascites">
+          <option value="0" {% if form.cp_ascites == '0' %}selected{% endif %}>None</option>
+          <option value="1" {% if form.cp_ascites == '1' %}selected{% endif %}>Mild / diuretic-controlled</option>
+          <option value="2" {% if form.cp_ascites == '2' %}selected{% endif %}>Moderate–severe / refractory</option>
+        </select></div>
+      <div class="field"><label>Hepatic encephalopathy</label>
+        <select name="cp_he">
+          <option value="0" {% if form.cp_he == '0' %}selected{% endif %}>None</option>
+          <option value="1" {% if form.cp_he == '1' %}selected{% endif %}>Grade 1–2 / controlled</option>
+          <option value="2" {% if form.cp_he == '2' %}selected{% endif %}>Grade 3–4 / refractory</option>
+        </select></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.childpugh is defined %}
+    <div class="result" id="childpugh">
+      <span class="val">{{ results.childpugh }}</span><span class="unit">points</span>
+      <div class="interp {{ results.childpugh_cls }}">{{ results.childpugh_interp }}</div>
+      <div class="interp">Subjective ascites/encephalopathy grading; prefer MELD-Na for transplant prioritisation</div>
+    </div>
+    {% elif results.childpugh_error is defined %}
+    <div class="error">{{ results.childpugh_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Serum-Ascites Albumin Gradient</h2>
     <div class="formula">SAAG = serum albumin − ascitic albumin</div>
     <form method="POST" action="/#saag">
@@ -1930,7 +1966,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0078 · 2026-12-09 · Added: MELD-Na</span>
+  <span>gen-wild-0079 · 2026-12-10 · Added: Child-Pugh score</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2365,6 +2401,12 @@ def _meld_interp(v):
     if v < 30:  return "20–29 — ≈ 20% 90-day mortality; transplant evaluation", "crit"
     if v < 40:  return "30–39 — ≈ 53% 90-day mortality", "crit"
     return "≥ 40 (capped) — ≈ 71% 90-day mortality", "crit"
+
+
+def _child_pugh_interp(v):
+    if v <= 6: return "Class A (5–6) — well-compensated; ≈ 100% 1-yr survival", "normal"
+    if v <= 9: return "Class B (7–9) — significant compromise; ≈ 80% 1-yr survival", "warn"
+    return "Class C (10–15) — decompensated; ≈ 45% 1-yr survival, consider transplant evaluation", "crit"
 
 
 def _saag_interp(v, protein):
@@ -3117,6 +3159,15 @@ def index():
             results.update(meld=v, meld_interp=interp, meld_cls=cls)
         except Exception as e:
             results["meld_error"] = str(e)
+
+    elif calc == "childpugh":
+        try:
+            v = child_pugh(float(form["cp_bili"]), float(form["cp_alb"]), float(form["cp_inr"]),
+                           int(form.get("cp_ascites", "0")), int(form.get("cp_he", "0")))
+            interp, cls = _child_pugh_interp(v)
+            results.update(childpugh=v, childpugh_interp=interp, childpugh_cls=cls)
+        except Exception as e:
+            results["childpugh_error"] = str(e)
 
     elif calc == "saag":
         try:

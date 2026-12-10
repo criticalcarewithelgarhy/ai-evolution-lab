@@ -642,3 +642,12 @@ outcome: accepted
 metrics: gen=0067 lines=894 dead=0 cap=1500 headroom=606
 note: Added meld_score (original UNOS MELD, values < 1 floored to 1, creatinine capped at 4, validated) with two tests, stratifying liver-failure severity in ICU patients alongside SAAG; tag gen-headless-0068 could not be pushed (proxy hangs up on tag pushes).
 ---
+---
+gen: 0069
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: add meld na score
+outcome: accepted
+metrics: gen=0068 lines=911 dead=0 cap=1500 headroom=589
+note: Added meld_na_score (MELD + 1.32×(137−Na) − 0.033×MELD×(137−Na) when MELD > 11, Na bounded 125–137, reusing meld_score) with two tests, refining liver-failure prognosis for the hyponatraemia common in cirrhotic ICU patients; tag gen-headless-0069 could not be pushed (proxy hangs up on tag pushes).
+---

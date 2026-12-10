@@ -1035,3 +1035,19 @@ def test_map_interp_flags_wide_pulse_pressure(sbp, dbp, flag):
     assert mean_arterial_pressure(170, 60) == 96.7  # numbers unchanged
     html = app.test_client().post("/", data={"calc": "map", "sbp": sbp, "dbp": dbp}).get_data(as_text=True)
     assert str(v) in html and ("pulse pressure &gt; 100" in html) is flag
+
+
+@pytest.mark.parametrize("pao2,fio2,room_air", [(55, 0.21, True), (62, 0.21, True), (100, 0.4, False),
+                                                (150, 0.6, False), (90, 0.21, False)])
+def test_pf_interp_room_air_berlin_not_applicable(pao2, fio2, room_air):
+    # Berlin ARDS requires PEEP/CPAP >= 5 cmH2O, impossible on room air, yet PaO2 55 on FiO2 0.21
+    # (P/F 261.9) read "Berlin ARDS range if PEEP >= 5"; the band and class are kept, the caveat changes
+    from app import _pf_interp, app
+    v = pf_ratio(pao2, fio2)
+    text, c = _pf_interp(v, pao2, fio2)
+    assert ("not applicable" in text) is room_air
+    assert ("Berlin ARDS range if" in text) is (v <= 300 and not room_air)
+    assert text.split(" ")[0] == _pf_interp(v)[0].split(" ")[0] and c == _pf_interp(v, pao2)[1]
+    assert pf_ratio(55, 0.21) == 261.9 and pf_ratio(90, 0.21) == 428.6  # numbers unchanged
+    html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
+    assert str(v) in html and ("on room air" in html) is room_air

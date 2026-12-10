@@ -260,6 +260,11 @@ def _pf_interp(v, pao2=None, fio2=None):
     # Berlin bands, upper bounds inclusive (≤100 severe, ≤200 moderate, ≤300 mild). Not an
     # ARDS diagnosis: Berlin also needs PEEP ≥ 5, bilateral opacities and onset ≤ 1 week
     c = " — Berlin ARDS range if PEEP ≥ 5 cmH₂O + bilateral opacities"
+    # On room air (FiO2 0.21) there is no PEEP/CPAP, so "Berlin ARDS range if PEEP ≥ 5" was
+    # self-contradictory (PaO2 55 on air -> P/F 261.9 suggested ARDS); the band is kept, the
+    # Berlin criteria are reported as not applicable until reassessed on PEEP/CPAP ≥ 5
+    if fio2 is not None and fio2 <= 0.21:
+        c = " — on room air: Berlin ARDS needs PEEP/CPAP ≥ 5 cmH₂O, so not applicable; reassess on support"
     # P/F ≤ 300 with PaO2 ≥ 80 is not hypoxaemia (PaO2 150 on FiO2 0.6 -> P/F 250 read "Mild
     # hypoxaemia"): the PaO2 is normal only because of supplemental O2, i.e. impaired oxygenation
     h = "oxygenation impairment" if pao2 is not None and pao2 >= 80 else "hypoxaemia"

@@ -1280,3 +1280,31 @@ def sgarbossa(concordant_ste: int, concordant_std_v1_v3: int, discordant_ste_5mm
     if any(f not in (0, 1) for f in flags):
         raise ValueError("ECG criteria must be 0 or 1")
     return 5 * concordant_ste + 3 * concordant_std_v1_v3 + 2 * discordant_ste_5mm
+
+
+def smith_modified_sgarbossa(concordant_ste: int, concordant_std_v1_v3: int,
+                             discordant_ste_mm: float, s_wave_depth_mm: float) -> float:
+    """
+    Smith-modified Sgarbossa criteria for acute coronary occlusion in LBBB / paced rhythm
+    (Smith 2012). Positive if any: concordant ST elevation ≥ 1 mm in any lead; concordant
+    ST depression ≥ 1 mm in V1–V3; or excessively discordant ST elevation with
+    ST/S ratio ≥ 0.25 (STE magnitude ÷ preceding S-wave depth, worst lead).
+    Flags: 1 = present, 0 = absent. Returns the discordant ST/S ratio (rounded to 2 dp);
+    use smith_sgarbossa_positive() for the overall verdict.
+    """
+    if any(f not in (0, 1) for f in (concordant_ste, concordant_std_v1_v3)):
+        raise ValueError("Concordance criteria must be 0 or 1")
+    if discordant_ste_mm < 0 or s_wave_depth_mm < 0:
+        raise ValueError("ST elevation and S-wave depth must be non-negative")
+    if s_wave_depth_mm == 0:
+        if discordant_ste_mm > 0:
+            raise ValueError("S-wave depth must be positive when discordant ST elevation is present")
+        return 0.0
+    return round(discordant_ste_mm / s_wave_depth_mm, 2)
+
+
+def smith_sgarbossa_positive(concordant_ste: int, concordant_std_v1_v3: int,
+                             discordant_ste_mm: float, s_wave_depth_mm: float) -> bool:
+    """True if any Smith-modified Sgarbossa criterion is met (ST/S ratio ≥ 0.25)."""
+    ratio = smith_modified_sgarbossa(concordant_ste, concordant_std_v1_v3, discordant_ste_mm, s_wave_depth_mm)
+    return bool(concordant_ste or concordant_std_v1_v3 or ratio >= 0.25)

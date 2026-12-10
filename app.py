@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2282,10 +2282,37 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Smith-Modified Sgarbossa (occlusion MI in LBBB / paced)</h2>
+    <div class="formula">Positive if concordant STE ≥ 1 mm · concordant STD ≥ 1 mm in V1–V3 · or discordant ST/S ratio ≥ 0.25 (STE ÷ S-wave depth)</div>
+    <form method="POST" action="/#smsg">
+      <input type="hidden" name="calc" value="smsg">
+      <div class="field"><label>Concordant ST elevation ≥ 1 mm (any lead)</label><select name="sm_cste">
+        <option value="0" {% if form.sm_cste != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.sm_cste == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Concordant ST depression ≥ 1 mm in V1–V3</label><select name="sm_cstd">
+        <option value="0" {% if form.sm_cstd != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.sm_cstd == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Discordant ST elevation (mm, worst lead)</label><input type="number" step="0.1" name="sm_ste" value="{{ form.sm_ste or '' }}"></div>
+      <div class="field"><label>Preceding S-wave depth (mm, same lead)</label><input type="number" step="0.1" name="sm_s" value="{{ form.sm_s or '' }}"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.smsg is defined %}
+    <div class="result" id="smsg">
+      <span class="val">ST/S {{ results.smsg }}</span>
+      <div class="interp {{ results.smsg_cls }}">{{ results.smsg_interp }}</div>
+    </div>
+    {% elif results.smsg_error is defined %}
+    <div class="error">{{ results.smsg_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0076 · 2026-12-10 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa</span>
+  <span>gen-breadth-0077 · 2026-12-10 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2800,6 +2827,12 @@ def _sgarb_interp(v):
     if v >= 3: return f"Sgarbossa {v} — positive (≈ 98 % specific for acute MI); activate STEMI pathway", "crit"
     if v > 0: return f"Sgarbossa {v} — below threshold; low sensitivity, consider Smith-modified criteria and serial ECG/troponin", "warn"
     return "Sgarbossa 0 — negative; does not exclude MI (low sensitivity)", "normal"
+
+
+def _smsg_interp(positive, ratio):
+    if positive: return f"Smith-modified Sgarbossa positive (ST/S {ratio}) — ≈ 80 % sensitive, ≈ 99 % specific for occlusion MI; activate cath lab", "crit"
+    if ratio >= 0.2: return f"Negative but ST/S {ratio} is near the 0.25 cut-off — serial ECG and troponin", "warn"
+    return f"Smith-modified Sgarbossa negative (ST/S {ratio}); does not exclude ACS", "normal"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -3523,6 +3556,16 @@ def index():
             results.update(sgarb=v, sgarb_interp=interp, sgarb_cls=cls)
         except Exception as e:
             results["sgarb_error"] = str(e)
+
+    elif calc == "smsg":
+        try:
+            args = (int(form.get("sm_cste") or 0), int(form.get("sm_cstd") or 0),
+                    float(form.get("sm_ste") or 0), float(form.get("sm_s") or 0))
+            ratio = smith_modified_sgarbossa(*args)
+            interp, cls = _smsg_interp(smith_sgarbossa_positive(*args), ratio)
+            results.update(smsg=ratio, smsg_interp=interp, smsg_cls=cls)
+        except Exception as e:
+            results["smsg_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

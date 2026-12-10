@@ -8,7 +8,7 @@ import pytest
 from calculator import (
     four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index,
     absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi,
-    sgarbossa,
+    sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1459,3 +1459,27 @@ def test_sgarbossa_max():
 def test_sgarbossa_bad_input():
     with pytest.raises(ValueError):
         sgarbossa(2, 0, 0)
+
+
+def test_smith_sgarbossa_ratio_positive():
+    # 3 mm discordant STE over 10 mm S wave -> ratio 0.30 -> positive
+    assert smith_modified_sgarbossa(0, 0, 3, 10) == 0.3
+    assert smith_sgarbossa_positive(0, 0, 3, 10) is True
+
+
+def test_smith_sgarbossa_ratio_negative():
+    # 4 mm STE over 20 mm S wave -> 0.20 (would be 0 on original 5 mm rule too)
+    assert smith_modified_sgarbossa(0, 0, 4, 20) == 0.2
+    assert smith_sgarbossa_positive(0, 0, 4, 20) is False
+
+
+def test_smith_sgarbossa_concordance_positive():
+    assert smith_sgarbossa_positive(1, 0, 0, 0) is True
+    assert smith_sgarbossa_positive(0, 1, 0, 0) is True
+
+
+def test_smith_sgarbossa_bad_input():
+    with pytest.raises(ValueError):
+        smith_modified_sgarbossa(0, 0, 2, 0)
+    with pytest.raises(ValueError):
+        smith_modified_sgarbossa(2, 0, 1, 10)

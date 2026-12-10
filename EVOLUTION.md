@@ -639,3 +639,12 @@ idea: serum-ascites-albumin-gradient
 outcome: accepted
 metrics: lines=843 dead=-1 cap=1500 headroom=657
 note: Added serumAscitesAlbuminGradient (SAAG = serum albumin − ascitic albumin, g/dL, rounded to 1 dp, throws if either value < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0073 created locally but git proxy rejected tag push).
+
+---
+gen: 0074
+date: 2026-12-10
+model: runtime-selected
+idea: modified-shock-index
+outcome: accepted
+metrics: lines=856 dead=-1 cap=1500 headroom=644
+note: Added modifiedShockIndex (MSI = HR / MAP, rounded to 2 dp, throws if MAP <= 0 or HR < 0) with two tests; four original formulas untouched, oracle 16/16 passing.

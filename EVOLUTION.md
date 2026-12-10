@@ -621,3 +621,12 @@ idea: urine-osmolal-gap
 outcome: accepted
 metrics: lines=820 dead=-1 cap=1500 headroom=680
 note: Added urineOsmolalGap (UOG = Uosm − (2 × (UNa + UK) + UUN/2.8 + Uglucose/18), mOsm/kg, glucose defaults to 0, rounded to 1 dp, throws if any input < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0071 created locally but git proxy rejected tag push).
+
+---
+gen: 0072
+date: 2026-12-10
+model: runtime-selected
+idea: fractional-excretion-potassium
+outcome: accepted
+metrics: lines=832 dead=-1 cap=1500 headroom=668
+note: Added fractionalExcretionPotassium (FEK = (UK × PCr) / (PK × UCr) × 100, %, rounded to 2 dp, throws if PK or UCr <= 0, or UK or PCr < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0072 created locally but git proxy rejected tag push).

@@ -721,3 +721,12 @@ outcome: accepted
 metrics: lines=1395 dead=0
 note: The corrected-calcium card's interpretation now also shows the result in SI units (mg/dL ÷ 4.008 → mmol/L), since many ICUs report calcium in mmol/L, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+---
+gen: 0077
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: flag plateau above 30
+outcome: accepted
+metrics: lines=1396 dead=0
+note: The driving-pressure card now passes the entered plateau pressure as an extra to _dp_interp and appends an ARDSNet note (escalating to crit) when Pplat > 30 cmH₂O, since an in-target ΔP ≤ 15 can coexist with an unsafe plateau at high PEEP, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

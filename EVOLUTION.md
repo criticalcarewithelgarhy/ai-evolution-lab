@@ -711,3 +711,13 @@ outcome: accepted
 metrics: lines=1394 dead=0
 note: The lactate clearance card now passes the repeat lactate as an extra to _lac_interp and appends a persistent-hyperlactataemia note (downgrading "adequate clearance" from normal to warn) when the repeat value is still ≥ 2 mmol/L, since ≥ 10% clearance from a high baseline can mask ongoing hypoperfusion, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+
+---
+gen: 0076
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: show calcium in mmol/L
+outcome: accepted
+metrics: lines=1395 dead=0
+note: The corrected-calcium card's interpretation now also shows the result in SI units (mg/dL ÷ 4.008 → mmol/L), since many ICUs report calcium in mmol/L, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

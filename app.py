@@ -448,9 +448,10 @@ def _qsofa_interp(v):
     if v >= 2: return "≥ 2 — high risk of poor outcome, assess for sepsis/organ dysfunction", "crit"
     return "< 2 — low risk, but does not exclude sepsis", "normal"
 
-def _dp_interp(v):
-    if v <= 15: return "≤ 15 cmH₂O — within lung-protective target", "normal"
-    return "> 15 cmH₂O — associated with higher ARDS mortality, consider lowering VT", "crit"
+def _dp_interp(v, pplat=0):
+    note = f" · Pplat {pplat:g} > 30 cmH₂O — exceeds ARDSNet plateau limit" if pplat > 30 else ""
+    if v <= 15: return "≤ 15 cmH₂O — within lung-protective target" + note, "crit" if note else "normal"
+    return "> 15 cmH₂O — associated with higher ARDS mortality, consider lowering VT" + note, "crit"
 
 def _oi_interp(v):
     if v < 15:  return "< 15 — mild oxygenation impairment", "normal"
@@ -622,7 +623,7 @@ CALCS = {
     "fwd": (lambda f: free_water_deficit(_n(f, "fwd_na"), _n(f, "fwd_wt"), f.get("fwd_sex", "male")), _fwd_interp),
     "rox": (lambda f: rox_index(_n(f, "rox_spo2"), _n(f, "rox_fio2"), _n(f, "rox_rr")), _rox_interp),
     "qsofa": (lambda f: qsofa_score(_n(f, "qs_rr"), _n(f, "qs_sbp"), f.get("qs_ams") == "yes"), _qsofa_interp),
-    "dp": (lambda f: driving_pressure(_n(f, "dp_pplat"), _n(f, "dp_peep")), _dp_interp),
+    "dp": (lambda f: driving_pressure(_n(f, "dp_pplat"), _n(f, "dp_peep")), _dp_interp, lambda f: _n(f, "dp_pplat")),
     "oi": (lambda f: oxygenation_index(_n(f, "oi_fio2"), _n(f, "oi_mpaw"), _n(f, "oi_pao2")), _oi_interp),
     "sf": (lambda f: sf_ratio(_n(f, "sf_spo2"), _n(f, "sf_fio2")), _sf_interp, lambda f: _n(f, "sf_spo2")),
     "cst": (lambda f: static_compliance(_n(f, "cst_vt"), _n(f, "cst_pplat"), _n(f, "cst_peep")), _cst_interp),

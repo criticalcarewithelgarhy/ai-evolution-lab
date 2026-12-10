@@ -73,6 +73,9 @@ def test_pf_ratio_pao2_exceeds_inspired_oxygen():
 def test_pf_ratio_implausible_low_pao2():
     with pytest.raises(ValueError):
         pf_ratio(13, 0.21)  # kPa typed as mmHg
+    for pao2 in (0, -0.0, -80):  # previously asked "was it entered in kPa?"
+        with pytest.raises(ValueError, match="PaO2 must be above 0"):
+            pf_ratio(pao2, 0.5)
     assert pf_ratio(20, 0.5) == 40.0 and pf_ratio(60, 0.8) == 75.0  # 75: severe ARDS
 
 

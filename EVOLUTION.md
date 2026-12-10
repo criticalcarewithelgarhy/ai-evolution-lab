@@ -739,3 +739,12 @@ outcome: accepted
 metrics: lines=1397 dead=0
 note: The static compliance card now passes ΔP (driving_pressure(Pplat, PEEP)) as an extra to _cst_interp, showing it and escalating to crit when ΔP > 15 cmH₂O, since a normal-looking compliance can coexist with an injurious driving pressure, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+---
+gen: 0079
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: show cao2 in do2
+outcome: accepted
+metrics: lines=1398 dead=0
+note: The oxygen delivery card now passes cardiac output as an extra to _do2_interp and shows arterial O₂ content (CaO₂ = DO₂ / (CO × 10), mL O₂/dL, normal ~20), so a low DO₂ can be attributed to low content (Hb/SaO₂) versus low flow, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

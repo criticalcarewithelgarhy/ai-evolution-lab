@@ -711,3 +711,13 @@ outcome: accepted
 metrics: lines=720 dead=0
 note: Simplified first (lines were 723, past the 720 threshold) by folding test_app_duplicate_calc_field_rejected into the duplicate-fields app test and dropping the math import from the negative-zero test, then made app.py _num name the first non-ASCII character with repr (e.g. an en dash in "120–80" or an invisible NBSP in "12\xa00" shown as '\xa0') instead of the bare "contains non-ASCII characters", with cases added to the non-ASCII app test; formula outputs unchanged; lines now 720, at the threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0075
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: keep-normalised-sex-selected-in-form
+outcome: accepted
+metrics: lines=718 dead=0
+note: Simplified first (lines were 720, at the threshold) by folding test_map_implausibly_wide_pulse_pressure into the narrow-pulse-pressure test and test_crcl_creatinine_unit_confusion into the low-creatinine test (renamed test_crcl_implausible_creatinine, now matching "µmol/L"), then made app.py's sex select mark Female as selected using the same trim/lowercase normalisation as creatinine_clearance, so a POST with sex " F" or "FEMALE" (computed as female, CrCl 74.4) is no longer redisplayed with Male selected, which a resubmit would have silently turned into a male calculation; test extended; formula outputs unchanged; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

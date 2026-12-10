@@ -741,7 +741,7 @@ outcome: accepted
 metrics: lines=722 dead=0
 note: Simplified first (lines were 723, past the 720 threshold) by folding test_map_typical and test_anion_gap_normal into sibling happy-path asserts, looping the two subatmospheric-FiO2 raises and folding test_anion_gap_implausibly_negative into the high-gap test, then made app.py report "Request body was sent as JSON — submit the HTML form fields instead" for JSON POSTs, which previously got the misleading "Unknown or missing calculator selection", with a Flask test-client test added; formula outputs unchanged; lines now 722, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions) and pip needed --ignore-installed blinker.
 ---
----
+
 gen: robust-0078
 date: 2026-12-10
 model: claude-sonnet-4-6

@@ -1066,3 +1066,20 @@ def test_app_crcl_short_stature_devine_floor_flag(wt, height, sex, flag):
     assert str(creatinine_clearance(60, float(wt), 1.0, sex)) in html
     assert ("Devine IBW undefined" in html) is flag
     assert crcl_dosing_weight(50, 140, "female") == (45.5, "ideal")  # numbers unchanged
+
+
+@pytest.mark.parametrize("cr,flag", [(0.25, True), (0.1, True), (0.29, True), (0.3, False), (0.4, False)])
+def test_crcl_interp_creatinine_below_03_unit_slip(cr, flag):
+    # 0.25 mmol/L (= 2.8 mg/dL) entered as mg/dL: age 85, 45 kg female -> CrCl 116.9 read
+    # "Normal ... low muscle mass?" warn instead of ~10.4; below 0.3 mg/dL the unit slip is flagged crit
+    from app import _crcl_interp, app
+    v = creatinine_clearance(85, 45, cr, "female")
+    text, c = _crcl_interp(v, cr)
+    assert ("mmol/L entered?" in text) is flag and "CG may overestimate" in text
+    assert text.startswith(_crcl_interp(v)[0])
+    if flag:
+        assert c == "crit"
+    assert creatinine_clearance(85, 45, 0.25, "female") == 116.9  # numbers unchanged
+    html = app.test_client().post("/", data={"calc": "crcl", "age": 85, "weight": 45,
+        "creatinine": cr, "sex": "female"}).get_data(as_text=True)
+    assert str(v) in html and ("mmol/L entered?" in html) is flag

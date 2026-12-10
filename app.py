@@ -362,8 +362,14 @@ def _crcl_interp(v, creatinine=None):
     # shown green "Normal") and renally cleared drugs get overdosed; keep the band but flag it
     if creatinine is not None and creatinine < 0.6:
         text, cls = _crcl_interp(v)
-        return (text + " — creatinine < 0.6 mg/dL: CG may overestimate (low muscle mass?); "
-                "consider measured urine CrCl"), ("crit" if cls == "crit" else "warn")
+        text += (" — creatinine < 0.6 mg/dL: CG may overestimate (low muscle mass?); "
+                 "consider measured urine CrCl")
+        # Creatinine < 0.3 mg/dL is below almost any adult value even in cachexia, and is where a
+        # mmol/L value lands (0.25 mmol/L = 2.8 mg/dL: age 85, 45 kg female -> CrCl 116.9 shown
+        # "Normal" instead of ~10.4, a tenfold renal overdose) without reaching the > 250 flag
+        if creatinine < 0.3:
+            return text + " — creatinine < 0.3 mg/dL: mmol/L entered? (× 11.31 for mg/dL)", "crit"
+        return text, ("crit" if cls == "crit" else "warn")
     # Renal-dosing bands (FDA). Not CKD stages: staging needs eGFR persisting > 3 months,
     # and a single ICU creatinine (e.g. in AKI) is not at steady state
     if v < 15:   return "Kidney failure range (< 15 mL/min)", "crit"

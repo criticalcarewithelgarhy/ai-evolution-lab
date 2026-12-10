@@ -648,3 +648,12 @@ idea: modified-shock-index
 outcome: accepted
 metrics: lines=856 dead=-1 cap=1500 headroom=644
 note: Added modifiedShockIndex (MSI = HR / MAP, rounded to 2 dp, throws if MAP <= 0 or HR < 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+
+---
+gen: 0075
+date: 2026-12-10
+model: runtime-selected
+idea: bun-creatinine-ratio
+outcome: accepted
+metrics: lines=868 dead=-1 cap=1500 headroom=632
+note: Added bunCreatinineRatio (BUN / creatinine, both mg/dL, rounded to 1 dp, throws if BUN < 0 or creatinine <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.

@@ -738,3 +738,12 @@ outcome: accepted
 metrics: lines=4862 dead=0
 note: Added albi_score() (Johnson 2015 ALBI = 0.66 × log10(bilirubin µmol/L) − 0.085 × albumin g/L, inputs in mg/dL and g/dL converted ×17.1 and ×10) with a UI card beside Child-Pugh grading 1 ≤ −2.60, 2 ≤ −1.39, 3 > −1.39 as an objective alternative without subjective ascites/encephalopathy, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0080 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0081
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: add maddrey discriminant function
+outcome: accepted
+metrics: lines=4915 dead=0
+note: Added maddrey_discriminant_function() (DF = 4.6 × (patient PT − control PT, s) + bilirubin mg/dL) with a UI card beside ALBI grading < 32 non-severe, ≥ 32 severe alcoholic hepatitis (consider prednisolone), ≥ 54 very severe, with a Lille day-7 reminder, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0081 tag push hung up at the git proxy.
+---

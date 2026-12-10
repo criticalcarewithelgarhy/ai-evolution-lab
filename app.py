@@ -444,6 +444,12 @@ def index():
                 a = creatinine_clearance(float(form["age"]), exact,
                                          float(form["creatinine"]), form.get("sex", ""))
                 ai, ac = _crcl_interp(a, float(form["creatinine"]))
+                # Devine IBW is defined only from 5 ft (152.4 cm); below it the code floors IBW at
+                # 50/45.5 kg, so a 140 cm, 50 kg woman got a confident "ideal" 45.5 kg CrCl although
+                # the floor overstates IBW for short stature; keep the value but flag it
+                if float(form["height"]) < 152.4 and basis != "actual":
+                    ai += " — height < 152.4 cm (5 ft): Devine IBW undefined, floor used; estimate less reliable"
+                    ac = "crit" if ac == "crit" else "warn"
                 # Above IBW the raw actual-weight line overstates the dosing CrCl, and its band could
                 # contradict the weight-adjusted line (age 60, 140 kg, 165 cm female, Cr 1.2: raw 110.2
                 # green "Normal" vs dosing CrCl 70.9 "Mildly reduced"); flag the raw line then

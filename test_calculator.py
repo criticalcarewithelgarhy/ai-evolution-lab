@@ -1051,3 +1051,18 @@ def test_pf_interp_room_air_berlin_not_applicable(pao2, fio2, room_air):
     assert pf_ratio(55, 0.21) == 261.9 and pf_ratio(90, 0.21) == 428.6  # numbers unchanged
     html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
     assert str(v) in html and ("on room air" in html) is room_air
+
+
+@pytest.mark.parametrize("wt,height,sex,flag", [("50", "140", "female", True), ("80", "150", "male", True),
+                                                ("40", "140", "female", False), ("70", "152.4", "male", False),
+                                                ("80", "177.8", "male", False)])
+def test_app_crcl_short_stature_devine_floor_flag(wt, height, sex, flag):
+    # Devine IBW is defined only from 5 ft; below it the floor (50/45.5 kg) was used for an "ideal"
+    # weight CrCl with no caveat (140 cm, 50 kg female); below IBW the actual weight is used, no flag
+    from app import app
+    from calculator import crcl_dosing_weight
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "60", "weight": wt,
+        "creatinine": "1.0", "sex": sex, "height": height}).get_data(as_text=True)
+    assert str(creatinine_clearance(60, float(wt), 1.0, sex)) in html
+    assert ("Devine IBW undefined" in html) is flag
+    assert crcl_dosing_weight(50, 140, "female") == (45.5, "ideal")  # numbers unchanged

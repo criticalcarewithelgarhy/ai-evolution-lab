@@ -8,7 +8,7 @@ import pytest
 from calculator import (
     four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index,
     absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi,
-    sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index,
+    sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1501,3 +1501,21 @@ def test_rcri_max():
 def test_rcri_bad_input():
     with pytest.raises(ValueError):
         revised_cardiac_risk_index(0, 2, 0, 0, 0, 0)
+
+
+def test_stop_bang_zero():
+    assert stop_bang(0, 0, 0, 0, 0, 0, 0, 0) == 0
+
+
+def test_stop_bang_intermediate():
+    # snoring + hypertension + male -> 3 (intermediate)
+    assert stop_bang(1, 0, 0, 1, 0, 0, 0, 1) == 3
+
+
+def test_stop_bang_max():
+    assert stop_bang(1, 1, 1, 1, 1, 1, 1, 1) == 8
+
+
+def test_stop_bang_bad_input():
+    with pytest.raises(ValueError):
+        stop_bang(0, 0, 3, 0, 0, 0, 0, 0)

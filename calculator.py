@@ -1326,3 +1326,18 @@ def revised_cardiac_risk_index(high_risk_surgery: int, ischemic_heart_disease: i
     if any(f not in (0, 1) for f in flags):
         raise ValueError("RCRI criteria must be 0 or 1")
     return sum(flags)
+
+
+def stop_bang(snoring: int, tired: int, observed_apnoea: int, pressure: int,
+              bmi_gt_35: int, age_gt_50: int, neck_gt_40cm: int, male: int) -> int:
+    """
+    STOP-Bang questionnaire for obstructive sleep apnoea risk (Chung 2008), 0–8.
+    One point each: Snoring loudly; Tired/sleepy in daytime; Observed apnoea/choking;
+    high blood Pressure (treated or untreated); BMI > 35 kg/m²; Age > 50 y;
+    Neck circumference > 40 cm; male sex.
+    Flags: 1 = yes, 0 = no. 0–2 low, 3–4 intermediate, 5–8 high risk of moderate–severe OSA.
+    """
+    flags = (snoring, tired, observed_apnoea, pressure, bmi_gt_35, age_gt_50, neck_gt_40cm, male)
+    if any(f not in (0, 1) for f in flags):
+        raise ValueError("STOP-Bang items must be 0 or 1")
+    return sum(flags)

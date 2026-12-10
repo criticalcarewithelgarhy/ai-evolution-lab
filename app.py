@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2350,10 +2350,59 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>STOP-Bang (obstructive sleep apnoea, perioperative)</h2>
+    <div class="formula">1 point each: Snoring · Tired · Observed apnoea · Pressure · BMI &gt; 35 · Age &gt; 50 · Neck &gt; 40 cm · male Gender (0–8)</div>
+    <form method="POST" action="/#stopbang">
+      <input type="hidden" name="calc" value="stopbang">
+      <div class="field"><label>Snoring loudly (audible through closed doors)</label><select name="sb_snore">
+        <option value="0" {% if form.sb_snore != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.sb_snore == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Tired, fatigued or sleepy during the daytime</label><select name="sb_tired">
+        <option value="0" {% if form.sb_tired != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.sb_tired == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Observed apnoea, choking or gasping during sleep</label><select name="sb_obs">
+        <option value="0" {% if form.sb_obs != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.sb_obs == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>High blood pressure (treated or untreated)</label><select name="sb_bp">
+        <option value="0" {% if form.sb_bp != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.sb_bp == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>BMI > 35 kg/m²</label><select name="sb_bmi">
+        <option value="0" {% if form.sb_bmi != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.sb_bmi == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Age > 50 years</label><select name="sb_age">
+        <option value="0" {% if form.sb_age != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.sb_age == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Neck circumference > 40 cm</label><select name="sb_neck">
+        <option value="0" {% if form.sb_neck != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.sb_neck == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Male sex</label><select name="sb_male">
+        <option value="0" {% if form.sb_male != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.sb_male == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.stopbang is defined %}
+    <div class="result" id="stopbang">
+      <span class="val">{{ results.stopbang }} / 8</span>
+      <div class="interp {{ results.stopbang_cls }}">{{ results.stopbang_interp }}</div>
+    </div>
+    {% elif results.stopbang_error is defined %}
+    <div class="error">{{ results.stopbang_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0078 · 2026-12-10 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI</span>
+  <span>gen-breadth-0079 · 2026-12-10 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2882,6 +2931,12 @@ def _rcri_interp(v):
     if v >= 3: return f"RCRI class {cls_name} — high risk (≈ {risk} % 30-day MI/cardiac arrest/death); consider BNP/troponin surveillance and cardiology input", "crit"
     if v >= 1: return f"RCRI class {cls_name} — elevated risk (≈ {risk} % 30-day major cardiac events)", "warn"
     return f"RCRI class I — low risk (≈ {risk} % 30-day major cardiac events)", "normal"
+
+
+def _stopbang_interp(v):
+    if v >= 5: return "High risk of moderate–severe OSA — consider postoperative continuous SpO₂ monitoring, opioid-sparing analgesia and CPAP availability", "crit"
+    if v >= 3: return "Intermediate risk of OSA — heightened vigilance with sedatives/opioids; consider sleep study", "warn"
+    return "Low risk of moderate–severe OSA", "normal"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -3624,6 +3679,15 @@ def index():
             results.update(rcri=v, rcri_interp=interp, rcri_cls=cls)
         except Exception as e:
             results["rcri_error"] = str(e)
+
+    elif calc == "stopbang":
+        try:
+            v = stop_bang(*(int(form.get(k) or 0) for k in
+                            ("sb_snore", "sb_tired", "sb_obs", "sb_bp", "sb_bmi", "sb_age", "sb_neck", "sb_male")))
+            interp, cls = _stopbang_interp(v)
+            results.update(stopbang=v, stopbang_interp=interp, stopbang_cls=cls)
+        except Exception as e:
+            results["stopbang_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

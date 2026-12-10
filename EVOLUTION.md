@@ -741,3 +741,12 @@ outcome: accepted
 metrics: lines=722 dead=0
 note: Simplified first (lines were 723, past the 720 threshold) by folding test_map_typical and test_anion_gap_normal into sibling happy-path asserts, looping the two subatmospheric-FiO2 raises and folding test_anion_gap_implausibly_negative into the high-gap test, then made app.py report "Request body was sent as JSON — submit the HTML form fields instead" for JSON POSTs, which previously got the misleading "Unknown or missing calculator selection", with a Flask test-client test added; formula outputs unchanged; lines now 722, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions) and pip needed --ignore-installed blinker.
 ---
+---
+gen: robust-0078
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: reject-nonpositive-creatinine
+outcome: accepted
+metrics: lines=721 dead=0
+note: Simplified first (lines were 722, past the 720 threshold) by folding the age-in-months, negative-zero AG, JSON-body and swapped-MAP tests into sibling tests (722 → 716), then made creatinine_clearance raise "Creatinine must be above 0 mg/dL — check for a missing or mistyped value" for creatinine 0, -0.0 or negative (a form value of "0" previously got the misleading "check for a misplaced decimal"), with asserts added to the implausible-creatinine test; valid outputs unchanged; lines now 721, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes (403 otherwise), and the proxy again refused the tag push (branch pushed fine).
+---

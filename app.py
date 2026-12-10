@@ -509,10 +509,11 @@ def _gcs_interp(v):
     if v <= 12: return "9–12 — moderate impairment", "warn"
     return "13–15 — mild or normal", "normal"
 
-def _do2_interp(v):
-    if v < 500: return "< 500 mL/min — critically low; risk of anaerobic metabolism", "crit"
-    if v < 900: return "500–900 mL/min — reduced; optimise CO, Hb and oxygenation", "warn"
-    return "≥ 900 mL/min — normal range", "normal"
+def _do2_interp(v, co=None):
+    note = "" if not co else f" · CaO₂ {v / (co * 10):.1f} mL O₂/dL (normal ~20)"
+    if v < 500: return "< 500 mL/min — critically low; risk of anaerobic metabolism" + note, "crit"
+    if v < 900: return "500–900 mL/min — reduced; optimise CO, Hb and oxygenation" + note, "warn"
+    return "≥ 900 mL/min — normal range" + note, "normal"
 
 def _mp_interp(v):
     if v <= 12: return "≤ 12 J/min — within commonly cited safe range", "normal"
@@ -637,7 +638,7 @@ CALCS = {
     "bcd": (lambda f: bicarbonate_deficit(_n(f, "bcd_hco3"), _n(f, "bcd_wt")), _bcd_interp),
     "cpp": (lambda f: cerebral_perfusion_pressure(_n(f, "cpp_map"), _n(f, "cpp_icp")), _cpp_interp, lambda f: _n(f, "cpp_icp")),
     "gcs": (lambda f: glasgow_coma_scale(int(f.get("gcs_e", 4)), int(f.get("gcs_v", 5)), int(f.get("gcs_m", 6))), _gcs_interp),
-    "do2": (lambda f: oxygen_delivery(_n(f, "do2_co"), _n(f, "do2_hb"), _n(f, "do2_sao2"), _n(f, "do2_pao2")), _do2_interp),
+    "do2": (lambda f: oxygen_delivery(_n(f, "do2_co"), _n(f, "do2_hb"), _n(f, "do2_sao2"), _n(f, "do2_pao2")), _do2_interp, lambda f: _n(f, "do2_co")),
     "mp": (lambda f: mechanical_power(_n(f, "mp_rr"), _n(f, "mp_vt"), _n(f, "mp_ppeak"), _n(f, "mp_pplat"), _n(f, "mp_peep")), _mp_interp),
     "am": (lambda f: adrogue_madias(_n(f, "am_na"), _n(f, "am_inf"), _n(f, "am_wt"), f.get("am_sex", "male")), _am_interp),
     "ci": (lambda f: cardiac_index(_n(f, "ci_co"), _n(f, "ci_ht"), _n(f, "ci_wt")), _ci_interp),

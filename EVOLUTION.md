@@ -752,3 +752,13 @@ outcome: accepted
 metrics: lines=1289 dead=0
 note: Berlin ARDS requires PEEP/CPAP ≥ 5 cmH2O, impossible on room air, yet PaO2 55 on FiO2 0.21 (P/F 261.9) read "Berlin ARDS range if PEEP ≥ 5", a self-contradictory ARDS suggestion; with FiO2 0.21 the Berlin-band caveat now reads "on room air: Berlin ARDS needs PEEP/CPAP ≥ 5 cmH₂O, so not applicable; reassess on support" keeping band and class, with app tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0078
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: crcl-adj-short-stature-devine-caveat
+outcome: accepted
+metrics: lines=1303 dead=0
+note: Devine IBW is defined only from 5 ft (152.4 cm), yet below it the code silently floors IBW at 50/45.5 kg, so a 140 cm, 50 kg woman got a confident "ideal body weight 45.5 kg" dosing CrCl although the floor overstates IBW in short stature; when height < 152.4 cm and the basis is ideal/adjusted, the weight-adjusted CrCl line now appends "Devine IBW undefined, floor used; estimate less reliable" as warn (crit kept), with app tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

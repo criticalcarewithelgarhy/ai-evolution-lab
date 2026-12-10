@@ -651,3 +651,12 @@ outcome: accepted
 metrics: gen=0068 lines=911 dead=0 cap=1500 headroom=589
 note: Added meld_na_score (MELD + 1.32×(137−Na) − 0.033×MELD×(137−Na) when MELD > 11, Na bounded 125–137, reusing meld_score) with two tests, refining liver-failure prognosis for the hyponatraemia common in cirrhotic ICU patients; tag gen-headless-0069 could not be pushed (proxy hangs up on tag pushes).
 ---
+---
+gen: 0070
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: add child pugh score
+outcome: accepted
+metrics: gen=0069 lines=928 dead=0 cap=1500 headroom=572
+note: Added child_pugh_score (bili, albumin, INR, ascites and encephalopathy grades 0-2 → 5-15, validated) with two tests, completing the liver-failure panel alongside MELD/MELD-Na and SAAG; tag gen-headless-0070 could not be pushed (proxy hangs up on tag pushes).
+---

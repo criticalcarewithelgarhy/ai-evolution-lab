@@ -419,10 +419,11 @@ def _osm_interp(v, measured):
     return "Markedly elevated (> 320) — hyperosmolar state", "crit"
 
 def _cca_interp(v):
-    if v < 8.5:   return "Hypocalcaemia (< 8.5 mg/dL) — check ionised Ca", "warn"
-    if v <= 10.5: return "Normal (8.5–10.5 mg/dL)", "normal"
-    if v <= 12:   return "Mild hypercalcaemia", "warn"
-    return "Severe hypercalcaemia (> 12 mg/dL)", "crit"
+    mm = f" · {v / 4.008:.2f} mmol/L"
+    if v < 8.5:   return "Hypocalcaemia (< 8.5 mg/dL) — check ionised Ca" + mm, "warn"
+    if v <= 10.5: return "Normal (8.5–10.5 mg/dL)" + mm, "normal"
+    if v <= 12:   return "Mild hypercalcaemia" + mm, "warn"
+    return "Severe hypercalcaemia (> 12 mg/dL)" + mm, "crit"
 
 def _pbw_interp(v):
     return f"Lung-protective VT: {6 * v:.0f} mL (6 mL/kg) – {8 * v:.0f} mL (8 mL/kg)", "normal"

@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    ckd_epi_egfr,
     child_pugh_score,
     meld_na_score,
     meld_score,
@@ -777,3 +778,15 @@ def test_child_pugh_score():
 def test_child_pugh_score_bad_input():
     with pytest.raises(ValueError):
         child_pugh_score(1.0, 4.0, 1.0, 3, 0)
+
+
+def test_ckd_epi_egfr():
+    # Male 60 y Cr 1.0 → 86; female 40 y Cr 0.6 (below kappa) → 116; female 70 y Cr 2.0 → 26
+    assert ckd_epi_egfr(1.0, 60, "m") == 86
+    assert ckd_epi_egfr(0.6, 40, "f") == 116
+    assert ckd_epi_egfr(2.0, 70, "female") == 26
+
+
+def test_ckd_epi_egfr_bad_input():
+    with pytest.raises(ValueError):
+        ckd_epi_egfr(0, 60, "m")

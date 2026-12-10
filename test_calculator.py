@@ -20,14 +20,10 @@ def client():
     return app.test_client()
 
 
-def test_map_typical():
-    assert mean_arterial_pressure(120, 80) == 93.3 and mean_arterial_pressure(90, 60) == 70.0
-
-
 def test_map_implausible_systolic():
     with pytest.raises(ValueError):
         mean_arterial_pressure(400, 80)
-    assert mean_arterial_pressure(300, 100) == 166.7
+    assert mean_arterial_pressure(300, 100) == 166.7 and mean_arterial_pressure(120, 80) == 93.3 and mean_arterial_pressure(90, 60) == 70.0
 
 
 def test_map_kpa_entry_explained():
@@ -55,10 +51,9 @@ def test_map_implausibly_narrow_pulse_pressure():
 
 
 def test_pf_ratio_subatmospheric_fio2():
-    with pytest.raises(ValueError):
-        pf_ratio(100, 0.05)  # typo for 0.5
-    with pytest.raises(ValueError):
-        pf_ratio(100, 0)
+    for fio2 in (0.05, 0):  # 0.05: typo for 0.5
+        with pytest.raises(ValueError):
+            pf_ratio(100, fio2)
     assert pf_ratio(84, 0.21) == 400.0
 
 
@@ -79,17 +74,12 @@ def test_pf_ratio_implausible_low_pao2():
     assert pf_ratio(20, 0.5) == 40.0 and pf_ratio(60, 0.8) == 75.0  # 75: severe ARDS
 
 
-def test_anion_gap_normal():
-    # Na 140, Cl 104, HCO3 24 → 12; DKA-like: Na 138, Cl 98, HCO3 10 → 30
-    assert anion_gap(140, 104, 24) == 12.0 and anion_gap(138, 98, 10) == 30.0
-
-
 def test_anion_gap_implausible_sodium():
     with pytest.raises(ValueError):
         anion_gap(14, 104, 24)  # typo for 140
     with pytest.raises(ValueError):
         anion_gap(250, 104, 24)
-    assert anion_gap(200, 104, 24) == 72.0
+    assert anion_gap(200, 104, 24) == 72.0 and anion_gap(140, 104, 24) == 12.0 and anion_gap(138, 98, 10) == 30.0  # normal; DKA-like
 
 
 def test_anion_gap_implausible_chloride():
@@ -103,11 +93,6 @@ def test_anion_gap_implausible_bicarbonate(hco3):
     with pytest.raises(ValueError, match="Bicarbonate outside"):
         anion_gap(140, 104, hco3)
     assert anion_gap(140, 70, 60) == 10.0 and anion_gap(140, 100, 2) == 38.0
-
-
-def test_anion_gap_implausibly_negative():
-    with pytest.raises(ValueError):
-        anion_gap(140, 130, 40)  # e.g. chloride typo of 130 for 103 → gap of -30; -10.0 checked in app test
 
 
 def test_anion_gap_swapped_chloride_bicarbonate_explained():
@@ -217,6 +202,11 @@ def test_app_unknown_calc_reports_error(client):
     assert "Unknown or missing" not in client.get("/").get_data(as_text=True)
 
 
+def test_app_json_body_explained(client):
+    html = client.post("/", json={"calc": "map", "sbp": 120, "dbp": 80}).get_data(as_text=True)
+    assert "sent as JSON" in html and "Unknown or missing" not in html
+
+
 def test_app_rejects_oversized_post(client):
     resp = client.post("/", data={"calc": "map", "sbp": "1" * 20000, "dbp": "80"})
     assert resp.status_code == 413 and "too large" in resp.get_data(as_text=True)
@@ -294,6 +284,8 @@ def test_anion_gap_never_returns_negative_zero():
 def test_anion_gap_implausibly_high_gap():
     with pytest.raises(ValueError):
         anion_gap(200, 100, 2)  # each value passes alone, gap of 98 cannot
+    with pytest.raises(ValueError):
+        anion_gap(140, 130, 40)  # chloride typo of 130 for 103 → gap of -30; -10.0 checked in app test
     assert anion_gap(200, 100, 20) == 80.0
 
 

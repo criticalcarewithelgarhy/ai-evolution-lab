@@ -295,6 +295,8 @@ def index():
     elif request.method == "POST":
         results["calc_error"] = ("Calculator selection was submitted more than once"
                                  if len(form.getlist("calc")) > 1
+                                 else "Request body was sent as JSON — submit the HTML form fields instead"
+                                 if request.is_json  # JSON posts got the misleading "missing calculator selection"
                                  else "Unknown or missing calculator selection")
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)

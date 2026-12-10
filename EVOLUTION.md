@@ -747,3 +747,14 @@ outcome: accepted
 metrics: lines=4915 dead=0
 note: Added maddrey_discriminant_function() (DF = 4.6 × (patient PT − control PT, s) + bilirubin mg/dL) with a UI card beside ALBI grading < 32 non-severe, ≥ 32 severe alcoholic hepatitis (consider prednisolone), ≥ 54 very severe, with a Lille day-7 reminder, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0081 tag push hung up at the git proxy.
 ---
+
+---
+gen: wild-0082
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: add lille model
+outcome: accepted
+metrics: lines=4985 dead=0
+note: Added lille_score() (Louvet 2007: R = 3.19 − 0.101·age + 0.147·albumin g/L + 0.0165·Δbilirubin µmol/L − 0.206·[Cr > 1.3] − 0.0065·day-0 bilirubin µmol/L − 0.0096·PT s; Lille = e^−R / (1 + e^−R)) with a UI card beside Maddrey grading < 0.16 complete, 0.16–0.45 partial, ≥ 0.45 non-responder (consider stopping steroids), plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0082 tag push hung up at the git proxy.
+
+---

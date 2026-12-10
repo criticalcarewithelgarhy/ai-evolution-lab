@@ -8,6 +8,7 @@ import pytest
 from calculator import (
     four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index,
     absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi,
+    sgarbossa,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1438,3 +1439,23 @@ def test_timi_stemi_boundaries():
 def test_timi_stemi_bad_input():
     with pytest.raises(ValueError):
         timi_stemi(60, 2, 120, 80, 0, 70, 0, 0)
+
+
+def test_sgarbossa_negative():
+    assert sgarbossa(0, 0, 0) == 0
+
+
+def test_sgarbossa_positive_threshold():
+    # concordant ST depression V1-V3 alone (3) -> positive
+    assert sgarbossa(0, 1, 0) == 3
+    # discordant STE >= 5 mm alone (2) -> below threshold
+    assert sgarbossa(0, 0, 1) == 2
+
+
+def test_sgarbossa_max():
+    assert sgarbossa(1, 1, 1) == 10
+
+
+def test_sgarbossa_bad_input():
+    with pytest.raises(ValueError):
+        sgarbossa(2, 0, 0)

@@ -1267,3 +1267,16 @@ def timi_stemi(age: float, dm_htn_angina: int, sbp: float, hr: float, killip_2_4
     age_pts = 3 if age >= 75 else 2 if age >= 65 else 0
     return (age_pts + dm_htn_angina + (3 if sbp < 100 else 0) + (2 if hr > 100 else 0)
             + 2 * killip_2_4 + int(weight < 67) + anterior_ste_or_lbbb + time_to_treatment_gt_4h)
+
+
+def sgarbossa(concordant_ste: int, concordant_std_v1_v3: int, discordant_ste_5mm: int) -> int:
+    """
+    Sgarbossa criteria for acute MI in the presence of LBBB or ventricular paced rhythm (0–10),
+    Sgarbossa 1996. Concordant ST elevation ≥ 1 mm in any lead = 5;
+    concordant ST depression ≥ 1 mm in V1–V3 = 3; excessively discordant ST elevation ≥ 5 mm = 2.
+    Flags: 1 = present, 0 = absent. Score ≥ 3 is ≈ 98 % specific for acute MI (low sensitivity).
+    """
+    flags = (concordant_ste, concordant_std_v1_v3, discordant_ste_5mm)
+    if any(f not in (0, 1) for f in flags):
+        raise ValueError("ECG criteria must be 0 or 1")
+    return 5 * concordant_ste + 3 * concordant_std_v1_v3 + 2 * discordant_ste_5mm

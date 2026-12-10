@@ -550,3 +550,14 @@ def meld_score(bilirubin: float, inr: float, creatinine: float) -> int:
     from math import log
     bili, inr, cr = max(bilirubin, 1.0), max(inr, 1.0), min(max(creatinine, 1.0), 4.0)
     return round(3.78 * log(bili) + 11.2 * log(inr) + 9.57 * log(cr) + 6.43)
+
+
+def meld_na_score(bilirubin: float, inr: float, creatinine: float, sodium: float) -> int:
+    """MELD-Na = MELD + 1.32*(137-Na) - 0.033*MELD*(137-Na) if MELD > 11; Na bounded 125-137"""
+    if sodium <= 0:
+        raise ValueError("Sodium must be positive")
+    meld = meld_score(bilirubin, inr, creatinine)
+    if meld <= 11:
+        return meld
+    na = min(max(sodium, 125.0), 137.0)
+    return round(meld + 1.32 * (137 - na) - 0.033 * meld * (137 - na))

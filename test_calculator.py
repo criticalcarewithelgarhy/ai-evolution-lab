@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    meld_na_score,
     meld_score,
     allowable_blood_loss,
     kdigo_aki_stage,
@@ -751,3 +752,15 @@ def test_meld_score():
 def test_meld_score_bad_input():
     with pytest.raises(ValueError):
         meld_score(0, 1.5, 1.0)
+
+
+def test_meld_na_score():
+    # MELD 14, Na 130 → 14 + 9.24 - 3.234 = 20.006 → 20; Na > 137 bounded → 14; MELD <= 11 unchanged
+    assert meld_na_score(2.0, 1.5, 1.0, 130) == 20
+    assert meld_na_score(2.0, 1.5, 1.0, 145) == 14
+    assert meld_na_score(0.5, 0.9, 0.8, 120) == 6
+
+
+def test_meld_na_score_bad_input():
+    with pytest.raises(ValueError):
+        meld_na_score(2.0, 1.5, 1.0, 0)

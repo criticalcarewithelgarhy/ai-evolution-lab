@@ -33,6 +33,11 @@ def test_map_kpa_entry_explained():
     with pytest.raises(ValueError, match="Systolic outside"):
         mean_arterial_pressure(16, 80)  # DBP not in kPa range: generic message kept
     assert mean_arterial_pressure(30, 15) == 20.0
+    with pytest.raises(ValueError, match="swapped"):
+        mean_arterial_pressure(80, 120)  # SBP/DBP entered in the wrong boxes
+    for sbp in (0, -0.0, -5):  # previously got the misleading "fields swapped?" hint
+        with pytest.raises(ValueError, match="Systolic outside"):
+            mean_arterial_pressure(sbp, 80)
 
 
 @pytest.mark.parametrize("sbp,dbp", [(120, 8), (290, 250)])  # typo for 120/80; implausible DBP
@@ -109,7 +114,7 @@ def test_anion_gap_chloride_not_below_sodium():
         anion_gap(120, 125, 2)  # Na/Cl swapped; previously a plausible gap of -7
     with pytest.raises(ValueError, match="swapped"):
         anion_gap(110, 110, 3)
-    assert anion_gap(126, 125, 2) == -1.0
+    assert anion_gap(126, 125, 2) == -1.0 and str(anion_gap(140, 115.04, 25)) == "0.0"  # gap -0.04 once shown as "-0.0"
 
 
 def test_crcl_implausible_creatinine():
@@ -118,6 +123,9 @@ def test_crcl_implausible_creatinine():
     assert creatinine_clearance(50, 70, 30, "male") == 2.9
     with pytest.raises(ValueError):
         creatinine_clearance(50, 70, 0.01, "male")  # typo for 0.1/1.0
+    for cr in (0, -0.0, -1):  # previously told to "check for a misplaced decimal"
+        with pytest.raises(ValueError, match="Creatinine must be above 0"):
+            creatinine_clearance(50, 70, cr, "male")
     for cr in (0.02, 0.088):  # mmol/L typed as mg/dL previously got only "misplaced decimal"
         with pytest.raises(ValueError, match="mmol/L"):
             creatinine_clearance(50, 70, cr, "male")
@@ -148,6 +156,9 @@ def test_crcl_birth_year_as_age_explained():
     with pytest.raises(ValueError, match="above 120"):
         creatinine_clearance(150, 70, 1.0, "male")
     assert creatinine_clearance(120, 72, 1.0, "male") == 20.0
+    for months in (216, 600, 1440):  # 18–120 years typed in months got only "above 120 years"
+        with pytest.raises(ValueError, match="months"):
+            creatinine_clearance(months, 70, 1.0, "male")
 
 
 @pytest.mark.parametrize("sex", ["", "xyz", None, 1])
@@ -200,9 +211,6 @@ def test_app_unknown_calc_reports_error(client):
         html = client.post("/", data=data).get_data(as_text=True)
         assert "Unknown or missing calculator selection" in html
     assert "Unknown or missing" not in client.get("/").get_data(as_text=True)
-
-
-def test_app_json_body_explained(client):
     html = client.post("/", json={"calc": "map", "sbp": 120, "dbp": 80}).get_data(as_text=True)
     assert "sent as JSON" in html and "Unknown or missing" not in html
 
@@ -276,25 +284,12 @@ def test_app_negative_anion_gap_flagged_not_hypoalbuminaemia(client):
     assert "6.0" in html and "hypoalbuminaemia" in html
 
 
-def test_anion_gap_never_returns_negative_zero():
-    v = anion_gap(140, 115.04, 25)  # true gap -0.04 previously rounded to -0.0, shown as "-0.0"
-    assert v == 0.0 and str(v) == "0.0"
-
-
 def test_anion_gap_implausibly_high_gap():
     with pytest.raises(ValueError):
         anion_gap(200, 100, 2)  # each value passes alone, gap of 98 cannot
     with pytest.raises(ValueError):
         anion_gap(140, 130, 40)  # chloride typo of 130 for 103 → gap of -30; -10.0 checked in app test
     assert anion_gap(200, 100, 20) == 80.0
-
-
-def test_map_swapped_fields_explained():
-    with pytest.raises(ValueError, match="swapped"):
-        mean_arterial_pressure(80, 120)  # SBP/DBP entered in the wrong boxes
-    for sbp in (0, -0.0, -5):  # previously got the misleading "fields swapped?" hint
-        with pytest.raises(ValueError, match="Systolic outside"):
-            mean_arterial_pressure(sbp, 80)
 
 
 def test_app_percent_sign_gets_specific_error(client):
@@ -369,9 +364,4 @@ def test_app_dash_inside_value_gets_specific_error(client):
     html = client.post("/", data={"calc": "map", "sbp": "120+5", "dbp": "80"}).get_data(as_text=True)
     assert "contains a &#39;+&#39;" in html and "must be a number" not in html
 
-
-def test_crcl_age_in_months_explained():
-    for months in (216, 600, 1440):  # 18–120 years typed in months got only "above 120 years"
-        with pytest.raises(ValueError, match="months"):
-            creatinine_clearance(months, 70, 1.0, "male")
 

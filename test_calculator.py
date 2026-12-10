@@ -49,7 +49,9 @@ def test_map_implausible_diastolic(sbp, dbp):
 def test_map_implausibly_narrow_pulse_pressure():
     with pytest.raises(ValueError):
         mean_arterial_pressure(120, 118)  # e.g. typo for 120/18 or 128/118
-    assert mean_arterial_pressure(85, 80) == 81.7
+    with pytest.raises(ValueError, match="above 200"):
+        mean_arterial_pressure(280, 20)  # e.g. typo for 180/20 or 280/120
+    assert mean_arterial_pressure(85, 80) == 81.7 and mean_arterial_pressure(250, 50) == 116.7
 
 
 def test_pf_ratio_subatmospheric_fio2():
@@ -122,13 +124,10 @@ def test_anion_gap_chloride_not_below_sodium():
     assert anion_gap(126, 125, 2) == -1.0
 
 
-def test_crcl_creatinine_unit_confusion():
-    with pytest.raises(ValueError):
+def test_crcl_implausible_creatinine():
+    with pytest.raises(ValueError, match="µmol/L"):
         creatinine_clearance(50, 70, 88, "male")  # µmol/L typed as mg/dL
     assert creatinine_clearance(50, 70, 30, "male") == 2.9
-
-
-def test_crcl_implausible_low_creatinine():
     with pytest.raises(ValueError):
         creatinine_clearance(50, 70, 0.01, "male")  # typo for 0.1/1.0
     for cr in (0.02, 0.088):  # mmol/L typed as mg/dL previously got only "misplaced decimal"
@@ -203,8 +202,9 @@ def test_app_crcl_missing_sex_not_defaulted_to_male(client):
     data = {"calc": "crcl", "age": "50", "weight": "70", "creatinine": "1.0"}
     html = client.post("/", data=data).get_data(as_text=True)
     assert "Sex must be" in html and "87.5" not in html
-    html = client.post("/", data={**data, "sex": "female"}).get_data(as_text=True)
-    assert "74.4" in html
+    for sex in ("female", " F", "FEMALE"):  # "F" computed as female but redisplayed with Male selected
+        html = client.post("/", data={**data, "sex": sex}).get_data(as_text=True)
+        assert "74.4" in html and '<option value="female" selected>' in html
 
 
 def test_app_unknown_calc_reports_error(client):
@@ -274,12 +274,6 @@ def test_app_duplicate_form_fields_rejected(client):
     assert "sex was submitted more than once" in html and "87.5" not in html
     html = client.post("/", data={"calc": ["map", "pf"], "sbp": "120", "dbp": "80"}).get_data(as_text=True)
     assert "selection was submitted more than once" in html and "93.3" not in html
-
-
-def test_map_implausibly_wide_pulse_pressure():
-    with pytest.raises(ValueError, match="above 200"):
-        mean_arterial_pressure(280, 20)  # e.g. typo for 180/20 or 280/120
-    assert mean_arterial_pressure(250, 50) == 116.7
 
 
 def test_app_negative_anion_gap_flagged_not_hypoalbuminaemia(client):

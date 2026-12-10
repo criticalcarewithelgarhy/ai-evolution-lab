@@ -164,8 +164,8 @@ TEMPLATE = """<!DOCTYPE html>
         <input type="number" name="creatinine" step="0.1" value="{{ form.creatinine or '' }}" placeholder="1.0"></div>
       <div class="field"><label>Sex</label>
         <select name="sex">
-          <option value="male" {% if form.sex == 'male' %}selected{% endif %}>Male</option>
-          <option value="female" {% if form.sex == 'female' %}selected{% endif %}>Female</option>
+          <option value="male">Male</option>
+          <option value="female" {% if (form.sex or '')|trim|lower in ('f', 'female') %}selected{% endif %}>Female</option>
         </select>
       </div>
       <button class="btn" type="submit">Calculate</button>

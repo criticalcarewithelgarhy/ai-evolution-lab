@@ -762,3 +762,12 @@ outcome: accepted
 metrics: lines=1303 dead=0
 note: Devine IBW is defined only from 5 ft (152.4 cm), yet below it the code silently floors IBW at 50/45.5 kg, so a 140 cm, 50 kg woman got a confident "ideal body weight 45.5 kg" dosing CrCl although the floor overstates IBW in short stature; when height < 152.4 cm and the basis is ideal/adjusted, the weight-adjusted CrCl line now appends "Devine IBW undefined, floor used; estimate less reliable" as warn (crit kept), with app tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0079
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: crcl-interp-creatinine-below-0.3-unit-slip
+outcome: accepted
+metrics: lines=1319 dead=0
+note: Creatinine 0.1–0.29 mg/dL passes validation but is below almost any adult value and is where a mmol/L entry lands (0.25 mmol/L = 2.8 mg/dL: age 85, 45 kg female -> CrCl 116.9 shown warn "Normal … low muscle mass?" instead of ~10.4, a tenfold renal overdose that never reaches the > 250 units flag); below 0.3 mg/dL the CrCl interpretation now appends "mmol/L entered? (× 11.31 for mg/dL)" and flags crit, with app tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

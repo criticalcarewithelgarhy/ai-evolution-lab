@@ -1201,6 +1201,18 @@ def child_pugh(
     return score + ascites + 1 + encephalopathy + 1
 
 
+def albi_score(bilirubin: float, albumin: float) -> float:
+    """
+    ALBI (albumin-bilirubin) score, Johnson 2015:
+    ALBI = 0.66 × log10(bilirubin µmol/L) − 0.085 × albumin (g/L).
+    Inputs in mg/dL (bilirubin, × 17.1 → µmol/L) and g/dL (albumin, × 10 → g/L).
+    Grade 1 ≤ −2.60, grade 2 > −2.60 to ≤ −1.39, grade 3 > −1.39.
+    """
+    if bilirubin <= 0 or albumin <= 0:
+        raise ValueError("Bilirubin and albumin must be positive")
+    return round(0.66 * math.log10(bilirubin * 17.1) - 0.085 * albumin * 10, 2)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

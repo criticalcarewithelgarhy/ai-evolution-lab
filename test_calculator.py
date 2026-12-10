@@ -77,6 +77,7 @@ from calculator import (
     serum_ascites_albumin_gradient,
     meld_na,
     child_pugh,
+    albi_score,
     lights_criteria,
     serum_effusion_albumin_gradient,
     corrected_phenytoin,
@@ -1385,3 +1386,17 @@ def test_child_pugh_bad_input():
         child_pugh(0, 3.0, 1.2, 0, 0)
     with pytest.raises(ValueError):
         child_pugh(1.0, 3.0, 1.2, 3, 0)
+
+
+def test_albi_score_values():
+    # bili 1.0 mg/dL = 17.1 µmol/L, alb 4.0 g/dL = 40 g/L → 0.66·1.233 − 3.4 = −2.59
+    assert albi_score(1.0, 4.0) == -2.59
+    assert albi_score(0.5, 4.5) <= -2.60  # grade 1
+    assert albi_score(3.0, 2.5) > -1.39   # grade 3
+
+
+def test_albi_score_bad_input():
+    with pytest.raises(ValueError):
+        albi_score(0, 3.5)
+    with pytest.raises(ValueError):
+        albi_score(1.0, -1)

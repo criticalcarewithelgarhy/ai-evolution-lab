@@ -734,3 +734,12 @@ outcome: accepted
 metrics: lines=1258 dead=0
 note: With height entered and weight above IBW, the raw actual-weight CrCl line kept its own band even when it contradicted the weight-adjusted dosing CrCl (age 60, 140 kg, 165 cm female, Cr 1.2: raw 110.2 green "Normal" vs dosing 70.9 "Mildly reduced"), inviting renal overdosing; when the bands differ the raw line now appends "actual-weight CG overestimates above ideal weight; dose by the weight-adjusted CrCl below" as warn (crit kept), mirroring the AG albumin deferral, with app tests, leaving all CrCl numerical output unchanged.
 ---
+---
+gen: accuracy-0076
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: map-interp-wide-pulse-pressure-flag
+outcome: accepted
+metrics: lines=1275 dead=0
+note: A pulse pressure > 100 mmHg hid behind a normal MAP (SBP 170 / DBP 60 -> MAP 96.7 shown green "Normal"), although it signals aortic regurgitation, a hyperdynamic circulation or stiff arteries and is where the fixed 1/3 form factor of DBP + PP/3 is least reliable; the MAP interpretation now keeps the band but flags it warn (crit kept) "use measured MAP", strict > 100 so the existing 180/80 boundary test stays unflagged, with app tests, leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

@@ -705,3 +705,12 @@ outcome: accepted
 metrics: lines=5059 dead=0
 note: Added the TIMI risk score for STEMI (Morrow 2000: age 65–74 = 2 / ≥ 75 = 3, DM/HTN/angina 1, SBP < 100 = 3, HR > 100 = 2, Killip II–IV = 2, weight < 67 kg 1, anterior STE/LBBB 1, reperfusion > 4 h 1; 0–14 with 30-day mortality ≈ 0.8–35.9 %) with 4 tests and Flask card extending the HEART/TIMI UA-NSTEMI cardiology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0075 exists locally only.
 ---
+---
+gen: breadth-0076
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: add sgarbossa criteria
+outcome: accepted
+metrics: lines=5120 dead=0
+note: Added the Sgarbossa criteria for acute MI in LBBB/paced rhythm (concordant STE ≥ 1 mm = 5, concordant STD ≥ 1 mm V1–V3 = 3, discordant STE ≥ 5 mm = 2; ≥ 3 positive, ≈ 98 % specific, low sensitivity) with 4 tests and Flask card extending the HEART/TIMI cardiology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0076 exists locally only.
+---

@@ -583,3 +583,10 @@ def ckd_epi_egfr(creatinine: float, age: float, sex: str) -> float:
     scr = creatinine / (0.7 if female else 0.9)
     egfr = 142 * min(scr, 1) ** (-0.241 if female else -0.302) * max(scr, 1) ** -1.2 * 0.9938 ** age
     return round(egfr * (1.012 if female else 1))
+
+
+def glucose_infusion_rate(dextrose_percent: float, rate_ml_h: float, weight: float) -> float:
+    """GIR (mg/kg/min) = dextrose % * 10 (mg/mL) * rate (mL/h) / (60 * kg); hepatic output ~2-3 mg/kg/min"""
+    if not (0 < dextrose_percent <= 100) or rate_ml_h < 0 or weight <= 0:
+        raise ValueError("Dextrose must be 0-100%, rate non-negative and weight positive")
+    return round(dextrose_percent * 10 * rate_ml_h / (60 * weight), 1)

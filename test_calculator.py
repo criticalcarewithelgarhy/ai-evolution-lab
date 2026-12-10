@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    glucose_infusion_rate,
     ckd_epi_egfr,
     child_pugh_score,
     meld_na_score,
@@ -790,3 +791,15 @@ def test_ckd_epi_egfr():
 def test_ckd_epi_egfr_bad_input():
     with pytest.raises(ValueError):
         ckd_epi_egfr(0, 60, "m")
+
+
+def test_glucose_infusion_rate():
+    # D10 at 100 mL/h, 70 kg → 10000/4200 = 2.38 → 2.4; D50 at 20 mL/h, 80 kg → 2.08 → 2.1; rate 0 → 0
+    assert glucose_infusion_rate(10, 100, 70) == 2.4
+    assert glucose_infusion_rate(50, 20, 80) == 2.1
+    assert glucose_infusion_rate(5, 0, 70) == 0
+
+
+def test_glucose_infusion_rate_bad_input():
+    with pytest.raises(ValueError):
+        glucose_infusion_rate(10, 100, 0)

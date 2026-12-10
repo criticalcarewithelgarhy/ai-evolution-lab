@@ -1308,3 +1308,21 @@ def smith_sgarbossa_positive(concordant_ste: int, concordant_std_v1_v3: int,
     """True if any Smith-modified Sgarbossa criterion is met (ST/S ratio ≥ 0.25)."""
     ratio = smith_modified_sgarbossa(concordant_ste, concordant_std_v1_v3, discordant_ste_mm, s_wave_depth_mm)
     return bool(concordant_ste or concordant_std_v1_v3 or ratio >= 0.25)
+
+
+def revised_cardiac_risk_index(high_risk_surgery: int, ischemic_heart_disease: int, heart_failure: int,
+                               cerebrovascular_disease: int, insulin_diabetes: int,
+                               creatinine_gt_2: int) -> int:
+    """
+    Revised Cardiac Risk Index (Lee 1999) for perioperative major cardiac events (0–6).
+    One point each: high-risk surgery (intraperitoneal, intrathoracic, suprainguinal vascular);
+    ischaemic heart disease; congestive heart failure; cerebrovascular disease;
+    insulin-treated diabetes; preoperative creatinine > 2.0 mg/dL (> 177 µmol/L).
+    Flags: 1 = present, 0 = absent. Class I = 0, II = 1, III = 2, IV ≥ 3.
+    30-day MI/cardiac arrest/death (Duceppe 2017): 0 ≈ 3.9 %, 1 ≈ 6.0 %, 2 ≈ 10.1 %, ≥ 3 ≈ 15 %.
+    """
+    flags = (high_risk_surgery, ischemic_heart_disease, heart_failure,
+             cerebrovascular_disease, insulin_diabetes, creatinine_gt_2)
+    if any(f not in (0, 1) for f in flags):
+        raise ValueError("RCRI criteria must be 0 or 1")
+    return sum(flags)

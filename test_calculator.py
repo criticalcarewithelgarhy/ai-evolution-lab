@@ -8,7 +8,7 @@ import pytest
 from calculator import (
     four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index,
     absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi,
-    sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive,
+    sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1483,3 +1483,21 @@ def test_smith_sgarbossa_bad_input():
         smith_modified_sgarbossa(0, 0, 2, 0)
     with pytest.raises(ValueError):
         smith_modified_sgarbossa(2, 0, 1, 10)
+
+
+def test_rcri_zero():
+    assert revised_cardiac_risk_index(0, 0, 0, 0, 0, 0) == 0
+
+
+def test_rcri_partial():
+    # high-risk surgery + insulin-treated diabetes -> class III
+    assert revised_cardiac_risk_index(1, 0, 0, 0, 1, 0) == 2
+
+
+def test_rcri_max():
+    assert revised_cardiac_risk_index(1, 1, 1, 1, 1, 1) == 6
+
+
+def test_rcri_bad_input():
+    with pytest.raises(ValueError):
+        revised_cardiac_risk_index(0, 2, 0, 0, 0, 0)

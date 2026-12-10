@@ -630,3 +630,12 @@ idea: fractional-excretion-potassium
 outcome: accepted
 metrics: lines=832 dead=-1 cap=1500 headroom=668
 note: Added fractionalExcretionPotassium (FEK = (UK × PCr) / (PK × UCr) × 100, %, rounded to 2 dp, throws if PK or UCr <= 0, or UK or PCr < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0072 created locally but git proxy rejected tag push).
+
+---
+gen: 0073
+date: 2026-12-10
+model: runtime-selected
+idea: serum-ascites-albumin-gradient
+outcome: accepted
+metrics: lines=843 dead=-1 cap=1500 headroom=657
+note: Added serumAscitesAlbuminGradient (SAAG = serum albumin − ascitic albumin, g/dL, rounded to 1 dp, throws if either value < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0073 created locally but git proxy rejected tag push).

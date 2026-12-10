@@ -743,3 +743,12 @@ outcome: accepted
 metrics: lines=1275 dead=0
 note: A pulse pressure > 100 mmHg hid behind a normal MAP (SBP 170 / DBP 60 -> MAP 96.7 shown green "Normal"), although it signals aortic regurgitation, a hyperdynamic circulation or stiff arteries and is where the fixed 1/3 form factor of DBP + PP/3 is least reliable; the MAP interpretation now keeps the band but flags it warn (crit kept) "use measured MAP", strict > 100 so the existing 180/80 boundary test stays unflagged, with app tests, leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0077
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: pf-interp-room-air-berlin-not-applicable
+outcome: accepted
+metrics: lines=1289 dead=0
+note: Berlin ARDS requires PEEP/CPAP ≥ 5 cmH2O, impossible on room air, yet PaO2 55 on FiO2 0.21 (P/F 261.9) read "Berlin ARDS range if PEEP ≥ 5", a self-contradictory ARDS suggestion; with FiO2 0.21 the Berlin-band caveat now reads "on room air: Berlin ARDS needs PEEP/CPAP ≥ 5 cmH₂O, so not applicable; reassess on support" keeping band and class, with app tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

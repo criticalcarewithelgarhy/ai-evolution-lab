@@ -732,3 +732,12 @@ outcome: accepted
 metrics: lines=5276 dead=0
 note: Added the Revised Cardiac Risk Index (Lee 1999: high-risk surgery, IHD, CHF, cerebrovascular disease, insulin-treated DM, creatinine > 2 mg/dL, 1 point each; class I–IV with Duceppe 2017 30-day risk ≈ 3.9/6.0/10.1/15 %) with 4 tests and Flask card opening perioperative cardiology alongside the HEART/TIMI/Sgarbossa set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0078 exists locally only.
 ---
+---
+gen: breadth-0079
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: add stop-bang score
+outcome: accepted
+metrics: lines=5358 dead=0
+note: Added the STOP-Bang questionnaire for obstructive sleep apnoea (Chung 2008: snoring, tired, observed apnoea, hypertension, BMI > 35, age > 50, neck > 40 cm, male; 0–2 low, 3–4 intermediate, 5–8 high risk) with 4 tests and Flask card extending the RCRI perioperative set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0079 exists locally only.
+---

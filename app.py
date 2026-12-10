@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1785,6 +1785,36 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Lille Model</h2>
+    <div class="formula">R = 3.19 − 0.101·age + 0.147·albumin (g/L) + 0.0165·Δbili − 0.206·renal − 0.0065·bili₀ − 0.0096·PT (bili µmol/L); Lille = e<sup>−R</sup>/(1 + e<sup>−R</sup>)</div>
+    <form method="POST" action="/#lille">
+      <input type="hidden" name="calc" value="lille">
+      <div class="field"><label>Age (years)</label>
+        <input type="number" name="lille_age" step="any" value="{{ form.lille_age or '' }}" placeholder="50"></div>
+      <div class="field"><label>Albumin day 0 (g/dL)</label>
+        <input type="number" name="lille_alb" step="any" value="{{ form.lille_alb or '' }}" placeholder="2.5"></div>
+      <div class="field"><label>Bilirubin day 0 (mg/dL)</label>
+        <input type="number" name="lille_bili0" step="any" value="{{ form.lille_bili0 or '' }}" placeholder="15"></div>
+      <div class="field"><label>Bilirubin day 7 (mg/dL)</label>
+        <input type="number" name="lille_bili7" step="any" value="{{ form.lille_bili7 or '' }}" placeholder="10"></div>
+      <div class="field"><label>Creatinine (mg/dL)</label>
+        <input type="number" name="lille_cr" step="any" value="{{ form.lille_cr or '' }}" placeholder="1.0"></div>
+      <div class="field"><label>Prothrombin time (s)</label>
+        <input type="number" name="lille_pt" step="any" value="{{ form.lille_pt or '' }}" placeholder="20"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.lille is defined %}
+    <div class="result" id="lille">
+      <span class="val">{{ results.lille }}</span><span class="unit">Lille</span>
+      <div class="interp {{ results.lille_cls }}">{{ results.lille_interp }}</div>
+      <div class="interp">Use after 7 days of corticosteroids for severe alcoholic hepatitis (Maddrey ≥ 32); renal = Cr &gt; 1.3 mg/dL</div>
+    </div>
+    {% elif results.lille_error is defined %}
+    <div class="error">{{ results.lille_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Serum-Ascites Albumin Gradient</h2>
     <div class="formula">SAAG = serum albumin − ascitic albumin</div>
     <form method="POST" action="/#saag">
@@ -2012,7 +2042,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0081 · 2026-12-10 · Added: Maddrey discriminant function</span>
+  <span>gen-wild-0082 · 2026-12-10 · Added: Lille model</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2466,6 +2496,12 @@ def _maddrey_interp(v):
     if v < 32: return "< 32 — non-severe alcoholic hepatitis; corticosteroids not indicated", "normal"
     if v < 54: return "≥ 32 — severe alcoholic hepatitis (≈ 30–50% 1-month mortality untreated); consider prednisolone", "crit"
     return "≥ 54 — very severe; high mortality and steroid harm may outweigh benefit", "crit"
+
+
+def _lille_interp(v):
+    if v < 0.16: return "< 0.16 — complete responder; continue corticosteroids for 28 days", "normal"
+    if v < 0.45: return "0.16–0.45 — partial responder; continue corticosteroids", "warn"
+    return "≥ 0.45 — non-responder (≈ 75% 6-month mortality); consider stopping corticosteroids", "crit"
 
 
 def _saag_interp(v, protein):
@@ -3243,6 +3279,15 @@ def index():
             results.update(maddrey=v, maddrey_interp=interp, maddrey_cls=cls)
         except Exception as e:
             results["maddrey_error"] = str(e)
+
+    elif calc == "lille":
+        try:
+            v = lille_score(float(form["lille_age"]), float(form["lille_alb"]), float(form["lille_bili0"]),
+                            float(form["lille_bili7"]), float(form["lille_cr"]), float(form["lille_pt"]))
+            interp, cls = _lille_interp(v)
+            results.update(lille=v, lille_interp=interp, lille_cls=cls)
+        except Exception as e:
+            results["lille_error"] = str(e)
 
     elif calc == "saag":
         try:

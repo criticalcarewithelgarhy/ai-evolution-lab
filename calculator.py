@@ -1224,6 +1224,28 @@ def maddrey_discriminant_function(pt_patient: float, pt_control: float, bilirubi
     return round(4.6 * (pt_patient - pt_control) + bilirubin, 1)
 
 
+def lille_score(
+    age: float, albumin: float, bilirubin_day0: float, bilirubin_day7: float,
+    creatinine: float, pt_seconds: float,
+) -> float:
+    """
+    Lille model (Louvet 2007) for steroid response in alcoholic hepatitis:
+    R = 3.19 − 0.101 × age + 0.147 × albumin (g/L) + 0.0165 × Δbilirubin (µmol/L)
+        − 0.206 × renal insufficiency (Cr > 1.3 mg/dL) − 0.0065 × day-0 bilirubin (µmol/L)
+        − 0.0096 × PT (s);  Lille = e^(−R) / (1 + e^(−R)).
+    Δbilirubin = day-0 − day-7. Inputs in g/dL (albumin) and mg/dL (bilirubin, creatinine).
+    Lille ≥ 0.45 → non-responder (consider stopping corticosteroids).
+    """
+    if age <= 0 or albumin <= 0 or bilirubin_day0 <= 0 or bilirubin_day7 <= 0:
+        raise ValueError("Age, albumin and bilirubin values must be positive")
+    if creatinine <= 0 or pt_seconds <= 0:
+        raise ValueError("Creatinine and prothrombin time must be positive")
+    bili0 = bilirubin_day0 * 17.1
+    r = (3.19 - 0.101 * age + 0.147 * albumin * 10 + 0.0165 * (bili0 - bilirubin_day7 * 17.1)
+         - 0.206 * (1 if creatinine > 1.3 else 0) - 0.0065 * bili0 - 0.0096 * pt_seconds)
+    return round(math.exp(-r) / (1 + math.exp(-r)), 3)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

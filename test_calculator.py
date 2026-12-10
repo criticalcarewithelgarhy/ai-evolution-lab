@@ -79,6 +79,7 @@ from calculator import (
     child_pugh,
     albi_score,
     maddrey_discriminant_function,
+    lille_score,
     lights_criteria,
     serum_effusion_albumin_gradient,
     corrected_phenytoin,
@@ -1414,3 +1415,17 @@ def test_maddrey_discriminant_function_bad_input():
         maddrey_discriminant_function(0, 12, 2)
     with pytest.raises(ValueError):
         maddrey_discriminant_function(15, 12, -1)
+
+
+def test_lille_score_values():
+    # Good responder: bilirubin falling 15 → 10 mg/dL
+    assert lille_score(50, 2.5, 15, 10, 1.0, 20) == 0.203
+    # Non-responder: older, rising bilirubin, renal failure
+    assert lille_score(60, 2.5, 20, 22, 2.0, 25) >= 0.45
+
+
+def test_lille_score_bad_input():
+    with pytest.raises(ValueError):
+        lille_score(50, 0, 15, 10, 1.0, 20)
+    with pytest.raises(ValueError):
+        lille_score(50, 2.5, 15, 10, 1.0, 0)

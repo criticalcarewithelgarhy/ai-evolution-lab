@@ -714,3 +714,12 @@ outcome: accepted
 metrics: lines=5120 dead=0
 note: Added the Sgarbossa criteria for acute MI in LBBB/paced rhythm (concordant STE ≥ 1 mm = 5, concordant STD ≥ 1 mm V1–V3 = 3, discordant STE ≥ 5 mm = 2; ≥ 3 positive, ≈ 98 % specific, low sensitivity) with 4 tests and Flask card extending the HEART/TIMI cardiology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0076 exists locally only.
 ---
+---
+gen: breadth-0077
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: add smith-modified sgarbossa
+outcome: accepted
+metrics: lines=5197 dead=0
+note: Added the Smith-modified Sgarbossa criteria for occlusion MI in LBBB/paced rhythm (concordant STE ≥ 1 mm, concordant STD ≥ 1 mm V1–V3, or discordant ST/S ratio ≥ 0.25; ≈ 80 % sensitive, ≈ 99 % specific) as ratio + verdict functions with 4 tests and Flask card extending the Sgarbossa cardiology set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0077 exists locally only.
+---

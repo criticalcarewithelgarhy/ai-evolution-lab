@@ -660,3 +660,12 @@ outcome: accepted
 metrics: gen=0069 lines=928 dead=0 cap=1500 headroom=572
 note: Added child_pugh_score (bili, albumin, INR, ascites and encephalopathy grades 0-2 → 5-15, validated) with two tests, completing the liver-failure panel alongside MELD/MELD-Na and SAAG; tag gen-headless-0070 could not be pushed (proxy hangs up on tag pushes).
 ---
+---
+gen: 0071
+date: 2026-12-10
+model: claude-sonnet-4-6
+idea: add ckd epi egfr
+outcome: accepted
+metrics: gen=0070 lines=945 dead=0 cap=1500 headroom=555
+note: Added ckd_epi_egfr (CKD-EPI 2021 race-free, kappa/alpha by sex via _is_female, validated) with two tests, complementing Cockcroft-Gault CrCl and KDIGO staging for renal function assessment; tag gen-headless-0071 could not be pushed (proxy hangs up on tag pushes).
+---

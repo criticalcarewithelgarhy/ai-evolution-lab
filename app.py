@@ -465,10 +465,11 @@ def _sf_interp(v, spo2):
     if v < 315: return "235–315 — ≈ P/F 200–300, mild hypoxaemia" + note, "warn"
     return "≥ 315 — ≈ P/F ≥ 300" + note, "normal"
 
-def _cst_interp(v):
-    if v < 20: return "< 20 — very stiff respiratory system, severe ARDS/restriction", "crit"
-    if v < 40: return "20–40 — reduced compliance (e.g. ARDS, oedema, fibrosis)", "warn"
-    return "≥ 40 — normal or near-normal compliance", "normal"
+def _cst_interp(v, dp=0):
+    note = f" · ΔP {dp:g} cmH₂O" + (" (> 15 — above lung-protective target)" if dp > 15 else "")
+    if v < 20: return "< 20 — very stiff respiratory system, severe ARDS/restriction" + note, "crit"
+    if v < 40: return "20–40 — reduced compliance (e.g. ARDS, oedema, fibrosis)" + note, "crit" if dp > 15 else "warn"
+    return "≥ 40 — normal or near-normal compliance" + note, "crit" if dp > 15 else "normal"
 
 def _rsbi_interp(v):
     if v < 105: return "< 105 — weaning/extubation success likely", "normal"
@@ -626,7 +627,7 @@ CALCS = {
     "dp": (lambda f: driving_pressure(_n(f, "dp_pplat"), _n(f, "dp_peep")), _dp_interp, lambda f: _n(f, "dp_pplat")),
     "oi": (lambda f: oxygenation_index(_n(f, "oi_fio2"), _n(f, "oi_mpaw"), _n(f, "oi_pao2")), _oi_interp),
     "sf": (lambda f: sf_ratio(_n(f, "sf_spo2"), _n(f, "sf_fio2")), _sf_interp, lambda f: _n(f, "sf_spo2")),
-    "cst": (lambda f: static_compliance(_n(f, "cst_vt"), _n(f, "cst_pplat"), _n(f, "cst_peep")), _cst_interp),
+    "cst": (lambda f: static_compliance(_n(f, "cst_vt"), _n(f, "cst_pplat"), _n(f, "cst_peep")), _cst_interp, lambda f: driving_pressure(_n(f, "cst_pplat"), _n(f, "cst_peep"))),
     "rsbi": (lambda f: rsbi(_n(f, "rsbi_rr"), _n(f, "rsbi_vt")), _rsbi_interp),
     "qtc": (lambda f: qtc_bazett(_n(f, "qtc_qt"), _n(f, "qtc_hr")), _qtc_interp, lambda f: qtc_fridericia(_n(f, "qtc_qt"), _n(f, "qtc_hr"))),
     "fena": (lambda f: fractional_excretion_sodium(_n(f, "fena_una"), _n(f, "fena_pna"), _n(f, "fena_ucr"), _n(f, "fena_pcr")), _fe_interp(1, 2, "unreliable")),

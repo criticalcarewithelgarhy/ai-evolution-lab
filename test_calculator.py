@@ -80,6 +80,7 @@ from calculator import (
     albi_score,
     maddrey_discriminant_function,
     lille_score,
+    qsofa_score,
     lights_criteria,
     serum_effusion_albumin_gradient,
     corrected_phenytoin,
@@ -1429,3 +1430,17 @@ def test_lille_score_bad_input():
         lille_score(50, 0, 15, 10, 1.0, 20)
     with pytest.raises(ValueError):
         lille_score(50, 2.5, 15, 10, 1.0, 0)
+
+
+def test_qsofa_score_values():
+    assert qsofa_score(16, 120, False) == 0
+    assert qsofa_score(22, 101, False) == 1   # RR boundary
+    assert qsofa_score(20, 100, True) == 2    # SBP boundary + mentation
+    assert qsofa_score(30, 85, True) == 3
+
+
+def test_qsofa_score_bad_input():
+    with pytest.raises(ValueError):
+        qsofa_score(-1, 120, False)
+    with pytest.raises(ValueError):
+        qsofa_score(20, -5, False)

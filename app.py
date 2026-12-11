@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -522,6 +522,34 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.si_error is defined %}
     <div class="error">{{ results.si_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>qSOFA</h2>
+    <div class="formula">1 point each: RR ≥ 22/min, SBP ≤ 100 mmHg, altered mentation (GCS &lt; 15)</div>
+    <form method="POST" action="/#qsofa">
+      <input type="hidden" name="calc" value="qsofa">
+      <div class="field"><label>Respiratory rate (breaths/min)</label>
+        <input type="number" name="qsofa_rr" step="any" value="{{ form.qsofa_rr or '' }}" placeholder="24"></div>
+      <div class="field"><label>Systolic BP (mmHg)</label>
+        <input type="number" name="qsofa_sbp" step="any" value="{{ form.qsofa_sbp or '' }}" placeholder="95"></div>
+      <div class="field"><label>Altered mentation (GCS &lt; 15)</label>
+        <select name="qsofa_ams">
+          <option value="no" {% if form.qsofa_ams != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.qsofa_ams == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.qsofa is defined %}
+    <div class="result" id="qsofa">
+      <span class="val">{{ results.qsofa }}</span><span class="unit">/ 3</span>
+      <div class="interp {{ results.qsofa_cls }}">{{ results.qsofa_interp }}</div>
+      <div class="interp">Screening prompt only (Sepsis-3); sepsis is defined by an acute SOFA rise ≥ 2 — do not delay antibiotics for a low qSOFA</div>
+    </div>
+    {% elif results.qsofa_error is defined %}
+    <div class="error">{{ results.qsofa_error }}</div>
     {% endif %}
   </div>
 
@@ -2042,7 +2070,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0082 · 2026-12-10 · Added: Lille model</span>
+  <span>gen-wild-0083 · 2026-12-11 · Added: qSOFA</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2146,6 +2174,12 @@ def _si_interp(v):
     if v <= 0.7: return "Normal (0.5–0.7)", "normal"
     if v <= 1.0: return "Elevated (0.7–1.0) — monitor closely", "warn"
     return "> 1.0 — haemodynamic instability / occult shock", "crit"
+
+def _qsofa_interp(v):
+    if v >= 2: return "≥ 2 — high risk of poor outcome in suspected infection; assess full SOFA and organ dysfunction", "crit"
+    if v == 1: return "1 — not positive; reassess frequently if infection suspected", "warn"
+    return "0 — qSOFA negative (low sensitivity; does not exclude sepsis)", "normal"
+
 
 def _rox_interp(v):
     if v >= 4.88: return "≥ 4.88 — low risk of HFNC failure", "normal"
@@ -2782,6 +2816,14 @@ def index():
             results.update(si=v, si_interp=interp, si_cls=cls)
         except Exception as e:
             results["si_error"] = str(e)
+
+    elif calc == "qsofa":
+        try:
+            v = qsofa_score(float(form["qsofa_rr"]), float(form["qsofa_sbp"]), form.get("qsofa_ams") == "yes")
+            interp, cls = _qsofa_interp(v)
+            results.update(qsofa=v, qsofa_interp=interp, qsofa_cls=cls)
+        except Exception as e:
+            results["qsofa_error"] = str(e)
 
     elif calc == "rox":
         try:

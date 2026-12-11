@@ -298,6 +298,20 @@ def shock_index(heart_rate: float, systolic: float) -> float:
     return round(heart_rate / systolic, 2)
 
 
+def qsofa_score(resp_rate: float, systolic: float, altered_mentation: bool) -> int:
+    """
+    Quick SOFA (qSOFA, Sepsis-3 2016) = 1 point each for respiratory rate ≥ 22/min,
+    systolic BP ≤ 100 mmHg and altered mentation (GCS < 15). Score 0–3.
+    ≥ 2 in suspected infection identifies patients at higher risk of death or prolonged ICU stay;
+    a screening prompt for full SOFA assessment, not a diagnostic criterion for sepsis.
+    """
+    if resp_rate < 0:
+        raise ValueError("Respiratory rate must be non-negative")
+    if systolic < 0:
+        raise ValueError("Systolic BP must be non-negative")
+    return int(resp_rate >= 22) + int(systolic <= 100) + int(bool(altered_mentation))
+
+
 def rox_index(spo2: float, fio2: float, resp_rate: float) -> float:
     """
     ROX index = (SpO2 / FiO2) / respiratory rate.

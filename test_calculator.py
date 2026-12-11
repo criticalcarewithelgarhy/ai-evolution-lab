@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    lights_criteria,
     metabolic_alkalosis_paco2,
     glucose_infusion_rate,
     ckd_epi_egfr,
@@ -815,3 +816,15 @@ def test_metabolic_alkalosis_paco2():
 def test_metabolic_alkalosis_paco2_bad_input():
     with pytest.raises(ValueError):
         metabolic_alkalosis_paco2(-5)
+
+
+def test_lights_criteria():
+    # Protein 4/7 = 0.57 → exudate; transudate 1.5/7, LDH 80/200 = 0.4, 80 < 148; LDH ratio 150/200 → exudate
+    assert lights_criteria(4.0, 7.0, 100, 200) is True
+    assert lights_criteria(1.5, 7.0, 80, 200) is False
+    assert lights_criteria(1.5, 7.0, 150, 200) is True
+
+
+def test_lights_criteria_bad_input():
+    with pytest.raises(ValueError):
+        lights_criteria(3.0, 0, 100, 200)

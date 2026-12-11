@@ -598,3 +598,13 @@ def glucose_infusion_rate(dextrose_percent: float, rate_ml_h: float, weight: flo
     if not (0 < dextrose_percent <= 100) or rate_ml_h < 0 or weight <= 0:
         raise ValueError("Dextrose must be 0-100%, rate non-negative and weight positive")
     return round(dextrose_percent * 10 * rate_ml_h / (60 * weight), 1)
+
+
+def lights_criteria(pleural_protein: float, serum_protein: float, pleural_ldh: float,
+                    serum_ldh: float, ldh_uln: float = 222) -> bool:
+    """Light's criteria: exudate if pleural/serum protein > 0.5, pleural/serum LDH > 0.6,
+    or pleural LDH > 2/3 of serum LDH upper limit of normal"""
+    if min(pleural_protein, pleural_ldh) < 0 or min(serum_protein, serum_ldh, ldh_uln) <= 0:
+        raise ValueError("Pleural values must be non-negative and serum values positive")
+    return (pleural_protein / serum_protein > 0.5 or pleural_ldh / serum_ldh > 0.6
+            or pleural_ldh > 2 / 3 * ldh_uln)

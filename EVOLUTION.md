@@ -751,3 +751,13 @@ outcome: accepted
 metrics: lines=721 dead=0
 note: Simplified first (lines were 722, past the 720 threshold) by folding the age-in-months, negative-zero AG, JSON-body and swapped-MAP tests into sibling tests (722 → 716), then made creatinine_clearance raise "Creatinine must be above 0 mg/dL — check for a missing or mistyped value" for creatinine 0, -0.0 or negative (a form value of "0" previously got the misleading "check for a misplaced decimal"), with asserts added to the implausible-creatinine test; valid outputs unchanged; lines now 721, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes (403 otherwise), and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0079
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: report-ignored-query-string-inputs
+outcome: accepted
+metrics: lines=721 dead=0
+note: Simplified first (lines were 721, past the 720 threshold) by deleting the "abc" generic-message app check and the duplicate "8E1" exponent check, then made app.py report "Query-string parameters are ignored — enter values in the form and press Calculate" for GET requests like /?calc=map&sbp=120&dbp=80, which previously silently rendered a blank form, with asserts added to the unknown-calc app test; formula outputs unchanged; lines held at 721, still past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

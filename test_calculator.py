@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    metabolic_alkalosis_paco2,
     glucose_infusion_rate,
     ckd_epi_egfr,
     child_pugh_score,
@@ -803,3 +804,14 @@ def test_glucose_infusion_rate():
 def test_glucose_infusion_rate_bad_input():
     with pytest.raises(ValueError):
         glucose_infusion_rate(10, 100, 0)
+
+
+def test_metabolic_alkalosis_paco2():
+    # HCO3 40 → 0.7×40 + 21 = 49, range 47–51; HCO3 30 → 42, range 40–44
+    assert metabolic_alkalosis_paco2(40) == (47.0, 51.0)
+    assert metabolic_alkalosis_paco2(30) == (40.0, 44.0)
+
+
+def test_metabolic_alkalosis_paco2_bad_input():
+    with pytest.raises(ValueError):
+        metabolic_alkalosis_paco2(-5)

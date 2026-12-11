@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, glasgow_coma_scale, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -550,6 +550,52 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.qsofa_error is defined %}
     <div class="error">{{ results.qsofa_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>SOFA Score</h2>
+    <div class="formula">Sum of 6 organ scores (0–4 each): respiration, coagulation, liver, cardiovascular, CNS, renal</div>
+    <form method="POST" action="/#sofa">
+      <input type="hidden" name="calc" value="sofa">
+      <div class="field"><label>P/F ratio (mmHg)</label>
+        <input type="number" name="sofa_pf" step="any" value="{{ form.sofa_pf or '' }}" placeholder="180"></div>
+      <div class="field"><label>Mechanical / respiratory support</label>
+        <select name="sofa_vent">
+          <option value="no" {% if form.sofa_vent != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.sofa_vent == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div class="field"><label>Platelets (×10³/µL)</label>
+        <input type="number" name="sofa_plt" step="any" value="{{ form.sofa_plt or '' }}" placeholder="90"></div>
+      <div class="field"><label>Bilirubin (mg/dL)</label>
+        <input type="number" name="sofa_bili" step="any" value="{{ form.sofa_bili or '' }}" placeholder="2.4"></div>
+      <div class="field"><label>MAP (mmHg)</label>
+        <input type="number" name="sofa_map" step="any" value="{{ form.sofa_map or '' }}" placeholder="68"></div>
+      <div class="field"><label>Vasoactive support (µg/kg/min)</label>
+        <select name="sofa_vaso">
+          <option value="0" {% if form.sofa_vaso not in ('1','2','3') %}selected{% endif %}>None</option>
+          <option value="1" {% if form.sofa_vaso == '1' %}selected{% endif %}>Dopamine ≤ 5 or any dobutamine</option>
+          <option value="2" {% if form.sofa_vaso == '2' %}selected{% endif %}>Dopamine &gt; 5 or NE/epi ≤ 0.1</option>
+          <option value="3" {% if form.sofa_vaso == '3' %}selected{% endif %}>Dopamine &gt; 15 or NE/epi &gt; 0.1</option>
+        </select>
+      </div>
+      <div class="field"><label>GCS (3–15)</label>
+        <input type="number" name="sofa_gcs" step="1" value="{{ form.sofa_gcs or '' }}" placeholder="13"></div>
+      <div class="field"><label>Creatinine (mg/dL)</label>
+        <input type="number" name="sofa_cr" step="any" value="{{ form.sofa_cr or '' }}" placeholder="1.6"></div>
+      <div class="field"><label>Urine output (mL/day, optional)</label>
+        <input type="number" name="sofa_uo" step="any" value="{{ form.sofa_uo or '' }}" placeholder="800"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.sofa is defined %}
+    <div class="result" id="sofa">
+      <span class="val">{{ results.sofa }}</span><span class="unit">/ 24 ({{ results.sofa_parts }})</span>
+      <div class="interp {{ results.sofa_cls }}">{{ results.sofa_interp }}</div>
+      <div class="interp">Sepsis-3: infection + acute rise ≥ 2 from baseline (assume 0 if unknown); use the pre-sedation GCS</div>
+    </div>
+    {% elif results.sofa_error is defined %}
+    <div class="error">{{ results.sofa_error }}</div>
     {% endif %}
   </div>
 
@@ -2115,7 +2161,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0084 · 2026-12-11 · Added: Glasgow Coma Scale</span>
+  <span>gen-wild-0085 · 2026-12-11 · Added: SOFA Score</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2224,6 +2270,14 @@ def _qsofa_interp(v):
     if v >= 2: return "≥ 2 — high risk of poor outcome in suspected infection; assess full SOFA and organ dysfunction", "crit"
     if v == 1: return "1 — not positive; reassess frequently if infection suspected", "warn"
     return "0 — qSOFA negative (low sensitivity; does not exclude sepsis)", "normal"
+
+
+def _sofa_interp(v):
+    if v >= 15: return "≥ 15 — very severe multi-organ failure (mortality > 80%)", "crit"
+    if v >= 10: return "10–14 — severe organ dysfunction (mortality ~40–50%)", "crit"
+    if v >= 7:  return "7–9 — moderate organ dysfunction (mortality ~15–20%)", "warn"
+    if v >= 2:  return "2–6 — organ dysfunction present; ≥ 2 rise with infection = sepsis", "warn"
+    return "0–1 — no significant organ dysfunction", "normal"
 
 
 def _gcs_interp(v):
@@ -2877,6 +2931,21 @@ def index():
             results.update(gcs=v, gcs_parts=f"E{e}V{vb}M{m}", gcs_interp=interp, gcs_cls=cls)
         except Exception as ex:
             results["gcs_error"] = str(ex)
+
+    elif calc == "sofa":
+        try:
+            uo = form.get("sofa_uo", "").strip()
+            v, parts = sofa_score(
+                float(form["sofa_pf"]), form.get("sofa_vent") == "yes", float(form["sofa_plt"]),
+                float(form["sofa_bili"]), float(form["sofa_map"]), int(form.get("sofa_vaso", 0)),
+                float(form["sofa_gcs"]), float(form["sofa_cr"]), float(uo) if uo else None,
+            )
+            interp, cls = _sofa_interp(v)
+            labels = ("Resp", "Coag", "Liver", "CVS", "CNS", "Renal")
+            results.update(sofa=v, sofa_parts=" ".join(f"{l} {p}" for l, p in zip(labels, parts)),
+                           sofa_interp=interp, sofa_cls=cls)
+        except Exception as e:
+            results["sofa_error"] = str(e)
 
     elif calc == "qsofa":
         try:

@@ -82,6 +82,7 @@ from calculator import (
     lille_score,
     qsofa_score,
     glasgow_coma_scale,
+    sofa_score,
     lights_criteria,
     serum_effusion_albumin_gradient,
     corrected_phenytoin,
@@ -1457,3 +1458,30 @@ def test_glasgow_coma_scale_bad_input():
     for args in ((0, 5, 6), (5, 5, 6), (4, 6, 6), (4, 5, 7), (4, 5, 0), (3.5, 5, 6)):
         with pytest.raises(ValueError):
             glasgow_coma_scale(*args)
+
+
+def test_sofa_score_normal():
+    assert sofa_score(450, False, 250, 0.8, 85, 0, 15, 0.9) == (0, (0, 0, 0, 0, 0, 0))
+
+
+def test_sofa_score_maximal():
+    assert sofa_score(80, True, 10, 13.0, 55, 3, 3, 5.5, 100) == (24, (4, 4, 4, 4, 4, 4))
+
+
+def test_sofa_score_boundaries():
+    # P/F 150 unventilated capped at 2; ventilated → 3
+    assert sofa_score(150, False, 150, 1.2, 70, 0, 14, 2.0)[1] == (2, 0, 1, 0, 1, 2)
+    assert sofa_score(150, True, 99, 6.0, 69, 0, 12, 3.5)[1] == (3, 2, 3, 1, 2, 3)
+    # vasopressor overrides MAP; urine output worse than creatinine
+    assert sofa_score(399, False, 49, 1.9, 90, 2, 9, 1.0, 450)[1] == (1, 3, 1, 3, 3, 3)
+    assert sofa_score(400, False, 20, 11.9, 90, 1, 5, 4.9, 199)[1] == (0, 3, 3, 2, 4, 4)
+
+
+def test_sofa_score_bad_input():
+    for args in ((0, False, 150, 1, 80, 0, 15, 1), (300, False, 150, 1, 80, 4, 15, 1),
+                 (300, False, 150, 1, 80, 0, 16, 1), (300, False, 150, 1, 80, 0, 14.5, 1),
+                 (300, False, -1, 1, 80, 0, 15, 1)):
+        with pytest.raises(ValueError):
+            sofa_score(*args)
+    with pytest.raises(ValueError):
+        sofa_score(300, False, 150, 1, 80, 0, 15, 1, -5)

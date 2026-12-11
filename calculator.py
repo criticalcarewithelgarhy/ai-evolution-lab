@@ -325,6 +325,47 @@ def glasgow_coma_scale(eye: int, verbal: int, motor: int) -> int:
     return int(eye) + int(verbal) + int(motor)
 
 
+def sofa_score(
+    pf: float, ventilated: bool, platelets: float, bilirubin: float, map_mmhg: float,
+    vasopressor_level: int, gcs: int, creatinine: float, urine_output: float = None,
+) -> tuple:
+    """
+    Sequential Organ Failure Assessment (SOFA, Vincent 1996), six organs scored 0–4, total 0–24.
+    Respiration P/F: ≥ 400 → 0, < 400 → 1, < 300 → 2, < 200 → 3, < 100 → 4 (3–4 only with
+    respiratory support, otherwise capped at 2). Platelets ×10³/µL: < 150/100/50/20 → 1/2/3/4.
+    Bilirubin mg/dL: 1.2–1.9/2.0–5.9/6.0–11.9/≥ 12 → 1/2/3/4. GCS 13–14/10–12/6–9/< 6 → 1/2/3/4.
+    Cardiovascular: MAP < 70 → 1; vasopressor_level 1 (dopamine ≤ 5 or any dobutamine) → 2,
+    2 (dopamine > 5 or norepinephrine/epinephrine ≤ 0.1 µg/kg/min) → 3, 3 (dopamine > 15 or
+    NE/epi > 0.1) → 4. Renal creatinine mg/dL 1.2–1.9/2.0–3.4/3.5–4.9/≥ 5 → 1/2/3/4, or urine
+    output < 500 / < 200 mL/day → 3/4 (worse of the two).
+    Returns (total, (resp, coag, liver, cardio, cns, renal)). Sepsis-3: acute rise ≥ 2.
+    """
+    if pf <= 0 or platelets < 0 or bilirubin <= 0 or creatinine <= 0 or map_mmhg <= 0:
+        raise ValueError("P/F, bilirubin, creatinine and MAP must be positive; platelets non-negative")
+    if vasopressor_level not in (0, 1, 2, 3):
+        raise ValueError("Vasopressor level must be 0, 1, 2 or 3")
+    if gcs != int(gcs) or not (3 <= gcs <= 15):
+        raise ValueError("GCS must be an integer from 3 to 15")
+    if urine_output is not None and urine_output < 0:
+        raise ValueError("Urine output must be non-negative")
+
+    def band(value, cuts):
+        return sum(value >= c for c in cuts)
+
+    resp = 4 - band(pf, (100, 200, 300, 400))
+    if not ventilated:
+        resp = min(resp, 2)
+    coag = 4 - band(platelets, (20, 50, 100, 150))
+    liver = band(bilirubin, (1.2, 2.0, 6.0, 12.0))
+    cardio = vasopressor_level + 1 if vasopressor_level else int(map_mmhg < 70)
+    cns = 4 - band(gcs, (6, 10, 13, 15))
+    renal = band(creatinine, (1.2, 2.0, 3.5, 5.0))
+    if urine_output is not None:
+        renal = max(renal, 4 if urine_output < 200 else 3 if urine_output < 500 else 0)
+    parts = (resp, coag, liver, cardio, cns, renal)
+    return sum(parts), parts
+
+
 def rox_index(spo2: float, fio2: float, resp_rate: float) -> float:
     """
     ROX index = (SpO2 / FiO2) / respiratory rate.

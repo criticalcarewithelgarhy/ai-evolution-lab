@@ -780,3 +780,12 @@ outcome: accepted
 metrics: lines=1330 dead=0
 note: The no-height obesity hint used a 120 kg cut for both sexes, but female Devine IBW is 4.5 kg lower, so a 105 kg woman (age 50, Cr 1.0) got CrCl 111.6 green "Normal" with no hint although at 160 cm the dosing CrCl is ~78 "Mildly reduced"; the female cut is now 97 kg (> 120% of female IBW up to ~191 cm, the same height margin as the male 207 cm), with app tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0081
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: pf-interp-pao2-near-alveolar-max
+outcome: accepted
+metrics: lines=1355 dead=0
+note: By the alveolar gas equation PAO2 = FiO2 × 713 − PaCO2/0.8, a PaO2 within 25 mmHg below the sea-level maximum FiO2 × 713 needs PaCO2 < 20 mmHg with a zero A–a gradient, yet PaO2 130 on room air (P/F 619) was shown green "Normal"; the P/F interpretation now keeps the band but flags PaO2 > FiO2 × 713 − 25 warn (crit kept) "air bubble or FiO₂ underestimated?", extending gen 66 (whose 149-on-air boundary case now expects warn), with app tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

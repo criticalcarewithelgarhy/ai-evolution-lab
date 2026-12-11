@@ -799,3 +799,12 @@ outcome: accepted
 metrics: lines=1372 dead=0
 note: Creatinine 20–40 mg/dL passes validation (> 40 is rejected as µmol/L) but exceeds almost any adult value and is where a low µmol/L value lands (35 µmol/L = 0.4 mg/dL: age 80, 50 kg male -> CrCl 1.2 "Kidney failure" instead of ~104, a false renal-failure underdosing); above 20 mg/dL the CrCl interpretation now keeps the band but appends "µmol/L entered? (÷ 88.4 for mg/dL)" as crit, the mirror of gen 79, with app tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0083
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: map-interp-narrow-proportional-pulse-pressure
+outcome: accepted
+metrics: lines=1387 dead=0
+note: A proportional pulse pressure (PP / SBP) < 25% signals low stroke volume (cardiogenic shock, tamponade, hypovolaemia; predicts cardiac index < 2.2), yet SBP 100 / DBP 85 -> MAP 90 was shown green "Normal"; the MAP interpretation now keeps the band but flags 10 ≤ PP < 25% of SBP warn (crit kept), complementing the PP < 10 flag, with app tests (the systolic-hypotension "normal" case moved from 90/70 to 90/65 and the PP = 10 boundary check now asserts only the < 10 flag is absent), leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

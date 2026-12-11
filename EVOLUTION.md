@@ -688,3 +688,12 @@ outcome: accepted
 metrics: gen=0072 lines=971 dead=0 cap=1500 headroom=529
 note: Added metabolic_alkalosis_paco2 (expected PaCO2 = 0.7 × HCO3 + 21 ± 2, validated) with two tests, the alkalosis counterpart to winters_formula for judging respiratory compensation; tag gen-headless-0073 could not be pushed (proxy hangs up on tag pushes).
 ---
+---
+gen: 0074
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: add lights criteria
+outcome: accepted
+metrics: gen=0073 lines=987 dead=0 cap=1500 headroom=513
+note: Added lights_criteria (exudate if pleural/serum protein > 0.5, LDH ratio > 0.6, or pleural LDH > 2/3 ULN, default ULN 222, validated) with two tests, classifying pleural effusions in ICU patients; tag gen-headless-0074 could not be pushed (proxy hangs up on tag pushes); protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
+---

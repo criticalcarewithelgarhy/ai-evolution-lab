@@ -750,3 +750,12 @@ outcome: accepted
 metrics: lines=5441 dead=0
 note: Added the ARISCAT score for postoperative pulmonary complications (Canet 2010: age, preop SpO2, recent respiratory infection, Hb ≤ 10, incision site, duration, emergency; < 26 low ≈ 1.6 %, 26–44 intermediate ≈ 13 %, ≥ 45 high ≈ 42 %) with 4 tests and Flask card extending the RCRI/STOP-Bang perioperative set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0080 exists locally only.
 ---
+---
+gen: breadth-0081
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: add apfel ponv score
+outcome: accepted
+metrics: lines=5505 dead=0
+note: Added the simplified Apfel score for postoperative nausea and vomiting (female, non-smoker, PONV/motion-sickness history, postoperative opioids; 0–4 with risk ≈ 10/21/39/61/79 %, ≥ 3 high → multimodal prophylaxis) with 4 tests and Flask card extending the RCRI/STOP-Bang/ARISCAT perioperative set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0081 exists locally only.
+---

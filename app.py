@@ -222,6 +222,12 @@ def _map_interp(v, sbp=None, dbp=None):
         if dbp < 40:
             text += " — DBP < 40 mmHg: low diastolic pressure (vasodilation / aortic regurgitation?); coronary perfusion at risk"
             cls = "crit" if cls == "crit" else "warn"
+        # A proportional pulse pressure (PP / SBP) < 25% signals a low stroke volume (cardiogenic
+        # shock, tamponade, hypovolaemia; Stevenson: predicts cardiac index < 2.2), yet SBP 100 /
+        # DBP 85 -> MAP 90 was shown green "Normal"; PP < 10 already has its own flag above
+        if 10 <= sbp - dbp < 0.25 * sbp:
+            text += " — pulse pressure < 25% of SBP: narrow (low stroke volume: cardiogenic shock, tamponade, hypovolaemia?)"
+            cls = "crit" if cls == "crit" else "warn"
         # SBP < 90 is systolic hypotension (shock criterion alongside MAP < 65) whatever the MAP:
         # SBP 88 / DBP 70 -> MAP 76 was shown green "Normal", hiding hypotension; keep the band, flag it
         if sbp < 90:

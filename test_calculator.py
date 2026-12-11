@@ -642,7 +642,7 @@ def test_map_interp_narrow_pulse_pressure(sbp, dbp, cls):
     assert c == cls and ("pulse pressure < 10" in text) is (sbp - dbp < 10)
     assert text.startswith(_map_interp(v)[0])
     assert _map_interp(v, 120, 80) == _map_interp(v)  # boundary: PP >= 10 unchanged
-    assert _map_interp(70.0, 100, 90) == _map_interp(70.0)  # PP = 10 boundary (SBP ≥ 90)
+    assert "pulse pressure < 10" not in _map_interp(70.0, 100, 90)[0]  # PP = 10 boundary (SBP ≥ 90)
     html = app.test_client().post("/", data={"calc": "map", "sbp": str(sbp), "dbp": str(dbp)}).get_data(as_text=True)
     assert str(v) in html and ("pulse pressure &lt; 10" in html) is (sbp - dbp < 10)
 
@@ -968,7 +968,7 @@ def test_ag_interp_normal_ag_high_hco3_flags_alkalosis(v, hco3, alk):
 
 
 @pytest.mark.parametrize("sbp,dbp,flag,cls", [(88, 70, True, "warn"), (89.9, 60, True, "warn"),
-                                              (80, 40, True, "crit"), (90, 70, False, "normal"),
+                                              (80, 40, True, "crit"), (90, 65, False, "normal"),
                                               (120, 80, False, "normal")])
 def test_map_interp_flags_systolic_hypotension(sbp, dbp, flag, cls):
     # SBP 88 / DBP 70 -> MAP 76 was shown green "Normal" although SBP < 90 mmHg is hypotension
@@ -1140,3 +1140,18 @@ def test_crcl_interp_creatinine_above_20_umol_slip(cr, flag):
     html = app.test_client().post("/", data={"calc": "crcl", "age": 80, "weight": 50,
         "creatinine": cr, "sex": "male"}).get_data(as_text=True)
     assert str(v) in html and ("µmol/L entered?" in html) is flag
+
+
+@pytest.mark.parametrize("sbp,dbp,flag,cls", [(100, 85, True, "warn"), (100, 75.1, True, "warn"),
+                                              (100, 75, False, "normal"), (120, 80, False, "normal"),
+                                              (70, 55, True, "crit"), (100, 92, False, "warn")])
+def test_map_interp_flags_narrow_proportional_pulse_pressure(sbp, dbp, flag, cls):
+    # SBP 100 / DBP 85 -> MAP 90 was shown green "Normal" although PP / SBP < 25% means low stroke volume
+    from app import _map_interp, app
+    v = mean_arterial_pressure(sbp, dbp)
+    text, k = _map_interp(v, sbp, dbp)
+    assert ("pulse pressure < 25% of SBP" in text) is flag and k == cls
+    assert text.startswith(_map_interp(v)[0])
+    assert mean_arterial_pressure(100, 85) == 90.0  # numbers unchanged
+    html = app.test_client().post("/", data={"calc": "map", "sbp": sbp, "dbp": dbp}).get_data(as_text=True)
+    assert str(v) in html and ("pulse pressure &lt; 25% of SBP" in html) is flag

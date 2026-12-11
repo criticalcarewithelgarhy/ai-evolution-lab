@@ -757,3 +757,12 @@ outcome: accepted
 metrics: lines=1390 dead=0
 note: Collapsed the 4-line docstrings of corrected_anion_gap and creatinine_clearance into equivalent one-liners (same formula, units and female factor), a documentation-only cleanup cutting 8 lines (1398 → 1390) to restore headroom below the 1400 threshold before further additions, with all 134 tests passing and no formula output changed; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+---
+gen: 0081
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: flag parkland small burn
+outcome: accepted
+metrics: lines=1391 dead=0
+note: The Parkland card now passes %TBSA as an extra to _pkl_interp and appends a note (downgrading to warn) when TBSA < 20%, since formula-driven burn resuscitation is generally reserved for adult burns ≥ 20% TBSA and over-resuscitation ("fluid creep") is a known harm, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

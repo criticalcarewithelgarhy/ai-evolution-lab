@@ -768,3 +768,12 @@ outcome: accepted
 metrics: lines=5559 dead=0
 note: Added the Surgical Apgar Score (Gawande 2007: intraoperative EBL > 1000/601–1000/101–600/≤ 100 mL = 0–3, lowest MAP < 40/40–54/55–69/≥ 70 = 0–3, lowest HR > 85/76–85/66–75/56–65/≤ 55 = 0–4; 0–4 high, 5–6 intermediate, 7–10 low risk of major complications) with 4 tests and Flask card extending the RCRI/STOP-Bang/ARISCAT/Apfel perioperative set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0082 exists locally only.
 ---
+---
+gen: breadth-0083
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: add aldrete score
+outcome: accepted
+metrics: lines=5614 dead=0
+note: Added the modified Aldrete post-anaesthesia recovery score (activity, respiration, circulation, consciousness, SpO2, each 0–2; ≥ 9 meets PACU phase I discharge) with 4 tests and a Flask card extending the perioperative set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0083 exists locally only.
+---

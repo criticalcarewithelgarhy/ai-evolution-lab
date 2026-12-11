@@ -476,8 +476,8 @@ def _rsbi_interp(v):
     if v < 105: return "< 105 — weaning/extubation success likely", "normal"
     return "≥ 105 — high risk of weaning failure", "crit"
 
-def _qtc_interp(v, fridericia):
-    note = f" · Fridericia {fridericia:.0f} ms"
+def _qtc_interp(v, fridericia, hr=75):
+    note = f" · Fridericia {fridericia:.0f} ms" + (f" (HR {hr:g} > 90 — Bazett over-corrects, prefer Fridericia)" if hr > 90 else "")
     if v <= 450: return "≤ 450 ms — normal" + note, "normal"
     if v <= 500: return "450–500 ms — prolonged, review QT-prolonging drugs and K⁺/Mg²⁺" + note, "warn"
     return "> 500 ms — high torsades risk" + note, "crit"
@@ -632,7 +632,7 @@ CALCS = {
     "sf": (lambda f: sf_ratio(_n(f, "sf_spo2"), _n(f, "sf_fio2")), _sf_interp, lambda f: _n(f, "sf_spo2")),
     "cst": (lambda f: static_compliance(_n(f, "cst_vt"), _n(f, "cst_pplat"), _n(f, "cst_peep")), _cst_interp, lambda f: driving_pressure(_n(f, "cst_pplat"), _n(f, "cst_peep"))),
     "rsbi": (lambda f: rsbi(_n(f, "rsbi_rr"), _n(f, "rsbi_vt")), _rsbi_interp),
-    "qtc": (lambda f: qtc_bazett(_n(f, "qtc_qt"), _n(f, "qtc_hr")), _qtc_interp, lambda f: qtc_fridericia(_n(f, "qtc_qt"), _n(f, "qtc_hr"))),
+    "qtc": (lambda f: qtc_bazett(_n(f, "qtc_qt"), _n(f, "qtc_hr")), _qtc_interp, lambda f: qtc_fridericia(_n(f, "qtc_qt"), _n(f, "qtc_hr")), lambda f: _n(f, "qtc_hr")),
     "fena": (lambda f: fractional_excretion_sodium(_n(f, "fena_una"), _n(f, "fena_pna"), _n(f, "fena_ucr"), _n(f, "fena_pcr")), _fe_interp(1, 2, "unreliable")),
     "feu": (lambda f: fractional_excretion_urea(_n(f, "feu_uu"), _n(f, "feu_pu"), _n(f, "feu_ucr"), _n(f, "feu_pcr")), _fe_interp(35, 50, "valid")),
     "vr": (lambda f: ventilatory_ratio(_n(f, "vr_ve"), _n(f, "vr_paco2"), _n(f, "vr_pbw")), _vr_interp),

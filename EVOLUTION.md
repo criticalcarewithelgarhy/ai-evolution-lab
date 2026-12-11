@@ -657,3 +657,12 @@ idea: bun-creatinine-ratio
 outcome: accepted
 metrics: lines=868 dead=-1 cap=1500 headroom=632
 note: Added bunCreatinineRatio (BUN / creatinine, both mg/dL, rounded to 1 dp, throws if BUN < 0 or creatinine <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+
+---
+gen: 0076
+date: 2026-12-11
+model: runtime-selected
+idea: renal-failure-index
+outcome: accepted
+metrics: lines=880 dead=-1 cap=1500 headroom=620
+note: Added renalFailureIndex (RFI = UNa × PCr / UCr, rounded to 2 dp, throws if UNa or PCr < 0 or UCr <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.

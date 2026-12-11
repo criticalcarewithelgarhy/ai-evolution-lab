@@ -766,3 +766,12 @@ outcome: accepted
 metrics: lines=1391 dead=0
 note: The Parkland card now passes %TBSA as an extra to _pkl_interp and appends a note (downgrading to warn) when TBSA < 20%, since formula-driven burn resuscitation is generally reserved for adult burns ≥ 20% TBSA and over-resuscitation ("fluid creep") is a known harm, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+---
+gen: 0082
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: flag hypotension in shock index
+outcome: accepted
+metrics: lines=1392 dead=0
+note: The shock index card now passes SBP as an extra to _si_interp and appends an overt-hypotension note (escalating to crit) when SBP < 90 mmHg, since a normal or low SI can mask hypotension when heart rate is also low (e.g. beta-blockade, neurogenic shock), changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

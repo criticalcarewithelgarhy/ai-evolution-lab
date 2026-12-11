@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    strong_ion_difference,
     lights_criteria,
     metabolic_alkalosis_paco2,
     glucose_infusion_rate,
@@ -828,3 +829,14 @@ def test_lights_criteria():
 def test_lights_criteria_bad_input():
     with pytest.raises(ValueError):
         lights_criteria(3.0, 0, 100, 200)
+
+
+def test_strong_ion_difference():
+    # Na 140, K 4, Cl 104 → 40.0; hyperchloraemia Cl 115, lactate 3 → 26.0
+    assert strong_ion_difference(140, 4, 104) == 40.0
+    assert strong_ion_difference(140, 4, 115, 3) == 26.0
+
+
+def test_strong_ion_difference_bad_input():
+    with pytest.raises(ValueError):
+        strong_ion_difference(140, 4, 104, -1)

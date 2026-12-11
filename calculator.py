@@ -608,3 +608,10 @@ def lights_criteria(pleural_protein: float, serum_protein: float, pleural_ldh: f
         raise ValueError("Pleural values must be non-negative and serum values positive")
     return (pleural_protein / serum_protein > 0.5 or pleural_ldh / serum_ldh > 0.6
             or pleural_ldh > 2 / 3 * ldh_uln)
+
+
+def strong_ion_difference(sodium: float, potassium: float, chloride: float, lactate: float = 0) -> float:
+    """Simplified apparent SID (mEq/L) = Na + K - Cl - lactate; normal ~40, < 38 suggests SID acidosis"""
+    if min(sodium, potassium, chloride) <= 0 or lactate < 0:
+        raise ValueError("Na, K and Cl must be positive and lactate non-negative")
+    return round(sodium + potassium - chloride - lactate, 1)

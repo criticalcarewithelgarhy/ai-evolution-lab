@@ -761,3 +761,12 @@ outcome: accepted
 metrics: lines=721 dead=0
 note: Simplified first (lines were 721, past the 720 threshold) by deleting the "abc" generic-message app check and the duplicate "8E1" exponent check, then made app.py report "Query-string parameters are ignored — enter values in the form and press Calculate" for GET requests like /?calc=map&sbp=120&dbp=80, which previously silently rendered a blank form, with asserts added to the unknown-calc app test; formula outputs unchanged; lines held at 721, still past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0080
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: explain-age-entered-in-days
+outcome: accepted
+metrics: lines=718 dead=0
+note: Simplified first (lines were 721, past the 720 threshold) by folding test_crcl_birth_year_as_age_explained into the pediatric-age test (renamed test_crcl_implausible_age) as one age/message loop, then made creatinine_clearance raise "it looks like age in days; enter age in years" for ages 6570–43830 (18–120 years in days, e.g. 18250 for a 50-year-old), which previously got only the generic "above 120 years"; valid outputs unchanged; lines now 718, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

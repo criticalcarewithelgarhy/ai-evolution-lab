@@ -219,6 +219,10 @@ def test_app_rejects_oversized_post(client):
 def test_app_decimal_comma_gets_specific_error(client):
     html = client.post("/", data={"calc": "pf", "pao2": "100", "fio2": "0,5"}).get_data(as_text=True)
     assert "use a dot for decimals" in html
+    html = client.post("/", data={"calc": "crcl", "age": "50", "weight": " ", "sex": "male"}).get_data(as_text=True)
+    assert "Missing values for weight, creatinine" in html  # previously named only the first blank field
+    html = client.post("/", data={"calc": "map", "sbp": "120"}).get_data(as_text=True)
+    assert "Missing value for dbp" in html
 
 
 def test_app_exponent_notation_rejected(client):

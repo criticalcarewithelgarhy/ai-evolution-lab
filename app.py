@@ -436,11 +436,15 @@ def index():
                 float(form["creatinine"]), form.get("sex", ""),
             )
             interp, cls = _crcl_interp(v, float(form["creatinine"]))
-            if float(form["weight"]) > 120 and not form.get("height", "").strip():
-                # > 120 kg exceeds 120% of Devine IBW for any adult up to ~207 cm, so actual-weight
-                # CG overestimates (age 50, 150 kg, Cr 1.0 -> 187.5 shown "Augmented", adjusted
-                # weight gives ~120); without height the adjusted CrCl was never offered
-                interp += " — weight > 120 kg: actual-weight CG overestimates in obesity; enter height"
+            # > 120 kg exceeds 120% of Devine IBW for any adult up to ~207 cm, so actual-weight
+            # CG overestimates (age 50, 150 kg, Cr 1.0 -> 187.5 shown "Augmented", adjusted
+            # weight gives ~120); without height the adjusted CrCl was never offered
+            # Female IBW is 4.5 kg lower, so the same ~4.4 SD height margin (~191 cm, IBW 80.5,
+            # 120% = 96.6 kg) puts the female cut at 97 kg: a 105 kg woman, age 50, Cr 1.0 got
+            # 111.6 green "Normal" with no hint although at 160 cm the dosing CrCl is ~78
+            obese_kg = 97 if str(form.get("sex", "")).strip().lower() in ("f", "female") else 120
+            if float(form["weight"]) > obese_kg and not form.get("height", "").strip():
+                interp += f" — weight > {obese_kg} kg: actual-weight CG overestimates in obesity; enter height"
                 cls = "crit" if cls == "crit" else "warn"
             results.update(crcl=v, crcl_interp=interp, crcl_cls=cls)
             if form.get("height", "").strip():

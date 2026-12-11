@@ -1083,3 +1083,17 @@ def test_crcl_interp_creatinine_below_03_unit_slip(cr, flag):
     html = app.test_client().post("/", data={"calc": "crcl", "age": 85, "weight": 45,
         "creatinine": cr, "sex": "female"}).get_data(as_text=True)
     assert str(v) in html and ("mmol/L entered?" in html) is flag
+
+
+@pytest.mark.parametrize("wt,sex,flag", [("105", "female", True), ("97.1", "female", True),
+                                         ("97", "female", False), ("105", "male", False),
+                                         ("120.1", "male", True)])
+def test_app_crcl_obese_without_height_female_threshold(wt, sex, flag):
+    # A 105 kg woman, age 50, Cr 1.0 -> CrCl 111.6 green "Normal" had no obesity hint (cut was 120 kg
+    # for both sexes), yet > 97 kg exceeds 120% of female Devine IBW up to ~191 cm
+    from app import app
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "50", "weight": wt,
+        "creatinine": "1.0", "sex": sex}).get_data(as_text=True)
+    assert str(creatinine_clearance(50, float(wt), 1.0, sex)) in html
+    assert ("enter height" in html) is flag
+    assert creatinine_clearance(50, 105, 1.0, "female") == 111.6  # numbers unchanged

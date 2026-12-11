@@ -141,24 +141,18 @@ def test_crcl_implausible_weight(weight):
     assert creatinine_clearance(50, 400, 1.0, "male") == 500.0 and creatinine_clearance(50, 20, 1.0, "male") == 25.0
 
 
-def test_crcl_pediatric_age_rejected():
+def test_crcl_implausible_age():
     with pytest.raises(ValueError):
         creatinine_clearance(5, 20, 0.4, "male")  # child: CG not validated
     assert creatinine_clearance(18, 72, 1.0, "male") == 122.0
     for age in (0, -0.0, -5):  # previously told to "use a paediatric formula"
         with pytest.raises(ValueError, match="Age must be above 0"):
             creatinine_clearance(age, 70, 1.0, "male")
-
-
-def test_crcl_birth_year_as_age_explained():
-    with pytest.raises(ValueError, match="birth year"):
-        creatinine_clearance(1975, 70, 1.0, "male")
-    with pytest.raises(ValueError, match="above 120"):
-        creatinine_clearance(150, 70, 1.0, "male")
     assert creatinine_clearance(120, 72, 1.0, "male") == 20.0
-    for months in (216, 600, 1440):  # 18–120 years typed in months got only "above 120 years"
-        with pytest.raises(ValueError, match="months"):
-            creatinine_clearance(months, 70, 1.0, "male")
+    # birth year, plain typo, 18–120 years in months, and in days (18250 = 50 y) got only "above 120 years"
+    for age, msg in ((1975, "birth year"), (150, "above 120"), (216, "months"), (1440, "months"), (6570, "days"), (18250, "days"), (43830, "days")):
+        with pytest.raises(ValueError, match=msg):
+            creatinine_clearance(age, 70, 1.0, "male")
 
 
 @pytest.mark.parametrize("sex", ["", "xyz", None, 1])

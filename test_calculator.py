@@ -1121,3 +1121,22 @@ def test_app_crcl_obese_without_height_female_threshold(wt, sex, flag):
     assert str(creatinine_clearance(50, float(wt), 1.0, sex)) in html
     assert ("enter height" in html) is flag
     assert creatinine_clearance(50, 105, 1.0, "female") == 111.6  # numbers unchanged
+
+
+@pytest.mark.parametrize("cr,flag", [(35, True), (20.1, True), (40, True), (20, False), (10, False), (1.0, False)])
+def test_crcl_interp_creatinine_above_20_umol_slip(cr, flag):
+    # 35 µmol/L (= 0.4 mg/dL) entered as mg/dL: age 80, 50 kg male -> CrCl 1.2 "Kidney failure" instead
+    # of ~104; above 20 mg/dL the µmol/L slip is flagged crit, keeping the band
+    from app import _crcl_interp, app
+    v = creatinine_clearance(80, 50, cr, "male")
+    text, c = _crcl_interp(v, cr)
+    assert ("µmol/L entered?" in text) is flag
+    assert text.startswith(_crcl_interp(v)[0])
+    if flag:
+        assert c == "crit"
+    else:
+        assert (text, c) == _crcl_interp(v, cr) and "µmol/L" not in text
+    assert creatinine_clearance(80, 50, 35, "male") == 1.2  # numbers unchanged
+    html = app.test_client().post("/", data={"calc": "crcl", "age": 80, "weight": 50,
+        "creatinine": cr, "sex": "male"}).get_data(as_text=True)
+    assert str(v) in html and ("µmol/L entered?" in html) is flag

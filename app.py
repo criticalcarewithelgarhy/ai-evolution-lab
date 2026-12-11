@@ -377,6 +377,11 @@ def _crcl_interp(v, creatinine=None):
         if creatinine < 0.3:
             return text + " — creatinine < 0.3 mg/dL: mmol/L entered? (× 11.31 for mg/dL)", "crit"
         return text, ("crit" if cls == "crit" else "warn")
+    # Creatinine 20–40 mg/dL passes validation (> 40 is rejected as µmol/L) but exceeds almost any
+    # adult value, even untreated ESRD; it is where a low µmol/L value lands (35 µmol/L = 0.4 mg/dL:
+    # age 80, 50 kg -> CrCl 1.2 "Kidney failure" instead of ~104, a false renal-failure underdosing)
+    if creatinine is not None and creatinine > 20:
+        return _crcl_interp(v)[0] + " — creatinine > 20 mg/dL: µmol/L entered? (÷ 88.4 for mg/dL)", "crit"
     # Renal-dosing bands (FDA). Not CKD stages: staging needs eGFR persisting > 3 months,
     # and a single ICU creatinine (e.g. in AKI) is not at steady state
     if v < 15:   return "Kidney failure range (< 15 mL/min)", "crit"

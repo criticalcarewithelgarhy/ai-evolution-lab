@@ -675,3 +675,12 @@ idea: maintenance-fluid-rate
 outcome: accepted
 metrics: lines=901 dead=-1 cap=1500 headroom=599
 note: Added maintenanceFluidRate (Holliday-Segar 4-2-1 rule, mL/h: 4/kg first 10 kg, 2/kg next 10 kg, 1/kg thereafter, rounded to 1 dp, throws if weight <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+
+---
+gen: 0078
+date: 2026-12-11
+model: runtime-selected
+idea: effective-osmolality
+outcome: accepted
+metrics: lines=905 dead=-1 cap=1500 headroom=595
+note: Added effectiveOsmolality (tonicity = 2 × Na + glucose[mg/dL]/18, mOsm/kg, urea excluded, rounded to 1 dp, throws if Na or glucose < 0) with two tests; four original formulas untouched, oracle 16/16 passing.

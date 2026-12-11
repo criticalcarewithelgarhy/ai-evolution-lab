@@ -647,7 +647,7 @@ model: runtime-selected
 idea: modified-shock-index
 outcome: accepted
 metrics: lines=856 dead=-1 cap=1500 headroom=644
-note: Added modifiedShockIndex (MSI = HR / MAP, rounded to 2 dp, throws if MAP <= 0 or HR < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0078 created locally but git proxy rejected tag push).
+note: Added modifiedShockIndex (MSI = HR / MAP, rounded to 2 dp, throws if MAP <= 0 or HR < 0) with two tests; four original formulas untouched, oracle 16/16 passing.
 
 ---
 gen: 0075
@@ -656,7 +656,7 @@ model: runtime-selected
 idea: bun-creatinine-ratio
 outcome: accepted
 metrics: lines=868 dead=-1 cap=1500 headroom=632
-note: Added bunCreatinineRatio (BUN / creatinine, both mg/dL, rounded to 1 dp, throws if BUN < 0 or creatinine <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0078 created locally but git proxy rejected tag push).
+note: Added bunCreatinineRatio (BUN / creatinine, both mg/dL, rounded to 1 dp, throws if BUN < 0 or creatinine <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.
 
 ---
 gen: 0076
@@ -665,7 +665,7 @@ model: runtime-selected
 idea: renal-failure-index
 outcome: accepted
 metrics: lines=880 dead=-1 cap=1500 headroom=620
-note: Added renalFailureIndex (RFI = UNa × PCr / UCr, rounded to 2 dp, throws if UNa or PCr < 0 or UCr <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0078 created locally but git proxy rejected tag push).
+note: Added renalFailureIndex (RFI = UNa × PCr / UCr, rounded to 2 dp, throws if UNa or PCr < 0 or UCr <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.
 
 ---
 gen: 0077
@@ -674,7 +674,7 @@ model: runtime-selected
 idea: maintenance-fluid-rate
 outcome: accepted
 metrics: lines=901 dead=-1 cap=1500 headroom=599
-note: Added maintenanceFluidRate (Holliday-Segar 4-2-1 rule, mL/h: 4/kg first 10 kg, 2/kg next 10 kg, 1/kg thereafter, rounded to 1 dp, throws if weight <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0078 created locally but git proxy rejected tag push).
+note: Added maintenanceFluidRate (Holliday-Segar 4-2-1 rule, mL/h: 4/kg first 10 kg, 2/kg next 10 kg, 1/kg thereafter, rounded to 1 dp, throws if weight <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.
 
 ---
 gen: 0078

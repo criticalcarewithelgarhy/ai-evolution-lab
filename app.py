@@ -298,6 +298,8 @@ def index():
                                  else "Request body was sent as JSON — submit the HTML form fields instead"
                                  if request.is_json  # JSON posts got the misleading "missing calculator selection"
                                  else "Unknown or missing calculator selection")
+    elif request.args:  # GET /?calc=map&sbp=120 was silently ignored, showing a blank form
+        results["calc_error"] = "Query-string parameters are ignored — enter values in the form and press Calculate"
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

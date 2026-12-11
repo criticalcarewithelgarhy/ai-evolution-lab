@@ -785,3 +785,12 @@ outcome: accepted
 metrics: lines=5243 dead=0
 note: Added sofa_score() (Vincent 1996: respiration P/F with 3–4 only on respiratory support, platelets, bilirubin, cardiovascular MAP < 70 or vasopressor tiers, GCS, renal creatinine or urine output < 500/< 200 mL/day; returns total 0–24 and the six organ subscores) with a UI card before GCS showing the per-organ breakdown, mortality bands and the Sepsis-3 acute rise ≥ 2 reminder, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0085 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0086
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: add curb-65 score
+outcome: accepted
+metrics: lines=5313 dead=0
+note: Added curb65_score() (Lim 2003: 1 point each for confusion, BUN > 19 mg/dL, RR ≥ 30, SBP < 90 or DBP ≤ 60, age ≥ 65; 0–5) with a UI card after qSOFA grading 0–1 low (outpatient), 2 intermediate (consider admission), 3 severe, 4–5 consider ICU and a CAP-only caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0086 tag push hung up at the git proxy.
+---

@@ -741,3 +741,12 @@ outcome: accepted
 metrics: lines=5358 dead=0
 note: Added the STOP-Bang questionnaire for obstructive sleep apnoea (Chung 2008: snoring, tired, observed apnoea, hypertension, BMI > 35, age > 50, neck > 40 cm, male; 0–2 low, 3–4 intermediate, 5–8 high risk) with 4 tests and Flask card extending the RCRI perioperative set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0079 exists locally only.
 ---
+---
+gen: breadth-0080
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: add ariscat score
+outcome: accepted
+metrics: lines=5441 dead=0
+note: Added the ARISCAT score for postoperative pulmonary complications (Canet 2010: age, preop SpO2, recent respiratory infection, Hb ≤ 10, incision site, duration, emergency; < 26 low ≈ 1.6 %, 26–44 intermediate ≈ 13 %, ≥ 45 high ≈ 42 %) with 4 tests and Flask card extending the RCRI/STOP-Bang perioperative set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0080 exists locally only.
+---

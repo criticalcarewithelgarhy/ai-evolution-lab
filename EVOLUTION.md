@@ -771,3 +771,12 @@ outcome: accepted
 metrics: lines=1319 dead=0
 note: Creatinine 0.1–0.29 mg/dL passes validation but is below almost any adult value and is where a mmol/L entry lands (0.25 mmol/L = 2.8 mg/dL: age 85, 45 kg female -> CrCl 116.9 shown warn "Normal … low muscle mass?" instead of ~10.4, a tenfold renal overdose that never reaches the > 250 units flag); below 0.3 mg/dL the CrCl interpretation now appends "mmol/L entered? (× 11.31 for mg/dL)" and flags crit, with app tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0080
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: crcl-obese-hint-female-threshold
+outcome: accepted
+metrics: lines=1330 dead=0
+note: The no-height obesity hint used a 120 kg cut for both sexes, but female Devine IBW is 4.5 kg lower, so a 105 kg woman (age 50, Cr 1.0) got CrCl 111.6 green "Normal" with no hint although at 160 cm the dosing CrCl is ~78 "Mildly reduced"; the female cut is now 97 kg (> 120% of female IBW up to ~191 cm, the same height margin as the male 207 cm), with app tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

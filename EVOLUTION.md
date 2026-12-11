@@ -779,3 +779,12 @@ outcome: accepted
 metrics: lines=725 dead=0
 note: Lines were 718 (below the 720 threshold) so no deletion was needed; made app.py report every blank numeric field at once ("Missing values for weight, creatinine — fill in every field") when two or more are empty, instead of naming only the first so the user had to resubmit once per field, with Flask test-client asserts added (a single blank field still gets "Missing value for dbp"); formula outputs unchanged; lines now 725, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0082
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: explain-unsupported-http-method
+outcome: accepted
+metrics: lines=724 dead=0
+note: Simplified first (lines were 725, past the 720 threshold) by folding test_pf_ratio_subatmospheric_fio2, test_anion_gap_implausible_chloride and test_crcl_sex_case_and_whitespace into sibling tests and the MAP 30/15 assert into the systolic happy-path line (725 → 719), then added an app.py 405 handler so PUT/DELETE/PATCH get "Method PUT is not supported — open the page (GET) and submit the form (POST) to calculate" (keeping the Allow header) instead of Flask's bare "Method Not Allowed" page, with a test-client assert added; formula outputs unchanged; lines now 724, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

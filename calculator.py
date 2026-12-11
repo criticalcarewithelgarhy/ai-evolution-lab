@@ -1378,3 +1378,19 @@ def apfel_score(female: int, non_smoker: int, ponv_history: int, postop_opioids:
     if any(f not in (0, 1) for f in flags):
         raise ValueError("Apfel items must be 0 or 1")
     return sum(flags)
+
+
+def surgical_apgar_score(ebl_ml: float, lowest_map: float, lowest_hr: float) -> int:
+    """
+    Surgical Apgar Score (Gawande 2007), 0–10, from intraoperative data.
+    Estimated blood loss > 1000 mL = 0, 601–1000 = 1, 101–600 = 2, ≤ 100 = 3;
+    lowest MAP < 40 mmHg = 0, 40–54 = 1, 55–69 = 2, ≥ 70 = 3;
+    lowest heart rate > 85 = 0, 76–85 = 1, 66–75 = 2, 56–65 = 3, ≤ 55 = 4.
+    0–4 high risk of major complications/death, 5–6 intermediate, 7–10 low risk.
+    """
+    if ebl_ml < 0 or lowest_map <= 0 or lowest_hr <= 0:
+        raise ValueError("Blood loss must be ≥ 0; MAP and heart rate must be > 0")
+    score = 0 if ebl_ml > 1000 else 1 if ebl_ml > 600 else 2 if ebl_ml > 100 else 3
+    score += 0 if lowest_map < 40 else 1 if lowest_map < 55 else 2 if lowest_map < 70 else 3
+    score += 0 if lowest_hr > 85 else 1 if lowest_hr > 75 else 2 if lowest_hr > 65 else 3 if lowest_hr > 55 else 4
+    return score

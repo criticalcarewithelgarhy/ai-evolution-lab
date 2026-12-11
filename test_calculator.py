@@ -9,7 +9,7 @@ from calculator import (
     four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index,
     absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi,
     sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang,
-    ariscat_score, apfel_score,
+    ariscat_score, apfel_score, surgical_apgar_score,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1558,3 +1558,23 @@ def test_apfel_max():
 def test_apfel_bad_input():
     with pytest.raises(ValueError):
         apfel_score(0, 2, 0, 0)
+
+
+def test_surgical_apgar_best():
+    # EBL 50 (3) + MAP 75 (3) + HR 50 (4) = 10
+    assert surgical_apgar_score(50, 75, 50) == 10
+
+
+def test_surgical_apgar_worst():
+    assert surgical_apgar_score(1500, 35, 110) == 0
+
+
+def test_surgical_apgar_boundaries():
+    # EBL 600 (2) + MAP 55 (2) + HR 85 (1) = 5; EBL 1000 (1) + MAP 40 (1) + HR 55 (4) = 6
+    assert surgical_apgar_score(600, 55, 85) == 5
+    assert surgical_apgar_score(1000, 40, 55) == 6
+
+
+def test_surgical_apgar_bad_input():
+    with pytest.raises(ValueError):
+        surgical_apgar_score(-1, 70, 70)

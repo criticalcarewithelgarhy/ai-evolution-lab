@@ -697,3 +697,12 @@ outcome: accepted
 metrics: gen=0073 lines=987 dead=0 cap=1500 headroom=513
 note: Added lights_criteria (exudate if pleural/serum protein > 0.5, LDH ratio > 0.6, or pleural LDH > 2/3 ULN, default ULN 222, validated) with two tests, classifying pleural effusions in ICU patients; tag gen-headless-0074 could not be pushed (proxy hangs up on tag pushes); protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
 ---
+---
+gen: 0075
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: add strong ion difference
+outcome: accepted
+metrics: gen=0074 lines=999 dead=0 cap=1500 headroom=501
+note: Added strong_ion_difference (simplified apparent SID = Na + K − Cl − lactate, validated) with two tests, a Stewart-approach complement to anion_gap for detecting hyperchloraemic/lactic acidosis; tag gen-headless-0075 could not be pushed (proxy hangs up on tag pushes).
+---

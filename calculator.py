@@ -1341,3 +1341,27 @@ def stop_bang(snoring: int, tired: int, observed_apnoea: int, pressure: int,
     if any(f not in (0, 1) for f in flags):
         raise ValueError("STOP-Bang items must be 0 or 1")
     return sum(flags)
+
+
+def ariscat_score(age: float, spo2: float, respiratory_infection: int, anaemia: int,
+                  incision: str, duration_h: float, emergency: int) -> int:
+    """
+    ARISCAT score for postoperative pulmonary complications (Canet 2010), 0–123.
+    Age ≤ 50 = 0, 51–80 = 3, > 80 = 16; preop SpO2 ≥ 96 % = 0, 91–95 = 8, ≤ 90 = 24;
+    respiratory infection in last month 17; preop anaemia (Hb ≤ 10 g/dL) 11;
+    incision peripheral 0 / upper abdominal 15 / intrathoracic 24;
+    duration < 2 h = 0, 2–3 h = 16, > 3 h = 23; emergency surgery 8.
+    < 26 low (≈ 1.6 %), 26–44 intermediate (≈ 13.3 %), ≥ 45 high risk (≈ 42.1 %).
+    """
+    if any(f not in (0, 1) for f in (respiratory_infection, anaemia, emergency)):
+        raise ValueError("ARISCAT flags must be 0 or 1")
+    if age < 0 or not (0 < spo2 <= 100) or duration_h < 0:
+        raise ValueError("Invalid age, SpO2 or duration")
+    incision_pts = {"peripheral": 0, "upper_abdominal": 15, "intrathoracic": 24}
+    if incision not in incision_pts:
+        raise ValueError("Incision must be peripheral, upper_abdominal or intrathoracic")
+    score = 0 if age <= 50 else 3 if age <= 80 else 16
+    score += 0 if spo2 >= 96 else 8 if spo2 > 90 else 24
+    score += 17 * respiratory_infection + 11 * anaemia + 8 * emergency + incision_pts[incision]
+    score += 0 if duration_h < 2 else 16 if duration_h <= 3 else 23
+    return score

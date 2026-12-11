@@ -9,6 +9,7 @@ from calculator import (
     four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index,
     absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi,
     sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang,
+    ariscat_score,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1519,3 +1520,23 @@ def test_stop_bang_max():
 def test_stop_bang_bad_input():
     with pytest.raises(ValueError):
         stop_bang(0, 0, 3, 0, 0, 0, 0, 0)
+
+
+def test_ariscat_low():
+    assert ariscat_score(40, 98, 0, 0, "peripheral", 1, 0) == 0
+
+
+def test_ariscat_intermediate():
+    # age 65 (3) + upper abdominal (15) + 2.5 h (16) = 34
+    assert ariscat_score(65, 97, 0, 0, "upper_abdominal", 2.5, 0) == 34
+
+
+def test_ariscat_max():
+    assert ariscat_score(85, 88, 1, 1, "intrathoracic", 4, 1) == 123
+
+
+def test_ariscat_bad_input():
+    with pytest.raises(ValueError):
+        ariscat_score(60, 97, 0, 0, "cranial", 1, 0)
+    with pytest.raises(ValueError):
+        ariscat_score(60, 97, 2, 0, "peripheral", 1, 0)

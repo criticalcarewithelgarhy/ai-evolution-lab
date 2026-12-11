@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2399,10 +2399,47 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>ARISCAT (postoperative pulmonary complications)</h2>
+    <div class="formula">Age 51–80 = 3, &gt; 80 = 16 · SpO₂ 91–95 % = 8, ≤ 90 % = 24 · resp. infection 17 · Hb ≤ 10 = 11 · upper abdominal 15 / intrathoracic 24 · 2–3 h = 16, &gt; 3 h = 23 · emergency 8</div>
+    <form method="POST" action="/#ariscat">
+      <input type="hidden" name="calc" value="ariscat">
+      <div class="field"><label>Age (years)</label><input type="number" step="any" name="ar_age" value="{{ form.ar_age or '' }}" required></div>
+      <div class="field"><label>Preoperative SpO₂ on room air (%)</label><input type="number" step="any" name="ar_spo2" value="{{ form.ar_spo2 or '' }}" required></div>
+      <div class="field"><label>Respiratory infection in the last month</label><select name="ar_inf">
+        <option value="0" {% if form.ar_inf != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.ar_inf == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Preoperative anaemia (Hb ≤ 10 g/dL)</label><select name="ar_anaem">
+        <option value="0" {% if form.ar_anaem != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.ar_anaem == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Surgical incision</label><select name="ar_inc">
+        <option value="peripheral" {% if form.ar_inc not in ('upper_abdominal', 'intrathoracic') %}selected{% endif %}>Peripheral</option>
+        <option value="upper_abdominal" {% if form.ar_inc == 'upper_abdominal' %}selected{% endif %}>Upper abdominal</option>
+        <option value="intrathoracic" {% if form.ar_inc == 'intrathoracic' %}selected{% endif %}>Intrathoracic</option>
+      </select></div>
+      <div class="field"><label>Duration of surgery (hours)</label><input type="number" step="any" name="ar_dur" value="{{ form.ar_dur or '' }}" required></div>
+      <div class="field"><label>Emergency procedure</label><select name="ar_emerg">
+        <option value="0" {% if form.ar_emerg != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.ar_emerg == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.ariscat is defined %}
+    <div class="result" id="ariscat">
+      <span class="val">{{ results.ariscat }} / 123</span>
+      <div class="interp {{ results.ariscat_cls }}">{{ results.ariscat_interp }}</div>
+    </div>
+    {% elif results.ariscat_error is defined %}
+    <div class="error">{{ results.ariscat_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0079 · 2026-12-10 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang</span>
+  <span>gen-breadth-0080 · 2026-12-11 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2937,6 +2974,12 @@ def _stopbang_interp(v):
     if v >= 5: return "High risk of moderate–severe OSA — consider postoperative continuous SpO₂ monitoring, opioid-sparing analgesia and CPAP availability", "crit"
     if v >= 3: return "Intermediate risk of OSA — heightened vigilance with sedatives/opioids; consider sleep study", "warn"
     return "Low risk of moderate–severe OSA", "normal"
+
+
+def _ariscat_interp(v):
+    if v >= 45: return "High risk of postoperative pulmonary complications (≈ 42 %) — consider lung-protective ventilation, early mobilisation and close respiratory monitoring", "crit"
+    if v >= 26: return "Intermediate risk of postoperative pulmonary complications (≈ 13 %)", "warn"
+    return "Low risk of postoperative pulmonary complications (≈ 1.6 %)", "normal"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -3688,6 +3731,16 @@ def index():
             results.update(stopbang=v, stopbang_interp=interp, stopbang_cls=cls)
         except Exception as e:
             results["stopbang_error"] = str(e)
+
+    elif calc == "ariscat":
+        try:
+            v = ariscat_score(float(form["ar_age"]), float(form["ar_spo2"]), int(form.get("ar_inf") or 0),
+                              int(form.get("ar_anaem") or 0), form.get("ar_inc") or "peripheral",
+                              float(form["ar_dur"]), int(form.get("ar_emerg") or 0))
+            interp, cls = _ariscat_interp(v)
+            results.update(ariscat=v, ariscat_interp=interp, ariscat_cls=cls)
+        except Exception as e:
+            results["ariscat_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

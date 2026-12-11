@@ -767,3 +767,12 @@ outcome: accepted
 metrics: lines=5046 dead=0
 note: Added qsofa_score() (Sepsis-3 2016: 1 point each for RR ≥ 22/min, SBP ≤ 100 mmHg, altered mentation GCS < 15; 0–3) with a UI card after Shock Index grading ≥ 2 high risk (assess full SOFA), 1 reassess, 0 negative but insensitive, and a reminder not to delay antibiotics for a low score, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0083 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0084
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: add glasgow coma scale
+outcome: accepted
+metrics: lines=5123 dead=0
+note: Added glasgow_coma_scale() (Teasdale & Jennett: eye 1–4 + verbal 1–5 + motor 1–6, integer-validated, total 3–15) with a UI card beside qSOFA using descriptor dropdowns, showing the E/V/M breakdown and grading 15 normal, 13–14 mild, 9–12 moderate, ≤ 8 severe (consider airway protection) with an intubated "VT" caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0084 tag push hung up at the git proxy.
+---

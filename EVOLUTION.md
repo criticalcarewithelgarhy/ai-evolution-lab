@@ -789,3 +789,13 @@ outcome: accepted
 metrics: lines=1355 dead=0
 note: By the alveolar gas equation PAO2 = FiO2 × 713 − PaCO2/0.8, a PaO2 within 25 mmHg below the sea-level maximum FiO2 × 713 needs PaCO2 < 20 mmHg with a zero A–a gradient, yet PaO2 130 on room air (P/F 619) was shown green "Normal"; the P/F interpretation now keeps the band but flags PaO2 > FiO2 × 713 − 25 warn (crit kept) "air bubble or FiO₂ underestimated?", extending gen 66 (whose 149-on-air boundary case now expects warn), with app tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0082
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: crcl-interp-creatinine-above-20-umol-slip
+outcome: accepted
+metrics: lines=1372 dead=0
+note: Creatinine 20–40 mg/dL passes validation (> 40 is rejected as µmol/L) but exceeds almost any adult value and is where a low µmol/L value lands (35 µmol/L = 0.4 mg/dL: age 80, 50 kg male -> CrCl 1.2 "Kidney failure" instead of ~104, a false renal-failure underdosing); above 20 mg/dL the CrCl interpretation now keeps the band but appends "µmol/L entered? (÷ 88.4 for mg/dL)" as crit, the mirror of gen 79, with app tests, leaving all CrCl numerical output unchanged.
+---

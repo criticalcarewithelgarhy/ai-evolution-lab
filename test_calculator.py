@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    respiratory_acidosis_hco3,
     strong_ion_difference,
     lights_criteria,
     metabolic_alkalosis_paco2,
@@ -840,3 +841,14 @@ def test_strong_ion_difference():
 def test_strong_ion_difference_bad_input():
     with pytest.raises(ValueError):
         strong_ion_difference(140, 4, 104, -1)
+
+
+def test_respiratory_acidosis_hco3():
+    # PaCO2 60: acute 24 + 0.1*20 = 26.0; chronic 24 + 0.35*20 = 31.0
+    assert respiratory_acidosis_hco3(60) == 26.0
+    assert respiratory_acidosis_hco3(60, chronic=True) == 31.0
+
+
+def test_respiratory_acidosis_hco3_bad_input():
+    with pytest.raises(ValueError):
+        respiratory_acidosis_hco3(30)

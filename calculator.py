@@ -615,3 +615,10 @@ def strong_ion_difference(sodium: float, potassium: float, chloride: float, lact
     if min(sodium, potassium, chloride) <= 0 or lactate < 0:
         raise ValueError("Na, K and Cl must be positive and lactate non-negative")
     return round(sodium + potassium - chloride - lactate, 1)
+
+
+def respiratory_acidosis_hco3(paco2: float, chronic: bool = False) -> float:
+    """Expected HCO3 (mEq/L) in respiratory acidosis = 24 + k * (PaCO2 - 40); k 0.1 acute, 0.35 chronic"""
+    if paco2 < 40:
+        raise ValueError("PaCO2 must be >= 40 mmHg for respiratory acidosis")
+    return round(24 + (0.35 if chronic else 0.1) * (paco2 - 40), 1)

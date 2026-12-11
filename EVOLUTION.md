@@ -684,3 +684,12 @@ idea: effective-osmolality
 outcome: accepted
 metrics: lines=905 dead=-1 cap=1500 headroom=595
 note: Added effectiveOsmolality (tonicity = 2 × Na + glucose[mg/dL]/18, mOsm/kg, urea excluded, rounded to 1 dp, throws if Na or glucose < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0078 created locally but git proxy rejected tag push).
+
+---
+gen: 0079
+date: 2026-12-11
+model: runtime-selected
+idea: fluid-overload-percent
+outcome: accepted
+metrics: lines=926 dead=-1 cap=1500 headroom=574
+note: Added fluidOverloadPercent (FO% = (intake[L] − output[L]) / weight[kg] × 100, rounded to 1 dp, throws if intake or output < 0 or weight <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0079 created locally but git proxy rejected tag push).

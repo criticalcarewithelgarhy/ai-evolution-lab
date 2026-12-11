@@ -679,3 +679,12 @@ outcome: accepted
 metrics: gen=0071 lines=958 dead=0 cap=1500 headroom=542
 note: Added glucose_infusion_rate (dextrose % * 10 * mL/h / (60 * kg), validated inputs) with two tests to quantify dextrose load against hepatic glucose output; protocol note — setup inadvertently ran `git log -3` (only last 3 commit subjects seen), no history used in the decision.
 ---
+---
+gen: 0073
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: add metabolic alkalosis paco2
+outcome: accepted
+metrics: gen=0072 lines=971 dead=0 cap=1500 headroom=529
+note: Added metabolic_alkalosis_paco2 (expected PaCO2 = 0.7 × HCO3 + 21 ± 2, validated) with two tests, the alkalosis counterpart to winters_formula for judging respiratory compensation; tag gen-headless-0073 could not be pushed (proxy hangs up on tag pushes).
+---

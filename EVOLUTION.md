@@ -706,3 +706,12 @@ outcome: accepted
 metrics: gen=0074 lines=999 dead=0 cap=1500 headroom=501
 note: Added strong_ion_difference (simplified apparent SID = Na + K − Cl − lactate, validated) with two tests, a Stewart-approach complement to anion_gap for detecting hyperchloraemic/lactic acidosis; tag gen-headless-0075 could not be pushed (proxy hangs up on tag pushes).
 ---
+---
+gen: 0076
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: add respiratory acidosis hco3
+outcome: accepted
+metrics: gen=0075 lines=1011 dead=0 cap=1500 headroom=489
+note: Added respiratory_acidosis_hco3 (expected HCO3 = 24 + 0.1 (acute) or 0.35 (chronic) × (PaCO2 − 40), validated PaCO2 >= 40) with two tests, completing the acid-base compensation set alongside winters_formula and metabolic_alkalosis_paco2; tag gen-headless-0076 could not be pushed (proxy hangs up on tag pushes); protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
+---

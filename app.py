@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2489,10 +2489,32 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Modified Aldrete Score</h2>
+    <div class="formula">Activity + respiration + circulation + consciousness + SpO₂, each 0–2 (total 0–10); ≥ 9 = ready for PACU phase I discharge</div>
+    <form method="POST" action="/#ald">
+      <input type="hidden" name="calc" value="ald">
+      <div class="field"><label>Activity</label><select name="ald_act"><option value="2" {% if form.ald_act == "2" %}selected{% endif %}>2 — moves 4 limbs</option><option value="1" {% if form.ald_act == "1" %}selected{% endif %}>1 — moves 2 limbs</option><option value="0" {% if form.ald_act == "0" %}selected{% endif %}>0 — moves no limbs</option></select></div>
+      <div class="field"><label>Respiration</label><select name="ald_resp"><option value="2" {% if form.ald_resp == "2" %}selected{% endif %}>2 — breathes deeply, coughs</option><option value="1" {% if form.ald_resp == "1" %}selected{% endif %}>1 — dyspnoea / limited breathing</option><option value="0" {% if form.ald_resp == "0" %}selected{% endif %}>0 — apnoeic</option></select></div>
+      <div class="field"><label>Circulation (BP vs pre-op)</label><select name="ald_circ"><option value="2" {% if form.ald_circ == "2" %}selected{% endif %}>2 — within ± 20 %</option><option value="1" {% if form.ald_circ == "1" %}selected{% endif %}>1 — ± 20–49 %</option><option value="0" {% if form.ald_circ == "0" %}selected{% endif %}>0 — ± ≥ 50 %</option></select></div>
+      <div class="field"><label>Consciousness</label><select name="ald_cons"><option value="2" {% if form.ald_cons == "2" %}selected{% endif %}>2 — fully awake</option><option value="1" {% if form.ald_cons == "1" %}selected{% endif %}>1 — arousable on calling</option><option value="0" {% if form.ald_cons == "0" %}selected{% endif %}>0 — unresponsive</option></select></div>
+      <div class="field"><label>Oxygenation</label><select name="ald_o2"><option value="2" {% if form.ald_o2 == "2" %}selected{% endif %}>2 — SpO₂ > 92 % on air</option><option value="1" {% if form.ald_o2 == "1" %}selected{% endif %}>1 — needs O₂ for SpO₂ > 90 %</option><option value="0" {% if form.ald_o2 == "0" %}selected{% endif %}>0 — SpO₂ < 90 % despite O₂</option></select></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.ald is defined %}
+    <div class="result" id="ald">
+      <span class="val">{{ results.ald }} / 10</span>
+      <div class="interp {{ results.ald_cls }}">{{ results.ald_interp }}</div>
+    </div>
+    {% elif results.ald_error is defined %}
+    <div class="error">{{ results.ald_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0082 · 2026-12-11 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar</span>
+  <span>gen-breadth-0083 · 2026-12-11 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3046,6 +3068,12 @@ def _sas_interp(v):
     if v <= 4: return "High risk of major postoperative complications or death — consider ICU/HDU admission and close monitoring", "crit"
     if v <= 6: return "Intermediate risk of major postoperative complications", "warn"
     return "Low risk of major postoperative complications", "normal"
+
+
+def _ald_interp(v):
+    if v >= 9: return "Meets PACU phase I discharge criteria (≥ 9)", "normal"
+    if v >= 7: return "Not yet ready for discharge — continue PACU monitoring and reassess", "warn"
+    return "Inadequate recovery — close monitoring, assess airway, breathing and haemodynamics", "crit"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -3823,6 +3851,14 @@ def index():
             results.update(sas=v, sas_interp=interp, sas_cls=cls)
         except Exception as e:
             results["sas_error"] = str(e)
+
+    elif calc == "ald":
+        try:
+            v = aldrete_score(*(int(form.get(k) or 0) for k in ("ald_act", "ald_resp", "ald_circ", "ald_cons", "ald_o2")))
+            interp, cls = _ald_interp(v)
+            results.update(ald=v, ald_interp=interp, ald_cls=cls)
+        except Exception as e:
+            results["ald_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

@@ -1394,3 +1394,18 @@ def surgical_apgar_score(ebl_ml: float, lowest_map: float, lowest_hr: float) -> 
     score += 0 if lowest_map < 40 else 1 if lowest_map < 55 else 2 if lowest_map < 70 else 3
     score += 0 if lowest_hr > 85 else 1 if lowest_hr > 75 else 2 if lowest_hr > 65 else 3 if lowest_hr > 55 else 4
     return score
+
+
+def aldrete_score(activity: int, respiration: int, circulation: int, consciousness: int, oxygenation: int) -> int:
+    """
+    Modified Aldrete score for post-anaesthesia recovery (Aldrete 1995), 0–10.
+    Each item 0–2: activity (moves 4 / 2 / 0 limbs), respiration (deep breath and cough /
+    dyspnoea or limited / apnoeic), circulation (BP within ±20 / ±20–49 / ±≥ 50 % of
+    pre-anaesthetic), consciousness (fully awake / arousable / unresponsive), oxygenation
+    (SpO2 > 92 % on air / needs O2 to keep > 90 % / < 90 % despite O2).
+    Score ≥ 9 is the usual threshold for discharge from PACU phase I.
+    """
+    items = (activity, respiration, circulation, consciousness, oxygenation)
+    if any(i not in (0, 1, 2) for i in items):
+        raise ValueError("Aldrete items must be 0, 1 or 2")
+    return sum(items)

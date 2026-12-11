@@ -9,7 +9,7 @@ from calculator import (
     four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index,
     absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi,
     sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang,
-    ariscat_score, apfel_score, surgical_apgar_score,
+    ariscat_score, apfel_score, surgical_apgar_score, aldrete_score,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1578,3 +1578,22 @@ def test_surgical_apgar_boundaries():
 def test_surgical_apgar_bad_input():
     with pytest.raises(ValueError):
         surgical_apgar_score(-1, 70, 70)
+
+
+def test_aldrete_full_recovery():
+    assert aldrete_score(2, 2, 2, 2, 2) == 10
+
+
+def test_aldrete_discharge_threshold():
+    # one point lost (arousable) -> 9, still dischargeable
+    assert aldrete_score(2, 2, 2, 1, 2) == 9
+    assert aldrete_score(1, 2, 2, 1, 2) == 8
+
+
+def test_aldrete_zero():
+    assert aldrete_score(0, 0, 0, 0, 0) == 0
+
+
+def test_aldrete_bad_input():
+    with pytest.raises(ValueError):
+        aldrete_score(3, 2, 2, 2, 2)

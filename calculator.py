@@ -1365,3 +1365,16 @@ def ariscat_score(age: float, spo2: float, respiratory_infection: int, anaemia: 
     score += 17 * respiratory_infection + 11 * anaemia + 8 * emergency + incision_pts[incision]
     score += 0 if duration_h < 2 else 16 if duration_h <= 3 else 23
     return score
+
+
+def apfel_score(female: int, non_smoker: int, ponv_history: int, postop_opioids: int) -> int:
+    """
+    Simplified Apfel score for postoperative nausea and vomiting (Apfel 1999), 0–4.
+    One point each: female sex; non-smoker; history of PONV or motion sickness;
+    postoperative opioids anticipated.
+    Flags: 1 = yes, 0 = no. Approximate PONV risk 10 / 21 / 39 / 61 / 79 % for 0–4 points.
+    """
+    flags = (female, non_smoker, ponv_history, postop_opioids)
+    if any(f not in (0, 1) for f in flags):
+        raise ValueError("Apfel items must be 0 or 1")
+    return sum(flags)

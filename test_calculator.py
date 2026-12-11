@@ -9,7 +9,7 @@ from calculator import (
     four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index,
     absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi,
     sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang,
-    ariscat_score,
+    ariscat_score, apfel_score,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1540,3 +1540,21 @@ def test_ariscat_bad_input():
         ariscat_score(60, 97, 0, 0, "cranial", 1, 0)
     with pytest.raises(ValueError):
         ariscat_score(60, 97, 2, 0, "peripheral", 1, 0)
+
+
+def test_apfel_zero():
+    assert apfel_score(0, 0, 0, 0) == 0
+
+
+def test_apfel_intermediate():
+    # female + non-smoker -> 2 (≈ 39 %)
+    assert apfel_score(1, 1, 0, 0) == 2
+
+
+def test_apfel_max():
+    assert apfel_score(1, 1, 1, 1) == 4
+
+
+def test_apfel_bad_input():
+    with pytest.raises(ValueError):
+        apfel_score(0, 2, 0, 0)

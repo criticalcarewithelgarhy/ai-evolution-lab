@@ -776,3 +776,12 @@ outcome: accepted
 metrics: lines=5123 dead=0
 note: Added glasgow_coma_scale() (Teasdale & Jennett: eye 1–4 + verbal 1–5 + motor 1–6, integer-validated, total 3–15) with a UI card beside qSOFA using descriptor dropdowns, showing the E/V/M breakdown and grading 15 normal, 13–14 mild, 9–12 moderate, ≤ 8 severe (consider airway protection) with an intubated "VT" caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0084 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0085
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: add sofa score
+outcome: accepted
+metrics: lines=5243 dead=0
+note: Added sofa_score() (Vincent 1996: respiration P/F with 3–4 only on respiratory support, platelets, bilirubin, cardiovascular MAP < 70 or vasopressor tiers, GCS, renal creatinine or urine output < 500/< 200 mL/day; returns total 0–24 and the six organ subscores) with a UI card before GCS showing the per-organ breakdown, mortality bands and the Sepsis-3 acute rise ≥ 2 reminder, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0085 tag push hung up at the git proxy.
+---

@@ -428,11 +428,12 @@ def _cca_interp(v):
 def _pbw_interp(v):
     return f"Lung-protective VT: {6 * v:.0f} mL (6 mL/kg) – {8 * v:.0f} mL (8 mL/kg)", "normal"
 
-def _si_interp(v):
-    if v < 0.5:  return "Low (< 0.5)", "normal"
-    if v <= 0.7: return "Normal (0.5–0.7)", "normal"
-    if v <= 0.9: return "Borderline (0.7–0.9) — reassess", "warn"
-    return "Elevated (> 0.9) — possible occult shock", "crit"
+def _si_interp(v, sbp=120):
+    note = f" · SBP {sbp:g} < 90 mmHg — overt hypotension regardless of SI" if sbp < 90 else ""
+    if v < 0.5:  return "Low (< 0.5)" + note, "crit" if note else "normal"
+    if v <= 0.7: return "Normal (0.5–0.7)" + note, "crit" if note else "normal"
+    if v <= 0.9: return "Borderline (0.7–0.9) — reassess" + note, "crit" if note else "warn"
+    return "Elevated (> 0.9) — possible occult shock" + note, "crit"
 
 def _fwd_interp(v):
     if v <= 0:  return "No free water deficit (Na ≤ 140)", "normal"
@@ -622,7 +623,7 @@ CALCS = {
     "osm": (lambda f: serum_osmolality(_n(f, "osm_na"), _n(f, "osm_glu"), _n(f, "osm_bun")), _osm_interp, lambda f: _opt(f, "osm_meas")),
     "cca": (lambda f: corrected_calcium(_n(f, "cca_ca"), _n(f, "cca_alb")), _cca_interp),
     "pbw": (lambda f: predicted_body_weight(_n(f, "pbw_ht"), f.get("pbw_sex", "male")), _pbw_interp),
-    "si": (lambda f: shock_index(_n(f, "si_hr"), _n(f, "si_sbp")), _si_interp),
+    "si": (lambda f: shock_index(_n(f, "si_hr"), _n(f, "si_sbp")), _si_interp, lambda f: _n(f, "si_sbp")),
     "fwd": (lambda f: free_water_deficit(_n(f, "fwd_na"), _n(f, "fwd_wt"), f.get("fwd_sex", "male")), _fwd_interp),
     "rox": (lambda f: rox_index(_n(f, "rox_spo2"), _n(f, "rox_fio2"), _n(f, "rox_rr")), _rox_interp),
     "qsofa": (lambda f: qsofa_score(_n(f, "qs_rr"), _n(f, "qs_sbp"), f.get("qs_ams") == "yes"), _qsofa_interp),

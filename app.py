@@ -273,6 +273,11 @@ def too_large(_e):
     return "Request too large — form submissions are limited to 16 KB", 413
 
 
+@app.errorhandler(405)  # PUT/DELETE/PATCH got Flask's bare "Method Not Allowed"; keep the Allow header
+def method_not_allowed(e):
+    return f"Method {request.method} is not supported — open the page (GET) and submit the form (POST) to calculate", 405, {"Allow": ", ".join(e.valid_methods or ())}
+
+
 @app.route("/", methods=["GET", "POST"])
 def index():
     results = {}

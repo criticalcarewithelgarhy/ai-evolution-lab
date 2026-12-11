@@ -23,7 +23,7 @@ def client():
 def test_map_implausible_systolic():
     with pytest.raises(ValueError):
         mean_arterial_pressure(400, 80)
-    assert mean_arterial_pressure(300, 100) == 166.7 and mean_arterial_pressure(120, 80) == 93.3 and mean_arterial_pressure(90, 60) == 70.0
+    assert mean_arterial_pressure(300, 100) == 166.7 and mean_arterial_pressure(120, 80) == 93.3 and mean_arterial_pressure(90, 60) == 70.0 and mean_arterial_pressure(30, 15) == 20.0
 
 
 def test_map_kpa_entry_explained():
@@ -32,7 +32,6 @@ def test_map_kpa_entry_explained():
             mean_arterial_pressure(sbp, dbp)
     with pytest.raises(ValueError, match="Systolic outside"):
         mean_arterial_pressure(16, 80)  # DBP not in kPa range: generic message kept
-    assert mean_arterial_pressure(30, 15) == 20.0
     with pytest.raises(ValueError, match="swapped"):
         mean_arterial_pressure(80, 120)  # SBP/DBP entered in the wrong boxes
     for sbp in (0, -0.0, -5):  # previously got the misleading "fields swapped?" hint
@@ -53,13 +52,6 @@ def test_map_implausibly_narrow_pulse_pressure():
     with pytest.raises(ValueError, match="above 200"):
         mean_arterial_pressure(280, 20)  # e.g. typo for 180/20 or 280/120
     assert mean_arterial_pressure(85, 80) == 81.7 and mean_arterial_pressure(250, 50) == 116.7
-
-
-def test_pf_ratio_subatmospheric_fio2():
-    for fio2 in (0.05, 0):  # 0.05: typo for 0.5
-        with pytest.raises(ValueError):
-            pf_ratio(100, fio2)
-    assert pf_ratio(84, 0.21) == 400.0
 
 
 def test_pf_ratio_pao2_exceeds_inspired_oxygen():
@@ -84,13 +76,9 @@ def test_anion_gap_implausible_sodium():
         anion_gap(14, 104, 24)  # typo for 140
     with pytest.raises(ValueError):
         anion_gap(250, 104, 24)
-    assert anion_gap(200, 104, 24) == 72.0 and anion_gap(140, 104, 24) == 12.0 and anion_gap(138, 98, 10) == 30.0  # normal; DKA-like
-
-
-def test_anion_gap_implausible_chloride():
     with pytest.raises(ValueError):
         anion_gap(140, 1040, 24)
-    assert anion_gap(140, 50, 24) == 66.0 and anion_gap(200, 160, 24) == 16.0
+    assert anion_gap(140, 50, 24) == 66.0 and anion_gap(200, 160, 24) == 16.0 and anion_gap(200, 104, 24) == 72.0 and anion_gap(140, 104, 24) == 12.0 and anion_gap(138, 98, 10) == 30.0  # normal; DKA-like
 
 
 @pytest.mark.parametrize("hco3", [240, 0.24, 0])  # typo / misplaced decimal for 24
@@ -145,6 +133,7 @@ def test_crcl_implausible_age():
     with pytest.raises(ValueError):
         creatinine_clearance(5, 20, 0.4, "male")  # child: CG not validated
     assert creatinine_clearance(18, 72, 1.0, "male") == 122.0
+    assert creatinine_clearance(50, 70, 1.0, " Female ") == 74.4 and creatinine_clearance(50, 70, 1.0, "M") == 87.5  # sex case/whitespace
     for age in (0, -0.0, -5):  # previously told to "use a paediatric formula"
         with pytest.raises(ValueError, match="Age must be above 0"):
             creatinine_clearance(age, 70, 1.0, "male")
@@ -159,10 +148,6 @@ def test_crcl_implausible_age():
 def test_crcl_invalid_sex_rejected(sex):
     with pytest.raises(ValueError):
         creatinine_clearance(50, 70, 1.0, sex)
-
-
-def test_crcl_sex_case_and_whitespace():  # CG: (140-50)×70/72 = 87.5; female × 0.85 = 74.4
-    assert creatinine_clearance(50, 70, 1.0, " Female ") == 74.4 and creatinine_clearance(50, 70, 1.0, "M") == 87.5
 
 
 @pytest.mark.parametrize("call", [
@@ -214,6 +199,8 @@ def test_app_unknown_calc_reports_error(client):
 def test_app_rejects_oversized_post(client):
     resp = client.post("/", data={"calc": "map", "sbp": "1" * 20000, "dbp": "80"})
     assert resp.status_code == 413 and "too large" in resp.get_data(as_text=True)
+    resp = client.put("/", data={"calc": "map", "sbp": "120", "dbp": "80"})  # got Flask's bare "Method Not Allowed" page
+    assert resp.status_code == 405 and "submit the form" in resp.get_data(as_text=True) and "POST" in resp.headers["Allow"]
 
 
 def test_app_decimal_comma_gets_specific_error(client):
@@ -320,7 +307,10 @@ def test_pf_ratio_oxygen_flow_rate_explained():
     for pct in (21, 50):  # 50% typed instead of 0.5
         with pytest.raises(ValueError, match="percentage"):
             pf_ratio(100, pct)
-    assert pf_ratio(100, 1.0) == 100.0
+    for fio2 in (0.05, 0):  # 0.05: typo for 0.5
+        with pytest.raises(ValueError):
+            pf_ratio(100, fio2)
+    assert pf_ratio(100, 1.0) == 100.0 and pf_ratio(84, 0.21) == 400.0
 
 
 def test_app_negative_form_values_rejected(client):

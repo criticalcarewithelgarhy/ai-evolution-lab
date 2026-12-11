@@ -879,9 +879,33 @@ def test_pf_interp_pao2_above_alveolar_maximum(pao2, fio2, flag):
     text, cls = _pf_interp(v, pao2, fio2)
     assert ("above the sea-level alveolar maximum" in text) == flag
     assert text.startswith(_pf_interp(v, pao2)[0])
-    assert cls == ("crit" if flag else _pf_interp(v, pao2)[1])
+    # 149 on room air is within 25 mmHg of the alveolar maximum: warn (gen 81), not crit
+    near = not flag and pao2 > 713 * fio2 - 25
+    assert cls == ("crit" if flag else "warn" if near else _pf_interp(v, pao2)[1])
     html = flask_app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
     assert str(v) in html and ("air bubble in sample" in html) == flag
+
+
+@pytest.mark.parametrize("pao2,fio2,flag", [
+    (130, 0.21, True),    # P/F 619 was green "Normal"; needs PaCO2 < 20 with zero A-a gradient
+    (124.8, 0.21, True),  # FiO2 x 713 - 25 = 124.73
+    (124.7, 0.21, False),
+    (100, 0.21, False),
+    (690, 1.0, True),     # 688 < 690 <= 713
+    (650, 1.0, False),
+    (25, 0.21, False),    # PaO2 < 30 kPa/venous flag keeps precedence
+])
+def test_pf_interp_pao2_near_alveolar_maximum(pao2, fio2, flag):
+    from app import _pf_interp, app as flask_app
+    v = pf_ratio(pao2, fio2)
+    text, cls = _pf_interp(v, pao2, fio2)
+    assert ("no A–a gradient" in text) == flag
+    assert text.startswith(_pf_interp(v, pao2)[0])
+    if flag:
+        assert cls == "warn" and "above the sea-level alveolar maximum" not in text
+    assert pf_ratio(130, 0.21) == 619.0  # numbers unchanged
+    html = flask_app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
+    assert str(v) in html and ("no A–a gradient" in html) == flag
 
 
 @pytest.mark.parametrize("hco3,alb,flag", [("2.4", "", True), ("0", "", True), ("4.9", "3.0", True),

@@ -252,6 +252,13 @@ def _pf_interp(v, pao2=None, fio2=None):
         text, cls = _pf_interp(v, pao2)
         return (text + f" — PaO₂ > FiO₂ × 713 ({713 * fio2:.0f} mmHg), above the sea-level alveolar "
                 "maximum: air bubble in sample, FiO₂ underestimated, or hyperbaric?"), "crit"
+    # Between FiO2 x 713 - 25 and FiO2 x 713 the PaO2 needs PaCO2 < 20 mmHg AND a zero A-a gradient
+    # (alveolar gas equation PAO2 = FiO2 x 713 - PaCO2/0.8), so PaO2 130 on room air (P/F 619) was shown
+    # green "Normal" although it is almost always an air bubble or an underestimated FiO2; flag it warn
+    if pao2 is not None and fio2 is not None and pao2 > 713 * fio2 - 25 and pao2 >= 30:
+        text, cls = _pf_interp(v, pao2)
+        return (text + f" — PaO₂ > FiO₂ × 713 − 25 ({713 * fio2 - 25:.0f} mmHg): needs PaCO₂ < 20 mmHg "
+                "with no A–a gradient; air bubble or FiO₂ underestimated?"), ("crit" if cls == "crit" else "warn")
     # PaO2 15-29.9 passes validation (genuine near-arrest/Everest values exist), but it is where
     # PaO2 in kPa on high FiO2 lands (18 kPa = 135 mmHg on FiO2 0.5 -> P/F 36, a false severe
     # ARDS instead of 270) or a venous sample; keep the band but flag the reading

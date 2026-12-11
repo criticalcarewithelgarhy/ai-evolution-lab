@@ -775,3 +775,12 @@ outcome: accepted
 metrics: lines=1392 dead=0
 note: The shock index card now passes SBP as an extra to _si_interp and appends an overt-hypotension note (escalating to crit) when SBP < 90 mmHg, since a normal or low SI can mask hypotension when heart rate is also low (e.g. beta-blockade, neurogenic shock), changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+---
+gen: 0083
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: flag bazett high heart rate
+outcome: accepted
+metrics: lines=1392 dead=0
+note: The QTc card now passes heart rate as an extra to _qtc_interp and, when HR > 90 bpm, notes beside the Fridericia value that Bazett over-corrects and Fridericia is preferred, since Bazett can push a tachycardic ICU patient's QTc into the "prolonged" band, changing only interpretation text with all 134 tests passing and no net line change (1392); main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

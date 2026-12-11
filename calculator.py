@@ -312,6 +312,19 @@ def qsofa_score(resp_rate: float, systolic: float, altered_mentation: bool) -> i
     return int(resp_rate >= 22) + int(systolic <= 100) + int(bool(altered_mentation))
 
 
+def glasgow_coma_scale(eye: int, verbal: int, motor: int) -> int:
+    """
+    Glasgow Coma Scale (Teasdale & Jennett 1974) = eye (1–4) + verbal (1–5) + motor (1–6), total 3–15.
+    TBI severity: 13–15 mild, 9–12 moderate, ≤ 8 severe (consider definitive airway protection).
+    Report the components (e.g. E3V4M5) — the motor score carries most prognostic weight;
+    when intubated the verbal score is untestable ("VT") and the total is not comparable.
+    """
+    for name, value, top in (("Eye", eye, 4), ("Verbal", verbal, 5), ("Motor", motor, 6)):
+        if value != int(value) or not (1 <= value <= top):
+            raise ValueError(f"{name} score must be an integer from 1 to {top}")
+    return int(eye) + int(verbal) + int(motor)
+
+
 def rox_index(spo2: float, fio2: float, resp_rate: float) -> float:
     """
     ROX index = (SpO2 / FiO2) / respiratory rate.

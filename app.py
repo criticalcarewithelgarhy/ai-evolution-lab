@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, glasgow_coma_scale, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -550,6 +550,51 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.qsofa_error is defined %}
     <div class="error">{{ results.qsofa_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Glasgow Coma Scale</h2>
+    <div class="formula">GCS = Eye (1–4) + Verbal (1–5) + Motor (1–6)</div>
+    <form method="POST" action="/#gcs">
+      <input type="hidden" name="calc" value="gcs">
+      <div class="field"><label>Eye opening</label>
+        <select name="gcs_e">
+          <option value="4" {% if form.gcs_e == '4' %}selected{% endif %}>4 — Spontaneous</option>
+          <option value="3" {% if form.gcs_e == '3' %}selected{% endif %}>3 — To sound</option>
+          <option value="2" {% if form.gcs_e == '2' %}selected{% endif %}>2 — To pressure</option>
+          <option value="1" {% if form.gcs_e == '1' %}selected{% endif %}>1 — None</option>
+        </select>
+      </div>
+      <div class="field"><label>Verbal response</label>
+        <select name="gcs_v">
+          <option value="5" {% if form.gcs_v == '5' %}selected{% endif %}>5 — Oriented</option>
+          <option value="4" {% if form.gcs_v == '4' %}selected{% endif %}>4 — Confused</option>
+          <option value="3" {% if form.gcs_v == '3' %}selected{% endif %}>3 — Words</option>
+          <option value="2" {% if form.gcs_v == '2' %}selected{% endif %}>2 — Sounds</option>
+          <option value="1" {% if form.gcs_v == '1' %}selected{% endif %}>1 — None</option>
+        </select>
+      </div>
+      <div class="field"><label>Motor response</label>
+        <select name="gcs_m">
+          <option value="6" {% if form.gcs_m == '6' %}selected{% endif %}>6 — Obeys commands</option>
+          <option value="5" {% if form.gcs_m == '5' %}selected{% endif %}>5 — Localising</option>
+          <option value="4" {% if form.gcs_m == '4' %}selected{% endif %}>4 — Normal flexion (withdrawal)</option>
+          <option value="3" {% if form.gcs_m == '3' %}selected{% endif %}>3 — Abnormal flexion</option>
+          <option value="2" {% if form.gcs_m == '2' %}selected{% endif %}>2 — Extension</option>
+          <option value="1" {% if form.gcs_m == '1' %}selected{% endif %}>1 — None</option>
+        </select>
+      </div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.gcs is defined %}
+    <div class="result" id="gcs">
+      <span class="val">{{ results.gcs }}</span><span class="unit">/ 15 ({{ results.gcs_parts }})</span>
+      <div class="interp {{ results.gcs_cls }}">{{ results.gcs_interp }}</div>
+      <div class="interp">If intubated, verbal is untestable — record as VT and report E and M separately</div>
+    </div>
+    {% elif results.gcs_error is defined %}
+    <div class="error">{{ results.gcs_error }}</div>
     {% endif %}
   </div>
 
@@ -2070,7 +2115,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0083 · 2026-12-11 · Added: qSOFA</span>
+  <span>gen-wild-0084 · 2026-12-11 · Added: Glasgow Coma Scale</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2179,6 +2224,13 @@ def _qsofa_interp(v):
     if v >= 2: return "≥ 2 — high risk of poor outcome in suspected infection; assess full SOFA and organ dysfunction", "crit"
     if v == 1: return "1 — not positive; reassess frequently if infection suspected", "warn"
     return "0 — qSOFA negative (low sensitivity; does not exclude sepsis)", "normal"
+
+
+def _gcs_interp(v):
+    if v <= 8:  return "≤ 8 — severe (coma); consider definitive airway protection", "crit"
+    if v <= 12: return "9–12 — moderate impairment", "warn"
+    if v <= 14: return "13–14 — mild impairment", "warn"
+    return "15 — fully alert and oriented", "normal"
 
 
 def _rox_interp(v):
@@ -2816,6 +2868,15 @@ def index():
             results.update(si=v, si_interp=interp, si_cls=cls)
         except Exception as e:
             results["si_error"] = str(e)
+
+    elif calc == "gcs":
+        try:
+            e, vb, m = int(form.get("gcs_e", 4)), int(form.get("gcs_v", 5)), int(form.get("gcs_m", 6))
+            v = glasgow_coma_scale(e, vb, m)
+            interp, cls = _gcs_interp(v)
+            results.update(gcs=v, gcs_parts=f"E{e}V{vb}M{m}", gcs_interp=interp, gcs_cls=cls)
+        except Exception as ex:
+            results["gcs_error"] = str(ex)
 
     elif calc == "qsofa":
         try:

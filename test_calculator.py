@@ -81,6 +81,7 @@ from calculator import (
     maddrey_discriminant_function,
     lille_score,
     qsofa_score,
+    glasgow_coma_scale,
     lights_criteria,
     serum_effusion_albumin_gradient,
     corrected_phenytoin,
@@ -1444,3 +1445,15 @@ def test_qsofa_score_bad_input():
         qsofa_score(-1, 120, False)
     with pytest.raises(ValueError):
         qsofa_score(20, -5, False)
+
+
+def test_glasgow_coma_scale_values():
+    assert glasgow_coma_scale(4, 5, 6) == 15
+    assert glasgow_coma_scale(1, 1, 1) == 3
+    assert glasgow_coma_scale(2, 2, 4) == 8
+
+
+def test_glasgow_coma_scale_bad_input():
+    for args in ((0, 5, 6), (5, 5, 6), (4, 6, 6), (4, 5, 7), (4, 5, 0), (3.5, 5, 6)):
+        with pytest.raises(ValueError):
+            glasgow_coma_scale(*args)

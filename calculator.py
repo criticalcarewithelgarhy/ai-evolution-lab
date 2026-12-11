@@ -312,6 +312,21 @@ def qsofa_score(resp_rate: float, systolic: float, altered_mentation: bool) -> i
     return int(resp_rate >= 22) + int(systolic <= 100) + int(bool(altered_mentation))
 
 
+def curb65_score(
+    confused: bool, bun: float, resp_rate: float, systolic: float, diastolic: float, age: float
+) -> int:
+    """
+    CURB-65 (Lim 2003) community-acquired pneumonia severity = 1 point each for
+    Confusion, Urea > 7 mmol/L (BUN > 19 mg/dL), RR ≥ 30/min, SBP < 90 or DBP ≤ 60 mmHg, age ≥ 65.
+    bun in mg/dL. Score 0–5: 0–1 low (30-day mortality < 3%, consider outpatient),
+    2 intermediate (~9%, consider admission), 3–5 severe (15–40%, consider ICU at 4–5).
+    """
+    if bun < 0 or resp_rate < 0 or systolic < 0 or diastolic < 0 or age < 0:
+        raise ValueError("BUN, respiratory rate, blood pressures and age must be non-negative")
+    return (int(bool(confused)) + int(bun > 19) + int(resp_rate >= 30)
+            + int(systolic < 90 or diastolic <= 60) + int(age >= 65))
+
+
 def glasgow_coma_scale(eye: int, verbal: int, motor: int) -> int:
     """
     Glasgow Coma Scale (Teasdale & Jennett 1974) = eye (1–4) + verbal (1–5) + motor (1–6), total 3–15.

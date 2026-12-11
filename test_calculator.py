@@ -81,6 +81,7 @@ from calculator import (
     maddrey_discriminant_function,
     lille_score,
     qsofa_score,
+    curb65_score,
     glasgow_coma_scale,
     sofa_score,
     lights_criteria,
@@ -1485,3 +1486,17 @@ def test_sofa_score_bad_input():
             sofa_score(*args)
     with pytest.raises(ValueError):
         sofa_score(300, False, 150, 1, 80, 0, 15, 1, -5)
+
+
+def test_curb65_score_values():
+    assert curb65_score(False, 15, 20, 120, 80, 50) == 0
+    assert curb65_score(False, 19, 29, 90, 61, 64) == 0   # all just below thresholds
+    assert curb65_score(False, 20, 30, 120, 60, 65) == 4  # BUN, RR, DBP, age boundaries
+    assert curb65_score(True, 30, 32, 85, 50, 80) == 5
+
+
+def test_curb65_score_bad_input():
+    with pytest.raises(ValueError):
+        curb65_score(False, -1, 20, 120, 80, 50)
+    with pytest.raises(ValueError):
+        curb65_score(False, 15, 20, 120, 80, -5)

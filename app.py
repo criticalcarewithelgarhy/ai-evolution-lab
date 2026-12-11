@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, curb65_score, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -550,6 +550,40 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.qsofa_error is defined %}
     <div class="error">{{ results.qsofa_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>CURB-65</h2>
+    <div class="formula">1 point each: Confusion, BUN &gt; 19 mg/dL (urea &gt; 7 mmol/L), RR ≥ 30/min, SBP &lt; 90 or DBP ≤ 60 mmHg, age ≥ 65</div>
+    <form method="POST" action="/#curb65">
+      <input type="hidden" name="calc" value="curb65">
+      <div class="field"><label>New confusion</label>
+        <select name="curb_conf">
+          <option value="no" {% if form.curb_conf != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.curb_conf == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div class="field"><label>BUN (mg/dL)</label>
+        <input type="number" name="curb_bun" step="any" value="{{ form.curb_bun or '' }}" placeholder="25"></div>
+      <div class="field"><label>Respiratory rate (breaths/min)</label>
+        <input type="number" name="curb_rr" step="any" value="{{ form.curb_rr or '' }}" placeholder="28"></div>
+      <div class="field"><label>Systolic BP (mmHg)</label>
+        <input type="number" name="curb_sbp" step="any" value="{{ form.curb_sbp or '' }}" placeholder="100"></div>
+      <div class="field"><label>Diastolic BP (mmHg)</label>
+        <input type="number" name="curb_dbp" step="any" value="{{ form.curb_dbp or '' }}" placeholder="58"></div>
+      <div class="field"><label>Age (years)</label>
+        <input type="number" name="curb_age" step="any" value="{{ form.curb_age or '' }}" placeholder="70"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.curb65 is defined %}
+    <div class="result" id="curb65">
+      <span class="val">{{ results.curb65 }}</span><span class="unit">/ 5</span>
+      <div class="interp {{ results.curb65_cls }}">{{ results.curb65_interp }}</div>
+      <div class="interp">Validated for community-acquired pneumonia only; clinical judgement, hypoxaemia and comorbidity override a low score</div>
+    </div>
+    {% elif results.curb65_error is defined %}
+    <div class="error">{{ results.curb65_error }}</div>
     {% endif %}
   </div>
 
@@ -2161,7 +2195,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0085 · 2026-12-11 · Added: SOFA Score</span>
+  <span>gen-wild-0086 · 2026-12-11 · Added: CURB-65</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2270,6 +2304,13 @@ def _qsofa_interp(v):
     if v >= 2: return "≥ 2 — high risk of poor outcome in suspected infection; assess full SOFA and organ dysfunction", "crit"
     if v == 1: return "1 — not positive; reassess frequently if infection suspected", "warn"
     return "0 — qSOFA negative (low sensitivity; does not exclude sepsis)", "normal"
+
+
+def _curb65_interp(v):
+    if v >= 4: return "4–5 — severe pneumonia (30-day mortality ~ 30–40%); consider ICU admission", "crit"
+    if v == 3: return "3 — severe pneumonia (mortality ~ 15%); hospital admission, assess for ICU", "crit"
+    if v == 2: return "2 — intermediate risk (mortality ~ 9%); consider hospital admission", "warn"
+    return "0–1 — low risk (mortality < 3%); may be suitable for outpatient care", "normal"
 
 
 def _sofa_interp(v):
@@ -2954,6 +2995,15 @@ def index():
             results.update(qsofa=v, qsofa_interp=interp, qsofa_cls=cls)
         except Exception as e:
             results["qsofa_error"] = str(e)
+
+    elif calc == "curb65":
+        try:
+            v = curb65_score(form.get("curb_conf") == "yes", float(form["curb_bun"]), float(form["curb_rr"]),
+                             float(form["curb_sbp"]), float(form["curb_dbp"]), float(form["curb_age"]))
+            interp, cls = _curb65_interp(v)
+            results.update(curb65=v, curb65_interp=interp, curb65_cls=cls)
+        except Exception as e:
+            results["curb65_error"] = str(e)
 
     elif calc == "rox":
         try:

@@ -770,3 +770,12 @@ outcome: accepted
 metrics: lines=718 dead=0
 note: Simplified first (lines were 721, past the 720 threshold) by folding test_crcl_birth_year_as_age_explained into the pediatric-age test (renamed test_crcl_implausible_age) as one age/message loop, then made creatinine_clearance raise "it looks like age in days; enter age in years" for ages 6570–43830 (18–120 years in days, e.g. 18250 for a 50-year-old), which previously got only the generic "above 120 years"; valid outputs unchanged; lines now 718, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0081
+date: 2026-12-11
+model: claude-sonnet-4-6
+idea: list-all-missing-form-fields
+outcome: accepted
+metrics: lines=725 dead=0
+note: Lines were 718 (below the 720 threshold) so no deletion was needed; made app.py report every blank numeric field at once ("Missing values for weight, creatinine — fill in every field") when two or more are empty, instead of naming only the first so the user had to resubmit once per field, with Flask test-client asserts added (a single blank field still gets "Missing value for dbp"); formula outputs unchanged; lines now 725, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

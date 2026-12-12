@@ -168,8 +168,11 @@ def test_nonfinite_inputs_rejected(call):
     lambda: creatinine_clearance(50, [70], 1.0, "male"),
 ])
 def test_non_numeric_inputs_rejected(call):
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="must be int or float numbers, not (str|NoneType|bool|list)$"):
         call()
+    from decimal import Decimal  # a numeric type that is not int/float: now named in the message
+    with pytest.raises(ValueError, match="not Decimal"):
+        mean_arterial_pressure(Decimal("120"), 80)
 
 
 def test_disclaimer_present():

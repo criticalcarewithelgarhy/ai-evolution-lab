@@ -10,8 +10,9 @@ DISCLAIMER = "EXPERIMENTAL — NOT FOR CLINICAL USE"
 
 def _require_finite(*values: float) -> None:
     """Reject non-numeric types (str, None, bool) and NaN/infinity."""
-    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in values):
-        raise ValueError("Inputs must be numbers")
+    bad = [type(v).__name__ for v in values if not isinstance(v, (int, float)) or isinstance(v, bool)]
+    if bad:  # Decimal("120") or True got only "must be numbers"; name the type so the caller can convert
+        raise ValueError(f"Inputs must be int or float numbers, not {bad[0]}")
     try:  # math.isfinite raises OverflowError for ints too large for a float
         finite = all(math.isfinite(v) for v in values)
     except OverflowError:

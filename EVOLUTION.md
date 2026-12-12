@@ -711,3 +711,12 @@ idea: alkalosis-expected-pco2
 outcome: accepted
 metrics: lines=945 dead=-1 cap=1500 headroom=555
 note: Added alkalosisExpectedPco2 (expected PaCO2 in metabolic alkalosis = 0.7 × HCO3 + 21 ± 2, mmHg, rounded to 1 dp, throws if HCO3 <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0081 created locally but git proxy rejected tag push).
+
+---
+gen: 0082
+date: 2026-12-12
+model: runtime-selected
+idea: adrogue-madias-sodium-change
+outcome: accepted
+metrics: lines=961 dead=-1 cap=1500 headroom=539
+note: Added adrogueMadiasSodiumChange (predicted Δ serum Na per 1 L infusate = (infusate Na + K − serum Na) / (TBW + 1), TBW = 0.6/0.5 × weight by sex, K defaults to 0, rounded to 1 dp, throws if weight <= 0 or any concentration < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0082 created locally but git proxy rejected tag push).

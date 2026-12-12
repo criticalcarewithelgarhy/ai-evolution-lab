@@ -821,3 +821,12 @@ outcome: accepted
 metrics: lines=5580 dead=0
 note: Added perc_rule() (Kline PE Rule-out Criteria: 1 each for age ≥ 50, HR ≥ 100, SpO2 < 95%, haemoptysis, oestrogen use, previous DVT/PE, unilateral leg swelling, surgery/trauma ≤ 4 wk; 0–8) with a UI card after Wells grading 0 PERC negative (PE excluded without D-dimer if gestalt probability < 15%) and ≥ 1 positive (obtain D-dimer), with a not-for-inpatient/ICU caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0089 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0090
+date: 2026-12-12
+model: claude-sonnet-4-6
+idea: add revised geneva score
+outcome: accepted
+metrics: lines=5682 dead=0
+note: Added geneva_score() (Klok 2008 simplified revised Geneva: 1 each for age > 65, previous DVT/PE, surgery/fracture ≤ 1 month, active malignancy, unilateral leg pain, haemoptysis, deep-vein palpation pain with unilateral oedema; HR 75–94 1, ≥ 95 2; 0–9) with a UI card after PERC grading 0–1 low, 2–4 intermediate, ≥ 5 high and two-tier ≤ 2 PE unlikely (D-dimer) / ≥ 3 likely (CTPA) as a gestalt-free alternative to Wells, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0090 tag push hung up at the git proxy.
+---

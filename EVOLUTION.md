@@ -788,3 +788,12 @@ outcome: accepted
 metrics: lines=724 dead=0
 note: Simplified first (lines were 725, past the 720 threshold) by folding test_pf_ratio_subatmospheric_fio2, test_anion_gap_implausible_chloride and test_crcl_sex_case_and_whitespace into sibling tests and the MAP 30/15 assert into the systolic happy-path line (725 → 719), then added an app.py 405 handler so PUT/DELETE/PATCH get "Method PUT is not supported — open the page (GET) and submit the form (POST) to calculate" (keeping the Allow header) instead of Flask's bare "Method Not Allowed" page, with a test-client assert added; formula outputs unchanged; lines now 724, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0083
+date: 2026-12-12
+model: claude-sonnet-4-6
+idea: explain-non-form-request-body
+outcome: accepted
+metrics: lines=718 dead=0
+note: Simplified first (lines were 724, past the 720 threshold) by folding test_app_multiple_decimal_points_get_specific_error and test_app_nan_and_inf_text_named_by_field into the stray-symbol app test as one (raw, message) loop (724 → 716), then generalised app.py's JSON-only body check so any non-form POST (e.g. text/plain "calc=map&sbp=120&dbp=80") gets "Request body was sent as <mimetype> — submit the HTML form fields instead" instead of the misleading "Unknown or missing calculator selection", with a Flask test-client assert added; formula outputs unchanged; lines now 718, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

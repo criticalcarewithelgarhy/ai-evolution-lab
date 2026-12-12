@@ -629,3 +629,10 @@ def respiratory_alkalosis_hco3(paco2: float, chronic: bool = False) -> float:
     if not (0 < paco2 <= 40):
         raise ValueError("PaCO2 must be > 0 and <= 40 mmHg for respiratory alkalosis")
     return round(24 - (0.4 if chronic else 0.2) * (40 - paco2), 1)
+
+
+def gcs_pupils_score(eye: int, verbal: int, motor: int, unreactive_pupils: int) -> int:
+    """GCS-P (1-15) = GCS - pupil reactivity score (number of unreactive pupils, 0-2)"""
+    if unreactive_pupils not in (0, 1, 2):
+        raise ValueError("Unreactive pupils must be 0, 1 or 2")
+    return glasgow_coma_scale(eye, verbal, motor) - unreactive_pupils

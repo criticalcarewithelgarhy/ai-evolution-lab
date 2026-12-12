@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    gcs_pupils_score,
     respiratory_alkalosis_hco3,
     respiratory_acidosis_hco3,
     strong_ion_difference,
@@ -864,3 +865,14 @@ def test_respiratory_alkalosis_hco3():
 def test_respiratory_alkalosis_hco3_bad_input():
     with pytest.raises(ValueError):
         respiratory_alkalosis_hco3(50)
+
+
+def test_gcs_pupils_score():
+    # GCS 3 with both pupils fixed → 1; GCS 15 reactive pupils → 15
+    assert gcs_pupils_score(1, 1, 1, 2) == 1
+    assert gcs_pupils_score(4, 5, 6, 0) == 15
+
+
+def test_gcs_pupils_score_bad_input():
+    with pytest.raises(ValueError):
+        gcs_pupils_score(4, 5, 6, 3)

@@ -806,3 +806,12 @@ outcome: accepted
 metrics: lines=722 dead=0
 note: Lines were 718 (below the 720 threshold) so no deletion was needed; made calculator._require_finite name the offending type ("Inputs must be int or float numbers, not Decimal" / str / NoneType / bool / list) instead of the bare "Inputs must be numbers", which was misleading for numeric-but-unsupported types like Decimal("120"), with the non-numeric test now matching the type name and a Decimal case added; formula outputs unchanged; lines now 722, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0085
+date: 2026-12-12
+model: claude-sonnet-4-6
+idea: explain-unknown-url-404
+outcome: accepted
+metrics: lines=720 dead=0
+note: Simplified first (lines were 722, past the 720 threshold) by merging creatinine_clearance's age-in-months and age-in-days checks into one unit-selecting check (messages unchanged) and looping four pairs/triples of repeated pytest.raises blocks in the AG and P/F tests (722 → 715), then added an app.py 404 handler so unknown URLs like /map get "Page /map not found — the calculator is at /" as text/plain (so the echoed, 40-char-truncated path cannot inject HTML) instead of Flask's bare "Not Found" page, with a test-client assert added; formula outputs unchanged; lines now 720, at the threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

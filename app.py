@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, curb65_score, wells_pe_score, spesi_score, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, curb65_score, wells_pe_score, perc_rule, spesi_score, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -640,6 +640,60 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.wells_pe_error is defined %}
     <div class="error">{{ results.wells_pe_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>PERC Rule (PE Rule-out)</h2>
+    <div class="formula">1 each: age ≥ 50, HR ≥ 100, SpO₂ &lt; 95%, haemoptysis, oestrogen use, previous DVT/PE, unilateral leg swelling, surgery/trauma ≤ 4 wk — apply only if gestalt pre-test probability is low (&lt; 15%)</div>
+    <form method="POST" action="/#perc">
+      <input type="hidden" name="calc" value="perc">
+      <div class="field"><label>Age (years)</label>
+        <input type="number" name="perc_age" step="any" value="{{ form.perc_age or '' }}" placeholder="42"></div>
+      <div class="field"><label>Heart rate (bpm)</label>
+        <input type="number" name="perc_hr" step="any" value="{{ form.perc_hr or '' }}" placeholder="88"></div>
+      <div class="field"><label>SpO₂ on room air (%)</label>
+        <input type="number" name="perc_spo2" step="any" value="{{ form.perc_spo2 or '' }}" placeholder="97"></div>
+      <div class="field"><label>Haemoptysis</label>
+        <select name="perc_haemoptysis">
+          <option value="no" {% if form.perc_haemoptysis != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.perc_haemoptysis == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div class="field"><label>Oestrogen use (OCP, HRT)</label>
+        <select name="perc_oestrogen">
+          <option value="no" {% if form.perc_oestrogen != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.perc_oestrogen == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div class="field"><label>Previous DVT or PE</label>
+        <select name="perc_prev">
+          <option value="no" {% if form.perc_prev != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.perc_prev == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div class="field"><label>Unilateral leg swelling</label>
+        <select name="perc_leg">
+          <option value="no" {% if form.perc_leg != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.perc_leg == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div class="field"><label>Surgery or trauma requiring hospitalisation in previous 4 weeks</label>
+        <select name="perc_surgery">
+          <option value="no" {% if form.perc_surgery != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.perc_surgery == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.perc is defined %}
+    <div class="result" id="perc">
+      <span class="val">{{ results.perc }}</span><span class="unit">/ 8 positive</span>
+      <div class="interp {{ results.perc_cls }}">{{ results.perc_interp }}</div>
+      <div class="interp">Not validated in high pre-test probability, inpatients or ICU patients — use Wells / D-dimer there</div>
+    </div>
+    {% elif results.perc_error is defined %}
+    <div class="error">{{ results.perc_error }}</div>
     {% endif %}
   </div>
 
@@ -2289,7 +2343,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0088 · 2026-12-12 · Added: Wells score for PE</span>
+  <span>gen-wild-0089 · 2026-12-12 · Added: PERC rule for PE</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2412,6 +2466,11 @@ def _wells_pe_interp(v):
     if v > 4: return "4.5–6 — moderate probability; PE likely (> 4) — CT pulmonary angiography", "warn"
     if v >= 2: return "2–4 — moderate probability; PE unlikely (≤ 4) — D-dimer, image if positive", "warn"
     return "< 2 — low probability; PE unlikely — D-dimer (consider PERC rule) to exclude", "normal"
+
+
+def _perc_interp(v):
+    if v == 0: return "0 — PERC negative; with low gestalt probability PE is excluded without D-dimer (miss rate < 2%)", "normal"
+    return f"{v} criteria positive — PERC positive; PE not excluded — obtain D-dimer (age-adjusted if ≥ 50)", "warn"
 
 
 def _spesi_interp(v):
@@ -3121,6 +3180,17 @@ def index():
             results.update(wells_pe=v, wells_pe_interp=interp, wells_pe_cls=cls)
         except Exception as e:
             results["wells_pe_error"] = str(e)
+
+    elif calc == "perc":
+        try:
+            v = perc_rule(float(form["perc_age"]), float(form["perc_hr"]), float(form["perc_spo2"]),
+                          form.get("perc_haemoptysis") == "yes", form.get("perc_oestrogen") == "yes",
+                          form.get("perc_prev") == "yes", form.get("perc_leg") == "yes",
+                          form.get("perc_surgery") == "yes")
+            interp, cls = _perc_interp(v)
+            results.update(perc=v, perc_interp=interp, perc_cls=cls)
+        except Exception as e:
+            results["perc_error"] = str(e)
 
     elif calc == "spesi":
         try:

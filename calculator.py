@@ -346,6 +346,27 @@ def wells_pe_score(
             + 1.0 * bool(haemoptysis) + 1.0 * bool(malignancy))
 
 
+def perc_rule(
+    age: float, heart_rate: float, spo2: float, haemoptysis: bool, oestrogen_use: bool,
+    previous_vte: bool, unilateral_leg_swelling: bool, recent_surgery_or_trauma: bool,
+) -> int:
+    """
+    Pulmonary Embolism Rule-out Criteria (PERC, Kline 2004/2008) = count of positive criteria:
+    age ≥ 50, HR ≥ 100/min, SpO2 < 95% on room air, haemoptysis, oestrogen use,
+    previous DVT/PE, unilateral leg swelling, surgery or trauma requiring hospitalisation ≤ 4 weeks.
+    Score 0–8: 0 = PERC negative — in LOW gestalt pre-test probability (< 15%) PE excluded
+    without D-dimer (miss rate < 2%); ≥ 1 = PERC positive — cannot rule out, proceed to D-dimer.
+    Not validated in high pre-test probability or inpatient/ICU populations.
+    """
+    if age < 0 or heart_rate < 0:
+        raise ValueError("Age and heart rate must be non-negative")
+    if not (0 <= spo2 <= 100):
+        raise ValueError("SpO2 must be between 0 and 100%")
+    return (int(age >= 50) + int(heart_rate >= 100) + int(spo2 < 95) + int(bool(haemoptysis))
+            + int(bool(oestrogen_use)) + int(bool(previous_vte)) + int(bool(unilateral_leg_swelling))
+            + int(bool(recent_surgery_or_trauma)))
+
+
 def spesi_score(
     age: float, cancer: bool, cardiopulmonary_disease: bool, heart_rate: float, systolic: float, spo2: float
 ) -> int:

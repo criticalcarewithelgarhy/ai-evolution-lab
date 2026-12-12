@@ -83,6 +83,7 @@ from calculator import (
     qsofa_score,
     curb65_score,
     wells_pe_score,
+    perc_rule,
     spesi_score,
     glasgow_coma_scale,
     sofa_score,
@@ -1528,3 +1529,17 @@ def test_wells_pe_score_values():
 def test_wells_pe_score_bad_input():
     with pytest.raises(ValueError):
         wells_pe_score(False, False, -1, False, False, False, False)
+
+
+def test_perc_rule_values():
+    assert perc_rule(49, 99, 95, False, False, False, False, False) == 0   # all boundaries negative
+    assert perc_rule(50, 100, 94, False, False, False, False, False) == 3
+    assert perc_rule(70, 120, 88, True, True, True, True, True) == 8
+    assert perc_rule(30, 80, 98, False, True, False, False, False) == 1
+
+
+def test_perc_rule_bad_input():
+    with pytest.raises(ValueError):
+        perc_rule(-1, 80, 98, False, False, False, False, False)
+    with pytest.raises(ValueError):
+        perc_rule(30, 80, 101, False, False, False, False, False)

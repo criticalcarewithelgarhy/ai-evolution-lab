@@ -278,6 +278,11 @@ def method_not_allowed(e):
     return f"Method {request.method} is not supported — open the page (GET) and submit the form (POST) to calculate", 405, {"Allow": ", ".join(e.valid_methods or ())}
 
 
+@app.errorhandler(404)  # /map or /calc got Flask's bare "Not Found"; text/plain so the echoed path cannot inject HTML
+def not_found(_e):
+    return f"Page {request.path[:40]} not found — the calculator is at /", 404, {"Content-Type": "text/plain; charset=utf-8"}
+
+
 @app.route("/", methods=["GET", "POST"])
 def index():
     results = {}

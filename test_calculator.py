@@ -55,10 +55,9 @@ def test_map_implausibly_narrow_pulse_pressure():
 
 
 def test_pf_ratio_pao2_exceeds_inspired_oxygen():
-    with pytest.raises(ValueError, match="implausibly high for this FiO2"):
-        pf_ratio(600, 0.5)  # P/F 1200 is physically unattainable
-    with pytest.raises(ValueError, match="implausibly high for this FiO2"):
-        pf_ratio(500, 0.21)
+    for pao2, fio2 in ((600, 0.5), (500, 0.21)):  # P/F 1200 is physically unattainable
+        with pytest.raises(ValueError, match="implausibly high for this FiO2"):
+            pf_ratio(pao2, fio2)
     assert pf_ratio(400, 0.5) == 800.0 and pf_ratio(160, 0.21) == 761.9
 
 
@@ -72,12 +71,9 @@ def test_pf_ratio_implausible_low_pao2():
 
 
 def test_anion_gap_implausible_sodium():
-    with pytest.raises(ValueError):
-        anion_gap(14, 104, 24)  # typo for 140
-    with pytest.raises(ValueError):
-        anion_gap(250, 104, 24)
-    with pytest.raises(ValueError):
-        anion_gap(140, 1040, 24)
+    for args in ((14, 104, 24), (250, 104, 24), (140, 1040, 24)):  # 14: typo for 140
+        with pytest.raises(ValueError):
+            anion_gap(*args)
     assert anion_gap(140, 50, 24) == 66.0 and anion_gap(200, 160, 24) == 16.0 and anion_gap(200, 104, 24) == 72.0 and anion_gap(140, 104, 24) == 12.0 and anion_gap(138, 98, 10) == 30.0  # normal; DKA-like
 
 
@@ -98,10 +94,9 @@ def test_anion_gap_swapped_chloride_bicarbonate_explained():
 
 
 def test_anion_gap_chloride_not_below_sodium():
-    with pytest.raises(ValueError, match="swapped"):
-        anion_gap(120, 125, 2)  # Na/Cl swapped; previously a plausible gap of -7
-    with pytest.raises(ValueError, match="swapped"):
-        anion_gap(110, 110, 3)
+    for na, cl, hco3 in ((120, 125, 2), (110, 110, 3)):  # Na/Cl swapped; previously a plausible gap of -7
+        with pytest.raises(ValueError, match="swapped"):
+            anion_gap(na, cl, hco3)
     assert anion_gap(126, 125, 2) == -1.0 and str(anion_gap(140, 115.04, 25)) == "0.0"  # gap -0.04 once shown as "-0.0"
 
 
@@ -206,6 +201,8 @@ def test_app_rejects_oversized_post(client):
     assert resp.status_code == 413 and "too large" in resp.get_data(as_text=True)
     resp = client.put("/", data={"calc": "map", "sbp": "120", "dbp": "80"})  # got Flask's bare "Method Not Allowed" page
     assert resp.status_code == 405 and "submit the form" in resp.get_data(as_text=True) and "POST" in resp.headers["Allow"]
+    resp = client.get("/map<b>")  # unknown URL got Flask's bare "Not Found" page
+    assert resp.status_code == 404 and "/map<b> not found" in resp.get_data(as_text=True) and resp.mimetype == "text/plain"
 
 
 def test_app_decimal_comma_gets_specific_error(client):
@@ -267,10 +264,9 @@ def test_app_negative_anion_gap_flagged_not_hypoalbuminaemia(client):
 
 
 def test_anion_gap_implausibly_high_gap():
-    with pytest.raises(ValueError):
-        anion_gap(200, 100, 2)  # each value passes alone, gap of 98 cannot
-    with pytest.raises(ValueError):
-        anion_gap(140, 130, 40)  # chloride typo of 130 for 103 → gap of -30; -10.0 checked in app test
+    for args in ((200, 100, 2), (140, 130, 40)):  # gap of 98 cannot occur; chloride typo 130 for 103 → -30
+        with pytest.raises(ValueError):
+            anion_gap(*args)
     assert anion_gap(200, 100, 20) == 80.0
 
 

@@ -507,10 +507,11 @@ def _cpp_interp(v, icp=0):
     if v <= 70: return "60–70 mmHg — within TBI target" + note, "crit" if note else "normal"
     return "> 70 mmHg — above target; avoid aggressive augmentation (ARDS risk)" + note, "crit" if note else "warn"
 
-def _gcs_interp(v):
-    if v <= 8:  return "3–8 — severe; consider airway protection", "crit"
-    if v <= 12: return "9–12 — moderate impairment", "warn"
-    return "13–15 — mild or normal", "normal"
+def _gcs_interp(v, evm=""):
+    evm = f" · {evm}" if evm else ""
+    if v <= 8:  return "3–8 — severe; consider airway protection" + evm, "crit"
+    if v <= 12: return "9–12 — moderate impairment" + evm, "warn"
+    return "13–15 — mild or normal" + evm, "normal"
 
 def _do2_interp(v, co=None):
     note = "" if not co else f" · CaO₂ {v / (co * 10):.1f} mL O₂/dL (normal ~20)"
@@ -640,7 +641,8 @@ CALCS = {
     "pkl": (lambda f: parkland_formula(_n(f, "pkl_wt"), _n(f, "pkl_tbsa")), _pkl_interp, lambda f: _n(f, "pkl_tbsa")),
     "bcd": (lambda f: bicarbonate_deficit(_n(f, "bcd_hco3"), _n(f, "bcd_wt")), _bcd_interp),
     "cpp": (lambda f: cerebral_perfusion_pressure(_n(f, "cpp_map"), _n(f, "cpp_icp")), _cpp_interp, lambda f: _n(f, "cpp_icp")),
-    "gcs": (lambda f: glasgow_coma_scale(int(f.get("gcs_e", 4)), int(f.get("gcs_v", 5)), int(f.get("gcs_m", 6))), _gcs_interp),
+    "gcs": (lambda f: glasgow_coma_scale(int(f.get("gcs_e", 4)), int(f.get("gcs_v", 5)), int(f.get("gcs_m", 6))), _gcs_interp,
+            lambda f: f"E{f.get('gcs_e', 4)} V{f.get('gcs_v', 5)} M{f.get('gcs_m', 6)}"),
     "do2": (lambda f: oxygen_delivery(_n(f, "do2_co"), _n(f, "do2_hb"), _n(f, "do2_sao2"), _n(f, "do2_pao2")), _do2_interp, lambda f: _n(f, "do2_co")),
     "mp": (lambda f: mechanical_power(_n(f, "mp_rr"), _n(f, "mp_vt"), _n(f, "mp_ppeak"), _n(f, "mp_pplat"), _n(f, "mp_peep")), _mp_interp),
     "am": (lambda f: adrogue_madias(_n(f, "am_na"), _n(f, "am_inf"), _n(f, "am_wt"), f.get("am_sex", "male")), _am_interp),

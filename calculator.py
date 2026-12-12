@@ -622,3 +622,10 @@ def respiratory_acidosis_hco3(paco2: float, chronic: bool = False) -> float:
     if paco2 < 40:
         raise ValueError("PaCO2 must be >= 40 mmHg for respiratory acidosis")
     return round(24 + (0.35 if chronic else 0.1) * (paco2 - 40), 1)
+
+
+def respiratory_alkalosis_hco3(paco2: float, chronic: bool = False) -> float:
+    """Expected HCO3 (mEq/L) in respiratory alkalosis = 24 - k * (40 - PaCO2); k 0.2 acute, 0.4 chronic"""
+    if not (0 < paco2 <= 40):
+        raise ValueError("PaCO2 must be > 0 and <= 40 mmHg for respiratory alkalosis")
+    return round(24 - (0.4 if chronic else 0.2) * (40 - paco2), 1)

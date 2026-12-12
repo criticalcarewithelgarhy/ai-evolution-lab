@@ -815,3 +815,12 @@ outcome: accepted
 metrics: lines=720 dead=0
 note: Simplified first (lines were 722, past the 720 threshold) by merging creatinine_clearance's age-in-months and age-in-days checks into one unit-selecting check (messages unchanged) and looping four pairs/triples of repeated pytest.raises blocks in the AG and P/F tests (722 → 715), then added an app.py 404 handler so unknown URLs like /map get "Page /map not found — the calculator is at /" as text/plain (so the echoed, 40-char-truncated path cannot inject HTML) instead of Flask's bare "Not Found" page, with a test-client assert added; formula outputs unchanged; lines now 720, at the threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0086
+date: 2026-12-12
+model: claude-sonnet-4-6
+idea: name-unknown-calc-value
+outcome: accepted
+metrics: lines=716 dead=0
+note: Simplified first (lines were 720, at the threshold) by folding test_app_dash_inside_value_gets_specific_error into the stray-symbol app test's (raw, symbol) cases and replacing the unknown-calc test's two-item loop with a single empty-POST assert, then made app.py report "Unknown calculator 'bogus' — choose one of: map, pf, ag, crcl" (value trimmed, truncated to 20 chars, autoescaped) when a non-blank but unrecognised calc is posted, which previously got the same "Unknown or missing calculator selection" as a missing calc, with a test-client assert including an HTML-escaping check; formula outputs unchanged; lines now 716, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

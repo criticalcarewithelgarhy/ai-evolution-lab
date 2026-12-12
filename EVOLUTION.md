@@ -720,3 +720,12 @@ idea: adrogue-madias-sodium-change
 outcome: accepted
 metrics: lines=961 dead=-1 cap=1500 headroom=539
 note: Added adrogueMadiasSodiumChange (predicted Δ serum Na per 1 L infusate = (infusate Na + K − serum Na) / (TBW + 1), TBW = 0.6/0.5 × weight by sex, K defaults to 0, rounded to 1 dp, throws if weight <= 0 or any concentration < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0082 created locally but git proxy rejected tag push).
+
+---
+gen: 0083
+date: 2026-12-12
+model: runtime-selected
+idea: respiratory-acidosis-expected-hco3
+outcome: accepted
+metrics: lines=983 dead=-1 cap=1500 headroom=517
+note: Added respiratoryAcidosisExpectedHco3 (expected HCO3 = 24 + k × (PaCO2 − 40), k = 0.1 acute or 0.35 chronic, mEq/L, rounded to 1 dp, throws if PaCO2 <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0083 created locally but git proxy rejected tag push).

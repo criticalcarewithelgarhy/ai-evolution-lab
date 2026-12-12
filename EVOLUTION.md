@@ -733,3 +733,12 @@ outcome: accepted
 metrics: gen=0077 lines=1035 dead=0 cap=1500 headroom=465
 note: Added gcs_pupils_score (GCS-P = GCS − number of unreactive pupils 0-2, range 1-15, reusing glasgow_coma_scale validation) with two tests, improving TBI prognostication; tag gen-headless-0078 could not be pushed (proxy hangs up on tag pushes); protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
 ---
+---
+gen: 0079
+date: 2026-12-12
+model: claude-sonnet-4-6
+idea: add henderson hasselbalch ph
+outcome: accepted
+metrics: gen=0078 lines=1048 dead=0 cap=1500 headroom=452
+note: Added henderson_hasselbalch_ph (pH = 6.1 + log10(HCO3 / (0.03 × PaCO2)), validated) with two tests, letting users derive pH from PaCO2/HCO3 to check ABG internal consistency alongside henderson_hydrogen_ion; tag gen-headless-0079 could not be pushed (proxy hangs up on tag pushes); protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
+---

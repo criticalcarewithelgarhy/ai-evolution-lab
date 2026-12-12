@@ -1423,3 +1423,21 @@ def simplified_pesi(age: float, cancer: bool, chronic_cardiopulmonary: bool, hea
         raise ValueError("Age, HR and SBP must be non-negative and SpO2 0–100 %")
     return sum((age > 80, bool(cancer), bool(chronic_cardiopulmonary), heart_rate >= 110,
                 systolic_bp < 100, spo2 < 90))
+
+
+def revised_geneva(age: float, previous_dvt_pe: bool, surgery_or_fracture: bool, active_malignancy: bool,
+                   unilateral_leg_pain: bool, haemoptysis: bool, heart_rate: float,
+                   leg_palpation_pain_oedema: bool) -> int:
+    """
+    Revised Geneva score for clinical probability of pulmonary embolism (Le Gal 2006), 0–22.
+    Age > 65 = 1, previous DVT/PE = 3, surgery or lower-limb fracture within 1 month = 2,
+    active malignancy = 2, unilateral lower-limb pain = 3, haemoptysis = 2,
+    HR 75–94 = 3 or HR ≥ 95 = 5, pain on deep venous palpation and unilateral oedema = 4.
+    0–3 low (≈ 8 % PE), 4–10 intermediate (≈ 28 %), ≥ 11 high probability (≈ 74 %).
+    """
+    if age < 0 or heart_rate < 0:
+        raise ValueError("Age and heart rate must be non-negative")
+    score = (age > 65) + 3 * bool(previous_dvt_pe) + 2 * bool(surgery_or_fracture) + 2 * bool(active_malignancy)
+    score += 3 * bool(unilateral_leg_pain) + 2 * bool(haemoptysis) + 4 * bool(leg_palpation_pain_oedema)
+    score += 5 if heart_rate >= 95 else 3 if heart_rate >= 75 else 0
+    return int(score)

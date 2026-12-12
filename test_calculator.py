@@ -9,7 +9,7 @@ from calculator import (
     four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index,
     absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi,
     sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang,
-    ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi,
+    ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1615,3 +1615,22 @@ def test_spesi_thresholds():
 def test_spesi_bad_input():
     with pytest.raises(ValueError):
         simplified_pesi(60, False, False, 90, 130, 101)
+
+
+def test_revised_geneva_zero():
+    assert revised_geneva(40, False, False, False, False, False, 70, False) == 0
+
+
+def test_revised_geneva_maximum():
+    assert revised_geneva(70, True, True, True, True, True, 110, True) == 22
+
+
+def test_revised_geneva_heart_rate_bands():
+    assert revised_geneva(65, False, False, False, False, False, 74, False) == 0
+    assert revised_geneva(66, False, False, False, False, False, 75, False) == 4
+    assert revised_geneva(40, False, False, False, False, False, 95, False) == 5
+
+
+def test_revised_geneva_bad_input():
+    with pytest.raises(ValueError):
+        revised_geneva(-1, False, False, False, False, False, 80, False)

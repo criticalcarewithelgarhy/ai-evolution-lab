@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2540,10 +2540,53 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Revised Geneva score (pulmonary embolism)</h2>
+    <div class="formula">Age &gt; 65 = 1 · previous DVT/PE = 3 · surgery/fracture ≤ 1 month = 2 · active malignancy = 2 · unilateral leg pain = 3 · haemoptysis = 2 · HR 75–94 = 3, ≥ 95 = 5 · deep-vein palpation pain + unilateral oedema = 4 — 0–3 low, 4–10 intermediate, ≥ 11 high</div>
+    <form method="POST" action="/#rgeneva">
+      <input type="hidden" name="calc" value="rgeneva">
+      <div class="field"><label>Age (years)</label><input type="number" step="any" name="rg_age" value="{{ form.rg_age or '' }}" required></div>
+      <div class="field"><label>Previous DVT or PE</label><select name="rg_prev">
+        <option value="0" {% if form.rg_prev != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.rg_prev == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Surgery or lower-limb fracture within 1 month</label><select name="rg_surg">
+        <option value="0" {% if form.rg_surg != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.rg_surg == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Active malignancy</label><select name="rg_ca">
+        <option value="0" {% if form.rg_ca != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.rg_ca == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Unilateral lower-limb pain</label><select name="rg_pain">
+        <option value="0" {% if form.rg_pain != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.rg_pain == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Haemoptysis</label><select name="rg_haem">
+        <option value="0" {% if form.rg_haem != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.rg_haem == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Heart rate (bpm)</label><input type="number" step="any" name="rg_hr" value="{{ form.rg_hr or '' }}" required></div>
+      <div class="field"><label>Pain on deep venous palpation and unilateral oedema</label><select name="rg_palp">
+        <option value="0" {% if form.rg_palp != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.rg_palp == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.rgeneva is defined %}
+    <div class="result" id="rgeneva">
+      <span class="val">{{ results.rgeneva }} / 22</span>
+      <div class="interp {{ results.rgeneva_cls }}">{{ results.rgeneva_interp }}</div>
+    </div>
+    {% elif results.rgeneva_error is defined %}
+    <div class="error">{{ results.rgeneva_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0084 · 2026-12-12 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete · sPESI</span>
+  <span>gen-breadth-0085 · 2026-12-12 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete · sPESI · Revised Geneva</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3108,6 +3151,12 @@ def _ald_interp(v):
 def _spesi_interp(v):
     if v == 0: return "Low risk (30-day mortality ≈ 1 %) — consider outpatient management if no other concerns", "normal"
     return "High risk (30-day mortality ≈ 11 %) — admit; assess RV function and troponin for risk stratification", "crit"
+
+
+def _rgeneva_interp(v):
+    if v <= 3: return "Low clinical probability (≈ 8 % PE) — apply PERC or D-dimer to rule out", "normal"
+    if v <= 10: return "Intermediate clinical probability (≈ 28 % PE) — D-dimer; CTPA if positive", "warn"
+    return "High clinical probability (≈ 74 % PE) — proceed directly to CTPA; consider empirical anticoagulation", "crit"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -3902,6 +3951,16 @@ def index():
             results.update(spesi=v, spesi_interp=interp, spesi_cls=cls)
         except Exception as e:
             results["spesi_error"] = str(e)
+
+    elif calc == "rgeneva":
+        try:
+            yes = lambda k: form.get(k) == "1"
+            v = revised_geneva(float(form["rg_age"]), yes("rg_prev"), yes("rg_surg"), yes("rg_ca"), yes("rg_pain"),
+                               yes("rg_haem"), float(form["rg_hr"]), yes("rg_palp"))
+            interp, cls = _rgeneva_interp(v)
+            results.update(rgeneva=v, rgeneva_interp=interp, rgeneva_cls=cls)
+        except Exception as e:
+            results["rgeneva_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

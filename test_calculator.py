@@ -1171,3 +1171,19 @@ def test_ag_interp_flags_critical_sodium(na, cl, alb, flag):
     assert anion_gap(180, 140, 28) == 12.0 and anion_gap(115, 80, 28) == 7.0  # numbers unchanged
     if flag:
         assert 'interp crit">' in html.split('id="ag"')[1].split("critical sodium")[0]
+
+
+@pytest.mark.parametrize("cl,hco3,alb,flag", [("78", "52", "", True), ("60", "70", "3.0", True),
+                                              ("40", "100", "", True), ("88", "50", "", False),
+                                              ("104", "24", "", False), ("80", "50.1", "4.0", True)])
+def test_ag_interp_flags_hco3_above_reportable_range(cl, hco3, alb, flag):
+    # Na 140, Cl 78, HCO3 52 (transposed for 25) -> AG 10 read only warn "metabolic alkalosis?";
+    # HCO3 > 50 is above most labs' reportable range, so the raw AG line asks to verify (crit)
+    from app import app
+    v = anion_gap(140, float(cl), float(hco3))
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": cl, "hco3": hco3,
+        "albumin": alb}).get_data(as_text=True)
+    assert str(v) in html and ("transposed digits, e.g. 52 for 25" in html) == flag
+    assert anion_gap(140, 78, 52) == 10.0 and anion_gap(140, 40, 100) == 0.0  # numbers unchanged
+    if flag:
+        assert 'interp crit">' in html.split('id="ag"')[1].split("transposed digits")[0]

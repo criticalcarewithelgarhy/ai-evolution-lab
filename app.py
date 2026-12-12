@@ -447,6 +447,13 @@ def index():
             if na < 120 or na > 160:
                 hco3_note += (f" — Na {'< 120' if na < 120 else '> 160'} mEq/L: critical sodium; "
                               "verify sample and correct slowly")
+            # Cl < 80 or > 120 is a critical value (Na 140, Cl 125, HCO3 5 is caught, but Na 150,
+            # Cl 128, HCO3 12 -> AG 10 read only warn "normal-AG acidosis?"), and it is also where
+            # bromide/iodide interference or a contaminated (saline-drip) sample lands; flag it crit
+            cl = float(form["cl"])
+            if cl < 80 or cl > 120:
+                hco3_note += (f" — Cl {'< 80' if cl < 80 else '> 120'} mEq/L: critical chloride; "
+                              "verify sample (IV-line contamination, bromide?)")
             interp, cls = interp + hco3_note, ("crit" if hco3_note else cls)
             results.update(ag=v, ag_interp=interp, ag_cls=cls)
             if form.get("albumin", "").strip():

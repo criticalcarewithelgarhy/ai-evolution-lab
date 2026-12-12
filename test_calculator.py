@@ -10,7 +10,7 @@ from calculator import (
     absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi,
     sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang,
     ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva,
-    bova_score,
+    bova_score, hestia_criteria, HESTIA_ITEMS,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1654,3 +1654,22 @@ def test_bova_thresholds():
 def test_bova_bad_input():
     with pytest.raises(ValueError):
         bova_score(85, False, False, 90)
+
+
+def test_hestia_eligible():
+    assert hestia_criteria([False] * 11) == 0
+
+
+def test_hestia_all_present():
+    assert hestia_criteria([True] * 11) == 11
+
+
+def test_hestia_counts_items():
+    answers = [False] * len(HESTIA_ITEMS)
+    answers[7] = answers[9] = True
+    assert hestia_criteria(answers) == 2
+
+
+def test_hestia_bad_input():
+    with pytest.raises(ValueError):
+        hestia_criteria([False] * 10)

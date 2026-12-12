@@ -1456,3 +1456,31 @@ def bova_score(systolic_bp: float, elevated_troponin: bool, rv_dysfunction: bool
         raise ValueError("SBP < 90 mmHg = high-risk (unstable) PE; BOVA applies to normotensive PE only")
     score = 2 * (systolic_bp <= 100) + 2 * bool(elevated_troponin) + 2 * bool(rv_dysfunction)
     return int(score + (heart_rate >= 110))
+
+
+HESTIA_ITEMS = (
+    "Haemodynamically unstable (SBP < 100 mmHg with HR > 100, needing ICU care, or per clinician)",
+    "Thrombolysis or embolectomy necessary",
+    "Active bleeding or high risk of bleeding",
+    "More than 24 h of supplemental O2 needed to keep SpO2 > 90 %",
+    "PE diagnosed during anticoagulant treatment",
+    "Severe pain needing IV analgesia for more than 24 h",
+    "Medical or social reason for admission > 24 h",
+    "Creatinine clearance < 30 mL/min",
+    "Severe liver impairment",
+    "Pregnant",
+    "Documented history of heparin-induced thrombocytopenia",
+)
+
+
+def hestia_criteria(criteria) -> int:
+    """
+    Hestia exclusion criteria for outpatient treatment of acute PE (Zondag 2011).
+    Takes 11 yes/no answers in HESTIA_ITEMS order; returns the number present.
+    0 = eligible for outpatient treatment (3-month recurrent VTE ≈ 2 %, mortality ≈ 1 %);
+    ≥ 1 = not eligible — admit.
+    """
+    criteria = tuple(criteria)
+    if len(criteria) != len(HESTIA_ITEMS):
+        raise ValueError(f"Hestia requires exactly {len(HESTIA_ITEMS)} answers")
+    return sum(bool(c) for c in criteria)

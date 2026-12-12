@@ -327,6 +327,25 @@ def curb65_score(
             + int(systolic < 90 or diastolic <= 60) + int(age >= 65))
 
 
+def wells_pe_score(
+    dvt_signs: bool, pe_most_likely: bool, heart_rate: float, immobilisation_or_surgery: bool,
+    previous_vte: bool, haemoptysis: bool, malignancy: bool,
+) -> float:
+    """
+    Wells score for pulmonary embolism (Wells 2000) pre-test probability:
+    clinical signs of DVT 3, PE the most likely diagnosis 3, HR > 100/min 1.5,
+    immobilisation ≥ 3 days or surgery in the previous 4 weeks 1.5, previous DVT/PE 1.5,
+    haemoptysis 1, malignancy (treated within 6 months or palliative) 1. Score 0–12.5.
+    Two-tier: ≤ 4 PE unlikely (D-dimer first), > 4 PE likely (CT pulmonary angiography).
+    Three-tier: < 2 low, 2–6 moderate, > 6 high.
+    """
+    if heart_rate < 0:
+        raise ValueError("Heart rate must be non-negative")
+    return (3.0 * bool(dvt_signs) + 3.0 * bool(pe_most_likely) + 1.5 * (heart_rate > 100)
+            + 1.5 * bool(immobilisation_or_surgery) + 1.5 * bool(previous_vte)
+            + 1.0 * bool(haemoptysis) + 1.0 * bool(malignancy))
+
+
 def spesi_score(
     age: float, cancer: bool, cardiopulmonary_disease: bool, heart_rate: float, systolic: float, spo2: float
 ) -> int:

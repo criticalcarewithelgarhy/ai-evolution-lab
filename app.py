@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, curb65_score, spesi_score, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, curb65_score, wells_pe_score, spesi_score, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -584,6 +584,62 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.curb65_error is defined %}
     <div class="error">{{ results.curb65_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Wells Score for PE</h2>
+    <div class="formula">DVT signs 3, PE most likely diagnosis 3, HR &gt; 100 1.5, immobilisation/surgery 1.5, previous DVT/PE 1.5, haemoptysis 1, malignancy 1</div>
+    <form method="POST" action="/#wells_pe">
+      <input type="hidden" name="calc" value="wells_pe">
+      <div class="field"><label>Clinical signs of DVT (leg swelling, pain on palpation of deep veins)</label>
+        <select name="wells_dvt">
+          <option value="no" {% if form.wells_dvt != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.wells_dvt == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div class="field"><label>PE is the most likely diagnosis</label>
+        <select name="wells_likely">
+          <option value="no" {% if form.wells_likely != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.wells_likely == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div class="field"><label>Heart rate (bpm)</label>
+        <input type="number" name="wells_hr" step="any" value="{{ form.wells_hr or '' }}" placeholder="108"></div>
+      <div class="field"><label>Immobilisation ≥ 3 days or surgery in previous 4 weeks</label>
+        <select name="wells_immob">
+          <option value="no" {% if form.wells_immob != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.wells_immob == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div class="field"><label>Previous DVT or PE</label>
+        <select name="wells_prev">
+          <option value="no" {% if form.wells_prev != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.wells_prev == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div class="field"><label>Haemoptysis</label>
+        <select name="wells_haemoptysis">
+          <option value="no" {% if form.wells_haemoptysis != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.wells_haemoptysis == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div class="field"><label>Malignancy (treated ≤ 6 months or palliative)</label>
+        <select name="wells_malignancy">
+          <option value="no" {% if form.wells_malignancy != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.wells_malignancy == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.wells_pe is defined %}
+    <div class="result" id="wells_pe">
+      <span class="val">{{ results.wells_pe }}</span><span class="unit">/ 12.5</span>
+      <div class="interp {{ results.wells_pe_cls }}">{{ results.wells_pe_interp }}</div>
+      <div class="interp">Pre-test probability for suspected PE; once confirmed, risk-stratify with sPESI, RV imaging and troponin</div>
+    </div>
+    {% elif results.wells_pe_error is defined %}
+    <div class="error">{{ results.wells_pe_error }}</div>
     {% endif %}
   </div>
 
@@ -2233,7 +2289,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0087 · 2026-12-12 · Added: Simplified PESI</span>
+  <span>gen-wild-0088 · 2026-12-12 · Added: Wells score for PE</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2349,6 +2405,13 @@ def _curb65_interp(v):
     if v == 3: return "3 — severe pneumonia (mortality ~ 15%); hospital admission, assess for ICU", "crit"
     if v == 2: return "2 — intermediate risk (mortality ~ 9%); consider hospital admission", "warn"
     return "0–1 — low risk (mortality < 3%); may be suitable for outpatient care", "normal"
+
+
+def _wells_pe_interp(v):
+    if v > 6: return "> 6 — high probability (~ 40% PE prevalence); PE likely — CT pulmonary angiography", "crit"
+    if v > 4: return "4.5–6 — moderate probability; PE likely (> 4) — CT pulmonary angiography", "warn"
+    if v >= 2: return "2–4 — moderate probability; PE unlikely (≤ 4) — D-dimer, image if positive", "warn"
+    return "< 2 — low probability; PE unlikely — D-dimer (consider PERC rule) to exclude", "normal"
 
 
 def _spesi_interp(v):
@@ -3047,6 +3110,17 @@ def index():
             results.update(curb65=v, curb65_interp=interp, curb65_cls=cls)
         except Exception as e:
             results["curb65_error"] = str(e)
+
+    elif calc == "wells_pe":
+        try:
+            v = wells_pe_score(form.get("wells_dvt") == "yes", form.get("wells_likely") == "yes",
+                               float(form["wells_hr"]), form.get("wells_immob") == "yes",
+                               form.get("wells_prev") == "yes", form.get("wells_haemoptysis") == "yes",
+                               form.get("wells_malignancy") == "yes")
+            interp, cls = _wells_pe_interp(v)
+            results.update(wells_pe=v, wells_pe_interp=interp, wells_pe_cls=cls)
+        except Exception as e:
+            results["wells_pe_error"] = str(e)
 
     elif calc == "spesi":
         try:

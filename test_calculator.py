@@ -82,6 +82,7 @@ from calculator import (
     lille_score,
     qsofa_score,
     curb65_score,
+    wells_pe_score,
     spesi_score,
     glasgow_coma_scale,
     sofa_score,
@@ -1515,3 +1516,15 @@ def test_spesi_score_bad_input():
         spesi_score(-1, False, False, 80, 120, 95)
     with pytest.raises(ValueError):
         spesi_score(60, False, False, 80, 120, 101)
+
+
+def test_wells_pe_score_values():
+    assert wells_pe_score(False, False, 100, False, False, False, False) == 0   # HR boundary
+    assert wells_pe_score(False, False, 101, False, False, False, False) == 1.5
+    assert wells_pe_score(True, True, 120, True, True, True, True) == 12.5
+    assert wells_pe_score(False, True, 80, False, True, False, False) == 4.5
+
+
+def test_wells_pe_score_bad_input():
+    with pytest.raises(ValueError):
+        wells_pe_score(False, False, -1, False, False, False, False)

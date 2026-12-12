@@ -498,6 +498,13 @@ def index():
                 if float(form["height"]) < 152.4 and basis != "actual":
                     ai += " — height < 152.4 cm (5 ft): Devine IBW undefined, floor used; estimate less reliable"
                     ac = "crit" if ac == "crit" else "warn"
+                # At BMI ≥ 40 even adjusted-weight CG is imprecise (wide error vs measured CrCl in
+                # morbid obesity), yet age 60, 160 kg (BMI 55), 170 cm male, Cr 1.2 got a confident green
+                # "Normal" 95.9 mL/min dosing CrCl; keep the value but flag the estimate
+                bmi = float(form["weight"]) / (float(form["height"]) / 100) ** 2
+                if bmi >= 40:
+                    ai += f" — BMI {bmi:.0f} ≥ 40: CG imprecise in morbid obesity; consider measured urine CrCl"
+                    ac = "crit" if ac == "crit" else "warn"
                 # Above IBW the raw actual-weight line overstates the dosing CrCl, and its band could
                 # contradict the weight-adjusted line (age 60, 140 kg, 165 cm female, Cr 1.2: raw 110.2
                 # green "Normal" vs dosing CrCl 70.9 "Mildly reduced"); flag the raw line then

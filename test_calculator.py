@@ -1203,3 +1203,15 @@ def test_ag_interp_flags_critical_chloride(cl, hco3, alb, flag):
     assert anion_gap(150, 128, 12) == 10.0 and anion_gap(150, 79.9, 40) == 30.1  # numbers unchanged
     if flag:
         assert 'interp crit">' in html.split('id="ag"')[1].split("critical chloride")[0]
+
+
+@pytest.mark.parametrize("wt,ht,flag", [("180", "170", True), ("115.6", "170", True),
+                                        ("115", "170", False), ("90", "175", False)])
+def test_crcl_adj_flags_bmi_40(wt, ht, flag):
+    # Age 50, 180 kg, 170 cm male (BMI 62), Cr 1.0 got a confident adjusted CrCl band although CG is
+    # imprecise at BMI >= 40; the weight-adjusted line now flags it warn, CrCl numbers unchanged
+    from app import app
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "50", "weight": wt, "height": ht,
+        "creatinine": "1.0", "sex": "male"}).get_data(as_text=True)
+    assert ("CG imprecise in morbid obesity" in html) == flag
+    assert creatinine_clearance(50, 180, 1.0, "male") == 225.0  # numbers unchanged

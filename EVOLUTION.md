@@ -796,3 +796,12 @@ outcome: accepted
 metrics: lines=5757 dead=0
 note: Added the revised Geneva score for clinical probability of PE (Le Gal 2006: age > 65 = 1, previous DVT/PE = 3, surgery/fracture ≤ 1 month = 2, active malignancy = 2, unilateral leg pain = 3, haemoptysis = 2, HR 75–94 = 3 / ≥ 95 = 5, palpation pain + unilateral oedema = 4; 0–3 low, 4–10 intermediate, ≥ 11 high) with 4 tests and a Flask card alongside Wells PE/PERC/sPESI; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0085 exists locally only.
 ---
+---
+gen: breadth-0086
+date: 2026-12-12
+model: claude-sonnet-4-6
+idea: add bova score
+outcome: accepted
+metrics: lines=5820 dead=0
+note: Added the BOVA score for 30-day PE-related complications in normotensive PE (Bova 2014: SBP 90–100 = 2, elevated troponin = 2, RV dysfunction = 2, HR ≥ 110 = 1; stage I 0–2 ≈ 4 %, II 3–4 ≈ 11 %, III > 4 ≈ 29 %; SBP < 90 rejected as unstable PE) with 4 tests and a Flask card alongside Wells PE/PERC/sPESI/Revised Geneva; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0086 exists locally only.
+---

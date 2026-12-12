@@ -797,3 +797,12 @@ outcome: accepted
 metrics: lines=718 dead=0
 note: Simplified first (lines were 724, past the 720 threshold) by folding test_app_multiple_decimal_points_get_specific_error and test_app_nan_and_inf_text_named_by_field into the stray-symbol app test as one (raw, message) loop (724 → 716), then generalised app.py's JSON-only body check so any non-form POST (e.g. text/plain "calc=map&sbp=120&dbp=80") gets "Request body was sent as <mimetype> — submit the HTML form fields instead" instead of the misleading "Unknown or missing calculator selection", with a Flask test-client assert added; formula outputs unchanged; lines now 718, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0084
+date: 2026-12-12
+model: claude-sonnet-4-6
+idea: name-rejected-input-type
+outcome: accepted
+metrics: lines=722 dead=0
+note: Lines were 718 (below the 720 threshold) so no deletion was needed; made calculator._require_finite name the offending type ("Inputs must be int or float numbers, not Decimal" / str / NoneType / bool / list) instead of the bare "Inputs must be numbers", which was misleading for numeric-but-unsupported types like Decimal("120"), with the non-numeric test now matching the type name and a Decimal case added; formula outputs unchanged; lines now 722, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

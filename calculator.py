@@ -1409,3 +1409,17 @@ def aldrete_score(activity: int, respiration: int, circulation: int, consciousne
     if any(i not in (0, 1, 2) for i in items):
         raise ValueError("Aldrete items must be 0, 1 or 2")
     return sum(items)
+
+
+def simplified_pesi(age: float, cancer: bool, chronic_cardiopulmonary: bool, heart_rate: float,
+                    systolic_bp: float, spo2: float) -> int:
+    """
+    Simplified Pulmonary Embolism Severity Index (sPESI; Jiménez 2010), 0–6.
+    1 point each: age > 80 y, cancer, chronic cardiopulmonary disease (heart failure or
+    chronic lung disease), HR ≥ 110 bpm, SBP < 100 mmHg, SpO2 < 90 %.
+    0 = low risk (30-day mortality ≈ 1.0 %); ≥ 1 = high risk (≈ 10.9 %).
+    """
+    if age < 0 or heart_rate < 0 or systolic_bp < 0 or not 0 <= spo2 <= 100:
+        raise ValueError("Age, HR and SBP must be non-negative and SpO2 0–100 %")
+    return sum((age > 80, bool(cancer), bool(chronic_cardiopulmonary), heart_rate >= 110,
+                systolic_bp < 100, spo2 < 90))

@@ -9,7 +9,7 @@ from calculator import (
     four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index,
     absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi,
     sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang,
-    ariscat_score, apfel_score, surgical_apgar_score, aldrete_score,
+    ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1597,3 +1597,21 @@ def test_aldrete_zero():
 def test_aldrete_bad_input():
     with pytest.raises(ValueError):
         aldrete_score(3, 2, 2, 2, 2)
+
+
+def test_spesi_low_risk():
+    assert simplified_pesi(60, False, False, 90, 130, 97) == 0
+
+
+def test_spesi_all_criteria():
+    assert simplified_pesi(85, True, True, 120, 90, 85) == 6
+
+
+def test_spesi_thresholds():
+    assert simplified_pesi(80, False, False, 109, 100, 90) == 0
+    assert simplified_pesi(81, False, False, 110, 99, 89) == 4
+
+
+def test_spesi_bad_input():
+    with pytest.raises(ValueError):
+        simplified_pesi(60, False, False, 90, 130, 101)

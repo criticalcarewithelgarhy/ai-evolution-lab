@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2511,10 +2511,39 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Simplified PESI (pulmonary embolism)</h2>
+    <div class="formula">1 point each: age &gt; 80 · cancer · chronic cardiopulmonary disease · HR ≥ 110 · SBP &lt; 100 · SpO₂ &lt; 90 % — 0 = low risk (30-day mortality ≈ 1 %), ≥ 1 = high risk (≈ 11 %)</div>
+    <form method="POST" action="/#spesi">
+      <input type="hidden" name="calc" value="spesi">
+      <div class="field"><label>Age (years)</label><input type="number" step="any" name="sp_age" value="{{ form.sp_age or '' }}" required></div>
+      <div class="field"><label>Cancer (active or history)</label><select name="sp_ca">
+        <option value="0" {% if form.sp_ca != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.sp_ca == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Chronic heart failure or chronic lung disease</label><select name="sp_cp">
+        <option value="0" {% if form.sp_cp != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.sp_cp == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Heart rate (bpm)</label><input type="number" step="any" name="sp_hr" value="{{ form.sp_hr or '' }}" required></div>
+      <div class="field"><label>Systolic BP (mmHg)</label><input type="number" step="any" name="sp_sbp" value="{{ form.sp_sbp or '' }}" required></div>
+      <div class="field"><label>SpO₂ (%)</label><input type="number" step="any" name="sp_spo2" value="{{ form.sp_spo2 or '' }}" required></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.spesi is defined %}
+    <div class="result" id="spesi">
+      <span class="val">{{ results.spesi }} / 6</span>
+      <div class="interp {{ results.spesi_cls }}">{{ results.spesi_interp }}</div>
+    </div>
+    {% elif results.spesi_error is defined %}
+    <div class="error">{{ results.spesi_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0083 · 2026-12-11 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete</span>
+  <span>gen-breadth-0084 · 2026-12-12 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete · sPESI</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3074,6 +3103,11 @@ def _ald_interp(v):
     if v >= 9: return "Meets PACU phase I discharge criteria (≥ 9)", "normal"
     if v >= 7: return "Not yet ready for discharge — continue PACU monitoring and reassess", "warn"
     return "Inadequate recovery — close monitoring, assess airway, breathing and haemodynamics", "crit"
+
+
+def _spesi_interp(v):
+    if v == 0: return "Low risk (30-day mortality ≈ 1 %) — consider outpatient management if no other concerns", "normal"
+    return "High risk (30-day mortality ≈ 11 %) — admit; assess RV function and troponin for risk stratification", "crit"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -3859,6 +3893,15 @@ def index():
             results.update(ald=v, ald_interp=interp, ald_cls=cls)
         except Exception as e:
             results["ald_error"] = str(e)
+
+    elif calc == "spesi":
+        try:
+            v = simplified_pesi(float(form["sp_age"]), form.get("sp_ca") == "1", form.get("sp_cp") == "1",
+                                float(form["sp_hr"]), float(form["sp_sbp"]), float(form["sp_spo2"]))
+            interp, cls = _spesi_interp(v)
+            results.update(spesi=v, spesi_interp=interp, spesi_cls=cls)
+        except Exception as e:
+            results["spesi_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

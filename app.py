@@ -303,8 +303,8 @@ def index():
     elif request.method == "POST":
         results["calc_error"] = ("Calculator selection was submitted more than once"
                                  if len(form.getlist("calc")) > 1
-                                 else "Request body was sent as JSON — submit the HTML form fields instead"
-                                 if request.is_json  # JSON posts got the misleading "missing calculator selection"
+                                 else f"Request body was sent as {request.mimetype[:40]} — submit the HTML form fields instead"
+                                 if request.mimetype not in ("", "application/x-www-form-urlencoded", "multipart/form-data")  # JSON / text/plain posts got "missing calculator selection"
                                  else "Unknown or missing calculator selection")
     elif request.args:  # GET /?calc=map&sbp=120 was silently ignored, showing a blank form
         results["calc_error"] = "Query-string parameters are ignored — enter values in the form and press Calculate"

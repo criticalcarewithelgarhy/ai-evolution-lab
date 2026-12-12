@@ -193,7 +193,9 @@ def test_app_unknown_calc_reports_error(client):
     html = client.get("/?calc=map&sbp=120&dbp=80").get_data(as_text=True)  # silently ignored before
     assert "Query-string parameters are ignored" in html and "93.3" not in html
     html = client.post("/", json={"calc": "map", "sbp": 120, "dbp": 80}).get_data(as_text=True)
-    assert "sent as JSON" in html and "Unknown or missing" not in html
+    assert "sent as application/json" in html and "Unknown or missing" not in html
+    html = client.post("/", data="calc=map&sbp=120&dbp=80", content_type="text/plain").get_data(as_text=True)
+    assert "sent as text/plain" in html and "Unknown or missing" not in html
 
 
 def test_app_rejects_oversized_post(client):
@@ -218,12 +220,6 @@ def test_app_exponent_notation_rejected(client):
     for raw in ("pending", "see chart"):  # words containing "e" were called exponent notation
         html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
         assert "remove units or letters" in html and "exponent" not in html
-
-
-def test_app_nan_and_inf_text_named_by_field(client):
-    for raw in ("nan", "inf", "-Infinity"):
-        html = client.post("/", data={"calc": "pf", "pao2": raw, "fio2": "0.5"}).get_data(as_text=True)
-        assert "Value for pao2 must be a finite number" in html
 
 
 @pytest.mark.parametrize("call", [
@@ -292,12 +288,12 @@ def test_app_unit_suffix_gets_specific_error(client):
 
 
 def test_app_stray_symbol_in_value_named(client):
-    for raw, ch in (("120/80", "/"), ("(120)", "("), ("120!", "!"), ("#80", "#"), ("12\x000", "\\x00"), ("120\x7f", "\\x7f")):  # control chars were echoed invisibly
+    cases = [(raw, f"contains a &#39;{ch}&#39;") for raw, ch in (("120/80", "/"), ("(120)", "("), ("120!", "!"), ("#80", "#"), ("12\x000", "\\x00"), ("120\x7f", "\\x7f"))]  # control chars were echoed invisibly
+    cases += [(raw, "contains no digits") for raw in (".", "-", "+.")]  # no digits at all previously got only the bare "must be a number"
+    cases += [(raw, "more than one decimal point") for raw in ("1.2.0", "120..5")] + [(raw, "sbp must be a finite number") for raw in ("nan", "inf", "-Infinity")]
+    for raw, msg in cases:
         html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
-        assert f"contains a &#39;{ch}&#39;" in html and "93.3" not in html
-    for raw in (".", "-", "+."):  # no digits at all previously got only the bare "must be a number"
-        html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
-        assert "contains no digits" in html and "93.3" not in html
+        assert msg in html and "93.3" not in html
 
 
 def test_pf_ratio_oxygen_flow_rate_explained():
@@ -327,12 +323,6 @@ def test_app_calc_selection_case_and_whitespace_tolerated(client):
     for calc in (" map", "MAP", "Map\n"):  # previously "Unknown or missing calculator selection"
         html = client.post("/", data={"calc": calc, "sbp": "120", "dbp": "80"}).get_data(as_text=True)
         assert "93.3" in html and "Unknown or missing" not in html
-
-
-def test_app_multiple_decimal_points_get_specific_error(client):
-    for raw in ("1.2.0", "120..5"):  # previously only the bare "must be a number"
-        html = client.post("/", data={"calc": "crcl", "age": "50", "weight": "70", "creatinine": raw, "sex": "male"}).get_data(as_text=True)
-        assert "more than one decimal point" in html and "87.5" not in html
 
 
 def test_app_very_high_crcl_not_labelled_normal(client):

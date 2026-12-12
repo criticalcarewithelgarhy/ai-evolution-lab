@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva, bova_score, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2583,10 +2583,37 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>BOVA score (normotensive PE complications)</h2>
+    <div class="formula">SBP 90–100 mmHg = 2 · elevated troponin = 2 · RV dysfunction (echo/CT) = 2 · HR ≥ 110 = 1 — stage I 0–2, stage II 3–4, stage III &gt; 4 (30-day PE-related complications)</div>
+    <form method="POST" action="/#bova">
+      <input type="hidden" name="calc" value="bova">
+      <div class="field"><label>Systolic BP (mmHg)</label><input type="number" step="any" name="bv_sbp" value="{{ form.bv_sbp or '' }}" required></div>
+      <div class="field"><label>Elevated cardiac troponin</label><select name="bv_trop">
+        <option value="0" {% if form.bv_trop != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.bv_trop == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>RV dysfunction on echo or CT</label><select name="bv_rv">
+        <option value="0" {% if form.bv_rv != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form.bv_rv == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      <div class="field"><label>Heart rate (bpm)</label><input type="number" step="any" name="bv_hr" value="{{ form.bv_hr or '' }}" required></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.bova is defined %}
+    <div class="result" id="bova">
+      <span class="val">{{ results.bova }} / 7</span>
+      <div class="interp {{ results.bova_cls }}">{{ results.bova_interp }}</div>
+    </div>
+    {% elif results.bova_error is defined %}
+    <div class="error">{{ results.bova_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0085 · 2026-12-12 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete · sPESI · Revised Geneva</span>
+  <span>gen-breadth-0086 · 2026-12-12 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete · sPESI · Revised Geneva · BOVA</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3157,6 +3184,12 @@ def _rgeneva_interp(v):
     if v <= 3: return "Low clinical probability (≈ 8 % PE) — apply PERC or D-dimer to rule out", "normal"
     if v <= 10: return "Intermediate clinical probability (≈ 28 % PE) — D-dimer; CTPA if positive", "warn"
     return "High clinical probability (≈ 74 % PE) — proceed directly to CTPA; consider empirical anticoagulation", "crit"
+
+
+def _bova_interp(v):
+    if v <= 2: return "Stage I — low risk (≈ 4 % 30-day PE-related complications)", "normal"
+    if v <= 4: return "Stage II — intermediate risk (≈ 11 %) — admit to monitored bed", "warn"
+    return "Stage III — high risk (≈ 29 %) — close monitoring (ICU/step-down); plan for rescue reperfusion", "crit"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -3961,6 +3994,15 @@ def index():
             results.update(rgeneva=v, rgeneva_interp=interp, rgeneva_cls=cls)
         except Exception as e:
             results["rgeneva_error"] = str(e)
+
+    elif calc == "bova":
+        try:
+            v = bova_score(float(form["bv_sbp"]), form.get("bv_trop") == "1", form.get("bv_rv") == "1",
+                           float(form["bv_hr"]))
+            interp, cls = _bova_interp(v)
+            results.update(bova=v, bova_interp=interp, bova_cls=cls)
+        except Exception as e:
+            results["bova_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

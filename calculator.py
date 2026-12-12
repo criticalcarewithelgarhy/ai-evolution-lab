@@ -1441,3 +1441,18 @@ def revised_geneva(age: float, previous_dvt_pe: bool, surgery_or_fracture: bool,
     score += 3 * bool(unilateral_leg_pain) + 2 * bool(haemoptysis) + 4 * bool(leg_palpation_pain_oedema)
     score += 5 if heart_rate >= 95 else 3 if heart_rate >= 75 else 0
     return int(score)
+
+
+def bova_score(systolic_bp: float, elevated_troponin: bool, rv_dysfunction: bool, heart_rate: float) -> int:
+    """
+    BOVA score for 30-day PE-related complications in normotensive PE (Bova 2014), 0–7.
+    SBP 90–100 mmHg = 2, elevated cardiac troponin = 2, RV dysfunction (echo or CT) = 2,
+    HR ≥ 110 bpm = 1. Stage I 0–2 (≈ 4 %), stage II 3–4 (≈ 11 %), stage III > 4 (≈ 29 %).
+    SBP < 90 mmHg is haemodynamically unstable (high-risk) PE, where BOVA does not apply.
+    """
+    if heart_rate < 0:
+        raise ValueError("Heart rate must be non-negative")
+    if systolic_bp < 90:
+        raise ValueError("SBP < 90 mmHg = high-risk (unstable) PE; BOVA applies to normotensive PE only")
+    score = 2 * (systolic_bp <= 100) + 2 * bool(elevated_troponin) + 2 * bool(rv_dysfunction)
+    return int(score + (heart_rate >= 110))

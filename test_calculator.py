@@ -10,6 +10,7 @@ from calculator import (
     absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi,
     sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang,
     ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva,
+    bova_score,
     sofa_score,
     news2,
     ranson_criteria,
@@ -1634,3 +1635,22 @@ def test_revised_geneva_heart_rate_bands():
 def test_revised_geneva_bad_input():
     with pytest.raises(ValueError):
         revised_geneva(-1, False, False, False, False, False, 80, False)
+
+
+def test_bova_zero():
+    assert bova_score(120, False, False, 90) == 0
+
+
+def test_bova_maximum():
+    assert bova_score(95, True, True, 115) == 7
+
+
+def test_bova_thresholds():
+    assert bova_score(101, False, False, 109) == 0
+    assert bova_score(100, False, False, 110) == 3
+    assert bova_score(90, False, True, 80) == 4
+
+
+def test_bova_bad_input():
+    with pytest.raises(ValueError):
+        bova_score(85, False, False, 90)

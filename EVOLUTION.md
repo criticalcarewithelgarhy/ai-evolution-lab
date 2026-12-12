@@ -808,3 +808,13 @@ outcome: accepted
 metrics: lines=1387 dead=0
 note: A proportional pulse pressure (PP / SBP) < 25% signals low stroke volume (cardiogenic shock, tamponade, hypovolaemia; predicts cardiac index < 2.2), yet SBP 100 / DBP 85 -> MAP 90 was shown green "Normal"; the MAP interpretation now keeps the band but flags 10 ≤ PP < 25% of SBP warn (crit kept), complementing the PP < 10 flag, with app tests (the systolic-hypotension "normal" case moved from 90/70 to 90/65 and the PP = 10 boundary check now asserts only the < 10 flag is absent), leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0084
+date: 2026-12-12
+model: claude-sonnet-4-6
+idea: ag-interp-critical-sodium-flag
+outcome: accepted
+metrics: lines=1403 dead=0
+note: Na < 120 or > 160 mEq/L is a critical value (seizure / osmotic-demyelination risk, or a mislabelled sample) that the AG panel hid behind its AG label (Na 180, Cl 140, HCO3 28 -> AG 12 shown green "Normal"); the raw AG line now appends "critical sodium; verify sample and correct slowly" as crit, with or without albumin, with app tests at the 120/160 boundaries, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

@@ -636,3 +636,11 @@ def gcs_pupils_score(eye: int, verbal: int, motor: int, unreactive_pupils: int) 
     if unreactive_pupils not in (0, 1, 2):
         raise ValueError("Unreactive pupils must be 0, 1 or 2")
     return glasgow_coma_scale(eye, verbal, motor) - unreactive_pupils
+
+
+def henderson_hasselbalch_ph(paco2: float, bicarbonate: float) -> float:
+    """pH = 6.1 + log10(HCO3 / (0.03 * PaCO2)); ~7.40 at PaCO2 40, HCO3 24"""
+    if paco2 <= 0 or bicarbonate <= 0:
+        raise ValueError("PaCO2 and bicarbonate must be positive")
+    from math import log10
+    return round(6.1 + log10(bicarbonate / (0.03 * paco2)), 2)

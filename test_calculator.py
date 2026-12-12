@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    henderson_hasselbalch_ph,
     gcs_pupils_score,
     respiratory_alkalosis_hco3,
     respiratory_acidosis_hco3,
@@ -876,3 +877,14 @@ def test_gcs_pupils_score():
 def test_gcs_pupils_score_bad_input():
     with pytest.raises(ValueError):
         gcs_pupils_score(4, 5, 6, 3)
+
+
+def test_henderson_hasselbalch_ph():
+    # PaCO2 40, HCO3 24 → 6.1 + log10(20) = 7.40; PaCO2 80, HCO3 24 → 7.10
+    assert henderson_hasselbalch_ph(40, 24) == 7.40
+    assert henderson_hasselbalch_ph(80, 24) == 7.10
+
+
+def test_henderson_hasselbalch_ph_bad_input():
+    with pytest.raises(ValueError):
+        henderson_hasselbalch_ph(0, 24)

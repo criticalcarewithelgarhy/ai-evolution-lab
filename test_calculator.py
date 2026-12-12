@@ -1155,3 +1155,19 @@ def test_map_interp_flags_narrow_proportional_pulse_pressure(sbp, dbp, flag, cls
     assert mean_arterial_pressure(100, 85) == 90.0  # numbers unchanged
     html = app.test_client().post("/", data={"calc": "map", "sbp": sbp, "dbp": dbp}).get_data(as_text=True)
     assert str(v) in html and ("pulse pressure &lt; 25% of SBP" in html) is flag
+
+
+@pytest.mark.parametrize("na,cl,alb,flag", [("180", "140", "", True), ("115", "80", "", True),
+                                            ("119.9", "80", "3.0", True), ("120", "84", "", False),
+                                            ("160", "124", "", False), ("161", "125", "2.0", True)])
+def test_ag_interp_flags_critical_sodium(na, cl, alb, flag):
+    # Na 180, Cl 140, HCO3 28 -> AG 12 was shown green "Normal", hiding a critical hypernatraemia;
+    # Na < 120 or > 160 now flags the raw AG line crit, AG numbers unchanged
+    from app import app
+    v = anion_gap(float(na), float(cl), 28)
+    html = app.test_client().post("/", data={"calc": "ag", "na": na, "cl": cl, "hco3": "28",
+        "albumin": alb}).get_data(as_text=True)
+    assert str(v) in html and ("critical sodium" in html) == flag
+    assert anion_gap(180, 140, 28) == 12.0 and anion_gap(115, 80, 28) == 7.0  # numbers unchanged
+    if flag:
+        assert 'interp crit">' in html.split('id="ag"')[1].split("critical sodium")[0]

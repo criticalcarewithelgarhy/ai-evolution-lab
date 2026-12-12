@@ -434,6 +434,13 @@ def index():
             # acidosis; it still computes (oracle/extreme DKA), but the raw line now asks to verify
             hco3_note = (" — HCO₃ < 5 mEq/L: below most labs' reportable range; verify "
                          "(decimal slip, e.g. 2.4 for 24?)") if float(form["hco3"]) < 5 else ""
+            # Na < 120 or > 160 is a critical value (seizure/osmotic-demyelination risk) that the AG
+            # panel hid behind its AG label (Na 180, Cl 140, HCO3 28 -> AG 12 shown green "Normal");
+            # it is also where a mislabelled sample or entry slip lands, so flag it crit
+            na = float(form["na"])
+            if na < 120 or na > 160:
+                hco3_note += (f" — Na {'< 120' if na < 120 else '> 160'} mEq/L: critical sodium; "
+                              "verify sample and correct slowly")
             interp, cls = interp + hco3_note, ("crit" if hco3_note else cls)
             results.update(ag=v, ag_interp=interp, ag_cls=cls)
             if form.get("albumin", "").strip():

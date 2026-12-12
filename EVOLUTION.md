@@ -742,3 +742,12 @@ outcome: accepted
 metrics: gen=0078 lines=1048 dead=0 cap=1500 headroom=452
 note: Added henderson_hasselbalch_ph (pH = 6.1 + log10(HCO3 / (0.03 × PaCO2)), validated) with two tests, letting users derive pH from PaCO2/HCO3 to check ABG internal consistency alongside henderson_hydrogen_ion; tag gen-headless-0079 could not be pushed (proxy hangs up on tag pushes); protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
 ---
+---
+gen: 0080
+date: 2026-12-12
+model: claude-sonnet-4-6
+idea: add fick cardiac output
+outcome: accepted
+metrics: gen=0079 lines=1060 dead=0 cap=1500 headroom=440
+note: Added fick_cardiac_output (CO = VO2 / (10 × 1.34 × Hb × (SaO2 − SvO2)/100), validated 0 < SvO2 < SaO2 <= 100) with two tests, the inverse of oxygen_consumption for estimating cardiac output from a mixed venous gas; tag gen-headless-0080 could not be pushed (proxy hangs up on tag pushes).
+---

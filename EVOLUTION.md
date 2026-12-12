@@ -837,3 +837,12 @@ outcome: accepted
 metrics: lines=1434 dead=0
 note: Cl < 80 or > 120 mEq/L is a critical value (and where IV-line saline contamination or bromide interference lands) that the AG panel hid behind its AG label (Na 150, Cl 128, HCO3 12 -> AG 10 read only warn "normal-AG acidosis?"); the raw AG line now appends "critical chloride; verify sample" as crit, with or without albumin, the mirror of gen 84, with app tests at the 80/120 boundaries, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0087
+date: 2026-12-12
+model: claude-sonnet-4-6
+idea: crcl-adj-bmi-40-unreliable-caveat
+outcome: accepted
+metrics: lines=1446 dead=0
+note: At BMI ≥ 40 even adjusted-weight Cockcroft-Gault is imprecise versus measured clearance, yet age 60, 160 kg, 170 cm male (BMI 55), Cr 1.2 got a confident green "Normal" 95.9 mL/min dosing CrCl; with height entered the weight-adjusted CrCl line now appends "BMI NN ≥ 40: CG imprecise in morbid obesity; consider measured urine CrCl" as warn (crit kept), with app tests at the BMI 40 boundary, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

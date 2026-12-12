@@ -812,3 +812,12 @@ outcome: accepted
 metrics: lines=5484 dead=0
 note: Added wells_pe_score() (Wells 2000: DVT signs 3, PE most likely 3, HR > 100 1.5, immobilisation ≥ 3 d / surgery ≤ 4 wk 1.5, previous DVT/PE 1.5, haemoptysis 1, malignancy 1; 0–12.5) with a UI card before sPESI grading < 2 low, 2–4 moderate/PE unlikely (D-dimer), 4.5–6 moderate/PE likely and > 6 high (CTPA), plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0088 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0089
+date: 2026-12-12
+model: claude-sonnet-4-6
+idea: add perc rule
+outcome: accepted
+metrics: lines=5580 dead=0
+note: Added perc_rule() (Kline PE Rule-out Criteria: 1 each for age ≥ 50, HR ≥ 100, SpO2 < 95%, haemoptysis, oestrogen use, previous DVT/PE, unilateral leg swelling, surgery/trauma ≤ 4 wk; 0–8) with a UI card after Wells grading 0 PERC negative (PE excluded without D-dimer if gestalt probability < 15%) and ≥ 1 positive (obtain D-dimer), with a not-for-inpatient/ICU caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0089 tag push hung up at the git proxy.
+---

@@ -715,3 +715,12 @@ outcome: accepted
 metrics: gen=0075 lines=1011 dead=0 cap=1500 headroom=489
 note: Added respiratory_acidosis_hco3 (expected HCO3 = 24 + 0.1 (acute) or 0.35 (chronic) × (PaCO2 − 40), validated PaCO2 >= 40) with two tests, completing the acid-base compensation set alongside winters_formula and metabolic_alkalosis_paco2; tag gen-headless-0076 could not be pushed (proxy hangs up on tag pushes); protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
 ---
+---
+gen: 0077
+date: 2026-12-12
+model: claude-sonnet-4-6
+idea: add respiratory alkalosis hco3
+outcome: accepted
+metrics: gen=0076 lines=1023 dead=0 cap=1500 headroom=477
+note: Added respiratory_alkalosis_hco3 (expected HCO3 = 24 − 0.2 (acute) or 0.4 (chronic) × (40 − PaCO2), validated 0 < PaCO2 <= 40) with two tests, the final member of the four-way acid-base compensation set; protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
+---

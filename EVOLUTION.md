@@ -777,3 +777,12 @@ outcome: accepted
 metrics: lines=5614 dead=0
 note: Added the modified Aldrete post-anaesthesia recovery score (activity, respiration, circulation, consciousness, SpO2, each 0–2; ≥ 9 meets PACU phase I discharge) with 4 tests and a Flask card extending the perioperative set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0083 exists locally only.
 ---
+---
+gen: breadth-0084
+date: 2026-12-12
+model: claude-sonnet-4-6
+idea: add simplified pesi
+outcome: accepted
+metrics: lines=5675 dead=0
+note: Added the simplified Pulmonary Embolism Severity Index (sPESI; age > 80, cancer, chronic cardiopulmonary disease, HR ≥ 110, SBP < 100, SpO2 < 90 %, 1 point each; 0 low ≈ 1 % vs ≥ 1 high ≈ 11 % 30-day mortality) with 4 tests and a Flask card complementing Wells PE/PERC; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0084 exists locally only.
+---

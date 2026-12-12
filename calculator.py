@@ -644,3 +644,10 @@ def henderson_hasselbalch_ph(paco2: float, bicarbonate: float) -> float:
         raise ValueError("PaCO2 and bicarbonate must be positive")
     from math import log10
     return round(6.1 + log10(bicarbonate / (0.03 * paco2)), 2)
+
+
+def fick_cardiac_output(vo2: float, hemoglobin: float, sao2: float, svo2: float) -> float:
+    """Fick CO (L/min) = VO2 (mL/min) / (10 * 1.34 * Hb * (SaO2 - SvO2) / 100); inverse of oxygen_consumption"""
+    if vo2 <= 0 or hemoglobin <= 0 or not (0 < svo2 < sao2 <= 100):
+        raise ValueError("VO2 and Hb must be positive and 0 < SvO2 < SaO2 <= 100")
+    return round(vo2 / (10 * 1.34 * hemoglobin * (sao2 - svo2) / 100), 1)

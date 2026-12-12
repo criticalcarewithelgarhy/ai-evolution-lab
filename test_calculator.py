@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    fick_cardiac_output,
     henderson_hasselbalch_ph,
     gcs_pupils_score,
     respiratory_alkalosis_hco3,
@@ -888,3 +889,14 @@ def test_henderson_hasselbalch_ph():
 def test_henderson_hasselbalch_ph_bad_input():
     with pytest.raises(ValueError):
         henderson_hasselbalch_ph(0, 24)
+
+
+def test_fick_cardiac_output():
+    # VO2 250, Hb 10, SaO2 98, SvO2 70 → 250 / 37.52 = 6.7; VO2 188 → 5.0
+    assert fick_cardiac_output(250, 10, 98, 70) == 6.7
+    assert fick_cardiac_output(188, 10, 98, 70) == 5.0
+
+
+def test_fick_cardiac_output_bad_input():
+    with pytest.raises(ValueError):
+        fick_cardiac_output(250, 10, 98, 98)

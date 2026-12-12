@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, curb65_score, wells_pe_score, perc_rule, spesi_score, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, curb65_score, wells_pe_score, perc_rule, geneva_score, spesi_score, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -694,6 +694,64 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.perc_error is defined %}
     <div class="error">{{ results.perc_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Simplified Revised Geneva Score (PE)</h2>
+    <div class="formula">1 each: age &gt; 65, previous DVT/PE, surgery/fracture ≤ 1 month, active malignancy, unilateral leg pain, haemoptysis, leg deep-vein palpation pain + unilateral oedema; HR 75–94 = 1, HR ≥ 95 = 2 — no clinician gestalt</div>
+    <form method="POST" action="/#geneva">
+      <input type="hidden" name="calc" value="geneva">
+      <div class="field"><label>Age (years)</label>
+        <input type="number" name="geneva_age" step="any" value="{{ form.geneva_age or '' }}" placeholder="58"></div>
+      <div class="field"><label>Heart rate (bpm)</label>
+        <input type="number" name="geneva_hr" step="any" value="{{ form.geneva_hr or '' }}" placeholder="90"></div>
+      <div class="field"><label>Previous DVT or PE</label>
+        <select name="geneva_prev">
+          <option value="no" {% if form.geneva_prev != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.geneva_prev == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div class="field"><label>Surgery (general anaesthesia) or lower-limb fracture within 1 month</label>
+        <select name="geneva_surgery">
+          <option value="no" {% if form.geneva_surgery != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.geneva_surgery == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div class="field"><label>Active malignancy (or considered cured &lt; 1 year)</label>
+        <select name="geneva_cancer">
+          <option value="no" {% if form.geneva_cancer != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.geneva_cancer == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div class="field"><label>Unilateral lower-limb pain</label>
+        <select name="geneva_legpain">
+          <option value="no" {% if form.geneva_legpain != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.geneva_legpain == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div class="field"><label>Haemoptysis</label>
+        <select name="geneva_haemoptysis">
+          <option value="no" {% if form.geneva_haemoptysis != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.geneva_haemoptysis == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div class="field"><label>Pain on deep venous palpation and unilateral oedema</label>
+        <select name="geneva_palp">
+          <option value="no" {% if form.geneva_palp != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.geneva_palp == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.geneva is defined %}
+    <div class="result" id="geneva">
+      <span class="val">{{ results.geneva }}</span><span class="unit">/ 9 points</span>
+      <div class="interp {{ results.geneva_cls }}">{{ results.geneva_interp }}</div>
+      <div class="interp">Two-tier: ≤ 2 PE unlikely (D-dimer), ≥ 3 PE likely (CTPA) — haemodynamically unstable patients need immediate imaging</div>
+    </div>
+    {% elif results.geneva_error is defined %}
+    <div class="error">{{ results.geneva_error }}</div>
     {% endif %}
   </div>
 
@@ -2343,7 +2401,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0089 · 2026-12-12 · Added: PERC rule for PE</span>
+  <span>gen-wild-0090 · 2026-12-12 · Added: simplified revised Geneva score for PE</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2466,6 +2524,13 @@ def _wells_pe_interp(v):
     if v > 4: return "4.5–6 — moderate probability; PE likely (> 4) — CT pulmonary angiography", "warn"
     if v >= 2: return "2–4 — moderate probability; PE unlikely (≤ 4) — D-dimer, image if positive", "warn"
     return "< 2 — low probability; PE unlikely — D-dimer (consider PERC rule) to exclude", "normal"
+
+
+def _geneva_interp(v):
+    if v <= 1: return f"{v} — low clinical probability (~8% PE prevalence); PE unlikely — D-dimer to exclude", "normal"
+    if v <= 2: return f"{v} — intermediate probability (~28%); PE unlikely (two-tier) — D-dimer to exclude", "warn"
+    if v <= 4: return f"{v} — intermediate probability (~28%); PE likely — CT pulmonary angiography", "warn"
+    return f"{v} — high clinical probability (~74%); PE likely — CT pulmonary angiography, consider empirical anticoagulation", "crit"
 
 
 def _perc_interp(v):
@@ -3191,6 +3256,17 @@ def index():
             results.update(perc=v, perc_interp=interp, perc_cls=cls)
         except Exception as e:
             results["perc_error"] = str(e)
+
+    elif calc == "geneva":
+        try:
+            v = geneva_score(float(form["geneva_age"]), form.get("geneva_prev") == "yes",
+                             form.get("geneva_surgery") == "yes", form.get("geneva_cancer") == "yes",
+                             form.get("geneva_legpain") == "yes", form.get("geneva_haemoptysis") == "yes",
+                             float(form["geneva_hr"]), form.get("geneva_palp") == "yes")
+            interp, cls = _geneva_interp(v)
+            results.update(geneva=v, geneva_interp=interp, geneva_cls=cls)
+        except Exception as e:
+            results["geneva_error"] = str(e)
 
     elif calc == "spesi":
         try:

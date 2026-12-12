@@ -367,6 +367,26 @@ def perc_rule(
             + int(bool(recent_surgery_or_trauma)))
 
 
+def geneva_score(
+    age: float, previous_vte: bool, surgery_or_fracture: bool, active_malignancy: bool,
+    unilateral_leg_pain: bool, haemoptysis: bool, heart_rate: float, leg_palpation_pain_oedema: bool,
+) -> int:
+    """
+    Simplified revised Geneva score for pulmonary embolism (Klok 2008) = 1 point each for
+    age > 65, previous DVT/PE, surgery or lower-limb fracture within 1 month, active malignancy,
+    unilateral lower-limb pain, haemoptysis, pain on lower-limb deep venous palpation with
+    unilateral oedema; HR 75–94/min 1 point, HR ≥ 95/min 2 points. Score 0–9.
+    Two-tier: ≤ 2 PE unlikely (D-dimer first), ≥ 3 PE likely (CT pulmonary angiography).
+    Three-tier: 0–1 low, 2–4 intermediate, ≥ 5 high. Uses no clinician gestalt (unlike Wells).
+    """
+    if age < 0 or heart_rate < 0:
+        raise ValueError("Age and heart rate must be non-negative")
+    hr_points = 2 if heart_rate >= 95 else int(heart_rate >= 75)
+    return (int(age > 65) + int(bool(previous_vte)) + int(bool(surgery_or_fracture))
+            + int(bool(active_malignancy)) + int(bool(unilateral_leg_pain)) + int(bool(haemoptysis))
+            + hr_points + int(bool(leg_palpation_pain_oedema)))
+
+
 def spesi_score(
     age: float, cancer: bool, cardiopulmonary_disease: bool, heart_rate: float, systolic: float, spo2: float
 ) -> int:

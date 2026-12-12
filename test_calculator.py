@@ -84,6 +84,7 @@ from calculator import (
     curb65_score,
     wells_pe_score,
     perc_rule,
+    geneva_score,
     spesi_score,
     glasgow_coma_scale,
     sofa_score,
@@ -1543,3 +1544,18 @@ def test_perc_rule_bad_input():
         perc_rule(-1, 80, 98, False, False, False, False, False)
     with pytest.raises(ValueError):
         perc_rule(30, 80, 101, False, False, False, False, False)
+
+
+def test_geneva_score_values():
+    assert geneva_score(65, False, False, False, False, False, 74, False) == 0   # all boundaries negative
+    assert geneva_score(66, False, False, False, False, False, 75, False) == 2
+    assert geneva_score(40, False, False, False, False, False, 95, False) == 2
+    assert geneva_score(80, True, True, True, True, True, 120, True) == 9
+    assert geneva_score(50, True, False, True, False, False, 80, False) == 3
+
+
+def test_geneva_score_bad_input():
+    with pytest.raises(ValueError):
+        geneva_score(-1, False, False, False, False, False, 80, False)
+    with pytest.raises(ValueError):
+        geneva_score(50, False, False, False, False, False, -5, False)

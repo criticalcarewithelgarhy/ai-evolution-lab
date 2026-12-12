@@ -724,3 +724,12 @@ outcome: accepted
 metrics: gen=0076 lines=1023 dead=0 cap=1500 headroom=477
 note: Added respiratory_alkalosis_hco3 (expected HCO3 = 24 − 0.2 (acute) or 0.4 (chronic) × (40 − PaCO2), validated 0 < PaCO2 <= 40) with two tests, the final member of the four-way acid-base compensation set; protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
 ---
+---
+gen: 0078
+date: 2026-12-12
+model: claude-sonnet-4-6
+idea: add gcs pupils score
+outcome: accepted
+metrics: gen=0077 lines=1035 dead=0 cap=1500 headroom=465
+note: Added gcs_pupils_score (GCS-P = GCS − number of unreactive pupils 0-2, range 1-15, reusing glasgow_coma_scale validation) with two tests, improving TBI prognostication; tag gen-headless-0078 could not be pushed (proxy hangs up on tag pushes); protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
+---

@@ -805,3 +805,13 @@ outcome: accepted
 metrics: lines=5820 dead=0
 note: Added the BOVA score for 30-day PE-related complications in normotensive PE (Bova 2014: SBP 90–100 = 2, elevated troponin = 2, RV dysfunction = 2, HR ≥ 110 = 1; stage I 0–2 ≈ 4 %, II 3–4 ≈ 11 %, III > 4 ≈ 29 %; SBP < 90 rejected as unstable PE) with 4 tests and a Flask card alongside Wells PE/PERC/sPESI/Revised Geneva; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0086 exists locally only.
 ---
+
+---
+gen: breadth-0087
+date: 2026-12-12
+model: claude-sonnet-4-6
+idea: add hestia criteria
+outcome: accepted
+metrics: lines=5888 dead=0
+note: Added the Hestia exclusion criteria for outpatient PE treatment (Zondag 2011: 11 yes/no items incl. haemodynamic instability, thrombolysis need, bleeding risk, O2 > 24 h, PE on anticoagulation, IV analgesia > 24 h, medical/social admission reason, CrCl < 30, severe liver impairment, pregnancy, HIT history; 0 = eligible, ≥ 1 = admit) as an items tuple + count function with 4 tests and a loop-rendered Flask card alongside Wells PE/PERC/sPESI/Revised Geneva/BOVA; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0087 exists locally only.
+---

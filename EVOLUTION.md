@@ -794,3 +794,12 @@ outcome: accepted
 metrics: lines=5313 dead=0
 note: Added curb65_score() (Lim 2003: 1 point each for confusion, BUN > 19 mg/dL, RR ≥ 30, SBP < 90 or DBP ≤ 60, age ≥ 65; 0–5) with a UI card after qSOFA grading 0–1 low (outpatient), 2 intermediate (consider admission), 3 severe, 4–5 consider ICU and a CAP-only caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0086 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0087
+date: 2026-12-12
+model: claude-sonnet-4-6
+idea: add spesi score
+outcome: accepted
+metrics: lines=5388 dead=0
+note: Added spesi_score() (Jiménez 2010 simplified PESI: 1 point each for age > 80, cancer, chronic heart failure or lung disease, HR ≥ 110, SBP < 100, SpO2 < 90%; 0–6) with a UI card after CURB-65 grading 0 low risk (~1% 30-day mortality, consider early discharge) and ≥ 1 not low risk (~10.9%), with a confirmed-PE / ESC 2019 RV-imaging and troponin caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0087 tag push hung up at the git proxy.
+---

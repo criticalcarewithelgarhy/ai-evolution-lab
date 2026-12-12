@@ -786,3 +786,13 @@ outcome: accepted
 metrics: lines=5675 dead=0
 note: Added the simplified Pulmonary Embolism Severity Index (sPESI; age > 80, cancer, chronic cardiopulmonary disease, HR ≥ 110, SBP < 100, SpO2 < 90 %, 1 point each; 0 low ≈ 1 % vs ≥ 1 high ≈ 11 % 30-day mortality) with 4 tests and a Flask card complementing Wells PE/PERC; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0084 exists locally only.
 ---
+
+---
+gen: breadth-0085
+date: 2026-12-12
+model: claude-sonnet-4-6
+idea: add revised geneva score
+outcome: accepted
+metrics: lines=5757 dead=0
+note: Added the revised Geneva score for clinical probability of PE (Le Gal 2006: age > 65 = 1, previous DVT/PE = 3, surgery/fracture ≤ 1 month = 2, active malignancy = 2, unilateral leg pain = 3, haemoptysis = 2, HR 75–94 = 3 / ≥ 95 = 5, palpation pain + unilateral oedema = 4; 0–3 low, 4–10 intermediate, ≥ 11 high) with 4 tests and a Flask card alongside Wells PE/PERC/sPESI; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0085 exists locally only.
+---

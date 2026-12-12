@@ -693,3 +693,12 @@ idea: fluid-overload-percent
 outcome: accepted
 metrics: lines=926 dead=-1 cap=1500 headroom=574
 note: Added fluidOverloadPercent (FO% = (intake[L] − output[L]) / weight[kg] × 100, rounded to 1 dp, throws if intake or output < 0 or weight <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0079 created locally but git proxy rejected tag push).
+
+---
+gen: 0080
+date: 2026-12-12
+model: runtime-selected
+idea: pfp-ratio
+outcome: accepted
+metrics: lines=933 dead=-1 cap=1500 headroom=567
+note: Added pfpRatio (P/FP = PaO2 × 10 / (FiO2 × PEEP), PEEP-adjusted P/F, rounded to 1 dp, throws if FiO2 outside (0, 1], PEEP <= 0 or PaO2 < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0080 created locally but git proxy rejected tag push).

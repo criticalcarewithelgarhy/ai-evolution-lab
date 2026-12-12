@@ -82,6 +82,7 @@ from calculator import (
     lille_score,
     qsofa_score,
     curb65_score,
+    spesi_score,
     glasgow_coma_scale,
     sofa_score,
     lights_criteria,
@@ -1500,3 +1501,17 @@ def test_curb65_score_bad_input():
         curb65_score(False, -1, 20, 120, 80, 50)
     with pytest.raises(ValueError):
         curb65_score(False, 15, 20, 120, 80, -5)
+
+
+def test_spesi_score_values():
+    assert spesi_score(80, False, False, 109, 100, 90) == 0   # all at non-scoring boundaries
+    assert spesi_score(81, False, False, 110, 99, 89) == 4    # age, HR, SBP, SpO2 boundaries
+    assert spesi_score(85, True, True, 120, 85, 85) == 6
+    assert spesi_score(50, True, False, 80, 130, 97) == 1
+
+
+def test_spesi_score_bad_input():
+    with pytest.raises(ValueError):
+        spesi_score(-1, False, False, 80, 120, 95)
+    with pytest.raises(ValueError):
+        spesi_score(60, False, False, 80, 120, 101)

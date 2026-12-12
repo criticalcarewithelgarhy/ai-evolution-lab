@@ -327,6 +327,23 @@ def curb65_score(
             + int(systolic < 90 or diastolic <= 60) + int(age >= 65))
 
 
+def spesi_score(
+    age: float, cancer: bool, cardiopulmonary_disease: bool, heart_rate: float, systolic: float, spo2: float
+) -> int:
+    """
+    Simplified Pulmonary Embolism Severity Index (sPESI, Jiménez 2010) = 1 point each for
+    age > 80, cancer, chronic heart failure or chronic lung disease, HR ≥ 110/min,
+    SBP < 100 mmHg and SpO2 < 90%. Score 0–6: 0 low risk (30-day mortality ~1%),
+    ≥ 1 high risk (~10.9%). Requires confirmed acute PE; combine with RV imaging and troponin (ESC 2019).
+    """
+    if age < 0 or heart_rate < 0 or systolic < 0:
+        raise ValueError("Age, heart rate and systolic BP must be non-negative")
+    if not (0 <= spo2 <= 100):
+        raise ValueError("SpO2 must be between 0 and 100%")
+    return (int(age > 80) + int(bool(cancer)) + int(bool(cardiopulmonary_disease))
+            + int(heart_rate >= 110) + int(systolic < 100) + int(spo2 < 90))
+
+
 def glasgow_coma_scale(eye: int, verbal: int, motor: int) -> int:
     """
     Glasgow Coma Scale (Teasdale & Jennett 1974) = eye (1–4) + verbal (1–5) + motor (1–6), total 3–15.

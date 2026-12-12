@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, curb65_score, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, curb65_score, spesi_score, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -584,6 +584,44 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.curb65_error is defined %}
     <div class="error">{{ results.curb65_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Simplified PESI (sPESI)</h2>
+    <div class="formula">1 point each: age &gt; 80, cancer, chronic heart failure or lung disease, HR ≥ 110/min, SBP &lt; 100 mmHg, SpO₂ &lt; 90%</div>
+    <form method="POST" action="/#spesi">
+      <input type="hidden" name="calc" value="spesi">
+      <div class="field"><label>Age (years)</label>
+        <input type="number" name="spesi_age" step="any" value="{{ form.spesi_age or '' }}" placeholder="72"></div>
+      <div class="field"><label>Active cancer</label>
+        <select name="spesi_cancer">
+          <option value="no" {% if form.spesi_cancer != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.spesi_cancer == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div class="field"><label>Chronic heart failure or chronic lung disease</label>
+        <select name="spesi_cardiopulm">
+          <option value="no" {% if form.spesi_cardiopulm != 'yes' %}selected{% endif %}>No</option>
+          <option value="yes" {% if form.spesi_cardiopulm == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+      </div>
+      <div class="field"><label>Heart rate (bpm)</label>
+        <input type="number" name="spesi_hr" step="any" value="{{ form.spesi_hr or '' }}" placeholder="104"></div>
+      <div class="field"><label>Systolic BP (mmHg)</label>
+        <input type="number" name="spesi_sbp" step="any" value="{{ form.spesi_sbp or '' }}" placeholder="118"></div>
+      <div class="field"><label>SpO₂ (%)</label>
+        <input type="number" name="spesi_spo2" step="any" value="{{ form.spesi_spo2 or '' }}" placeholder="93"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.spesi is defined %}
+    <div class="result" id="spesi">
+      <span class="val">{{ results.spesi }}</span><span class="unit">/ 6</span>
+      <div class="interp {{ results.spesi_cls }}">{{ results.spesi_interp }}</div>
+      <div class="interp">For confirmed acute PE only; SBP &lt; 90 or shock = high-risk PE regardless of score — combine with RV imaging and troponin (ESC 2019)</div>
+    </div>
+    {% elif results.spesi_error is defined %}
+    <div class="error">{{ results.spesi_error }}</div>
     {% endif %}
   </div>
 
@@ -2195,7 +2233,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0086 · 2026-12-11 · Added: CURB-65</span>
+  <span>gen-wild-0087 · 2026-12-12 · Added: Simplified PESI</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2311,6 +2349,11 @@ def _curb65_interp(v):
     if v == 3: return "3 — severe pneumonia (mortality ~ 15%); hospital admission, assess for ICU", "crit"
     if v == 2: return "2 — intermediate risk (mortality ~ 9%); consider hospital admission", "warn"
     return "0–1 — low risk (mortality < 3%); may be suitable for outpatient care", "normal"
+
+
+def _spesi_interp(v):
+    if v >= 1: return "≥ 1 — not low risk (30-day mortality ~ 10.9%); admit, assess RV function and troponin", "crit"
+    return "0 — low risk (30-day mortality ~ 1%); consider early discharge / outpatient care if no RV dysfunction", "normal"
 
 
 def _sofa_interp(v):
@@ -3004,6 +3047,16 @@ def index():
             results.update(curb65=v, curb65_interp=interp, curb65_cls=cls)
         except Exception as e:
             results["curb65_error"] = str(e)
+
+    elif calc == "spesi":
+        try:
+            v = spesi_score(float(form["spesi_age"]), form.get("spesi_cancer") == "yes",
+                            form.get("spesi_cardiopulm") == "yes", float(form["spesi_hr"]),
+                            float(form["spesi_sbp"]), float(form["spesi_spo2"]))
+            interp, cls = _spesi_interp(v)
+            results.update(spesi=v, spesi_interp=interp, spesi_cls=cls)
+        except Exception as e:
+            results["spesi_error"] = str(e)
 
     elif calc == "rox":
         try:

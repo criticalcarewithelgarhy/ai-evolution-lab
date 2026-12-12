@@ -793,3 +793,12 @@ outcome: accepted
 metrics: lines=1393 dead=0
 note: The RSBI card now passes the respiratory rate as an extra to _rsbi_interp and appends a note (escalating to crit) when RR > 35 breaths/min, since tachypnoea is itself a spontaneous breathing trial failure criterion and a large tidal volume can keep RSBI < 105 despite it, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+---
+gen: 0085
+date: 2026-12-12
+model: claude-sonnet-4-6
+idea: show gcs evm breakdown
+outcome: accepted
+metrics: lines=1395 dead=0
+note: The GCS card now passes the entered components as an extra to _gcs_interp and appends the standard E/V/M notation (e.g. "E2 V2 M4"), since the total alone hides clinically important components such as motor score or an intubated verbal score, changing only interpretation text with all 134 tests passing and adding 2 lines to stay under the 1400 threshold; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

@@ -827,3 +827,13 @@ outcome: accepted
 metrics: lines=1418 dead=0
 note: HCO3 50–100 passes validation but is above most analysers' reportable range and is where a transposed digit lands (Na 140, Cl 78, HCO3 52 for 25 -> AG 10 read only warn "metabolic alkalosis?"); above 50 mEq/L the raw AG line now appends "verify (transposed digits, e.g. 52 for 25?)" as crit, with or without albumin, the mirror of gen 67, with app tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0086
+date: 2026-12-12
+model: claude-sonnet-4-6
+idea: ag-interp-critical-chloride-flag
+outcome: accepted
+metrics: lines=1434 dead=0
+note: Cl < 80 or > 120 mEq/L is a critical value (and where IV-line saline contamination or bromide interference lands) that the AG panel hid behind its AG label (Na 150, Cl 128, HCO3 12 -> AG 10 read only warn "normal-AG acidosis?"); the raw AG line now appends "critical chloride; verify sample" as crit, with or without albumin, the mirror of gen 84, with app tests at the 80/120 boundaries, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

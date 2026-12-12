@@ -184,9 +184,9 @@ def test_app_crcl_missing_sex_not_defaulted_to_male(client):
 
 
 def test_app_unknown_calc_reports_error(client):
-    for data in ({"calc": "bogus", "sbp": "120"}, {}):
-        html = client.post("/", data=data).get_data(as_text=True)
-        assert "Unknown or missing calculator selection" in html
+    assert "Unknown or missing calculator selection" in client.post("/", data={}).get_data(as_text=True)
+    html = client.post("/", data={"calc": "bogus<b>", "sbp": "120"}).get_data(as_text=True)  # bad value was not named
+    assert "Unknown calculator &#39;bogus&lt;b&gt;&#39; — choose one of: map, pf, ag, crcl" in html
     assert "Unknown or missing" not in client.get("/").get_data(as_text=True)
     html = client.get("/?calc=map&sbp=120&dbp=80").get_data(as_text=True)  # silently ignored before
     assert "Query-string parameters are ignored" in html and "93.3" not in html
@@ -287,7 +287,7 @@ def test_app_unit_suffix_gets_specific_error(client):
 
 
 def test_app_stray_symbol_in_value_named(client):
-    cases = [(raw, f"contains a &#39;{ch}&#39;") for raw, ch in (("120/80", "/"), ("(120)", "("), ("120!", "!"), ("#80", "#"), ("12\x000", "\\x00"), ("120\x7f", "\\x7f"))]  # control chars were echoed invisibly
+    cases = [(raw, f"contains a &#39;{ch}&#39;") for raw, ch in (("120/80", "/"), ("(120)", "("), ("120!", "!"), ("#80", "#"), ("12\x000", "\\x00"), ("120\x7f", "\\x7f"), ("120-80", "-"), ("5-10", "-"), ("--5", "-"), ("120+5", "+"))]  # control chars were echoed invisibly; BP/range/sum dashes
     cases += [(raw, "contains no digits") for raw in (".", "-", "+.")]  # no digits at all previously got only the bare "must be a number"
     cases += [(raw, "more than one decimal point") for raw in ("1.2.0", "120..5")] + [(raw, "sbp must be a finite number") for raw in ("nan", "inf", "-Infinity")]
     for raw, msg in cases:
@@ -330,13 +330,3 @@ def test_app_very_high_crcl_not_labelled_normal(client):
     assert "847.2" in html and "Very high" in html and "Normal (≥ 90" not in html
     html = client.post("/", data={**base, "creatinine": "2.0"}).get_data(as_text=True)
     assert "Very high" not in html and "Normal (≥ 90" in html
-
-
-def test_app_dash_inside_value_gets_specific_error(client):
-    for raw in ("120-80", "5-10", "--5"):  # BP or range with a dash previously got only "must be a number"
-        html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
-        assert "contains a &#39;-&#39;" in html and "93.3" not in html
-    html = client.post("/", data={"calc": "map", "sbp": "120+5", "dbp": "80"}).get_data(as_text=True)
-    assert "contains a &#39;+&#39;" in html and "must be a number" not in html
-
-

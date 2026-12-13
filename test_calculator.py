@@ -8,6 +8,7 @@ import pytest
 from calculator import (
     corrected_qt_fridericia,
     curb65_score,
+    sirs_criteria,
     fick_cardiac_output,
     henderson_hasselbalch_ph,
     gcs_pupils_score,
@@ -924,3 +925,14 @@ def test_corrected_qt_fridericia():
 def test_corrected_qt_fridericia_bad_input():
     with pytest.raises(ValueError):
         corrected_qt_fridericia(400, 0)
+
+
+def test_sirs_criteria():
+    # All four met (PaCO2 30 satisfies respiratory criterion) → 4; normal values → 0
+    assert sirs_criteria(38.5, 110, 16, 15, paco2=30) == 4
+    assert sirs_criteria(37, 80, 16, 8) == 0
+
+
+def test_sirs_criteria_bad_input():
+    with pytest.raises(ValueError):
+        sirs_criteria(37, 80, 16, 0)

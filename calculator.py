@@ -669,3 +669,11 @@ def curb65_score(
         raise ValueError("Urea must be non-negative; RR, pressures and age positive")
     return (int(bool(confused)) + int(urea_mmol > 7) + int(respiratory_rate >= 30)
             + int(systolic < 90 or diastolic <= 60) + int(age >= 65))
+
+
+def sirs_criteria(temp_c: float, heart_rate: float, respiratory_rate: float, wbc: float, paco2: float = None) -> int:
+    """SIRS (0-4): T > 38 or < 36 °C, HR > 90, RR > 20 or PaCO2 < 32, WBC > 12 or < 4 (x10^9/L)"""
+    if min(temp_c, heart_rate, respiratory_rate, wbc) <= 0 or (paco2 is not None and paco2 <= 0):
+        raise ValueError("All inputs must be positive")
+    return (int(temp_c > 38 or temp_c < 36) + int(heart_rate > 90)
+            + int(respiratory_rate > 20 or (paco2 is not None and paco2 < 32)) + int(wbc > 12 or wbc < 4))

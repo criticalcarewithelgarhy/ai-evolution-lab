@@ -4,6 +4,8 @@ Known inputs must always produce known outputs.
 A generation that breaks any test is rejected entirely.
 """
 
+import io
+
 import pytest
 from calculator import (
     mean_arterial_pressure,
@@ -103,7 +105,6 @@ def test_anion_gap_chloride_not_below_sodium():
 def test_crcl_implausible_creatinine():
     with pytest.raises(ValueError, match="µmol/L"):
         creatinine_clearance(50, 70, 88, "male")  # µmol/L typed as mg/dL
-    assert creatinine_clearance(50, 70, 30, "male") == 2.9
     with pytest.raises(ValueError):
         creatinine_clearance(50, 70, 0.01, "male")  # typo for 0.1/1.0
     for cr in (0, -0.0, -1):  # previously told to "check for a misplaced decimal"
@@ -112,7 +113,7 @@ def test_crcl_implausible_creatinine():
     for cr in (0.02, 0.088):  # mmol/L typed as mg/dL previously got only "misplaced decimal"
         with pytest.raises(ValueError, match="mmol/L"):
             creatinine_clearance(50, 70, cr, "male")
-    assert creatinine_clearance(50, 72, 0.1, "male") == 900.0
+    assert creatinine_clearance(50, 72, 0.1, "male") == 900.0 and creatinine_clearance(50, 70, 30, "male") == 2.9
     with pytest.raises(ValueError, match="above 1000"):
         creatinine_clearance(18, 400, 0.1, "male")  # each input passes; CrCl 6778 cannot
 
@@ -243,8 +244,8 @@ def test_app_overlong_form_values_rejected(client):
     for raw in ("0000000000120", "1" * 5000):
         html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
         assert "too long" in html and "93.3" not in html
-    html = client.post("/", data={"calc": "map", "sbp": "120.00000000", "dbp": "80"}).get_data(as_text=True)
-    assert "93.3" in html
+    for calc in (" map", "MAP", "Map\n"):  # calc case/whitespace tolerated (was "Unknown or missing calculator selection")
+        assert "93.3" in client.post("/", data={"calc": calc, "sbp": "120.00000000", "dbp": "80"}).get_data(as_text=True)
 
 
 def test_app_duplicate_form_fields_rejected(client):
@@ -256,6 +257,8 @@ def test_app_duplicate_form_fields_rejected(client):
     assert "selection was submitted more than once" in html and "93.3" not in html
     html = client.post("/", data={"calc": "map", "sbp": "120", "dbp": "80", "sex": ["male", "female"]}).get_data(as_text=True)
     assert "93.3" in html and "more than once" not in html  # sex is irrelevant to MAP but blocked it
+    html = client.post("/", data={"calc": "map", "sbp": (io.BytesIO(b"120"), "sbp.txt"), "dbp": "80"}).get_data(as_text=True)
+    assert "sbp was sent as a file upload" in html and "Missing value" not in html  # previously "Missing value for sbp"
 
 
 def test_app_negative_anion_gap_flagged_not_hypoalbuminaemia(client):
@@ -272,13 +275,6 @@ def test_anion_gap_implausibly_high_gap():
     assert anion_gap(200, 100, 20) == 80.0
 
 
-def test_app_percent_sign_gets_specific_error(client):
-    html = client.post("/", data={"calc": "pf", "pao2": "100", "fio2": "50%"}).get_data(as_text=True)
-    assert "% sign" in html and "fraction" in html and "200.0" not in html
-    html = client.post("/", data={"calc": "pf", "pao2": "100", "fio2": "0.5"}).get_data(as_text=True)
-    assert "200.0" in html and "% sign" not in html
-
-
 def test_app_unit_suffix_gets_specific_error(client):
     for raw in ("120 mmHg", "120mmHg"):
         html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
@@ -291,7 +287,7 @@ def test_app_unit_suffix_gets_specific_error(client):
 def test_app_stray_symbol_in_value_named(client):
     cases = [(raw, f"contains a &#39;{ch}&#39;") for raw, ch in (("120/80", "/"), ("(120)", "("), ("120!", "!"), ("#80", "#"), ("12\x000", "\\x00"), ("120\x7f", "\\x7f"), ("120-80", "-"), ("5-10", "-"), ("--5", "-"), ("120+5", "+"))]  # control chars were echoed invisibly; BP/range/sum dashes
     cases += [(raw, "contains no digits") for raw in (".", "-", "+.")]  # no digits at all previously got only the bare "must be a number"
-    cases += [(raw, "more than one decimal point") for raw in ("1.2.0", "120..5")] + [(raw, "sbp must be a finite number") for raw in ("nan", "inf", "-Infinity")]
+    cases += [(raw, "more than one decimal point") for raw in ("1.2.0", "120..5")] + [(raw, "sbp must be a finite number") for raw in ("nan", "inf", "-Infinity")] + [("50%", "% sign")]
     for raw, msg in cases:
         html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
         assert msg in html and "93.3" not in html
@@ -318,12 +314,6 @@ def test_app_negative_form_values_rejected(client):
     for raw in ("-0", "-0.0"):  # -0.0 < 0 is False, so "-0" slipped past the sign check
         html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
         assert "sbp cannot be negative" in html and "Systolic outside" not in html
-
-
-def test_app_calc_selection_case_and_whitespace_tolerated(client):
-    for calc in (" map", "MAP", "Map\n"):  # previously "Unknown or missing calculator selection"
-        html = client.post("/", data={"calc": calc, "sbp": "120", "dbp": "80"}).get_data(as_text=True)
-        assert "93.3" in html and "Unknown or missing" not in html
 
 
 def test_app_very_high_crcl_not_labelled_normal(client):

@@ -295,6 +295,9 @@ def index():
             dup = next((k for k in (*keys, *(("sex",) if calc == "crcl" else ())) if len(form.getlist(k)) > 1), None)  # "sbp=120&sbp=80" used the first; a stray duplicate sex no longer blocks MAP/PF/AG
             if dup:
                 raise ValueError(f"Value for {dup} was submitted more than once — send a single value")
+            upload = next((k for k in keys if k in request.files), None)  # a file-upload field got "Missing value for sbp"
+            if upload:
+                raise ValueError(f"Value for {upload} was sent as a file upload — type the number into the form field")
             missing = [k for k in keys if not (form.get(k) or "").strip()]
             if len(missing) > 1:  # an empty form reported only the first blank field, e.g. "Missing value for sbp"
                 raise ValueError(f"Missing values for {', '.join(missing)} — fill in every field")

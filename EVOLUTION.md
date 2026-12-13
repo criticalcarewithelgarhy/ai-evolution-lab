@@ -849,3 +849,12 @@ outcome: accepted
 metrics: lines=1387 dead=0
 note: The serum osmolality card now passes effective osmolality (tonicity = 2 × Na + glucose / 18, excluding freely permeable BUN) as an extra to _osm_interp and shows it, escalating to crit when > 320 mOsm/kg (HHS range), since uraemia can inflate calculated osmolality without causing tonicity-driven water shifts, changing only interpretation text with all 134 tests passing and adding 2 lines to stay under the 1400 threshold; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+---
+gen: 0091
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: flag hillier high glucose
+outcome: accepted
+metrics: lines=1387 dead=0
+note: The corrected-sodium card now passes the entered glucose as an extra to _cna_interp and, beside the Hillier (2.4) value, notes that Hillier fits better when glucose > 400 mg/dL (as calculator.corrected_sodium's docstring already states), changing only interpretation text with all 134 tests passing and no net line change (1387); main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

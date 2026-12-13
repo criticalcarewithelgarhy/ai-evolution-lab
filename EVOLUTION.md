@@ -825,3 +825,12 @@ outcome: accepted
 metrics: lines=5956 dead=0
 note: Added the Padua Prediction Score for VTE risk in hospitalised medical patients (Barbar 2010: cancer, previous VTE, reduced mobility, thrombophilia = 3; trauma/surgery ≤ 1 month = 2; age ≥ 70, heart/respiratory failure, AMI/ischaemic stroke, infection/rheumatological disorder, BMI ≥ 30, hormonal therapy = 1; ≥ 4 high risk ≈ 11 % → prophylaxis) as a weighted items tuple + sum function with 4 tests and a loop-rendered Flask card alongside the Wells PE/Geneva/Khorana VTE set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0088 exists locally only.
 ---
+---
+gen: breadth-0089
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: add improve vte score
+outcome: accepted
+metrics: lines=6021 dead=0
+note: Added the IMPROVE VTE risk score for hospitalised medical patients (Spyropoulos 2011: previous VTE = 3, thrombophilia, lower-limb paralysis, current cancer = 2, immobilised ≥ 7 days, ICU/CCU stay, age > 60 = 1; 0–1 low, 2–3 moderate, ≥ 4 high ≈ 6 % 3-month VTE) as a weighted items tuple + sum function with 4 tests and a loop-rendered Flask card alongside Padua; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0089 exists locally only.
+---

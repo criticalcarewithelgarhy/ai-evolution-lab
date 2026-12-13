@@ -820,3 +820,13 @@ outcome: accepted
 metrics: lines=1384 dead=0
 note: Collapsed the multi-line docstrings of winters_formula, alkalosis_expected_paco2 and delta_ratio into equivalent one-liners (same formulas, ranges and units), a documentation-only cleanup cutting 11 lines (1395 → 1384) to restore headroom below the 1400 threshold, with all 134 tests passing and no formula output changed; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+
+---
+gen: 0088
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: show bsa in cardiac index
+outcome: accepted
+metrics: lines=1385 dead=0
+note: The cardiac index card now passes the Mosteller BSA (√(height × weight / 3600)) as an extra to _ci_interp and shows it beside the CI band, so the CO-to-CI conversion is transparent and an implausible height/weight entry is easy to spot, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

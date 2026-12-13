@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    corrected_qt_fridericia,
     curb65_score,
     fick_cardiac_output,
     henderson_hasselbalch_ph,
@@ -912,3 +913,14 @@ def test_curb65_score():
 def test_curb65_score_bad_input():
     with pytest.raises(ValueError):
         curb65_score(False, -1, 20, 120, 80, 40)
+
+
+def test_corrected_qt_fridericia():
+    # HR 60 → RR 1 s → QTc = QT; HR 120 → RR 0.5 s → 400 / 0.7937 = 504
+    assert corrected_qt_fridericia(400, 60) == 400
+    assert corrected_qt_fridericia(400, 120) == 504
+
+
+def test_corrected_qt_fridericia_bad_input():
+    with pytest.raises(ValueError):
+        corrected_qt_fridericia(400, 0)

@@ -1230,3 +1230,19 @@ def test_crcl_adj_flags_bmi_below_18_5(wt, ht, cr, flag):
     if flag:
         assert 'interp warn">Using actual' in html
     assert creatinine_clearance(70, 42, 0.7, "female") == 49.6  # numbers unchanged
+
+
+@pytest.mark.parametrize("cl,hco3,alb,flag", [("120", "8", "", True), ("104", "5", "", True),
+                                              ("110", "9.9", "2.5", True), ("110", "10", "", False),
+                                              ("104", "4.9", "", False), ("104", "24", "4.0", False)])
+def test_ag_interp_flags_critical_bicarbonate(cl, hco3, alb, flag):
+    # Na 140, Cl 120, HCO3 8 -> AG 12 read only warn "normal-AG acidosis?", hiding a severe
+    # metabolic acidaemia; HCO3 5–9.9 now flags the raw AG line crit (< 5 keeps its decimal-slip note)
+    from app import app
+    v = anion_gap(140, float(cl), float(hco3))
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": cl, "hco3": hco3,
+        "albumin": alb}).get_data(as_text=True)
+    assert str(v) in html and ("critical bicarbonate" in html) == flag
+    assert anion_gap(140, 120, 8) == 12.0 and anion_gap(140, 110, 9.9) == 20.1  # numbers unchanged
+    if flag:
+        assert 'interp crit">' in html.split('id="ag"')[1].split("critical bicarbonate")[0]

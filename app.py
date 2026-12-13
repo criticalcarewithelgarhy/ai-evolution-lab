@@ -437,6 +437,11 @@ def index():
             # HCO3 > 50 passes validation (≤ 100) but is above most analysers' reportable range and
             # rarely survivable; it is where a transposed/extra digit lands (Na 140, Cl 78, HCO3 52 for
             # 25 -> AG 10 read only warn "metabolic alkalosis?"), so the mirror of < 5 asks to verify
+            # HCO3 5–9.9 is a critical value (severe metabolic acidaemia, pH usually < 7.20) that was
+            # hidden behind a normal AG (Na 140, Cl 120, HCO3 8 -> AG 12 read only warn "normal-AG
+            # acidosis?"); flag it crit so the pH and bicarbonate therapy are checked
+            if 5 <= float(form["hco3"]) < 10:
+                hco3_note = " — HCO₃ < 10 mEq/L: critical bicarbonate (severe metabolic acidaemia); check pH"
             if float(form["hco3"]) > 50:
                 hco3_note = (" — HCO₃ > 50 mEq/L: above most labs' reportable range; verify "
                              "(transposed digits, e.g. 52 for 25?)")

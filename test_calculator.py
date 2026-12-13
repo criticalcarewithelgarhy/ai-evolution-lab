@@ -1712,3 +1712,33 @@ def test_improve_vte_high_risk_threshold():
 def test_improve_vte_bad_input():
     with pytest.raises(ValueError):
         improve_vte_score([False] * 8)
+
+
+from calculator import improve_bleeding_score, IMPROVE_BLEED_ITEMS
+
+
+def test_improve_bleeding_zero():
+    assert improve_bleeding_score([False] * 13) == 0
+
+
+def test_improve_bleeding_high_risk_threshold():
+    answers = [False] * 13
+    answers[0] = answers[11] = answers[12] = True  # ulcer 4.5 + male 1 + moderate renal 1
+    assert improve_bleeding_score(answers) == pytest.approx(6.5)
+    answers[10] = True  # age 40–84 1.5
+    assert improve_bleeding_score(answers) == pytest.approx(8.0)
+
+
+def test_improve_bleeding_maximum():
+    answers = [True] * len(IMPROVE_BLEED_ITEMS)
+    answers[10] = answers[12] = False  # keep the higher age and renal bands
+    assert improve_bleeding_score(answers) == pytest.approx(30.5)
+
+
+def test_improve_bleeding_exclusive_and_length():
+    answers = [False] * 13
+    answers[3] = answers[10] = True
+    with pytest.raises(ValueError):
+        improve_bleeding_score(answers)
+    with pytest.raises(ValueError):
+        improve_bleeding_score([False] * 12)

@@ -1536,3 +1536,40 @@ def improve_vte_score(criteria) -> int:
     if len(criteria) != len(IMPROVE_VTE_ITEMS):
         raise ValueError(f"IMPROVE VTE requires exactly {len(IMPROVE_VTE_ITEMS)} answers")
     return sum(w for c, (_, w) in zip(criteria, IMPROVE_VTE_ITEMS) if c)
+
+
+IMPROVE_BLEED_ITEMS = (
+    ("Active gastroduodenal ulcer", 4.5),
+    ("Bleeding in the 3 months before admission", 4),
+    ("Platelet count < 50 ×10⁹/L", 4),
+    ("Age ≥ 85 years", 3.5),
+    ("Hepatic failure (INR > 1.5)", 2.5),
+    ("Severe renal failure (GFR < 30 mL/min/m²)", 2.5),
+    ("ICU/CCU stay", 2.5),
+    ("Central venous catheter", 2),
+    ("Rheumatic disease", 2),
+    ("Current cancer", 2),
+    ("Age 40–84 years", 1.5),
+    ("Male sex", 1),
+    ("Moderate renal failure (GFR 30–59 mL/min/m²)", 1),
+)
+
+# (index, index) pairs that cannot both be true: age bands and renal-failure bands.
+_IMPROVE_BLEED_EXCLUSIVE = ((3, 10), (5, 12))
+
+
+def improve_bleeding_score(criteria) -> float:
+    """
+    IMPROVE bleeding risk score for hospitalised medical patients (Decousus 2011), 0–30.5.
+    Takes 13 yes/no answers in IMPROVE_BLEED_ITEMS order; returns the weighted sum.
+    Age bands (40–84 vs ≥ 85) and renal bands (GFR 30–59 vs < 30) are mutually exclusive.
+    ≥ 7 = high risk of major/clinically relevant bleeding (≈ 7.9 % vs 1.5 % at 14 days)
+    → favour mechanical over pharmacological VTE prophylaxis.
+    """
+    criteria = tuple(bool(c) for c in criteria)
+    if len(criteria) != len(IMPROVE_BLEED_ITEMS):
+        raise ValueError(f"IMPROVE bleeding requires exactly {len(IMPROVE_BLEED_ITEMS)} answers")
+    for a, b in _IMPROVE_BLEED_EXCLUSIVE:
+        if criteria[a] and criteria[b]:
+            raise ValueError(f"'{IMPROVE_BLEED_ITEMS[a][0]}' and '{IMPROVE_BLEED_ITEMS[b][0]}' are mutually exclusive")
+    return sum(w for c, (_, w) in zip(criteria, IMPROVE_BLEED_ITEMS) if c)

@@ -830,3 +830,13 @@ outcome: accepted
 metrics: lines=5682 dead=0
 note: Added geneva_score() (Klok 2008 simplified revised Geneva: 1 each for age > 65, previous DVT/PE, surgery/fracture ≤ 1 month, active malignancy, unilateral leg pain, haemoptysis, deep-vein palpation pain with unilateral oedema; HR 75–94 1, ≥ 95 2; 0–9) with a UI card after PERC grading 0–1 low, 2–4 intermediate, ≥ 5 high and two-tier ≤ 2 PE unlikely (D-dimer) / ≥ 3 likely (CTPA) as a gestalt-free alternative to Wells, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0090 tag push hung up at the git proxy.
 ---
+
+---
+gen: wild-0091
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: add 4ts hit score
+outcome: accepted
+metrics: lines=5766 dead=0
+note: Added four_ts_score() (Warkentin/Lo 2006 heparin-induced thrombocytopenia pre-test probability: thrombocytopenia, timing, thrombosis/sequelae and other causes each graded 0–2, integer-validated; 0–8) with a UI card after sPESI using descriptor dropdowns and grading 0–3 low (NPV > 99%), 4–5 intermediate, 6–8 high (stop heparin, non-heparin anticoagulant, PF4 testing) with a no-platelets/no-warfarin caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0091 tag push hung up at the git proxy.
+---

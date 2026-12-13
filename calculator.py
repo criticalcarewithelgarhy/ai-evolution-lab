@@ -439,6 +439,23 @@ def isth_dic_score(platelets: float, fibrin_marker: int, pt_prolongation: float,
     return plt_points + int(fibrin_marker) + pt_points + int(fibrinogen < 1.0)
 
 
+def sic_score(platelets: float, inr: float, sofa_four: int) -> int:
+    """
+    Sepsis-induced coagulopathy score (Iba 2017, ISTH 2019):
+    platelets (×10³/µL) ≥ 150 → 0, 100–149 → 1, < 100 → 2;
+    PT-INR ≤ 1.2 → 0, > 1.2–1.4 → 1, > 1.4 → 2;
+    SOFA sum of respiratory, cardiovascular, hepatic and renal items (0–16): 0 → 0, 1 → 1, ≥ 2 → 2.
+    Score 0–6. SIC = total ≥ 4 with platelet + INR points > 2 (screen before ISTH overt DIC).
+    """
+    if platelets < 0 or inr < 0:
+        raise ValueError("Platelets and INR must be non-negative")
+    if sofa_four != int(sofa_four) or not (0 <= sofa_four <= 16):
+        raise ValueError("Four-item SOFA must be an integer from 0 to 16")
+    plt_points = 2 if platelets < 100 else int(platelets < 150)
+    inr_points = 2 if inr > 1.4 else int(inr > 1.2)
+    return plt_points + inr_points + min(int(sofa_four), 2)
+
+
 def glasgow_coma_scale(eye: int, verbal: int, motor: int) -> int:
     """
     Glasgow Coma Scale (Teasdale & Jennett 1974) = eye (1–4) + verbal (1–5) + motor (1–6), total 3–15.

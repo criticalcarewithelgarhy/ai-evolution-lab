@@ -88,6 +88,7 @@ from calculator import (
     spesi_score,
     four_ts_score,
     isth_dic_score,
+    sic_score,
     glasgow_coma_scale,
     sofa_score,
     lights_criteria,
@@ -1592,3 +1593,20 @@ def test_isth_dic_score_bad_input():
         isth_dic_score(-1, 0, 0, 2)
     with pytest.raises(ValueError):
         isth_dic_score(100, 1, 0, 2)
+
+
+def test_sic_score_values():
+    assert sic_score(200, 1.0, 0) == 0
+    assert sic_score(90, 1.5, 5) == 6
+    assert sic_score(149, 1.4, 1) == 3
+    assert sic_score(150, 1.2, 2) == 2
+    assert sic_score(99.9, 1.21, 1) == 4
+
+
+def test_sic_score_bad_input():
+    with pytest.raises(ValueError):
+        sic_score(-1, 1.0, 0)
+    with pytest.raises(ValueError):
+        sic_score(100, 1.0, 17)
+    with pytest.raises(ValueError):
+        sic_score(100, 1.0, 1.5)

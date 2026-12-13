@@ -518,8 +518,10 @@ def index():
                 # BMI < 18.5 is the other extreme where CG was not validated: low muscle mass makes
                 # creatinine fall faster than GFR (age 70, 42 kg, 170 cm female, BMI 14.5, Cr 0.7 got a
                 # confident "Moderately reduced" 49.6 mL/min); mirror the BMI ≥ 40 flag, value kept
+                # Shown truncated, not rounded: BMI 18.45–18.49 (53.4 kg, 170 cm -> 18.48) printed the
+                # self-contradictory "BMI 18.5 < 18.5"; truncation never crosses the cut-off
                 elif bmi < 18.5:
-                    ai += f" — BMI {bmi:.1f} < 18.5: underweight, CG imprecise (low muscle mass); consider measured urine CrCl"
+                    ai += f" — BMI {int(bmi * 10) / 10:.1f} < 18.5: underweight, CG imprecise (low muscle mass); consider measured urine CrCl"
                     ac = "crit" if ac == "crit" else "warn"
                 # Above IBW the raw actual-weight line overstates the dosing CrCl, and its band could
                 # contradict the weight-adjusted line (age 60, 140 kg, 165 cm female, Cr 1.2: raw 110.2

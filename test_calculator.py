@@ -1263,3 +1263,15 @@ def test_pf_interp_flags_high_fio2_wean(pao2, fio2, flag):
     assert pf_ratio(200, 0.6) == 333.3  # numbers unchanged
     html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
     assert str(v) in html and ("wean FiO₂" in html) is flag
+
+
+@pytest.mark.parametrize("wt,ht,shown", [("53.4", "170", "BMI 18.4 &lt; 18.5"), ("42", "170", "BMI 14.5 &lt; 18.5"),
+                                         ("53.45", "170", "BMI 18.4 &lt; 18.5")])
+def test_crcl_adj_underweight_bmi_display_never_crosses_cutoff(wt, ht, shown):
+    # 53.4 kg, 170 cm (BMI 18.48) printed "BMI 18.5 < 18.5": rounding crossed the cut-off; the
+    # underweight caveat now truncates the displayed BMI, flag decision and CrCl numbers unchanged
+    from app import app
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "70", "weight": wt, "height": ht,
+        "creatinine": "1.0", "sex": "female"}).get_data(as_text=True)
+    assert shown in html and "BMI 18.5 &lt; 18.5" not in html
+    assert creatinine_clearance(70, 53.4, 1.0, "female") == 44.1  # numbers unchanged

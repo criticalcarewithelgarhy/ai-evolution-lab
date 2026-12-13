@@ -858,3 +858,12 @@ outcome: accepted
 metrics: lines=5906 dead=0
 note: Added sic_score() (Iba 2017 sepsis-induced coagulopathy: platelets ≥ 150 0 / 100–149 1 / < 100 2, PT-INR ≤ 1.2 0 / ≤ 1.4 1 / > 1.4 2, four-item SOFA (resp + CV + hepatic + renal) capped at 2; 0–6) with a UI card after ISTH DIC grading ≥ 4 with platelet + INR points > 2 as SIC (assess for overt DIC), plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0093 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0094
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: add cha2ds2-vasc score
+outcome: accepted
+metrics: lines=5973 dead=0
+note: Added cha2ds2_vasc() (Lip 2010: CHF 1, hypertension 1, age ≥ 75 2 / 65–74 1, diabetes 1, prior stroke/TIA/thromboembolism 2, vascular disease 1, female sex 1; 0–9) with a checkbox UI card after SIC grading by sex-adjusted ESC 2020 thresholds (0 low/no antithrombotic, 1 consider OAC, ≥ 2 OAC recommended) with a non-valvular-AF / HAS-BLED / transient ICU-AF caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0094 tag push hung up at the git proxy.
+---

@@ -89,6 +89,7 @@ from calculator import (
     four_ts_score,
     isth_dic_score,
     sic_score,
+    cha2ds2_vasc,
     glasgow_coma_scale,
     sofa_score,
     lights_criteria,
@@ -1610,3 +1611,17 @@ def test_sic_score_bad_input():
         sic_score(100, 1.0, 17)
     with pytest.raises(ValueError):
         sic_score(100, 1.0, 1.5)
+
+
+def test_cha2ds2_vasc_values():
+    assert cha2ds2_vasc(50, False, False, False, False, False, False) == 0
+    assert cha2ds2_vasc(50, True, False, False, False, False, False) == 1
+    assert cha2ds2_vasc(65, False, False, False, False, False, False) == 1
+    assert cha2ds2_vasc(75, False, False, False, False, False, False) == 2
+    assert cha2ds2_vasc(80, True, True, True, True, True, True) == 9
+    assert cha2ds2_vasc(70, False, False, True, False, True, False) == 4
+
+
+def test_cha2ds2_vasc_bad_input():
+    with pytest.raises(ValueError):
+        cha2ds2_vasc(-1, False, False, False, False, False, False)

@@ -456,6 +456,24 @@ def sic_score(platelets: float, inr: float, sofa_four: int) -> int:
     return plt_points + inr_points + min(int(sofa_four), 2)
 
 
+def cha2ds2_vasc(
+    age: float, female: bool, chf: bool, hypertension: bool,
+    diabetes: bool, stroke_tia: bool, vascular: bool,
+) -> int:
+    """
+    CHA2DS2-VASc stroke risk in non-valvular atrial fibrillation (Lip 2010):
+    CHF/LV dysfunction 1, hypertension 1, age >= 75 2 (65-74 1), diabetes 1,
+    prior stroke/TIA/thromboembolism 2, vascular disease (MI, PAD, aortic plaque) 1, female sex 1.
+    Score 0-9. ESC 2020: oral anticoagulation recommended at >= 2 (men) / >= 3 (women),
+    considered at 1 (men) / 2 (women); 0 (men) / 1 (women) = low risk, no antithrombotic.
+    """
+    if age < 0:
+        raise ValueError("Age must be non-negative")
+    age_points = 2 if age >= 75 else int(age >= 65)
+    return (age_points + 2 * bool(stroke_tia) + bool(female) + bool(chf)
+            + bool(hypertension) + bool(diabetes) + bool(vascular))
+
+
 def glasgow_coma_scale(eye: int, verbal: int, motor: int) -> int:
     """
     Glasgow Coma Scale (Teasdale & Jennett 1974) = eye (1–4) + verbal (1–5) + motor (1–6), total 3–15.

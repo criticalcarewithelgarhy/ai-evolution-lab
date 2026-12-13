@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, curb65_score, wells_pe_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, curb65_score, wells_pe_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -897,6 +897,33 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.sic_error is defined %}
     <div class="error">{{ results.sic_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>CHA₂DS₂-VASc Score</h2>
+    <div class="formula">CHF 1 + HTN 1 + Age ≥ 75 2 (65–74 1) + DM 1 + Stroke/TIA 2 + Vascular 1 + Female 1 → 0–9</div>
+    <form method="POST" action="/#cv">
+      <input type="hidden" name="calc" value="cv">
+      <div class="field"><label>Age (years)</label>
+        <input type="number" step="any" name="cv_age" value="{{ form.cv_age or '' }}" placeholder="72">
+      </div>
+      <div class="field"><label><input type="checkbox" name="cv_female" value="yes" {% if form.cv_female == 'yes' %}checked{% endif %}> Female sex</label></div>
+      <div class="field"><label><input type="checkbox" name="cv_chf" value="yes" {% if form.cv_chf == 'yes' %}checked{% endif %}> Congestive heart failure / LV dysfunction</label></div>
+      <div class="field"><label><input type="checkbox" name="cv_htn" value="yes" {% if form.cv_htn == 'yes' %}checked{% endif %}> Hypertension</label></div>
+      <div class="field"><label><input type="checkbox" name="cv_dm" value="yes" {% if form.cv_dm == 'yes' %}checked{% endif %}> Diabetes mellitus</label></div>
+      <div class="field"><label><input type="checkbox" name="cv_stroke" value="yes" {% if form.cv_stroke == 'yes' %}checked{% endif %}> Prior stroke / TIA / thromboembolism</label></div>
+      <div class="field"><label><input type="checkbox" name="cv_vasc" value="yes" {% if form.cv_vasc == 'yes' %}checked{% endif %}> Vascular disease (MI, PAD, aortic plaque)</label></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.cv is defined %}
+    <div class="result" id="cv">
+      <span class="val">{{ results.cv }}</span><span class="unit">/ 9 points</span>
+      <div class="interp {{ results.cv_cls }}">{{ results.cv_interp }}</div>
+      <div class="interp">Non-valvular AF only (not mechanical valves or moderate–severe mitral stenosis); weigh bleeding risk (HAS-BLED) — new-onset AF in critical illness is often transient</div>
+    </div>
+    {% elif results.cv_error is defined %}
+    <div class="error">{{ results.cv_error }}</div>
     {% endif %}
   </div>
 
@@ -2508,7 +2535,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0093 · 2026-12-13 · Added: sepsis-induced coagulopathy (SIC) score</span>
+  <span>gen-wild-0094 · 2026-12-13 · Added: CHA₂DS₂-VASc stroke risk score</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2643,6 +2670,13 @@ def _sic_interp(v, coag):
     if v >= 4 and coag > 2: return f"{v} — sepsis-induced coagulopathy (platelet + INR points {coag}); assess for overt DIC, consider anticoagulant trials", "crit"
     if v >= 4: return f"{v} — score ≥ 4 but platelet + INR points {coag} ≤ 2; SIC criteria not met — repeat daily", "warn"
     return f"{v} — no SIC; reassess daily while septic", "normal" if v <= 1 else "warn"
+
+
+def _cv_interp(v, female):
+    risk = v - int(female)
+    if risk <= 0: return f"{v} — low risk; no antithrombotic therapy recommended", "normal"
+    if risk == 1: return f"{v} — intermediate risk; consider oral anticoagulation (shared decision, weigh bleeding risk)", "warn"
+    return f"{v} — high risk; oral anticoagulation recommended (DOAC preferred) unless contraindicated", "crit"
 
 
 def _dic_interp(v):
@@ -3418,6 +3452,16 @@ def index():
             results.update(sic=v, sic_interp=interp, sic_cls=cls)
         except Exception as e:
             results["sic_error"] = str(e)
+
+    elif calc == "cv":
+        try:
+            female = form.get("cv_female") == "yes"
+            v = cha2ds2_vasc(float(form["cv_age"]), female,
+                             *(form.get(f"cv_{k}") == "yes" for k in ("chf", "htn", "dm", "stroke", "vasc")))
+            interp, cls = _cv_interp(v, female)
+            results.update(cv=v, cv_interp=interp, cv_cls=cls)
+        except Exception as e:
+            results["cv_error"] = str(e)
 
     elif calc == "spesi":
         try:

@@ -747,3 +747,12 @@ idea: bicarbonate-gap
 outcome: accepted
 metrics: lines=1010 dead=-1 cap=1500 headroom=490
 note: Added bicarbonateGap (delta-delta gap = (AG − 12) − (24 − HCO3), mEq/L, > +6 suggests concurrent metabolic alkalosis and < −6 concurrent NAGMA, rounded to 1 dp, throws if any electrolyte < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0085 created locally but git proxy rejected tag push).
+
+---
+gen: 0086
+date: 2026-12-13
+model: runtime-selected
+idea: qsofa-score
+outcome: accepted
+metrics: lines=1017 dead=-1 cap=1500 headroom=483
+note: Added qsofaScore (qSOFA 0–3: +1 each for RR >= 22, SBP <= 100, GCS < 15; throws if RR or SBP < 0 or GCS outside 3–15) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0086 created locally but git proxy rejected tag push).

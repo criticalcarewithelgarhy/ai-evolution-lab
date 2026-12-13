@@ -1512,3 +1512,27 @@ def padua_score(criteria) -> int:
     if len(criteria) != len(PADUA_ITEMS):
         raise ValueError(f"Padua requires exactly {len(PADUA_ITEMS)} answers")
     return sum(w for c, (_, w) in zip(criteria, PADUA_ITEMS) if c)
+
+
+IMPROVE_VTE_ITEMS = (
+    ("Previous VTE", 3),
+    ("Known thrombophilia", 2),
+    ("Current lower-limb paralysis", 2),
+    ("Current cancer", 2),
+    ("Immobilised ≥ 7 days", 1),
+    ("ICU/CCU stay", 1),
+    ("Age > 60 years", 1),
+)
+
+
+def improve_vte_score(criteria) -> int:
+    """
+    IMPROVE VTE risk score for hospitalised medical patients (Spyropoulos 2011), 0–12.
+    Takes 7 yes/no answers in IMPROVE_VTE_ITEMS order; returns the weighted sum.
+    0–1 = low risk (3-month VTE < 1 %); 2–3 = moderate (≈ 1–2 %);
+    ≥ 4 = high risk (≈ 6 %) → pharmacological prophylaxis unless contraindicated.
+    """
+    criteria = tuple(criteria)
+    if len(criteria) != len(IMPROVE_VTE_ITEMS):
+        raise ValueError(f"IMPROVE VTE requires exactly {len(IMPROVE_VTE_ITEMS)} answers")
+    return sum(w for c, (_, w) in zip(criteria, IMPROVE_VTE_ITEMS) if c)

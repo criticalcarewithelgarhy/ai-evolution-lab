@@ -6,7 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
-    padua_score, PADUA_ITEMS,
+    padua_score, PADUA_ITEMS, improve_vte_score, IMPROVE_VTE_ITEMS,
     four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index,
     absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi,
     sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang,
@@ -1693,3 +1693,22 @@ def test_padua_high_risk_threshold():
 def test_padua_bad_input():
     with pytest.raises(ValueError):
         padua_score([False] * 12)
+
+
+def test_improve_vte_zero():
+    assert improve_vte_score([False] * 7) == 0
+
+
+def test_improve_vte_maximum():
+    assert improve_vte_score([True] * len(IMPROVE_VTE_ITEMS)) == 12
+
+
+def test_improve_vte_high_risk_threshold():
+    answers = [False] * 7
+    answers[0] = answers[6] = True  # previous VTE 3 + age > 60 1
+    assert improve_vte_score(answers) == 4
+
+
+def test_improve_vte_bad_input():
+    with pytest.raises(ValueError):
+        improve_vte_score([False] * 8)

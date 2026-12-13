@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    padua_score, PADUA_ITEMS,
     four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index,
     absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi,
     sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang,
@@ -1673,3 +1674,22 @@ def test_hestia_counts_items():
 def test_hestia_bad_input():
     with pytest.raises(ValueError):
         hestia_criteria([False] * 10)
+
+
+def test_padua_zero():
+    assert padua_score([False] * 11) == 0
+
+
+def test_padua_maximum():
+    assert padua_score([True] * len(PADUA_ITEMS)) == 20
+
+
+def test_padua_high_risk_threshold():
+    answers = [False] * 11
+    answers[2] = answers[5] = True  # reduced mobility 3 + age >= 70 1
+    assert padua_score(answers) == 4
+
+
+def test_padua_bad_input():
+    with pytest.raises(ValueError):
+        padua_score([False] * 12)

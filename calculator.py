@@ -1484,3 +1484,31 @@ def hestia_criteria(criteria) -> int:
     if len(criteria) != len(HESTIA_ITEMS):
         raise ValueError(f"Hestia requires exactly {len(HESTIA_ITEMS)} answers")
     return sum(bool(c) for c in criteria)
+
+
+PADUA_ITEMS = (
+    ("Active cancer (metastases and/or chemo/radiotherapy within 6 months)", 3),
+    ("Previous VTE (excluding superficial vein thrombosis)", 3),
+    ("Reduced mobility (bed rest with bathroom privileges ≥ 3 days)", 3),
+    ("Known thrombophilic condition", 3),
+    ("Recent trauma and/or surgery (≤ 1 month)", 2),
+    ("Age ≥ 70 years", 1),
+    ("Heart and/or respiratory failure", 1),
+    ("Acute myocardial infarction or ischaemic stroke", 1),
+    ("Acute infection and/or rheumatological disorder", 1),
+    ("Obesity (BMI ≥ 30 kg/m²)", 1),
+    ("Ongoing hormonal treatment", 1),
+)
+
+
+def padua_score(criteria) -> int:
+    """
+    Padua Prediction Score for VTE risk in hospitalised medical patients (Barbar 2010), 0–20.
+    Takes 11 yes/no answers in PADUA_ITEMS order; returns the weighted sum.
+    ≥ 4 = high risk (≈ 11 % VTE without prophylaxis) → pharmacological prophylaxis
+    unless contraindicated; < 4 = low risk (≈ 0.3 %).
+    """
+    criteria = tuple(criteria)
+    if len(criteria) != len(PADUA_ITEMS):
+        raise ValueError(f"Padua requires exactly {len(PADUA_ITEMS)} answers")
+    return sum(w for c, (_, w) in zip(criteria, PADUA_ITEMS) if c)

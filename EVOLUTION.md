@@ -815,3 +815,13 @@ outcome: accepted
 metrics: lines=5888 dead=0
 note: Added the Hestia exclusion criteria for outpatient PE treatment (Zondag 2011: 11 yes/no items incl. haemodynamic instability, thrombolysis need, bleeding risk, O2 > 24 h, PE on anticoagulation, IV analgesia > 24 h, medical/social admission reason, CrCl < 30, severe liver impairment, pregnancy, HIT history; 0 = eligible, ≥ 1 = admit) as an items tuple + count function with 4 tests and a loop-rendered Flask card alongside Wells PE/PERC/sPESI/Revised Geneva/BOVA; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0087 exists locally only.
 ---
+
+---
+gen: breadth-0088
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: add padua prediction score
+outcome: accepted
+metrics: lines=5956 dead=0
+note: Added the Padua Prediction Score for VTE risk in hospitalised medical patients (Barbar 2010: cancer, previous VTE, reduced mobility, thrombophilia = 3; trauma/surgery ≤ 1 month = 2; age ≥ 70, heart/respiratory failure, AMI/ischaemic stroke, infection/rheumatological disorder, BMI ≥ 30, hormonal therapy = 1; ≥ 4 high risk ≈ 11 % → prophylaxis) as a weighted items tuple + sum function with 4 tests and a loop-rendered Flask card alongside the Wells PE/Geneva/Khorana VTE set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0088 exists locally only.
+---

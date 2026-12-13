@@ -292,7 +292,7 @@ def index():
     if calc in CALCS:
         fn, keys, interp_fn = CALCS[calc]
         try:
-            dup = next((k for k in (*keys, "sex") if len(form.getlist(k)) > 1), None)  # "sbp=120&sbp=80" used the first
+            dup = next((k for k in (*keys, *(("sex",) if calc == "crcl" else ())) if len(form.getlist(k)) > 1), None)  # "sbp=120&sbp=80" used the first; a stray duplicate sex no longer blocks MAP/PF/AG
             if dup:
                 raise ValueError(f"Value for {dup} was submitted more than once — send a single value")
             missing = [k for k in keys if not (form.get(k) or "").strip()]

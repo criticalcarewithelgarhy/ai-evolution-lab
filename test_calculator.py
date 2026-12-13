@@ -254,6 +254,8 @@ def test_app_duplicate_form_fields_rejected(client):
     assert "sex was submitted more than once" in html and "87.5" not in html
     html = client.post("/", data={"calc": ["map", "pf"], "sbp": "120", "dbp": "80"}).get_data(as_text=True)
     assert "selection was submitted more than once" in html and "93.3" not in html
+    html = client.post("/", data={"calc": "map", "sbp": "120", "dbp": "80", "sex": ["male", "female"]}).get_data(as_text=True)
+    assert "93.3" in html and "more than once" not in html  # sex is irrelevant to MAP but blocked it
 
 
 def test_app_negative_anion_gap_flagged_not_hypoalbuminaemia(client):

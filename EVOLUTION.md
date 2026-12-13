@@ -846,3 +846,13 @@ outcome: accepted
 metrics: lines=1446 dead=0
 note: At BMI ≥ 40 even adjusted-weight Cockcroft-Gault is imprecise versus measured clearance, yet age 60, 160 kg, 170 cm male (BMI 55), Cr 1.2 got a confident green "Normal" 95.9 mL/min dosing CrCl; with height entered the weight-adjusted CrCl line now appends "BMI NN ≥ 40: CG imprecise in morbid obesity; consider measured urine CrCl" as warn (crit kept), with app tests at the BMI 40 boundary, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0088
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: crcl-adj-bmi-below-18.5-underweight-caveat
+outcome: accepted
+metrics: lines=1460 dead=0
+note: Underweight (BMI < 18.5) is the other body-size extreme where Cockcroft-Gault was not validated (low muscle mass lets creatinine fall faster than GFR), yet age 70, 42 kg, 170 cm female (BMI 14.5), Cr 0.7 got a confident "Moderately reduced" 49.6 mL/min dosing CrCl; with height entered the weight-adjusted line now appends "BMI NN < 18.5: underweight, CG imprecise (low muscle mass); consider measured urine CrCl" as warn (crit kept), mirroring gen 87, with app tests at the BMI 18.5 boundary, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

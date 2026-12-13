@@ -840,3 +840,12 @@ outcome: accepted
 metrics: lines=5766 dead=0
 note: Added four_ts_score() (Warkentin/Lo 2006 heparin-induced thrombocytopenia pre-test probability: thrombocytopenia, timing, thrombosis/sequelae and other causes each graded 0–2, integer-validated; 0–8) with a UI card after sPESI using descriptor dropdowns and grading 0–3 low (NPV > 99%), 4–5 intermediate, 6–8 high (stop heparin, non-heparin anticoagulant, PF4 testing) with a no-platelets/no-warfarin caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0091 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0092
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: add isth dic score
+outcome: accepted
+metrics: lines=5839 dead=0
+note: Added isth_dic_score() (Taylor 2001 ISTH overt DIC: platelets > 100 0 / 50–100 1 / < 50 2, fibrin marker 0/2/3, PT prolongation < 3 s 0 / 3–6 s 1 / > 6 s 2, fibrinogen < 1 g/L 1; 0–8) with a UI card after 4Ts grading ≥ 5 compatible with overt DIC (repeat daily) and < 5 non-overt (repeat in 1–2 days) with an underlying-cause caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0092 tag push hung up at the git proxy.
+---

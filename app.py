@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, curb65_score, wells_pe_score, perc_rule, geneva_score, spesi_score, four_ts_score, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, curb65_score, wells_pe_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -836,6 +836,40 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.fourts_error is defined %}
     <div class="error">{{ results.fourts_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>ISTH Overt DIC Score</h2>
+    <div class="formula">Platelets (0–2) + fibrin marker (0/2/3) + PT prolongation (0–2) + fibrinogen (0–1) → 0–8; ≥ 5 overt DIC</div>
+    <form method="POST" action="/#dic">
+      <input type="hidden" name="calc" value="dic">
+      <div class="field"><label>Platelets (×10³/µL)</label>
+        <input type="number" step="any" name="dic_plt" value="{{ form.dic_plt or '' }}" placeholder="45">
+      </div>
+      <div class="field"><label>Fibrin-related marker (e.g. D-dimer)</label>
+        <select name="dic_fibrin">
+          <option value="0" {% if form.dic_fibrin == '0' %}selected{% endif %}>0 — no increase</option>
+          <option value="2" {% if form.dic_fibrin == '2' %}selected{% endif %}>2 — moderate increase</option>
+          <option value="3" {% if form.dic_fibrin == '3' %}selected{% endif %}>3 — strong increase</option>
+        </select>
+      </div>
+      <div class="field"><label>PT prolongation above upper normal limit (s)</label>
+        <input type="number" step="any" name="dic_pt" value="{{ form.dic_pt or '' }}" placeholder="4">
+      </div>
+      <div class="field"><label>Fibrinogen (g/L)</label>
+        <input type="number" step="any" name="dic_fib" value="{{ form.dic_fib or '' }}" placeholder="0.9">
+      </div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.dic is defined %}
+    <div class="result" id="dic">
+      <span class="val">{{ results.dic }}</span><span class="unit">/ 8 points</span>
+      <div class="interp {{ results.dic_cls }}">{{ results.dic_interp }}</div>
+      <div class="interp">Only valid with an underlying condition associated with DIC (sepsis, trauma, malignancy, obstetric); treat the cause</div>
+    </div>
+    {% elif results.dic_error is defined %}
+    <div class="error">{{ results.dic_error }}</div>
     {% endif %}
   </div>
 
@@ -2447,7 +2481,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0091 · 2026-12-13 · Added: 4Ts score for heparin-induced thrombocytopenia</span>
+  <span>gen-wild-0092 · 2026-12-13 · Added: ISTH overt DIC score</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2576,6 +2610,11 @@ def _fourts_interp(v):
     if v <= 3: return f"{v} — low probability (NPV > 99%); HIT unlikely — continue heparin, testing usually unnecessary", "normal"
     if v <= 5: return f"{v} — intermediate probability (~10–30%); stop heparin, start non-heparin anticoagulant, send PF4 antibody test", "warn"
     return f"{v} — high probability (~ 50–60%); stop all heparin, start argatroban/bivalirudin/fondaparinux, send PF4 ELISA ± functional assay", "crit"
+
+
+def _dic_interp(v):
+    if v >= 5: return f"{v} — compatible with overt DIC; repeat score daily, treat underlying cause, support with blood products if bleeding", "crit"
+    return f"{v} — not overt DIC (suggestive of non-overt DIC if ≥ 1); repeat in 1–2 days", "normal" if v == 0 else "warn"
 
 
 def _geneva_interp(v):
@@ -3328,6 +3367,15 @@ def index():
             results.update(fourts=v, fourts_interp=interp, fourts_cls=cls)
         except Exception as e:
             results["fourts_error"] = str(e)
+
+    elif calc == "dic":
+        try:
+            v = isth_dic_score(float(form["dic_plt"]), int(form.get("dic_fibrin", 0)),
+                               float(form["dic_pt"]), float(form["dic_fib"]))
+            interp, cls = _dic_interp(v)
+            results.update(dic=v, dic_interp=interp, dic_cls=cls)
+        except Exception as e:
+            results["dic_error"] = str(e)
 
     elif calc == "spesi":
         try:

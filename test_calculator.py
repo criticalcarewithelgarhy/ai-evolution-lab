@@ -87,6 +87,7 @@ from calculator import (
     geneva_score,
     spesi_score,
     four_ts_score,
+    isth_dic_score,
     glasgow_coma_scale,
     sofa_score,
     lights_criteria,
@@ -1576,3 +1577,18 @@ def test_four_ts_score_bad_input():
         four_ts_score(0, -1, 0, 0)
     with pytest.raises(ValueError):
         four_ts_score(0, 0, 0, 1.5)
+
+
+def test_isth_dic_score_values():
+    assert isth_dic_score(150, 0, 1, 3.0) == 0
+    assert isth_dic_score(40, 3, 7, 0.8) == 8
+    assert isth_dic_score(100, 2, 3, 1.0) == 4
+    assert isth_dic_score(50, 2, 6, 1.5) == 4
+    assert isth_dic_score(49.9, 2, 6.1, 1.5) == 6
+
+
+def test_isth_dic_score_bad_input():
+    with pytest.raises(ValueError):
+        isth_dic_score(-1, 0, 0, 2)
+    with pytest.raises(ValueError):
+        isth_dic_score(100, 1, 0, 2)

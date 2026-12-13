@@ -420,6 +420,25 @@ def four_ts_score(thrombocytopenia: int, timing: int, thrombosis: int, other_cau
     return sum(int(v) for _, v in parts)
 
 
+def isth_dic_score(platelets: float, fibrin_marker: int, pt_prolongation: float, fibrinogen: float) -> int:
+    """
+    ISTH overt disseminated intravascular coagulation score (Taylor 2001):
+    platelets (×10³/µL) > 100 → 0, 50–100 → 1, < 50 → 2;
+    fibrin-related marker (e.g. D-dimer) no increase 0, moderate increase 2, strong increase 3;
+    PT prolongation over upper normal limit < 3 s → 0, 3–6 s → 1, > 6 s → 2;
+    fibrinogen (g/L) ≥ 1.0 → 0, < 1.0 → 1. Score 0–8.
+    ≥ 5 compatible with overt DIC (repeat daily); < 5 suggestive of non-overt DIC (repeat in 1–2 days).
+    Use only with an underlying disorder known to be associated with DIC.
+    """
+    if platelets < 0 or pt_prolongation < 0 or fibrinogen < 0:
+        raise ValueError("Platelets, PT prolongation and fibrinogen must be non-negative")
+    if fibrin_marker not in (0, 2, 3):
+        raise ValueError("Fibrin marker grade must be 0, 2 or 3")
+    plt_points = 2 if platelets < 50 else int(platelets <= 100)
+    pt_points = 2 if pt_prolongation > 6 else int(pt_prolongation >= 3)
+    return plt_points + int(fibrin_marker) + pt_points + int(fibrinogen < 1.0)
+
+
 def glasgow_coma_scale(eye: int, verbal: int, motor: int) -> int:
     """
     Glasgow Coma Scale (Teasdale & Jennett 1974) = eye (1–4) + verbal (1–5) + motor (1–6), total 3–15.

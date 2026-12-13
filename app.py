@@ -529,11 +529,12 @@ def _am_interp(v):
     litres = 10 / abs(v)
     return f"{'Rise' if v > 0 else 'Fall'} of {abs(v):.1f} mEq/L per litre — ~{litres:.1f} L reaches the 10 mEq/L per 24 h limit; recheck Na⁺ often", "warn"
 
-def _ci_interp(v):
-    if v < 1.8: return "< 1.8 L/min/m² — cardiogenic shock range", "crit"
-    if v < 2.5: return "1.8–2.5 L/min/m² — low output; assess preload, contractility, afterload", "warn"
-    if v <= 4:  return "2.5–4.0 L/min/m² — normal", "normal"
-    return "> 4.0 L/min/m² — high output (e.g. sepsis, anaemia, inotropes)", "warn"
+def _ci_interp(v, bsa=None):
+    note = "" if bsa is None else f" · BSA {bsa:.2f} m² (Mosteller)"
+    if v < 1.8: return "< 1.8 L/min/m² — cardiogenic shock range" + note, "crit"
+    if v < 2.5: return "1.8–2.5 L/min/m² — low output; assess preload, contractility, afterload" + note, "warn"
+    if v <= 4:  return "2.5–4.0 L/min/m² — normal" + note, "normal"
+    return "> 4.0 L/min/m² — high output (e.g. sepsis, anaemia, inotropes)" + note, "warn"
 
 def _o2er_interp(v):
     if v < 20:  return "< 20% — low extraction; consider impaired O₂ utilisation (e.g. sepsis, shunt)", "warn"
@@ -646,7 +647,7 @@ CALCS = {
     "do2": (lambda f: oxygen_delivery(_n(f, "do2_co"), _n(f, "do2_hb"), _n(f, "do2_sao2"), _n(f, "do2_pao2")), _do2_interp, lambda f: _n(f, "do2_co")),
     "mp": (lambda f: mechanical_power(_n(f, "mp_rr"), _n(f, "mp_vt"), _n(f, "mp_ppeak"), _n(f, "mp_pplat"), _n(f, "mp_peep")), _mp_interp),
     "am": (lambda f: adrogue_madias(_n(f, "am_na"), _n(f, "am_inf"), _n(f, "am_wt"), f.get("am_sex", "male")), _am_interp),
-    "ci": (lambda f: cardiac_index(_n(f, "ci_co"), _n(f, "ci_ht"), _n(f, "ci_wt")), _ci_interp),
+    "ci": (lambda f: cardiac_index(_n(f, "ci_co"), _n(f, "ci_ht"), _n(f, "ci_wt")), _ci_interp, lambda f: (_n(f, "ci_ht") * _n(f, "ci_wt") / 3600) ** 0.5),
     "o2er": (lambda f: oxygen_extraction_ratio(_n(f, "o2er_sao2"), _n(f, "o2er_svo2")), _o2er_interp),
     "uo": (lambda f: urine_output_rate(_n(f, "uo_vol"), _n(f, "uo_wt"), _n(f, "uo_hr")), _uo_interp, lambda f: _n(f, "uo_hr")),
     "lac": (lambda f: lactate_clearance(_n(f, "lac_init"), _n(f, "lac_rep")), _lac_interp, lambda f: _n(f, "lac_rep")),

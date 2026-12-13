@@ -297,6 +297,11 @@ def _pf_interp(v, pao2=None, fio2=None):
     # associated with harm after cardiac arrest/in ventilated patients; flag it so FiO2 is titrated
     if pao2 is not None and pao2 > 300:
         return "Normal (> 300) — PaO₂ > 300 mmHg: hyperoxaemia; consider reducing FiO₂", "warn"
+    # FiO2 ≥ 0.6 with P/F > 300 (PaO2 200 on FiO2 0.6 -> P/F 333) was shown green "Normal", although
+    # the PaO2 is above target (≥ 180 mmHg) on an FiO2 where prolonged exposure risks oxygen toxicity
+    # and absorption atelectasis; keep the band but prompt FiO2 weaning (SpO2 target 92–96%)
+    if pao2 is not None and fio2 is not None and fio2 >= 0.6:
+        return "Normal (> 300) — FiO₂ ≥ 0.6 with P/F > 300: wean FiO₂ (oxygen toxicity risk)", "warn"
     return "Normal (> 300)", "normal"
 
 def _ag_interp(v, corrected=False, hco3=None, albumin_known=False, corr=None):

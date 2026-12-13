@@ -1246,3 +1246,20 @@ def test_ag_interp_flags_critical_bicarbonate(cl, hco3, alb, flag):
     assert anion_gap(140, 120, 8) == 12.0 and anion_gap(140, 110, 9.9) == 20.1  # numbers unchanged
     if flag:
         assert 'interp crit">' in html.split('id="ag"')[1].split("critical bicarbonate")[0]
+
+
+@pytest.mark.parametrize("pao2,fio2,flag", [(200, 0.6, True), (250, 0.8, True), (300, 1.0, False),
+                                            (180, 0.59, False), (150, 0.4, False), (400, 1.0, False)])
+def test_pf_interp_flags_high_fio2_wean(pao2, fio2, flag):
+    # PaO2 200 on FiO2 0.6 -> P/F 333 was shown green "Normal" although FiO2 ≥ 0.6 with a PaO2 above
+    # target risks oxygen toxicity; the > 300 band now prompts FiO2 weaning (warn), P/F numbers unchanged
+    from app import _pf_interp, app
+    v = pf_ratio(pao2, fio2)
+    text, c = _pf_interp(v, pao2, fio2)
+    assert ("wean FiO₂" in text) is flag and text.split()[0] == _pf_interp(v)[0].split()[0]  # same band
+    if flag:
+        assert c == "warn"
+    assert _pf_interp(v)[0] == _pf_interp(v)[0].split(" — FiO₂")[0]  # unchanged without PaO2/FiO2
+    assert pf_ratio(200, 0.6) == 333.3  # numbers unchanged
+    html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
+    assert str(v) in html and ("wean FiO₂" in html) is flag

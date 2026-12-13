@@ -1215,3 +1215,18 @@ def test_crcl_adj_flags_bmi_40(wt, ht, flag):
         "creatinine": "1.0", "sex": "male"}).get_data(as_text=True)
     assert ("CG imprecise in morbid obesity" in html) == flag
     assert creatinine_clearance(50, 180, 1.0, "male") == 225.0  # numbers unchanged
+
+
+@pytest.mark.parametrize("wt,ht,cr,flag", [("42", "170", "0.7", True), ("53.4", "170", "1.0", True),
+                                           ("53.5", "170", "1.0", False), ("70", "175", "1.0", False)])
+def test_crcl_adj_flags_bmi_below_18_5(wt, ht, cr, flag):
+    # Age 70, 42 kg, 170 cm female (BMI 14.5), Cr 0.7 got a confident weight-adjusted CrCl band although
+    # CG is imprecise when underweight; the weight-adjusted line now flags it warn, CrCl numbers unchanged
+    from app import app
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "70", "weight": wt, "height": ht,
+        "creatinine": cr, "sex": "female"}).get_data(as_text=True)
+    assert str(creatinine_clearance(70, float(wt), float(cr), "female")) in html
+    assert ("underweight, CG imprecise" in html) == flag
+    if flag:
+        assert 'interp warn">Using actual' in html
+    assert creatinine_clearance(70, 42, 0.7, "female") == 49.6  # numbers unchanged

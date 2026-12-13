@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    curb65_score,
     fick_cardiac_output,
     henderson_hasselbalch_ph,
     gcs_pupils_score,
@@ -900,3 +901,14 @@ def test_fick_cardiac_output():
 def test_fick_cardiac_output_bad_input():
     with pytest.raises(ValueError):
         fick_cardiac_output(250, 10, 98, 98)
+
+
+def test_curb65_score():
+    # All five criteria → 5; none (urea 7 is not > 7, DBP 61) → 0
+    assert curb65_score(True, 8, 30, 85, 50, 70) == 5
+    assert curb65_score(False, 7, 20, 120, 61, 40) == 0
+
+
+def test_curb65_score_bad_input():
+    with pytest.raises(ValueError):
+        curb65_score(False, -1, 20, 120, 80, 40)

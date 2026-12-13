@@ -651,3 +651,14 @@ def fick_cardiac_output(vo2: float, hemoglobin: float, sao2: float, svo2: float)
     if vo2 <= 0 or hemoglobin <= 0 or not (0 < svo2 < sao2 <= 100):
         raise ValueError("VO2 and Hb must be positive and 0 < SvO2 < SaO2 <= 100")
     return round(vo2 / (10 * 1.34 * hemoglobin * (sao2 - svo2) / 100), 1)
+
+
+def curb65_score(
+    confused: bool, urea_mmol: float, respiratory_rate: float,
+    systolic: float, diastolic: float, age: float,
+) -> int:
+    """CURB-65 (0-5): confusion, urea > 7 mmol/L, RR >= 30, SBP < 90 or DBP <= 60, age >= 65"""
+    if urea_mmol < 0 or min(respiratory_rate, systolic, diastolic, age) <= 0:
+        raise ValueError("Urea must be non-negative; RR, pressures and age positive")
+    return (int(bool(confused)) + int(urea_mmol > 7) + int(respiratory_rate >= 30)
+            + int(systolic < 90 or diastolic <= 60) + int(age >= 65))

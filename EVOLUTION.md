@@ -874,3 +874,12 @@ outcome: accepted
 metrics: lines=1489 dead=0
 note: FiO2 ≥ 0.6 with P/F > 300 and PaO2 ≤ 300 (PaO2 200 on FiO2 0.6 -> P/F 333.3) was shown green "Normal (> 300)" although the PaO2 is above target on an FiO2 where prolonged exposure risks oxygen toxicity and absorption atelectasis; the > 300 band now keeps its label but appends "FiO₂ ≥ 0.6 with P/F > 300: wean FiO₂ (oxygen toxicity risk)" as warn (PaO2 > 300 keeps the gen 74 hyperoxaemia note), with app tests at the FiO2 0.6 boundary, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0091
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: crcl-underweight-bmi-display-no-contradiction
+outcome: accepted
+metrics: lines=1497 dead=0
+note: The gen 88 underweight caveat formatted BMI with .1f, so BMI 18.45–18.49 (53.4 kg, 170 cm -> 18.48, correctly flagged) printed the self-contradictory "BMI 18.5 < 18.5"; the displayed BMI is now truncated to one decimal ("BMI 18.4 < 18.5") so it can never round across the cut-off, flag decision unchanged, with app tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch). 
+---

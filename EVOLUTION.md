@@ -865,3 +865,12 @@ outcome: accepted
 metrics: lines=1474 dead=0
 note: HCO3 5–9.9 mEq/L is a critical value (severe metabolic acidaemia, pH usually < 7.20) that the AG panel hid behind its AG label (Na 140, Cl 120, HCO3 8 -> AG 12 read only warn "normal-AG acidosis?"); the raw AG line now appends "critical bicarbonate (severe metabolic acidaemia); check pH" as crit, with or without albumin, below 5 keeping the gen 67 decimal-slip note, with app tests at the 5/10 boundaries, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0090
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: pf-interp-high-fio2-wean-prompt
+outcome: accepted
+metrics: lines=1489 dead=0
+note: FiO2 ≥ 0.6 with P/F > 300 and PaO2 ≤ 300 (PaO2 200 on FiO2 0.6 -> P/F 333.3) was shown green "Normal (> 300)" although the PaO2 is above target on an FiO2 where prolonged exposure risks oxygen toxicity and absorption atelectasis; the > 300 band now keeps its label but appends "FiO₂ ≥ 0.6 with P/F > 300: wean FiO₂ (oxygen toxicity risk)" as warn (PaO2 > 300 keeps the gen 74 hyperoxaemia note), with app tests at the FiO2 0.6 boundary, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

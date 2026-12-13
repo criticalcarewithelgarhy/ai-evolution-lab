@@ -830,3 +830,13 @@ outcome: accepted
 metrics: lines=1385 dead=0
 note: The cardiac index card now passes the Mosteller BSA (√(height × weight / 3600)) as an extra to _ci_interp and shows it beside the CI band, so the CO-to-CI conversion is transparent and an implausible height/weight entry is easy to spot, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+
+---
+gen: 0089
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: flag mpap in pvr
+outcome: accepted
+metrics: lines=1385 dead=0
+note: The PVR card now passes the entered mPAP as an extra to _pvr_interp and appends a pulmonary-hypertension note (ESC/ERS 2022) when mPAP > 20 mmHg, since the existing text only said "if mPAP > 20" without checking the value the user had already entered, changing only interpretation text with all 134 tests passing and no net line change (1385); main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

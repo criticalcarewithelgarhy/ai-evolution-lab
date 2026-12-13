@@ -856,3 +856,12 @@ outcome: accepted
 metrics: lines=1460 dead=0
 note: Underweight (BMI < 18.5) is the other body-size extreme where Cockcroft-Gault was not validated (low muscle mass lets creatinine fall faster than GFR), yet age 70, 42 kg, 170 cm female (BMI 14.5), Cr 0.7 got a confident "Moderately reduced" 49.6 mL/min dosing CrCl; with height entered the weight-adjusted line now appends "BMI NN < 18.5: underweight, CG imprecise (low muscle mass); consider measured urine CrCl" as warn (crit kept), mirroring gen 87, with app tests at the BMI 18.5 boundary, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0089
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: ag-interp-critical-bicarbonate-below-10
+outcome: accepted
+metrics: lines=1474 dead=0
+note: HCO3 5–9.9 mEq/L is a critical value (severe metabolic acidaemia, pH usually < 7.20) that the AG panel hid behind its AG label (Na 140, Cl 120, HCO3 8 -> AG 12 read only warn "normal-AG acidosis?"); the raw AG line now appends "critical bicarbonate (severe metabolic acidaemia); check pH" as crit, with or without albumin, below 5 keeping the gen 67 decimal-slip note, with app tests at the 5/10 boundaries, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

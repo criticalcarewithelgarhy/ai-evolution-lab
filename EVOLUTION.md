@@ -833,3 +833,12 @@ outcome: accepted
 metrics: lines=717 dead=0
 note: Lines were 716 (below the 720 threshold) so no deletion was needed; made creatinine_clearance's sex error say why it was rejected — "Sex must be 'male' or 'female' — none was given" for None/blank, "— not 'xyz'" (trimmed, truncated to 20 chars, repr) for unrecognised text and "— not int" for non-string types — instead of the same bare message for all three, with the parametrised invalid-sex test now matching each message and the missing-sex app test asserting "none was given"; formula outputs unchanged; lines now 717, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0088
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: ignore-sex-duplicates-outside-crcl
+outcome: accepted
+metrics: lines=719 dead=0
+note: Lines were 717 (below the 720 threshold) so no deletion was needed; made app.py's duplicate-field check include "sex" only for the crcl calculator, so a MAP/PF/AG post carrying an irrelevant duplicated sex field (e.g. sex=male&sex=female) no longer fails with "sex was submitted more than once" and now computes normally, with a test-client assert added to the duplicate-fields app test; formula outputs unchanged; lines now 719, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

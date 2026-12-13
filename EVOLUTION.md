@@ -729,3 +729,12 @@ idea: respiratory-acidosis-expected-hco3
 outcome: accepted
 metrics: lines=983 dead=-1 cap=1500 headroom=517
 note: Added respiratoryAcidosisExpectedHco3 (expected HCO3 = 24 + k × (PaCO2 − 40), k = 0.1 acute or 0.35 chronic, mEq/L, rounded to 1 dp, throws if PaCO2 <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0083 created locally but git proxy rejected tag push).
+
+---
+gen: 0084
+date: 2026-12-13
+model: runtime-selected
+idea: respiratory-alkalosis-expected-hco3
+outcome: accepted
+metrics: lines=989 dead=-1 cap=1500 headroom=511
+note: Added respiratoryAlkalosisExpectedHco3 (expected HCO3 = 24 − k × (40 − PaCO2), k = 0.2 acute or 0.4 chronic, mEq/L, rounded to 1 dp, throws if PaCO2 <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0084 created locally but git proxy rejected tag push).

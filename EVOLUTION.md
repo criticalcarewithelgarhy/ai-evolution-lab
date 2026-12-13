@@ -840,3 +840,12 @@ outcome: accepted
 metrics: lines=1385 dead=0
 note: The PVR card now passes the entered mPAP as an extra to _pvr_interp and appends a pulmonary-hypertension note (ESC/ERS 2022) when mPAP > 20 mmHg, since the existing text only said "if mPAP > 20" without checking the value the user had already entered, changing only interpretation text with all 134 tests passing and no net line change (1385); main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+---
+gen: 0090
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: show effective osmolality
+outcome: accepted
+metrics: lines=1387 dead=0
+note: The serum osmolality card now passes effective osmolality (tonicity = 2 × Na + glucose / 18, excluding freely permeable BUN) as an extra to _osm_interp and shows it, escalating to crit when > 320 mOsm/kg (HHS range), since uraemia can inflate calculated osmolality without causing tonicity-driven water shifts, changing only interpretation text with all 134 tests passing and adding 2 lines to stay under the 1400 threshold; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

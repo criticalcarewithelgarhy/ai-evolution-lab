@@ -1742,3 +1742,29 @@ def test_improve_bleeding_exclusive_and_length():
         improve_bleeding_score(answers)
     with pytest.raises(ValueError):
         improve_bleeding_score([False] * 12)
+
+
+from calculator import wells_dvt, WELLS_DVT_ITEMS
+
+
+def test_wells_dvt_zero():
+    assert wells_dvt([False] * 10) == 0
+
+
+def test_wells_dvt_range():
+    assert wells_dvt([True] * 9 + [False]) == 9
+    assert wells_dvt([False] * 9 + [True]) == -2
+    assert wells_dvt([True] * len(WELLS_DVT_ITEMS)) == 7
+
+
+def test_wells_dvt_likely_threshold():
+    answers = [False] * 10
+    answers[0] = answers[8] = True  # cancer + previous DVT
+    assert wells_dvt(answers) == 2
+    answers[9] = True  # alternative diagnosis as likely −2
+    assert wells_dvt(answers) == 0
+
+
+def test_wells_dvt_bad_input():
+    with pytest.raises(ValueError):
+        wells_dvt([False] * 9)

@@ -1573,3 +1573,30 @@ def improve_bleeding_score(criteria) -> float:
         if criteria[a] and criteria[b]:
             raise ValueError(f"'{IMPROVE_BLEED_ITEMS[a][0]}' and '{IMPROVE_BLEED_ITEMS[b][0]}' are mutually exclusive")
     return sum(w for c, (_, w) in zip(criteria, IMPROVE_BLEED_ITEMS) if c)
+
+
+WELLS_DVT_ITEMS = (
+    ("Active cancer (treatment within 6 months or palliative)", 1),
+    ("Paralysis, paresis or recent plaster immobilisation of the leg", 1),
+    ("Bedridden ≥ 3 days or major surgery within 12 weeks", 1),
+    ("Localised tenderness along the deep venous system", 1),
+    ("Entire leg swollen", 1),
+    ("Calf swelling > 3 cm vs asymptomatic side (10 cm below tibial tuberosity)", 1),
+    ("Pitting oedema confined to the symptomatic leg", 1),
+    ("Collateral superficial veins (non-varicose)", 1),
+    ("Previously documented DVT", 1),
+    ("Alternative diagnosis at least as likely as DVT", -2),
+)
+
+
+def wells_dvt(criteria) -> int:
+    """
+    Wells score for deep vein thrombosis (Wells 2003), −2 to 9.
+    Takes 10 yes/no answers in WELLS_DVT_ITEMS order; returns the weighted sum.
+    Two-tier: ≥ 2 = DVT likely (≈ 28 %) → compression ultrasound;
+    ≤ 1 = DVT unlikely (≈ 6 %) → D-dimer, and a negative D-dimer excludes DVT.
+    """
+    criteria = tuple(criteria)
+    if len(criteria) != len(WELLS_DVT_ITEMS):
+        raise ValueError(f"Wells DVT requires exactly {len(WELLS_DVT_ITEMS)} answers")
+    return sum(w for c, (_, w) in zip(criteria, WELLS_DVT_ITEMS) if c)

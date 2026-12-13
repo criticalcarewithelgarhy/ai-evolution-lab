@@ -842,3 +842,12 @@ outcome: accepted
 metrics: lines=719 dead=0
 note: Lines were 717 (below the 720 threshold) so no deletion was needed; made app.py's duplicate-field check include "sex" only for the crcl calculator, so a MAP/PF/AG post carrying an irrelevant duplicated sex field (e.g. sex=male&sex=female) no longer fails with "sex was submitted more than once" and now computes normally, with a test-client assert added to the duplicate-fields app test; formula outputs unchanged; lines now 719, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0089
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: reject-nonpositive-fio2
+outcome: accepted
+metrics: lines=721 dead=0
+note: Lines were 719 (below the 720 threshold) so no deletion was needed; made pf_ratio raise "FiO2 must be above 0 — check for a missing or mistyped value (room air is 0.21)" for FiO2 0, -0.0 or negative, which previously got "must be between 0 and 1, and at least 0.21" (reads as if 0 were allowed), matching the PaO2/creatinine ≤ 0 guards, with the FiO2 loop in the O₂-flow test now matching each message; valid outputs unchanged; lines now 721, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

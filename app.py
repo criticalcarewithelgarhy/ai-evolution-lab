@@ -408,15 +408,16 @@ def _aa_interp(v, age):
     if v <= limit: return f"Normal (≤ {limit:.0f} mmHg expected)", "normal"
     return f"Elevated (> {limit:.0f}) — V/Q mismatch, shunt or diffusion defect", "warn"
 
-def _osm_interp(v, measured):
+def _osm_interp(v, measured, eff=None):
+    note = "" if eff is None else f" · effective (tonicity) {eff:.1f} mOsm/kg" + (" (> 320 — HHS range)" if eff > 320 else "")
     if measured is not None:
         gap = measured - v
-        if gap > 10: return f"Osmolar gap {gap:.1f} (> 10) — consider toxic alcohols", "crit"
-        return f"Osmolar gap {gap:.1f} — normal (≤ 10)", "normal"
-    if v < 275:  return "Low (< 275 mOsm/kg)", "warn"
-    if v <= 295: return "Normal (275–295 mOsm/kg)", "normal"
-    if v <= 320: return "Elevated (> 295 mOsm/kg)", "warn"
-    return "Markedly elevated (> 320) — hyperosmolar state", "crit"
+        if gap > 10: return f"Osmolar gap {gap:.1f} (> 10) — consider toxic alcohols" + note, "crit"
+        return f"Osmolar gap {gap:.1f} — normal (≤ 10)" + note, "crit" if eff and eff > 320 else "normal"
+    if v < 275:  return "Low (< 275 mOsm/kg)" + note, "warn"
+    if v <= 295: return "Normal (275–295 mOsm/kg)" + note, "normal"
+    if v <= 320: return "Elevated (> 295 mOsm/kg)" + note, "crit" if eff and eff > 320 else "warn"
+    return "Markedly elevated (> 320) — hyperosmolar state" + note, "crit"
 
 def _cca_interp(v):
     mm = f" · {v / 4.008:.2f} mmol/L"
@@ -623,7 +624,8 @@ CALCS = {
     "dr": (lambda f: delta_ratio(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3")), _dr_interp,
            lambda f: anion_gap(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3"))),
     "aa": (lambda f: aa_gradient(_n(f, "aa_pao2"), _n(f, "aa_paco2"), _n(f, "aa_fio2"), _opt(f, "aa_patm") or 760), _aa_interp, lambda f: _opt(f, "aa_age")),
-    "osm": (lambda f: serum_osmolality(_n(f, "osm_na"), _n(f, "osm_glu"), _n(f, "osm_bun")), _osm_interp, lambda f: _opt(f, "osm_meas")),
+    "osm": (lambda f: serum_osmolality(_n(f, "osm_na"), _n(f, "osm_glu"), _n(f, "osm_bun")), _osm_interp, lambda f: _opt(f, "osm_meas"),
+            lambda f: 2 * _n(f, "osm_na") + _n(f, "osm_glu") / 18),
     "cca": (lambda f: corrected_calcium(_n(f, "cca_ca"), _n(f, "cca_alb")), _cca_interp),
     "pbw": (lambda f: predicted_body_weight(_n(f, "pbw_ht"), f.get("pbw_sex", "male")), _pbw_interp),
     "si": (lambda f: shock_index(_n(f, "si_hr"), _n(f, "si_sbp")), _si_interp, lambda f: _n(f, "si_sbp")),

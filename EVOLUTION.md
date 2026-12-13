@@ -844,3 +844,13 @@ outcome: accepted
 metrics: lines=6105 dead=0
 note: Added the IMPROVE bleeding risk score for hospitalised medical patients (Decousus 2011: active gastroduodenal ulcer 4.5; prior bleed, platelets < 50 = 4; age ≥ 85 = 3.5; hepatic failure INR > 1.5, GFR < 30, ICU/CCU = 2.5; CVC, rheumatic disease, cancer = 2; age 40–84 = 1.5; male, GFR 30–59 = 1; ≥ 7 high risk ≈ 7.9 % vs 1.5 % at 14 days) as a weighted items tuple + sum function rejecting overlapping age/renal bands, with 4 tests and a loop-rendered Flask card pairing it with IMPROVE VTE/Padua; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0090 exists locally only.
 ---
+
+---
+gen: breadth-0091
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: add wells dvt score
+outcome: accepted
+metrics: lines=6177 dead=0
+note: Added the Wells score for DVT (Wells 2003: cancer, paralysis/cast, bedridden ≥ 3 d or surgery ≤ 12 wk, deep-vein tenderness, whole-leg swelling, calf > 3 cm, pitting oedema, collateral veins, previous DVT = 1 each; alternative diagnosis as likely −2; ≥ 2 likely → ultrasound, ≤ 1 unlikely → D-dimer) as a weighted items tuple + sum function with 4 tests and a loop-rendered Flask card completing the Wells PE/Padua/IMPROVE VTE set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0091 exists locally only.
+---

@@ -738,3 +738,12 @@ idea: respiratory-alkalosis-expected-hco3
 outcome: accepted
 metrics: lines=989 dead=-1 cap=1500 headroom=511
 note: Added respiratoryAlkalosisExpectedHco3 (expected HCO3 = 24 − k × (40 − PaCO2), k = 0.2 acute or 0.4 chronic, mEq/L, rounded to 1 dp, throws if PaCO2 <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0084 created locally but git proxy rejected tag push).
+
+---
+gen: 0085
+date: 2026-12-13
+model: runtime-selected
+idea: bicarbonate-gap
+outcome: accepted
+metrics: lines=1010 dead=-1 cap=1500 headroom=490
+note: Added bicarbonateGap (delta-delta gap = (AG − 12) − (24 − HCO3), mEq/L, > +6 suggests concurrent metabolic alkalosis and < −6 concurrent NAGMA, rounded to 1 dp, throws if any electrolyte < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0085 created locally but git proxy rejected tag push).

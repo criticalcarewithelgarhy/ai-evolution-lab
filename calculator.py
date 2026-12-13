@@ -46,6 +46,8 @@ def pf_ratio(pao2: float, fio2: float) -> float:
         raise ValueError("PaO2 must be above 0 mmHg — check for a missing or mistyped value")
     if pao2 < 20:
         raise ValueError("PaO2 below 20 mmHg is implausible — was it entered in kPa?")
+    if fio2 <= 0:  # 0 / negative got "between 0 and 1, and at least 0.21", which reads as if 0 were allowed
+        raise ValueError("FiO2 must be above 0 — check for a missing or mistyped value (room air is 0.21)")
     if 21 <= fio2 <= 100:
         raise ValueError("FiO2 looks like a percentage — enter it as a fraction (e.g. 0.5 for 50%)")
     if 1 < fio2 < 21:  # e.g. "2" from 2 L/min nasal cannula typed into the FiO2 box

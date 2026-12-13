@@ -382,8 +382,8 @@ def _ag_interp(v, raw=None):
     if v <= 20:  return "Elevated — high AG acidosis" + note, "warn"
     return "Markedly elevated" + note, "crit"
 
-def _cna_interp(v, hillier=None):
-    note = "" if hillier is None else f" · Hillier (2.4) {hillier:.1f} mEq/L"
+def _cna_interp(v, hillier=None, glucose=0):
+    note = "" if hillier is None else f" · Hillier (2.4) {hillier:.1f} mEq/L" + (f" (glucose {glucose:g} > 400 mg/dL — Hillier fits better)" if glucose > 400 else "")
     if v < 135:  return "Hyponatraemia (< 135 mEq/L)" + note, "warn"
     if v <= 145: return "Normal (135–145 mEq/L)" + note, "normal"
     if v <= 150: return "Mild hypernatraemia" + note, "warn"
@@ -618,7 +618,7 @@ CALCS = {
     "cag": (lambda f: corrected_anion_gap(_n(f, "cag_na"), _n(f, "cag_cl"), _n(f, "cag_hco3"), _n(f, "albumin")), _ag_interp,
             lambda f: anion_gap(_n(f, "cag_na"), _n(f, "cag_cl"), _n(f, "cag_hco3"))),
     "cna": (lambda f: corrected_sodium(_n(f, "cna_na"), _n(f, "glucose")), _cna_interp,
-            lambda f: corrected_sodium(_n(f, "cna_na"), _n(f, "glucose"), 2.4)),
+            lambda f: corrected_sodium(_n(f, "cna_na"), _n(f, "glucose"), 2.4), lambda f: _n(f, "glucose")),
     "win": (lambda f: winters_formula(_n(f, "win_hco3")), _win_interp, lambda f: _opt(f, "win_paco2")),
     "malk": (lambda f: alkalosis_expected_paco2(_n(f, "malk_hco3")), _win_interp, lambda f: _opt(f, "malk_paco2")),
     "dr": (lambda f: delta_ratio(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3")), _dr_interp,

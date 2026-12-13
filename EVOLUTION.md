@@ -751,3 +751,12 @@ outcome: accepted
 metrics: gen=0079 lines=1060 dead=0 cap=1500 headroom=440
 note: Added fick_cardiac_output (CO = VO2 / (10 × 1.34 × Hb × (SaO2 − SvO2)/100), validated 0 < SvO2 < SaO2 <= 100) with two tests, the inverse of oxygen_consumption for estimating cardiac output from a mixed venous gas; tag gen-headless-0080 could not be pushed (proxy hangs up on tag pushes).
 ---
+---
+gen: 0081
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: add curb65 pneumonia score
+outcome: accepted
+metrics: gen=0080 lines=1076 dead=0 cap=1500 headroom=424
+note: Added curb65_score (confusion, urea > 7 mmol/L, RR >= 30, SBP < 90 or DBP <= 60, age >= 65 → 0-5, validated) with two tests, stratifying community-acquired pneumonia severity for ICU admission decisions; tag gen-headless-0081 could not be pushed (proxy hangs up on tag pushes).
+---

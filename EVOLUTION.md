@@ -778,3 +778,12 @@ outcome: accepted
 metrics: gen=0082 lines=1101 dead=0 cap=1500 headroom=399
 note: Added sirs_criteria (T > 38 or < 36 °C, HR > 90, RR > 20 or optional PaCO2 < 32, WBC > 12 or < 4 → 0-4, validated) with two tests, a classic sepsis screen complementing qsofa_score; tag gen-headless-0083 could not be pushed (proxy hangs up on tag pushes); protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
 ---
+---
+gen: 0084
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: add alveolar gas equation
+outcome: accepted
+metrics: gen=0083 lines=1114 dead=0 cap=1500 headroom=386
+note: Added alveolar_oxygen (PAO2 = FiO2 × 713 − PaCO2 / 0.8 at sea level, validated) with two tests, exposing the alveolar gas equation directly for hypoxaemia work-up alongside aa_gradient; tag gen-headless-0084 could not be pushed (proxy hangs up on tag pushes).
+---

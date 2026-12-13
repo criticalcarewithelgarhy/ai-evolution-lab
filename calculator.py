@@ -141,6 +141,14 @@ def corrected_calcium(calcium: float, albumin: float) -> float:
     return round(calcium + 0.8 * (4.0 - albumin), 1)
 
 
+def alveolar_oxygen(paco2: float, fio2: float) -> float:
+    """Alveolar gas equation PAO2 (mmHg) = FiO2 * (760 - 47) - PaCO2 / 0.8, at sea level"""
+    if paco2 <= 0:
+        raise ValueError("PaCO2 must be positive")
+    _check_fio2(fio2)
+    return round(fio2 * (760 - 47) - paco2 / 0.8, 1)
+
+
 def aa_gradient(pao2: float, paco2: float, fio2: float) -> float:
     """A-a gradient = FiO2 * (760 - 47) - PaCO2 / 0.8 - PaO2, mmHg at sea level"""
     if pao2 <= 0 or paco2 <= 0:

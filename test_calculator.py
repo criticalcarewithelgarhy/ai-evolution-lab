@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    alveolar_oxygen,
     corrected_qt_fridericia,
     curb65_score,
     sirs_criteria,
@@ -936,3 +937,14 @@ def test_sirs_criteria():
 def test_sirs_criteria_bad_input():
     with pytest.raises(ValueError):
         sirs_criteria(37, 80, 16, 0)
+
+
+def test_alveolar_oxygen():
+    # Room air, PaCO2 40: 0.21 * 713 - 50 = 99.7; FiO2 1.0: 713 - 50 = 663
+    assert alveolar_oxygen(40, 0.21) == 99.7
+    assert alveolar_oxygen(40, 1.0) == 663.0
+
+
+def test_alveolar_oxygen_bad_input():
+    with pytest.raises(ValueError):
+        alveolar_oxygen(0, 0.21)

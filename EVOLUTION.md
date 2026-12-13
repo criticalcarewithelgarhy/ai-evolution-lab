@@ -849,3 +849,12 @@ outcome: accepted
 metrics: lines=5839 dead=0
 note: Added isth_dic_score() (Taylor 2001 ISTH overt DIC: platelets > 100 0 / 50–100 1 / < 50 2, fibrin marker 0/2/3, PT prolongation < 3 s 0 / 3–6 s 1 / > 6 s 2, fibrinogen < 1 g/L 1; 0–8) with a UI card after 4Ts grading ≥ 5 compatible with overt DIC (repeat daily) and < 5 non-overt (repeat in 1–2 days) with an underlying-cause caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0092 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0093
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: add sic score
+outcome: accepted
+metrics: lines=5906 dead=0
+note: Added sic_score() (Iba 2017 sepsis-induced coagulopathy: platelets ≥ 150 0 / 100–149 1 / < 100 2, PT-INR ≤ 1.2 0 / ≤ 1.4 1 / > 1.4 2, four-item SOFA (resp + CV + hepatic + renal) capped at 2; 0–6) with a UI card after ISTH DIC grading ≥ 4 with platelet + INR points > 2 as SIC (assess for overt DIC), plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0093 tag push hung up at the git proxy.
+---

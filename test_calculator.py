@@ -139,9 +139,9 @@ def test_crcl_implausible_age():
             creatinine_clearance(age, 70, 1.0, "male")
 
 
-@pytest.mark.parametrize("sex", ["", "xyz", None, 1])
-def test_crcl_invalid_sex_rejected(sex):
-    with pytest.raises(ValueError):
+@pytest.mark.parametrize("sex, msg", [("", "none was given"), ("  ", "none was given"), (" xyz ", "not 'xyz'"), (None, "none was given"), (1, "not int")])
+def test_crcl_invalid_sex_rejected(sex, msg):
+    with pytest.raises(ValueError, match=msg):
         creatinine_clearance(50, 70, 1.0, sex)
 
 
@@ -177,7 +177,7 @@ def test_disclaimer_present():
 def test_app_crcl_missing_sex_not_defaulted_to_male(client):
     data = {"calc": "crcl", "age": "50", "weight": "70", "creatinine": "1.0"}
     html = client.post("/", data=data).get_data(as_text=True)
-    assert "Sex must be" in html and "87.5" not in html
+    assert "Sex must be" in html and "none was given" in html and "87.5" not in html
     for sex in ("female", " F", "FEMALE"):  # "F" computed as female but redisplayed with Male selected
         html = client.post("/", data={**data, "sex": sex}).get_data(as_text=True)
         assert "74.4" in html and '<option value="female" selected>' in html

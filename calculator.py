@@ -111,7 +111,8 @@ def creatinine_clearance(
         raise ValueError("Age above 120 years is implausible — check for a typo")
     sex_key = sex.strip().lower() if isinstance(sex, str) else ""
     if sex_key not in ("m", "male", "f", "female"):
-        raise ValueError("Sex must be 'male' or 'female'")
+        got = "none was given" if sex_key == "" and (sex is None or isinstance(sex, str)) else f"not {sex.strip()[:20]!r}" if isinstance(sex, str) else f"not {type(sex).__name__}"
+        raise ValueError(f"Sex must be 'male' or 'female' — {got}")  # "man", "" and 1 all got the same bare message
     result = ((140 - age) * weight) / (72 * creatinine)
     if sex_key in ("f", "female"):
         result *= 0.85

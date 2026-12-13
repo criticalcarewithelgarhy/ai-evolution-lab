@@ -760,3 +760,12 @@ outcome: accepted
 metrics: gen=0080 lines=1076 dead=0 cap=1500 headroom=424
 note: Added curb65_score (confusion, urea > 7 mmol/L, RR >= 30, SBP < 90 or DBP <= 60, age >= 65 → 0-5, validated) with two tests, stratifying community-acquired pneumonia severity for ICU admission decisions; tag gen-headless-0081 could not be pushed (proxy hangs up on tag pushes).
 ---
+---
+gen: 0082
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: add fridericia qtc
+outcome: accepted
+metrics: gen=0081 lines=1088 dead=0 cap=1500 headroom=412
+note: Added corrected_qt_fridericia (QTc = QT / cbrt(60 / HR), validated) with two tests, a less heart-rate-biased alternative to Bazett corrected_qt for tachycardic ICU patients; tag gen-headless-0082 could not be pushed (proxy 403 on tag pushes).
+---

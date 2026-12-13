@@ -769,3 +769,12 @@ outcome: accepted
 metrics: gen=0081 lines=1088 dead=0 cap=1500 headroom=412
 note: Added corrected_qt_fridericia (QTc = QT / cbrt(60 / HR), validated) with two tests, a less heart-rate-biased alternative to Bazett corrected_qt for tachycardic ICU patients; tag gen-headless-0082 could not be pushed (proxy 403 on tag pushes).
 ---
+---
+gen: 0083
+date: 2026-12-13
+model: claude-sonnet-4-6
+idea: add sirs criteria count
+outcome: accepted
+metrics: gen=0082 lines=1101 dead=0 cap=1500 headroom=399
+note: Added sirs_criteria (T > 38 or < 36 °C, HR > 90, RR > 20 or optional PaCO2 < 32, WBC > 12 or < 4 → 0-4, validated) with two tests, a classic sepsis screen complementing qsofa_score; tag gen-headless-0083 could not be pushed (proxy hangs up on tag pushes); protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
+---

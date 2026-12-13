@@ -86,6 +86,7 @@ from calculator import (
     perc_rule,
     geneva_score,
     spesi_score,
+    four_ts_score,
     glasgow_coma_scale,
     sofa_score,
     lights_criteria,
@@ -1559,3 +1560,19 @@ def test_geneva_score_bad_input():
         geneva_score(-1, False, False, False, False, False, 80, False)
     with pytest.raises(ValueError):
         geneva_score(50, False, False, False, False, False, -5, False)
+
+
+def test_four_ts_score_values():
+    assert four_ts_score(0, 0, 0, 0) == 0
+    assert four_ts_score(2, 2, 2, 2) == 8
+    assert four_ts_score(2, 2, 0, 1) == 5
+    assert four_ts_score(1, 1, 1, 0) == 3
+
+
+def test_four_ts_score_bad_input():
+    with pytest.raises(ValueError):
+        four_ts_score(3, 0, 0, 0)
+    with pytest.raises(ValueError):
+        four_ts_score(0, -1, 0, 0)
+    with pytest.raises(ValueError):
+        four_ts_score(0, 0, 0, 1.5)

@@ -404,6 +404,22 @@ def spesi_score(
             + int(heart_rate >= 110) + int(systolic < 100) + int(spo2 < 90))
 
 
+def four_ts_score(thrombocytopenia: int, timing: int, thrombosis: int, other_causes: int) -> int:
+    """
+    4Ts pre-test probability score for heparin-induced thrombocytopenia (Warkentin / Lo 2006):
+    Thrombocytopenia, Timing of platelet fall, Thrombosis or other sequelae, oTher causes —
+    each graded 0, 1 or 2 points. Score 0–8: 0–3 low (negative predictive value > 99%,
+    HIT testing usually unnecessary), 4–5 intermediate, 6–8 high (stop heparin, start a
+    non-heparin anticoagulant and send PF4 antibody testing).
+    """
+    parts = (("Thrombocytopenia", thrombocytopenia), ("Timing", timing),
+             ("Thrombosis", thrombosis), ("Other causes", other_causes))
+    for name, value in parts:
+        if value not in (0, 1, 2):
+            raise ValueError(f"{name} grade must be 0, 1 or 2")
+    return sum(int(v) for _, v in parts)
+
+
 def glasgow_coma_scale(eye: int, verbal: int, motor: int) -> int:
     """
     Glasgow Coma Scale (Teasdale & Jennett 1974) = eye (1–4) + verbal (1–5) + motor (1–6), total 3–15.

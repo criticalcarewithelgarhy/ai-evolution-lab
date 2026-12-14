@@ -1321,3 +1321,16 @@ def test_ag_interp_mild_ag_bicarbonate_gap_no_false_alkalosis(v, hco3, alk):
     html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "103",
         "hco3": "24"}).get_data(as_text=True)
     assert "13.0" in html and "no alkalosis evident" in html and "mixed metabolic" not in html
+
+
+@pytest.mark.parametrize("wt,height,flag", [("35", "", True), ("39.9", "", True), ("40", "", False),
+                                            ("35", "160", False), ("70", "", False)])
+def test_app_crcl_underweight_without_height_prompts_height(wt, height, flag):
+    # Age 70, 35 kg female, Cr 0.7 -> CrCl 41.3 read a confident "Moderately reduced" with no hint that
+    # < 40 kg (BMI < 18.5 at any height ≥ 147 cm) makes CG imprecise; without height it now asks for it
+    from app import app
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "70", "weight": wt,
+        "creatinine": "0.7", "sex": "female", "height": height}).get_data(as_text=True)
+    assert str(creatinine_clearance(70, float(wt), 0.7, "female")) in html
+    assert ("weight &lt; 40 kg: likely underweight" in html) is flag
+    assert creatinine_clearance(70, 35, 0.7, "female") == 41.3  # numbers unchanged

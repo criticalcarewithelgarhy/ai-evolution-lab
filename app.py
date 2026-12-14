@@ -504,6 +504,12 @@ def index():
             if float(form["weight"]) > obese_kg and not form.get("height", "").strip():
                 interp += f" — weight > {obese_kg} kg: actual-weight CG overestimates in obesity; enter height"
                 cls = "crit" if cls == "crit" else "warn"
+            # Mirror at the low extreme: < 40 kg is BMI < 18.5 at any adult height ≥ 147 cm, where CG is
+            # imprecise (low muscle mass), yet without height age 70, 35 kg female, Cr 0.7 got a confident
+            # "Moderately reduced" 41.3 mL/min; the gen 88 underweight caveat needs height, so ask for it
+            elif float(form["weight"]) < 40 and not form.get("height", "").strip():
+                interp += " — weight < 40 kg: likely underweight, CG imprecise (low muscle mass); enter height"
+                cls = "crit" if cls == "crit" else "warn"
             results.update(crcl=v, crcl_interp=interp, crcl_cls=cls)
             if form.get("height", "").strip():
                 exact, basis = crcl_dosing_weight(float(form["weight"]), float(form["height"]),

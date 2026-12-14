@@ -349,6 +349,12 @@ def _ag_interp(v, corrected=False, hco3=None, albumin_known=False, corr=None):
     if v <= 12:  return "Normal (8–12 mEq/L)", "normal"
     # A mildly raised AG with HCO3 >= 22 is not a simple high-AG acidosis (e.g. AG 16, HCO3 30):
     # it means a mixed high-AG acidosis + metabolic alkalosis, or AG rise from alkalaemia/lab error
+    # Bicarbonate gap: HCO3 + (AG − 12) is the pre-acidosis HCO3; ≤ 26 means the HCO3 fall matches the
+    # AG rise within error, so AG 13, HCO3 24 (corrected 25) is no evidence of an alkalosis, yet it read
+    # "mixed metabolic alkalosis?"; only a corrected HCO3 > 26 (AG 16, HCO3 30 -> 34) suggests one
+    if v <= 20 and hco3 is not None and hco3 >= 22 and hco3 + (v - 12) <= 26:
+        return ("Mildly elevated AG, HCO₃ + ΔAG ≤ 26 (no alkalosis evident) — early AG-raising process "
+                "(lactate, ketones?) or lab variation; recheck"), "warn"
     if v <= 20 and hco3 is not None and hco3 >= 22:
         return "Elevated AG but HCO₃ ≥ 22 — not a simple acidosis; mixed metabolic alkalosis?", "warn"
     # With albumin entered, the RAW AG's delta ratio is misleading (Na 140, Cl 114, HCO3 10, albumin

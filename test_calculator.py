@@ -1307,3 +1307,17 @@ def test_crcl_adj_bmi_below_12_entry_check(wt, ht, flag):
     assert "underweight, CG imprecise" in html  # underweight caveat kept in every case
     assert ("BMI &lt; 12: below the survivable range" in html) is flag
     assert creatinine_clearance(60, 25, 1.0, "male") == 27.8  # numbers unchanged
+
+
+@pytest.mark.parametrize("v,hco3,alk", [(13.0, 24, False), (16.0, 22, False), (14.0, 24, False),
+                                        (13.0, 26, True), (16.0, 30, True), (20.0, 26, True)])
+def test_ag_interp_mild_ag_bicarbonate_gap_no_false_alkalosis(v, hco3, alk):
+    # AG 13 with HCO3 24 read "mixed metabolic alkalosis?" although HCO3 + ΔAG = 25 is normal;
+    # only a bicarbonate gap HCO3 + (AG − 12) > 26 now suggests a concurrent alkalosis
+    from app import _ag_interp, app
+    text, c = _ag_interp(v, hco3=hco3)
+    assert ("mixed metabolic alkalosis" in text) is alk and c == "warn"
+    assert ("no alkalosis evident" in text) is not alk and "high AG acidosis" not in text
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "103",
+        "hco3": "24"}).get_data(as_text=True)
+    assert "13.0" in html and "no alkalosis evident" in html and "mixed metabolic" not in html

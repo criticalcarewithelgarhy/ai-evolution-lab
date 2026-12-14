@@ -1822,3 +1822,27 @@ def test_ciwa_bad_input():
         ciwa_ar([8] + [0] * 9)
     with pytest.raises(ValueError):
         ciwa_ar([0] * 9)
+
+
+from calculator import cows_score, COWS_ITEMS
+
+
+def test_cows_zero():
+    assert cows_score([0] * 11) == 0
+
+
+def test_cows_maximum():
+    assert cows_score([mx for _, mx in COWS_ITEMS]) == 48
+
+
+def test_cows_moderate():
+    assert cows_score([2, 1, 1, 2, 2, 1, 2, 1, 1, 2, 3]) == 18
+
+
+def test_cows_bad_input():
+    with pytest.raises(ValueError):
+        cows_score([5] + [0] * 10)
+    with pytest.raises(ValueError):
+        cows_score([0] * 10)
+    with pytest.raises(ValueError):
+        cows_score([1.5] + [0] * 10)

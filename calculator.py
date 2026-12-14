@@ -1688,3 +1688,33 @@ def ciwa_ar(scores) -> int:
         if s != int(s) or not 0 <= s <= mx:
             raise ValueError(f"{name} must be an integer 0–{mx}")
     return int(sum(scores))
+
+
+COWS_ITEMS = (
+    ("Resting pulse rate", 4),
+    ("Sweating", 4),
+    ("Restlessness", 5),
+    ("Pupil size", 5),
+    ("Bone or joint aches", 4),
+    ("Runny nose or tearing", 4),
+    ("GI upset", 5),
+    ("Tremor", 4),
+    ("Yawning", 4),
+    ("Anxiety or irritability", 4),
+    ("Gooseflesh skin", 5),
+)
+
+
+def cows_score(scores) -> int:
+    """
+    Clinical Opiate Withdrawal Scale (Wesson & Ling 2003), 0–48.
+    Takes 11 item scores in COWS_ITEMS order.
+    5–12 mild, 13–24 moderate, 25–36 moderately severe, > 36 severe withdrawal.
+    """
+    scores = tuple(scores)
+    if len(scores) != len(COWS_ITEMS):
+        raise ValueError(f"COWS requires exactly {len(COWS_ITEMS)} item scores")
+    for s, (name, mx) in zip(scores, COWS_ITEMS):
+        if s != int(s) or not 0 <= s <= mx:
+            raise ValueError(f"{name} must be an integer 0–{mx}")
+    return int(sum(scores))

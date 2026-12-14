@@ -576,12 +576,12 @@ def _sid_interp(v):
     if v <= 44: return "38–44 — normal SID", "normal"
     return "> 44 — high SID; strong-ion metabolic alkalosis (e.g. Cl⁻ loss)", "warn"
 
-def _svr_interp(v):
-    wu = f" ({v / 80:.1f} Wood units)"
+def _svr_interp(v, mapv=65):
+    wu = f" ({v / 80:.1f} Wood units)" + (f" · MAP {mapv:g} < 65 mmHg — hypotension, below vasopressor target" if mapv < 65 else "")
     if v < 500:   return "< 500 — markedly low; vasoplegia (e.g. septic shock), consider vasopressors" + wu, "crit"
-    if v < 800:   return "500–800 — low; vasodilatory state" + wu, "warn"
-    if v <= 1200: return "800–1200 — normal" + wu, "normal"
-    if v <= 1600: return "1200–1600 — raised; vasoconstriction (e.g. hypovolaemia, low output)" + wu, "warn"
+    if v < 800:   return "500–800 — low; vasodilatory state" + wu, "crit" if mapv < 65 else "warn"
+    if v <= 1200: return "800–1200 — normal" + wu, "crit" if mapv < 65 else "normal"
+    if v <= 1600: return "1200–1600 — raised; vasoconstriction (e.g. hypovolaemia, low output)" + wu, "crit" if mapv < 65 else "warn"
     return "> 1600 — markedly raised; consider cardiogenic shock or excess vasopressor" + wu, "crit"
 
 def _pvr_interp(v, mpap=0):
@@ -657,7 +657,7 @@ CALCS = {
     "vdvt": (lambda f: dead_space_fraction(_n(f, "vdvt_paco2"), _n(f, "vdvt_peco2")), _vdvt_interp),
     "hh": (lambda f: henderson_hasselbalch_ph(_n(f, "hh_hco3"), _n(f, "hh_paco2")), _hh_interp, lambda f: _opt(f, "hh_ph")),
     "sid": (lambda f: strong_ion_difference(_n(f, "sid_na"), _n(f, "sid_k"), _n(f, "sid_cl"), _opt(f, "sid_lac") or 0), _sid_interp),
-    "svr": (lambda f: systemic_vascular_resistance(_n(f, "svr_map"), _n(f, "svr_cvp"), _n(f, "svr_co")), _svr_interp),
+    "svr": (lambda f: systemic_vascular_resistance(_n(f, "svr_map"), _n(f, "svr_cvp"), _n(f, "svr_co")), _svr_interp, lambda f: _n(f, "svr_map")),
     "pvr": (lambda f: pulmonary_vascular_resistance(_n(f, "pvr_mpap"), _n(f, "pvr_pawp"), _n(f, "pvr_co")), _pvr_interp, lambda f: _n(f, "pvr_mpap")),
     "pco2": (lambda f: co2_gap(_n(f, "pco2_v"), _n(f, "pco2_a")), _pco2_interp),
     "crcl": (lambda f: creatinine_clearance(_n(f, "age"), _n(f, "weight"), _n(f, "creatinine"), f.get("sex", "male")), _crcl_interp),

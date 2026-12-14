@@ -881,3 +881,13 @@ outcome: accepted
 metrics: lines=719 dead=0
 note: Simplified first (lines were 720, at the threshold) by folding test_app_unit_suffix_gets_specific_error into the stray-symbol app test's cases, then made creatinine_clearance raise "Weight must be above 0 kg — check for a missing or mistyped value" for weight 0, -0.0 or negative, which previously got the misleading "Weight below 20 kg is implausible for an adult", matching the PaO2/FiO2/creatinine/age ≤ 0 guards, with asserts added to the implausible-weight test; valid outputs unchanged; lines now 719, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0093
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: explain-uploaded-calc-field
+outcome: accepted
+metrics: lines=723 dead=0
+note: Lines were 719 (below the 720 threshold) so no deletion was needed; made app.py report "Calculator selection was sent as a file upload — submit the HTML form instead" when the calc field arrives as a multipart file part, which previously got the misleading "Unknown or missing calculator selection", completing the file-upload coverage begun for numeric and sex fields, with a test-client assert added; formula outputs unchanged; lines now 723, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

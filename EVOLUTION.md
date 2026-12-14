@@ -911,3 +911,12 @@ outcome: accepted
 metrics: lines=1538 dead=0
 note: Any AG 12–20 with HCO3 ≥ 22 read "mixed metabolic alkalosis?" even when the HCO3 fall matches the AG rise (Na 140, Cl 103, HCO3 24 -> AG 13, bicarbonate gap HCO3 + ΔAG = 25, normal), a false alkalosis call; the alkalosis suggestion now needs HCO3 + (AG − 12) > 26, otherwise the label reads "Mildly elevated AG … no alkalosis evident — early AG-raising process or lab variation" (still warn), with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0095
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: crcl-underweight-without-height-prompt
+outcome: accepted
+metrics: lines=1550 dead=0
+note: Without height, < 40 kg (BMI < 18.5 at any adult height ≥ 147 cm) got a confident CrCl with no underweight caveat (age 70, 35 kg female, Cr 0.7 -> 41.3 "Moderately reduced"), because the gen 88 BMI caveat needs height; the raw CrCl line now appends "weight < 40 kg: likely underweight, CG imprecise (low muscle mass); enter height" as warn (crit kept), the mirror of the obese no-height prompt, with app tests at the 40 kg boundary, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

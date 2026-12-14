@@ -1768,3 +1768,33 @@ def test_wells_dvt_likely_threshold():
 def test_wells_dvt_bad_input():
     with pytest.raises(ValueError):
         wells_dvt([False] * 9)
+
+
+from calculator import caprini_score, CAPRINI_ITEMS
+
+
+def test_caprini_zero():
+    assert caprini_score([False] * 37) == 0
+
+
+def test_caprini_weights_and_bands():
+    answers = [False] * 37
+    answers[0] = answers[20] = True  # age 41–60 1 + bed > 72 h 2
+    assert caprini_score(answers) == 3
+    answers[35] = True  # hip fracture 5
+    assert caprini_score(answers) == 8
+
+
+def test_caprini_maximum():
+    answers = [True] * len(CAPRINI_ITEMS)
+    answers[0] = answers[15] = False  # keep only age ≥ 75
+    assert caprini_score(answers) == 78
+
+
+def test_caprini_bad_input():
+    answers = [False] * 37
+    answers[15] = answers[23] = True
+    with pytest.raises(ValueError):
+        caprini_score(answers)
+    with pytest.raises(ValueError):
+        caprini_score([False] * 36)

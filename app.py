@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva, bova_score, hestia_criteria, HESTIA_ITEMS, padua_score, PADUA_ITEMS, improve_vte_score, IMPROVE_VTE_ITEMS, improve_bleeding_score, IMPROVE_BLEED_ITEMS, wells_dvt, WELLS_DVT_ITEMS, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva, bova_score, hestia_criteria, HESTIA_ITEMS, padua_score, PADUA_ITEMS, improve_vte_score, IMPROVE_VTE_ITEMS, improve_bleeding_score, IMPROVE_BLEED_ITEMS, wells_dvt, WELLS_DVT_ITEMS, caprini_score, CAPRINI_ITEMS, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2725,6 +2725,29 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Caprini VTE risk score</h2>
+    <div class="formula">Surgical VTE risk (Caprini 2005): 1-, 2-, 3- and 5-point factors (age bands, surgery type, immobility, malignancy, thrombophilia, stroke, arthroplasty, fracture, spinal cord injury) — 0 very low, 1–2 low, 3–4 moderate, ≥ 5 high</div>
+    <form method="POST" action="/#caprini">
+      <input type="hidden" name="calc" value="caprini">
+      {% for item, pts in caprini_items %}
+      <div class="field"><label>{{ item }} (+{{ pts }})</label><select name="cp_{{ loop.index0 }}">
+        <option value="0" {% if form['cp_' ~ loop.index0] != '1' %}selected{% endif %}>No</option>
+        <option value="1" {% if form['cp_' ~ loop.index0] == '1' %}selected{% endif %}>Yes</option>
+      </select></div>
+      {% endfor %}
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.caprini is defined %}
+    <div class="result" id="caprini">
+      <span class="val">{{ results.caprini }}</span>
+      <div class="interp {{ results.caprini_cls }}">{{ results.caprini_interp }}</div>
+    </div>
+    {% elif results.caprini_error is defined %}
+    <div class="error">{{ results.caprini_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
@@ -3331,6 +3354,13 @@ def _improve_bleed_interp(v):
 def _wells_dvt_interp(v):
     if v >= 2: return "DVT likely (≈ 28 % prevalence) — proceed to compression ultrasound", "crit"
     return "DVT unlikely (≈ 6 % prevalence) — check D-dimer; negative D-dimer excludes DVT", "normal"
+
+
+def _caprini_interp(v):
+    if v >= 5: return "High VTE risk (≈ 6 %) — pharmacological prophylaxis plus mechanical prophylaxis", "crit"
+    if v >= 3: return "Moderate VTE risk (≈ 3 %) — pharmacological or mechanical prophylaxis", "warn"
+    if v >= 1: return "Low VTE risk (≈ 1.5 %) — mechanical prophylaxis (IPC)", "normal"
+    return "Very low VTE risk (< 0.5 %) — early ambulation", "normal"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -4185,11 +4215,20 @@ def index():
         except Exception as e:
             results["wells_dvt_error"] = str(e)
 
+    elif calc == "caprini":
+        try:
+            v = caprini_score(form.get(f"cp_{i}") == "1" for i in range(len(CAPRINI_ITEMS)))
+            interp, cls = _caprini_interp(v)
+            results.update(caprini=v, caprini_interp=interp, caprini_cls=cls)
+        except Exception as e:
+            results["caprini_error"] = str(e)
+
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form,
                                   hestia_items=HESTIA_ITEMS, padua_items=PADUA_ITEMS,
                                   improve_vte_items=IMPROVE_VTE_ITEMS,
                                   improve_bleed_items=IMPROVE_BLEED_ITEMS,
-                                  wells_dvt_items=WELLS_DVT_ITEMS)
+                                  wells_dvt_items=WELLS_DVT_ITEMS,
+                                  caprini_items=CAPRINI_ITEMS)
 
 
 if __name__ == "__main__":

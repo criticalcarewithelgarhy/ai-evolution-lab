@@ -1600,3 +1600,62 @@ def wells_dvt(criteria) -> int:
     if len(criteria) != len(WELLS_DVT_ITEMS):
         raise ValueError(f"Wells DVT requires exactly {len(WELLS_DVT_ITEMS)} answers")
     return sum(w for c, (_, w) in zip(criteria, WELLS_DVT_ITEMS) if c)
+
+
+CAPRINI_ITEMS = (
+    ("Age 41–60 years", 1),
+    ("Minor surgery planned", 1),
+    ("BMI > 25 kg/m²", 1),
+    ("Swollen legs (current)", 1),
+    ("Varicose veins", 1),
+    ("Pregnant or postpartum", 1),
+    ("History of unexplained stillborn, recurrent spontaneous abortion (≥ 3)", 1),
+    ("Oral contraceptives or hormone replacement therapy", 1),
+    ("Sepsis (< 1 month)", 1),
+    ("Serious lung disease incl. pneumonia (< 1 month)", 1),
+    ("Abnormal pulmonary function", 1),
+    ("Acute myocardial infarction", 1),
+    ("Congestive heart failure (< 1 month)", 1),
+    ("History of inflammatory bowel disease", 1),
+    ("Medical patient currently at bed rest", 1),
+    ("Age 61–74 years", 2),
+    ("Arthroscopic surgery", 2),
+    ("Major open surgery (> 45 min)", 2),
+    ("Laparoscopic surgery (> 45 min)", 2),
+    ("Malignancy (present or previous)", 2),
+    ("Confined to bed (> 72 h)", 2),
+    ("Immobilising plaster cast", 2),
+    ("Central venous access", 2),
+    ("Age ≥ 75 years", 3),
+    ("History of VTE", 3),
+    ("Family history of VTE", 3),
+    ("Factor V Leiden", 3),
+    ("Prothrombin 20210A", 3),
+    ("Lupus anticoagulant", 3),
+    ("Anticardiolipin antibodies", 3),
+    ("Elevated serum homocysteine", 3),
+    ("Heparin-induced thrombocytopenia", 3),
+    ("Other congenital or acquired thrombophilia", 3),
+    ("Stroke (< 1 month)", 5),
+    ("Elective major lower-extremity arthroplasty", 5),
+    ("Hip, pelvis or leg fracture", 5),
+    ("Acute spinal cord injury (< 1 month)", 5),
+)
+
+# Indices of the three age bands; at most one may be selected.
+_CAPRINI_AGE_BANDS = (0, 15, 23)
+
+
+def caprini_score(criteria) -> int:
+    """
+    Caprini risk assessment model for surgical VTE risk (Caprini 2005), 0–78.
+    Takes 37 yes/no answers in CAPRINI_ITEMS order; returns the weighted sum.
+    Age bands (41–60, 61–74, ≥ 75) are mutually exclusive.
+    0 very low, 1–2 low, 3–4 moderate, ≥ 5 high risk of postoperative VTE.
+    """
+    criteria = tuple(bool(c) for c in criteria)
+    if len(criteria) != len(CAPRINI_ITEMS):
+        raise ValueError(f"Caprini requires exactly {len(CAPRINI_ITEMS)} answers")
+    if sum(criteria[i] for i in _CAPRINI_AGE_BANDS) > 1:
+        raise ValueError("Select at most one Caprini age band")
+    return sum(w for c, (_, w) in zip(criteria, CAPRINI_ITEMS) if c)

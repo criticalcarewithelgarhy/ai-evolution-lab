@@ -647,7 +647,7 @@ model: runtime-selected
 idea: modified-shock-index
 outcome: accepted
 metrics: lines=856 dead=-1 cap=1500 headroom=644
-note: Added modifiedShockIndex (MSI = HR / MAP, rounded to 2 dp, throws if MAP <= 0 or HR < 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added modifiedShockIndex (MSI = HR / MAP, rounded to 2 dp, throws if MAP <= 0 or HR < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0090 created locally but git proxy rejected tag push).
 
 ---
 gen: 0075
@@ -656,7 +656,7 @@ model: runtime-selected
 idea: bun-creatinine-ratio
 outcome: accepted
 metrics: lines=868 dead=-1 cap=1500 headroom=632
-note: Added bunCreatinineRatio (BUN / creatinine, both mg/dL, rounded to 1 dp, throws if BUN < 0 or creatinine <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added bunCreatinineRatio (BUN / creatinine, both mg/dL, rounded to 1 dp, throws if BUN < 0 or creatinine <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0090 created locally but git proxy rejected tag push).
 
 ---
 gen: 0076
@@ -665,7 +665,7 @@ model: runtime-selected
 idea: renal-failure-index
 outcome: accepted
 metrics: lines=880 dead=-1 cap=1500 headroom=620
-note: Added renalFailureIndex (RFI = UNa × PCr / UCr, rounded to 2 dp, throws if UNa or PCr < 0 or UCr <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added renalFailureIndex (RFI = UNa × PCr / UCr, rounded to 2 dp, throws if UNa or PCr < 0 or UCr <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0090 created locally but git proxy rejected tag push).
 
 ---
 gen: 0077
@@ -674,7 +674,7 @@ model: runtime-selected
 idea: maintenance-fluid-rate
 outcome: accepted
 metrics: lines=901 dead=-1 cap=1500 headroom=599
-note: Added maintenanceFluidRate (Holliday-Segar 4-2-1 rule, mL/h: 4/kg first 10 kg, 2/kg next 10 kg, 1/kg thereafter, rounded to 1 dp, throws if weight <= 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added maintenanceFluidRate (Holliday-Segar 4-2-1 rule, mL/h: 4/kg first 10 kg, 2/kg next 10 kg, 1/kg thereafter, rounded to 1 dp, throws if weight <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0090 created locally but git proxy rejected tag push).
 
 ---
 gen: 0078
@@ -791,4 +791,4 @@ model: runtime-selected
 idea: ards-berlin-severity
 outcome: accepted
 metrics: lines=1070 dead=-1 cap=1500 headroom=430
-note: Added ardsBerlinSeverity (Berlin ARDS oxygenation class from P/F: <= 100 severe, <= 200 moderate, <= 300 mild, else "none", throws if P/F < 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added ardsBerlinSeverity (Berlin ARDS oxygenation class from P/F: <= 100 severe, <= 200 moderate, <= 300 mild, else "none", throws if P/F < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0090 created locally but git proxy rejected tag push).

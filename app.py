@@ -527,6 +527,12 @@ def index():
                 elif bmi < 18.5:
                     ai += f" — BMI {int(bmi * 10) / 10:.1f} < 18.5: underweight, CG imprecise (low muscle mass); consider measured urine CrCl"
                     ac = "crit" if ac == "crit" else "warn"
+                    # BMI < 12 is at/below the survivable extreme (even severe anorexia rarely < 12), and is
+                    # where a weight/height slip lands (25 kg for 52, or 180 cm for 108: age 60, 25 kg, 180 cm
+                    # male, Cr 1.0 -> 27.8 mL/min "Severely reduced" shown only warn); flag the inputs crit
+                    if bmi < 12:
+                        ai += " — BMI < 12: below the survivable range; verify weight and height entries"
+                        ac = "crit"
                 # Above IBW the raw actual-weight line overstates the dosing CrCl, and its band could
                 # contradict the weight-adjusted line (age 60, 140 kg, 165 cm female, Cr 1.2: raw 110.2
                 # green "Normal" vs dosing CrCl 70.9 "Mildly reduced"); flag the raw line then

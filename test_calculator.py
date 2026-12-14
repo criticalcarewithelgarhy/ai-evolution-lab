@@ -1294,3 +1294,16 @@ def test_ag_interp_nagma_asks_for_albumin(v, hco3, corrected, flag):
     assert "10.0" in html and "check albumin" in html
     html = c.post("/", data={"calc": "ag", "na": "140", "cl": "112", "hco3": "18", "albumin": "2.0"}).get_data(as_text=True)
     assert "check albumin" not in html and "15.0" in html
+
+
+@pytest.mark.parametrize("wt,ht,flag", [("25", "180", True), ("38.8", "180", True), ("38.9", "180", False),
+                                        ("42", "170", False)])
+def test_crcl_adj_bmi_below_12_entry_check(wt, ht, flag):
+    # BMI < 12 is at/below the survivable extreme and where a weight/height entry slip lands (age 60,
+    # 25 kg, 180 cm, BMI 7.7 read only warn "underweight"); the weight-adjusted line now flags it crit
+    from app import app
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "60", "weight": wt, "height": ht,
+        "creatinine": "1.0", "sex": "male"}).get_data(as_text=True)
+    assert "underweight, CG imprecise" in html  # underweight caveat kept in every case
+    assert ("BMI &lt; 12: below the survivable range" in html) is flag
+    assert creatinine_clearance(60, 25, 1.0, "male") == 27.8  # numbers unchanged

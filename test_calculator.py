@@ -7,6 +7,7 @@ A generation that breaks any test is rejected entirely.
 import pytest
 from calculator import (
     alveolar_oxygen,
+    cha2ds2_vasc_score,
     corrected_qt_fridericia,
     curb65_score,
     sirs_criteria,
@@ -948,3 +949,15 @@ def test_alveolar_oxygen():
 def test_alveolar_oxygen_bad_input():
     with pytest.raises(ValueError):
         alveolar_oxygen(0, 0.21)
+
+
+def test_cha2ds2_vasc_score():
+    # 78 F with every risk factor: 1+1+2+1+2+1+1 = 9; 50 M with none → 0
+    assert cha2ds2_vasc_score(78, "f", True, True, True, True, True) == 9
+    assert cha2ds2_vasc_score(50, "m", False, False, False, False, False) == 0
+    assert cha2ds2_vasc_score(70, "m", False, True, False, False, False) == 2
+
+
+def test_cha2ds2_vasc_score_bad_input():
+    with pytest.raises(ValueError):
+        cha2ds2_vasc_score(70, "x", False, False, False, False, False)

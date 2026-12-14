@@ -684,3 +684,12 @@ def sirs_criteria(temp_c: float, heart_rate: float, respiratory_rate: float, wbc
         raise ValueError("All inputs must be positive")
     return (int(temp_c > 38 or temp_c < 36) + int(heart_rate > 90)
             + int(respiratory_rate > 20 or (paco2 is not None and paco2 < 32)) + int(wbc > 12 or wbc < 4))
+
+
+def cha2ds2_vasc_score(age: float, sex: str, chf: bool, hypertension: bool, diabetes: bool,
+                       stroke_tia: bool, vascular: bool) -> int:
+    """CHA2DS2-VASc (0-9): CHF 1, HTN 1, age >= 75 2 / 65-74 1, DM 1, stroke/TIA 2, vascular 1, female 1"""
+    if age <= 0:
+        raise ValueError("Age must be positive")
+    return (int(bool(chf)) + int(bool(hypertension)) + (2 if age >= 75 else int(age >= 65))
+            + int(bool(diabetes)) + 2 * int(bool(stroke_tia)) + int(bool(vascular)) + int(_is_female(sex)))

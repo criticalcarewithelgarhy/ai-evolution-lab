@@ -703,3 +703,13 @@ def has_bled_score(age: float, hypertension: bool, renal: bool, liver: bool, str
         raise ValueError("Age must be positive")
     return int(age > 65) + sum(int(bool(x)) for x in
                                (hypertension, renal, liver, stroke, bleeding, labile_inr, drugs, alcohol))
+
+
+def wells_pe_score(heart_rate: float, dvt_signs: bool, pe_most_likely: bool, immobilised: bool,
+                   prior_vte: bool, haemoptysis: bool, malignancy: bool) -> float:
+    """Wells PE (0-12.5): DVT signs 3, PE most likely 3, HR > 100 1.5, immobilisation/surgery 1.5,
+    prior DVT/PE 1.5, haemoptysis 1, malignancy 1; > 4 PE likely"""
+    if heart_rate <= 0:
+        raise ValueError("Heart rate must be positive")
+    return (3.0 * (bool(dvt_signs) + bool(pe_most_likely)) + 1.5 * (int(heart_rate > 100)
+            + bool(immobilised) + bool(prior_vte)) + bool(haemoptysis) + bool(malignancy))

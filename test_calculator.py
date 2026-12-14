@@ -9,6 +9,7 @@ from calculator import (
     alveolar_oxygen,
     cha2ds2_vasc_score,
     has_bled_score,
+    wells_pe_score,
     corrected_qt_fridericia,
     curb65_score,
     sirs_criteria,
@@ -974,3 +975,15 @@ def test_has_bled_score():
 def test_has_bled_score_bad_input():
     with pytest.raises(ValueError):
         has_bled_score(0, False, False, False, False, False, False, False, False)
+
+
+def test_wells_pe_score():
+    # Every criterion, HR 110 → 3+3+1.5+1.5+1.5+1+1 = 12.5; none, HR 100 (not > 100) → 0; HR 120 + cancer → 2.5
+    assert wells_pe_score(110, True, True, True, True, True, True) == 12.5
+    assert wells_pe_score(100, False, False, False, False, False, False) == 0
+    assert wells_pe_score(120, False, False, False, False, False, True) == 2.5
+
+
+def test_wells_pe_score_bad_input():
+    with pytest.raises(ValueError):
+        wells_pe_score(0, False, False, False, False, False, False)

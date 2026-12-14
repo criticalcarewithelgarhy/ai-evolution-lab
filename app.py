@@ -499,7 +499,7 @@ def _pkl_interp(v, tbsa=20):
 
 def _bcd_interp(v):
     if v <= 0: return "No bicarbonate deficit (HCO₃⁻ ≥ 24)", "normal"
-    return f"Replace ~half ({v / 2:.0f} mEq) over first hours, recheck ABG — benefit mainly if pH < 7.1 or AKI", "warn"
+    return f"Replace ~half ({v / 2:.0f} mEq ≈ {v / 2:.0f} mL 8.4% NaHCO₃, 1 mEq/mL) over first hours, recheck ABG — benefit mainly if pH < 7.1 or AKI", "warn"
 
 def _cpp_interp(v, icp=0):
     note = f" · ICP {icp:g} > 22 mmHg — intracranial hypertension, treat (BTF)" if icp > 22 else ""

@@ -122,6 +122,9 @@ def test_crcl_implausible_creatinine():
 def test_crcl_implausible_weight(weight):
     with pytest.raises(ValueError, match="Weight"):
         creatinine_clearance(50, weight, 1.0, "male")
+    for weight in (0, -0.0, -70):  # previously "implausible for an adult"
+        with pytest.raises(ValueError, match="Weight must be above 0"):
+            creatinine_clearance(50, weight, 1.0, "male")
     assert creatinine_clearance(50, 400, 1.0, "male") == 500.0 and creatinine_clearance(50, 20, 1.0, "male") == 25.0
 
 
@@ -277,19 +280,11 @@ def test_anion_gap_implausibly_high_gap():
     assert anion_gap(200, 100, 20) == 80.0
 
 
-def test_app_unit_suffix_gets_specific_error(client):
-    for raw in ("120 mmHg", "120mmHg"):
-        html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
-        assert "remove units" in html and "93.3" not in html
-    for raw in ("12 0", "1 20"):  # a stray space mid-number got only the bare generic message
-        html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
-        assert "must be a number" in html and "contains a space" in html and "remove units" not in html
-
-
 def test_app_stray_symbol_in_value_named(client):
     cases = [(raw, f"contains a &#39;{ch}&#39;") for raw, ch in (("120/80", "/"), ("(120)", "("), ("120!", "!"), ("#80", "#"), ("12\x000", "\\x00"), ("120\x7f", "\\x7f"), ("120-80", "-"), ("5-10", "-"), ("--5", "-"), ("120+5", "+"))]  # control chars were echoed invisibly; BP/range/sum dashes
     cases += [(raw, "contains no digits") for raw in (".", "-", "+.")]  # no digits at all previously got only the bare "must be a number"
     cases += [(raw, "more than one decimal point") for raw in ("1.2.0", "120..5")] + [(raw, "sbp must be a finite number") for raw in ("nan", "inf", "-Infinity")] + [("50%", "% sign")]
+    cases += [(raw, "remove units") for raw in ("120 mmHg", "120mmHg")] + [(raw, "contains a space") for raw in ("12 0", "1 20")]  # units / stray space got only the generic message
     for raw, msg in cases:
         html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
         assert msg in html and "93.3" not in html

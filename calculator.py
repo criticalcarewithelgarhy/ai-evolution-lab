@@ -96,6 +96,8 @@ def creatinine_clearance(
         raise ValueError("Creatinine below 0.1 mg/dL" + (" — was it entered in mmol/L? Enter mg/dL (1 mg/dL ≈ 0.088 mmol/L)" if creatinine >= 0.02 else " is implausible — check for a misplaced decimal"))
     if creatinine > 30:
         raise ValueError("Creatinine above 30 mg/dL is implausible — was it entered in µmol/L?")
+    if weight <= 0:  # 0 / negative is a missing or mistyped value, not a small adult
+        raise ValueError("Weight must be above 0 kg — check for a missing or mistyped value")
     if weight < 20:
         raise ValueError("Weight below 20 kg is implausible for an adult — check for a typo")
     if weight > 400:

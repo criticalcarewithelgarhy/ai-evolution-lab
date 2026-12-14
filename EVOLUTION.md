@@ -891,3 +891,13 @@ outcome: accepted
 metrics: lines=723 dead=0
 note: Lines were 719 (below the 720 threshold) so no deletion was needed; made app.py report "Calculator selection was sent as a file upload — submit the HTML form instead" when the calc field arrives as a multipart file part, which previously got the misleading "Unknown or missing calculator selection", completing the file-upload coverage begun for numeric and sex fields, with a test-client assert added; formula outputs unchanged; lines now 723, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0094
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: flag-kpa-diastolic-mixed-units
+outcome: accepted
+metrics: lines=718 dead=0
+note: Simplified first (lines were 723, past the 720 threshold) by folding test_anion_gap_implausibly_high_gap into the implausible-sodium test and merging the -120 case into the negative-value app test's loop (723 → 715), then made mean_arterial_pressure raise "Diastolic below 15 mmHg with systolic ≥ 90 — was the diastolic entered in kPa?" for mixed-unit entries like 120/10.7 (DBP 80 mmHg typed in kPa), which previously passed every check and returned a misleading MAP of 46.8, with cases added to the kPa test (70/10 still gives 30.0); valid outputs unchanged; lines now 718, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

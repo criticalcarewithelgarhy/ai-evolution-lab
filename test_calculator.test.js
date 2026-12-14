@@ -3,7 +3,7 @@
  * The oracle (test_oracle.test.js) is the locked reference.
  */
 
-const { meanArterialPressure, pfRatio, anionGap, correctedAnionGap, deltaRatio, wintersExpectedPco2, serumOsmolality, osmolalGap, correctedSodium, sfRatio, aaGradient, shockIndex, modifiedShockIndex, correctedCalcium, freeWaterDeficit, roxIndex, oxygenationIndex, idealBodyWeight, protectiveTidalVolume, tidalVolumePerKg, adjustedBodyWeight, drivingPressure, staticCompliance, dynamicCompliance, airwayResistance, respiratoryTimeConstant, mechanicalPower, ventilatoryRatio, deadSpaceFraction, arterialOxygenContent, oxygenDelivery, oxygenExtractionRatio, oxygenConsumption, fickCardiacOutput, bodySurfaceArea, bodyMassIndex, cardiacIndex, systemicVascularResistance, pulmonaryVascularResistance, cardiacPowerOutput, rapidShallowBreathingIndex, bicarbonateDeficit, sodiumDeficit, parklandFluid, qtcBazett, qtcFridericia, qtcFramingham, qtcHodges, fractionalExcretionSodium, fractionalExcretionUrea, fractionalExcretionPotassium, strongIonDifference, cerebralPerfusionPressure, meanPerfusionPressure, lactateClearance, urineOutputRate, pulsePressureVariation, strokeVolume, strokeVolumeIndex, systemicVascularResistanceIndex, pulmonaryVascularResistanceIndex, cardiacPowerIndex, oxygenDeliveryIndex, oxygenConsumptionIndex, transpulmonaryPressure, oxygenSaturationIndex, pco2Gap, hendersonHasselbalchPh, alveolarOxygen, arterialAlveolarRatio, correctedMinuteVentilation, pulsePressure, electrolyteFreeWaterClearance, urineAnionGap, urineOsmolalGap, transtubularPotassiumGradient, serumAscitesAlbuminGradient, bunCreatinineRatio, renalFailureIndex, maintenanceFluidRate, effectiveOsmolality, fluidOverloadPercent, pfpRatio, alkalosisExpectedPco2, adrogueMadiasSodiumChange, respiratoryAcidosisExpectedHco3, respiratoryAlkalosisExpectedHco3, bicarbonateGap, qsofaScore, sirsCriteria, lightsCriteria, creatinineClearance, DISCLAIMER } =
+const { meanArterialPressure, pfRatio, anionGap, correctedAnionGap, deltaRatio, wintersExpectedPco2, serumOsmolality, osmolalGap, correctedSodium, sfRatio, aaGradient, shockIndex, modifiedShockIndex, correctedCalcium, freeWaterDeficit, roxIndex, oxygenationIndex, idealBodyWeight, protectiveTidalVolume, tidalVolumePerKg, adjustedBodyWeight, drivingPressure, staticCompliance, dynamicCompliance, airwayResistance, respiratoryTimeConstant, mechanicalPower, ventilatoryRatio, deadSpaceFraction, arterialOxygenContent, oxygenDelivery, oxygenExtractionRatio, oxygenConsumption, fickCardiacOutput, bodySurfaceArea, bodyMassIndex, cardiacIndex, systemicVascularResistance, pulmonaryVascularResistance, cardiacPowerOutput, rapidShallowBreathingIndex, bicarbonateDeficit, sodiumDeficit, parklandFluid, qtcBazett, qtcFridericia, qtcFramingham, qtcHodges, fractionalExcretionSodium, fractionalExcretionUrea, fractionalExcretionPotassium, strongIonDifference, cerebralPerfusionPressure, meanPerfusionPressure, lactateClearance, urineOutputRate, pulsePressureVariation, strokeVolume, strokeVolumeIndex, systemicVascularResistanceIndex, pulmonaryVascularResistanceIndex, cardiacPowerIndex, oxygenDeliveryIndex, oxygenConsumptionIndex, transpulmonaryPressure, oxygenSaturationIndex, pco2Gap, hendersonHasselbalchPh, alveolarOxygen, arterialAlveolarRatio, correctedMinuteVentilation, pulsePressure, electrolyteFreeWaterClearance, urineAnionGap, urineOsmolalGap, transtubularPotassiumGradient, serumAscitesAlbuminGradient, bunCreatinineRatio, renalFailureIndex, maintenanceFluidRate, effectiveOsmolality, fluidOverloadPercent, pfpRatio, alkalosisExpectedPco2, adrogueMadiasSodiumChange, respiratoryAcidosisExpectedHco3, respiratoryAlkalosisExpectedHco3, bicarbonateGap, qsofaScore, sirsCriteria, lightsCriteria, curb65Score, creatinineClearance, DISCLAIMER } =
     require("./calculator");
 
 test("MAP typical", () => {
@@ -899,6 +899,20 @@ test("Light's criteria", () => {
 test("Light's criteria invalid input", () => {
     expect(() => lightsCriteria(2, 0, 100, 200)).toThrow();
     expect(() => lightsCriteria(-1, 7, 100, 200)).toThrow();
+});
+
+test("CURB-65 score", () => {
+    // alert, BUN 15, RR 18, BP 120/80, age 40 → 0
+    expect(curb65Score(false, 15, 18, 120, 80, 40)).toBe(0);
+    // confused, BUN 25, RR 32, BP 85/55, age 70 → 5
+    expect(curb65Score(true, 25, 32, 85, 55, 70)).toBe(5);
+    // only DBP 60 and age 65 → 2
+    expect(curb65Score(false, 19, 29, 120, 60, 65)).toBe(2);
+});
+
+test("CURB-65 invalid input", () => {
+    expect(() => curb65Score(false, -1, 18, 120, 80, 40)).toThrow();
+    expect(() => curb65Score(false, 15, 18, 120, 80, -5)).toThrow();
 });
 
 test("CrCl male", () => {

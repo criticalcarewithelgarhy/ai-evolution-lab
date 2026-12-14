@@ -783,3 +783,12 @@ idea: curb65-score
 outcome: accepted
 metrics: lines=1057 dead=-1 cap=1500 headroom=443
 note: Added curb65Score (CURB-65 0–5: +1 each for confusion, BUN > 19 mg/dL, RR >= 30, SBP < 90 or DBP <= 60, age >= 65; throws if BUN, RR, BP or age < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0089 created locally but git proxy rejected tag push).
+
+---
+gen: 0090
+date: 2026-12-14
+model: runtime-selected
+idea: ards-berlin-severity
+outcome: accepted
+metrics: lines=1070 dead=-1 cap=1500 headroom=430
+note: Added ardsBerlinSeverity (Berlin ARDS oxygenation class from P/F: <= 100 severe, <= 200 moderate, <= 300 mild, else "none", throws if P/F < 0) with two tests; four original formulas untouched, oracle 16/16 passing.

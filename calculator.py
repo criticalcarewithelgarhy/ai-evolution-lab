@@ -150,11 +150,10 @@ def alveolar_oxygen(paco2: float, fio2: float) -> float:
 
 
 def aa_gradient(pao2: float, paco2: float, fio2: float) -> float:
-    """A-a gradient = FiO2 * (760 - 47) - PaCO2 / 0.8 - PaO2, mmHg at sea level"""
-    if pao2 <= 0 or paco2 <= 0:
-        raise ValueError("PaO2 and PaCO2 must be positive")
-    _check_fio2(fio2)
-    return round(fio2 * (760 - 47) - paco2 / 0.8 - pao2, 1)
+    """A-a gradient (mmHg) = alveolar PAO2 - PaO2, at sea level"""
+    if pao2 <= 0:
+        raise ValueError("PaO2 must be positive")
+    return round(alveolar_oxygen(paco2, fio2) - pao2, 1)
 
 
 def serum_osmolality(sodium: float, glucose: float, bun: float) -> float:

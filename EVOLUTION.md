@@ -892,3 +892,13 @@ outcome: accepted
 metrics: lines=1513 dead=0
 note: Without albumin, a normal AG with HCO3 < 22 read only "normal-AG (hyperchloraemic) acidosis?" (Na 140, Cl 112, HCO3 18 -> AG 10), yet with albumin 2.0 the corrected AG is 15, a high-AG acidosis needing the opposite workup; the uncorrected NAGMA label now appends "Hypoalbuminaemia may mask a high AG — check albumin" (warn kept, corrected line and albumin-entered raw line unchanged), as the low-AG branch already does, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0093
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: crcl-adj-bmi-below-12-entry-check
+outcome: accepted
+metrics: lines=1525 dead=0
+note: BMI < 12 is at/below the survivable extreme and is where a weight/height entry slip lands (age 60, 25 kg, 180 cm male, Cr 1.0 -> BMI 7.7, CrCl 27.8 shown only warn "underweight, CG imprecise"), so the weight-adjusted CrCl line now also appends "BMI < 12: below the survivable range; verify weight and height entries" as crit, with app tests at the BMI 12 boundary, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

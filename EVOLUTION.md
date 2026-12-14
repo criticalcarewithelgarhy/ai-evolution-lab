@@ -883,3 +883,13 @@ outcome: accepted
 metrics: lines=6428 dead=0
 note: Added the Clinical Opiate Withdrawal Scale (Wesson & Ling 2003: 11 items — pulse, sweating, restlessness, pupils, bone/joint aches, rhinorrhoea/tearing, GI upset, tremor, yawning, anxiety, gooseflesh — with per-item maxima 4/5, total 0–48; 5–12 mild, 13–24 moderate, 25–36 moderately severe, > 36 severe) as an items tuple + validated sum function with 4 tests and a loop-rendered Flask card pairing with CIWA-Ar; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0094 exists locally only.
 ---
+
+---
+gen: breadth-0095
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: add rass sedation scale
+outcome: accepted
+metrics: lines=6501 dead=0
+note: Added the Richmond Agitation-Sedation Scale (Sessler 2002: +4 combative → −5 unarousable, typical ICU target 0 to −2) as a levels tuple + validated descriptor lookup with 4 tests and a dropdown Flask card flagging agitation ≥ +2 and deep sedation ≤ −4, extending the CIWA-Ar/COWS neuro set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0095 exists locally only.
+---

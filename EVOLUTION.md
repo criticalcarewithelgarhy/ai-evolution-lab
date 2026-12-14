@@ -876,3 +876,12 @@ outcome: accepted
 metrics: lines=1388 dead=0
 note: The O₂ extraction ratio card now passes the entered SvO₂/ScvO₂ as an extra to _o2er_interp and appends a note (downgrading "normal extraction" to warn) when it is < 70%, the classic sepsis resuscitation target, since a normal-looking extraction ratio can coexist with a low venous saturation when SaO₂ is itself low, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+---
+gen: 0094
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: flag hypotension in svr
+outcome: accepted
+metrics: lines=1388 dead=0
+note: The SVR card now passes the entered MAP as an extra to _svr_interp and appends a hypotension note (escalating to crit) when MAP < 65 mmHg, since a normal or raised SVR can coexist with hypotension in low-output states and the SVR value alone hides that the vasopressor target is not met, changing only interpretation text with all 134 tests passing and no net line change (1388); main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

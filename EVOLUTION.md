@@ -871,7 +871,6 @@ metrics: lines=720 dead=0
 note: Lines were 717 (below the 720 threshold) so no deletion was needed; made app.py's file-upload check cover the crcl "sex" field too (via a shared fields tuple also used by the duplicate check), so a sex value sent as a multipart file part gets "Value for sex was sent as a file upload — type the number into the form field" instead of the misleading "Sex must be 'male' or 'female' — none was given", with a test-client assert added; formula outputs unchanged; lines now 720, at the threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 
 ---
----
 
 ---
 gen: robust-0092

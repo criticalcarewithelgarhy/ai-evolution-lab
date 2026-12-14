@@ -1718,3 +1718,30 @@ def cows_score(scores) -> int:
         if s != int(s) or not 0 <= s <= mx:
             raise ValueError(f"{name} must be an integer 0–{mx}")
     return int(sum(scores))
+
+
+RASS_LEVELS = (
+    (4, "Combative — overtly combative, violent, immediate danger to staff"),
+    (3, "Very agitated — pulls or removes tubes/catheters, aggressive"),
+    (2, "Agitated — frequent non-purposeful movement, fights ventilator"),
+    (1, "Restless — anxious but movements not aggressive or vigorous"),
+    (0, "Alert and calm"),
+    (-1, "Drowsy — sustained awakening (eye contact > 10 s) to voice"),
+    (-2, "Light sedation — briefly awakens (eye contact < 10 s) to voice"),
+    (-3, "Moderate sedation — movement or eye opening to voice, no eye contact"),
+    (-4, "Deep sedation — no response to voice, movement or eye opening to physical stimulation"),
+    (-5, "Unarousable — no response to voice or physical stimulation"),
+)
+
+
+def rass(level) -> str:
+    """
+    Richmond Agitation-Sedation Scale (Sessler 2002), +4 to −5.
+    Returns the descriptor for an integer level; target for most ventilated patients is 0 to −2.
+    """
+    if level != int(level):
+        raise ValueError("RASS level must be an integer from −5 to +4")
+    for v, desc in RASS_LEVELS:
+        if v == level:
+            return desc
+    raise ValueError("RASS level must be an integer from −5 to +4")

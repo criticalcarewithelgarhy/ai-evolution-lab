@@ -1846,3 +1846,28 @@ def test_cows_bad_input():
         cows_score([0] * 10)
     with pytest.raises(ValueError):
         cows_score([1.5] + [0] * 10)
+
+
+from calculator import rass, RASS_LEVELS
+
+
+def test_rass_alert_calm():
+    assert rass(0) == "Alert and calm"
+
+
+def test_rass_extremes():
+    assert rass(4).startswith("Combative")
+    assert rass(-5).startswith("Unarousable")
+
+
+def test_rass_levels_complete():
+    assert [v for v, _ in RASS_LEVELS] == list(range(4, -6, -1))
+
+
+def test_rass_bad_input():
+    with pytest.raises(ValueError):
+        rass(5)
+    with pytest.raises(ValueError):
+        rass(-6)
+    with pytest.raises(ValueError):
+        rass(1.5)

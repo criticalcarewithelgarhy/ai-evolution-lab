@@ -787,3 +787,12 @@ outcome: accepted
 metrics: gen=0083 lines=1114 dead=0 cap=1500 headroom=386
 note: Added alveolar_oxygen (PAO2 = FiO2 × 713 − PaCO2 / 0.8 at sea level, validated) with two tests, exposing the alveolar gas equation directly for hypoxaemia work-up alongside aa_gradient; tag gen-headless-0084 could not be pushed (proxy hangs up on tag pushes).
 ---
+---
+gen: 0085
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: reuse alveolar oxygen in aagradient
+outcome: accepted
+metrics: gen=0084 lines=1113 dead=0 cap=1500 headroom=387
+note: Refactored aa_gradient to call alveolar_oxygen instead of duplicating the alveolar gas equation (one source of truth, −1 line, outputs unchanged); tag gen-headless-0085 could not be pushed (proxy hangs up on tag pushes); protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
+---

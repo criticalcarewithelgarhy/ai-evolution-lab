@@ -867,3 +867,12 @@ outcome: accepted
 metrics: lines=5973 dead=0
 note: Added cha2ds2_vasc() (Lip 2010: CHF 1, hypertension 1, age ≥ 75 2 / 65–74 1, diabetes 1, prior stroke/TIA/thromboembolism 2, vascular disease 1, female sex 1; 0–9) with a checkbox UI card after SIC grading by sex-adjusted ESC 2020 thresholds (0 low/no antithrombotic, 1 consider OAC, ≥ 2 OAC recommended) with a non-valvular-AF / HAS-BLED / transient ICU-AF caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0094 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0095
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: add has-bled score
+outcome: accepted
+metrics: lines=6039 dead=0
+note: Added has_bled() (Pisters 2010: 1 point each for uncontrolled hypertension, abnormal renal function, abnormal liver function, stroke, bleeding history/predisposition, labile INR, age > 65, antiplatelet/NSAID drugs, alcohol ≥ 8 drinks/week; 0–9) with a checkbox UI card after CHA₂DS₂-VASc grading 0–1 low, 2 moderate, ≥ 3 high bleeding risk with a "flag modifiable risks, not a reason to withhold OAC" caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0095 tag push hung up at the git proxy.
+---

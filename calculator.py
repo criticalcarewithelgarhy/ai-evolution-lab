@@ -492,6 +492,33 @@ def has_bled(
         hypertension, abnormal_renal, abnormal_liver, stroke, bleeding, labile_inr, drugs, alcohol))
 
 
+def news2_score(
+    resp_rate: float, spo2: float, on_oxygen: bool, systolic: float,
+    heart_rate: float, new_confusion: bool, temperature: float,
+) -> tuple:
+    """
+    National Early Warning Score 2 (Royal College of Physicians 2017), SpO2 scale 1:
+    RR ≤ 8 → 3, 9–11 → 1, 12–20 → 0, 21–24 → 2, ≥ 25 → 3; SpO2 ≤ 91 → 3, 92–93 → 2, 94–95 → 1;
+    supplemental oxygen → 2; SBP ≤ 90 → 3, 91–100 → 2, 101–110 → 1, ≥ 220 → 3;
+    pulse ≤ 40 → 3, 41–50 → 1, 91–110 → 1, 111–130 → 2, ≥ 131 → 3;
+    new confusion / responds to voice, pain or unresponsive (ACVPU) → 3;
+    temperature ≤ 35.0 → 3, 35.1–36.0 → 1, 38.1–39.0 → 1, ≥ 39.1 → 2. Total 0–20.
+    Returns (total, any single parameter scoring 3).
+    Response: 0–4 low (single 3 → urgent ward review), 5–6 medium (urgent), ≥ 7 high (emergency).
+    """
+    if resp_rate < 0 or heart_rate < 0 or systolic <= 0 or not (0 <= spo2 <= 100) or temperature <= 0:
+        raise ValueError("RR and HR must be non-negative, SBP and temperature positive, SpO2 0–100%")
+    rr = 3 if resp_rate <= 8 else 1 if resp_rate <= 11 else 0 if resp_rate <= 20 else 2 if resp_rate <= 24 else 3
+    sat = 3 if spo2 <= 91 else 2 if spo2 <= 93 else 1 if spo2 <= 95 else 0
+    sbp = 3 if systolic <= 90 else 2 if systolic <= 100 else 1 if systolic <= 110 else 0 if systolic < 220 else 3
+    hr = 3 if heart_rate <= 40 else 1 if heart_rate <= 50 else 0 if heart_rate <= 90 else \
+        1 if heart_rate <= 110 else 2 if heart_rate <= 130 else 3
+    temp = 3 if temperature <= 35.0 else 1 if temperature <= 36.0 else 0 if temperature <= 38.0 else \
+        1 if temperature <= 39.0 else 2
+    parts = (rr, sat, 2 * bool(on_oxygen), sbp, hr, 3 * bool(new_confusion), temp)
+    return sum(parts), any(p == 3 for p in parts)
+
+
 def glasgow_coma_scale(eye: int, verbal: int, motor: int) -> int:
     """
     Glasgow Coma Scale (Teasdale & Jennett 1974) = eye (1–4) + verbal (1–5) + motor (1–6), total 3–15.

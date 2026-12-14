@@ -91,6 +91,7 @@ from calculator import (
     sic_score,
     cha2ds2_vasc,
     has_bled,
+    news2_score,
     glasgow_coma_scale,
     sofa_score,
     lights_criteria,
@@ -1639,3 +1640,19 @@ def test_has_bled_values():
 def test_has_bled_bad_input():
     with pytest.raises(ValueError):
         has_bled(-1, False, False, False, False, False, False, False, False)
+
+
+def test_news2_score_values():
+    assert news2_score(16, 98, False, 120, 70, False, 37.0) == (0, False)
+    assert news2_score(16, 98, False, 120, 70, True, 37.0) == (3, True)
+    assert news2_score(22, 94, True, 105, 112, False, 38.4) == (9, False)
+    assert news2_score(8, 91, True, 90, 40, True, 35.0) == (20, True)
+    assert news2_score(25, 99, False, 220, 131, False, 39.1) == (11, True)
+    assert news2_score(11, 96, False, 111, 51, False, 36.1) == (1, False)
+
+
+def test_news2_score_bad_input():
+    with pytest.raises(ValueError):
+        news2_score(16, 101, False, 120, 70, False, 37.0)
+    with pytest.raises(ValueError):
+        news2_score(-1, 98, False, 120, 70, False, 37.0)

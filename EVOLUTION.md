@@ -895,3 +895,12 @@ outcome: accepted
 metrics: lines=6184 dead=0
 note: Added wells_dvt_score() (Wells 1997/2003: 1 point each for active cancer, paralysis/cast, bedridden ≥ 3 d or surgery ≤ 12 wk, deep-vein tenderness, entire leg swollen, calf swelling > 3 cm, pitting oedema, collateral superficial veins, previous DVT; −2 if an alternative diagnosis is as likely; −2 to 9) with a checkbox UI card after Wells PE grading ≤ 0 low, 1 moderate/DVT unlikely (D-dimer), 2 moderate/DVT likely and ≥ 3 high (compression ultrasound) with an outpatient-only/ICU D-dimer caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0097 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0098
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: add bisap score
+outcome: accepted
+metrics: lines=6247 dead=0
+note: Added bisap_score() (Wu 2008 acute pancreatitis: 1 point each for BUN > 25 mg/dL, impaired mental status, SIRS ≥ 2 criteria, age > 60, pleural effusion; 0–5) with a checkbox UI card after Lille grading 0–1 low, 2 intermediate, ≥ 3 high risk with in-hospital mortality per point (0.1–9.5%) and a 24 h / revised Atlanta caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0098 tag push hung up at the git proxy.
+---

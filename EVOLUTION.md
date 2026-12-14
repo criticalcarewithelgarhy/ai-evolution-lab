@@ -814,3 +814,12 @@ outcome: accepted
 metrics: gen=0086 lines=1144 dead=0 cap=1500 headroom=356
 note: Added has_bled_score (uncontrolled HTN, renal, liver, stroke, bleeding, labile INR, age > 65, drugs, alcohol → 0-9, validated) with two tests, the bleeding-risk companion to cha2ds2_vasc_score for anticoagulation decisions in ICU AF; tag gen-headless-0087 could not be pushed (proxy hangs up on tag pushes); session needed the repo attached via add_repo before the branch push succeeded.
 ---
+---
+gen: 0088
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: add wells pe score
+outcome: accepted
+metrics: gen=0087 lines=1160 dead=0 cap=1500 headroom=340
+note: Added wells_pe_score (DVT signs 3, PE most likely 3, HR > 100 1.5, immobilisation 1.5, prior VTE 1.5, haemoptysis 1, malignancy 1 → 0-12.5, validated) with two tests, stratifying pre-test PE probability in ICU patients; tag gen-headless-0088 could not be pushed (proxy hangs up on tag pushes); protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision; repo had to be re-attached via add_repo before push.
+---

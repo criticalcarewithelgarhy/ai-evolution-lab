@@ -860,3 +860,14 @@ outcome: accepted
 metrics: lines=717 dead=0
 note: Simplified first (lines were 721, past the 720 threshold) by folding test_app_percent_sign_gets_specific_error into the stray-symbol app test's cases, folding test_app_calc_selection_case_and_whitespace_tolerated into the overlong-values test as a calc loop and merging two CrCl happy-path asserts, then made app.py report "Value for sbp was sent as a file upload — type the number into the form field" when a numeric field arrives as a multipart file part, which previously got the misleading "Missing value for sbp", with a test-client assert added to the duplicate-fields app test; formula outputs unchanged; lines now 717, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0091
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: explain-uploaded-sex-field
+outcome: accepted
+metrics: lines=720 dead=0
+note: Lines were 717 (below the 720 threshold) so no deletion was needed; made app.py's file-upload check cover the crcl "sex" field too (via a shared fields tuple also used by the duplicate check), so a sex value sent as a multipart file part gets "Value for sex was sent as a file upload — type the number into the form field" instead of the misleading "Sex must be 'male' or 'female' — none was given", with a test-client assert added; formula outputs unchanged; lines now 720, at the threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+
+---

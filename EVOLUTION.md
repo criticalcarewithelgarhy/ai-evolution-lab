@@ -883,3 +883,12 @@ outcome: accepted
 metrics: lines=1497 dead=0
 note: The gen 88 underweight caveat formatted BMI with .1f, so BMI 18.45–18.49 (53.4 kg, 170 cm -> 18.48, correctly flagged) printed the self-contradictory "BMI 18.5 < 18.5"; the displayed BMI is now truncated to one decimal ("BMI 18.4 < 18.5") so it can never round across the cut-off, flag decision unchanged, with app tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch). 
 ---
+---
+gen: accuracy-0092
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: ag-interp-nagma-check-albumin-hint
+outcome: accepted
+metrics: lines=1513 dead=0
+note: Without albumin, a normal AG with HCO3 < 22 read only "normal-AG (hyperchloraemic) acidosis?" (Na 140, Cl 112, HCO3 18 -> AG 10), yet with albumin 2.0 the corrected AG is 15, a high-AG acidosis needing the opposite workup; the uncorrected NAGMA label now appends "Hypoalbuminaemia may mask a high AG — check albumin" (warn kept, corrected line and albumin-entered raw line unchanged), as the low-AG branch already does, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

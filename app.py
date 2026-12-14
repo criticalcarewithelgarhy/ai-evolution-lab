@@ -312,6 +312,8 @@ def index():
     elif request.method == "POST":
         results["calc_error"] = ("Calculator selection was submitted more than once"
                                  if len(form.getlist("calc")) > 1
+                                 else "Calculator selection was sent as a file upload — submit the HTML form instead"
+                                 if "calc" in request.files  # an uploaded calc got "Unknown or missing calculator selection"
                                  else f"Request body was sent as {request.mimetype[:40]} — submit the HTML form fields instead"
                                  if request.mimetype not in ("", "application/x-www-form-urlencoded", "multipart/form-data")  # JSON / text/plain posts got "missing calculator selection"
                                  else f"Unknown calculator {form.get('calc', '').strip()[:20]!r} — choose one of: {', '.join(CALCS)}"

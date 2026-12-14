@@ -858,3 +858,12 @@ outcome: accepted
 metrics: lines=1387 dead=0
 note: The corrected-sodium card now passes the entered glucose as an extra to _cna_interp and, beside the Hillier (2.4) value, notes that Hillier fits better when glucose > 400 mg/dL (as calculator.corrected_sodium's docstring already states), changing only interpretation text with all 134 tests passing and no net line change (1387); main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+---
+gen: 0092
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: show bcd nahco3 volume
+outcome: accepted
+metrics: lines=1387 dead=0
+note: The bicarbonate deficit card's interpretation now shows the half-replacement dose also as a volume of 8.4% NaHCO₃ (1 mEq/mL), the form in which bicarbonate is usually given in the ICU, changing only interpretation text with all 134 tests passing and no net line change (1387); main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

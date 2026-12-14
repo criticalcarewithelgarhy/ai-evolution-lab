@@ -537,11 +537,12 @@ def _ci_interp(v, bsa=None):
     if v <= 4:  return "2.5–4.0 L/min/m² — normal" + note, "normal"
     return "> 4.0 L/min/m² — high output (e.g. sepsis, anaemia, inotropes)" + note, "warn"
 
-def _o2er_interp(v):
-    if v < 20:  return "< 20% — low extraction; consider impaired O₂ utilisation (e.g. sepsis, shunt)", "warn"
-    if v <= 30: return "20–30% — normal extraction", "normal"
-    if v <= 40: return "30–40% — increased extraction; check DO₂ (CO, Hb, SaO₂)", "warn"
-    return "> 40% — supply-dependent range; risk of tissue hypoxia", "crit"
+def _o2er_interp(v, svo2=100):
+    note = f" · SvO₂/ScvO₂ {svo2:g}% < 70% — below sepsis resuscitation target" if svo2 < 70 else ""
+    if v < 20:  return "< 20% — low extraction; consider impaired O₂ utilisation (e.g. sepsis, shunt)" + note, "warn"
+    if v <= 30: return "20–30% — normal extraction" + note, "warn" if note else "normal"
+    if v <= 40: return "30–40% — increased extraction; check DO₂ (CO, Hb, SaO₂)" + note, "warn"
+    return "> 40% — supply-dependent range; risk of tissue hypoxia" + note, "crit"
 
 def _uo_interp(v, hours):
     if v >= 0.5: return "≥ 0.5 mL/kg/h — adequate urine output", "normal"
@@ -650,7 +651,7 @@ CALCS = {
     "mp": (lambda f: mechanical_power(_n(f, "mp_rr"), _n(f, "mp_vt"), _n(f, "mp_ppeak"), _n(f, "mp_pplat"), _n(f, "mp_peep")), _mp_interp),
     "am": (lambda f: adrogue_madias(_n(f, "am_na"), _n(f, "am_inf"), _n(f, "am_wt"), f.get("am_sex", "male")), _am_interp),
     "ci": (lambda f: cardiac_index(_n(f, "ci_co"), _n(f, "ci_ht"), _n(f, "ci_wt")), _ci_interp, lambda f: (_n(f, "ci_ht") * _n(f, "ci_wt") / 3600) ** 0.5),
-    "o2er": (lambda f: oxygen_extraction_ratio(_n(f, "o2er_sao2"), _n(f, "o2er_svo2")), _o2er_interp),
+    "o2er": (lambda f: oxygen_extraction_ratio(_n(f, "o2er_sao2"), _n(f, "o2er_svo2")), _o2er_interp, lambda f: _n(f, "o2er_svo2")),
     "uo": (lambda f: urine_output_rate(_n(f, "uo_vol"), _n(f, "uo_wt"), _n(f, "uo_hr")), _uo_interp, lambda f: _n(f, "uo_hr")),
     "lac": (lambda f: lactate_clearance(_n(f, "lac_init"), _n(f, "lac_rep")), _lac_interp, lambda f: _n(f, "lac_rep")),
     "vdvt": (lambda f: dead_space_fraction(_n(f, "vdvt_paco2"), _n(f, "vdvt_peco2")), _vdvt_interp),

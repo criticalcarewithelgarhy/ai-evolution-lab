@@ -876,3 +876,12 @@ outcome: accepted
 metrics: lines=6039 dead=0
 note: Added has_bled() (Pisters 2010: 1 point each for uncontrolled hypertension, abnormal renal function, abnormal liver function, stroke, bleeding history/predisposition, labile INR, age > 65, antiplatelet/NSAID drugs, alcohol ≥ 8 drinks/week; 0–9) with a checkbox UI card after CHA₂DS₂-VASc grading 0–1 low, 2 moderate, ≥ 3 high bleeding risk with a "flag modifiable risks, not a reason to withhold OAC" caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0095 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0096
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: add news2 score
+outcome: accepted
+metrics: lines=6120 dead=0
+note: Added news2_score() (RCP 2017 NEWS2, SpO2 scale 1: RR, SpO2, supplemental O2 2, SBP, pulse, new confusion/VPU 3, temperature; 0–20, returning the total and whether any single parameter scores 3) with a UI card before CURB-65 grading 0–4 low (single 3 → urgent ward review), 5–6 medium (urgent review), ≥ 7 high (emergency critical-care assessment) with a scale-2 hypercapnic caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0096 tag push hung up at the git proxy.
+---

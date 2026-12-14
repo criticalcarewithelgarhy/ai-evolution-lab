@@ -292,10 +292,11 @@ def index():
     if calc in CALCS:
         fn, keys, interp_fn = CALCS[calc]
         try:
-            dup = next((k for k in (*keys, *(("sex",) if calc == "crcl" else ())) if len(form.getlist(k)) > 1), None)  # "sbp=120&sbp=80" used the first; a stray duplicate sex no longer blocks MAP/PF/AG
+            fields = (*keys, *(("sex",) if calc == "crcl" else ()))  # sex is checked only for crcl, so a stray sex field never blocks MAP/PF/AG
+            dup = next((k for k in fields if len(form.getlist(k)) > 1), None)  # "sbp=120&sbp=80" used the first
             if dup:
                 raise ValueError(f"Value for {dup} was submitted more than once — send a single value")
-            upload = next((k for k in keys if k in request.files), None)  # a file-upload field got "Missing value for sbp"
+            upload = next((k for k in fields if k in request.files), None)  # a file-upload field got "Missing value for sbp"; an uploaded sex got "none was given"
             if upload:
                 raise ValueError(f"Value for {upload} was sent as a file upload — type the number into the form field")
             missing = [k for k in keys if not (form.get(k) or "").strip()]

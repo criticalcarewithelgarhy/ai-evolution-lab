@@ -259,6 +259,8 @@ def test_app_duplicate_form_fields_rejected(client):
     assert "93.3" in html and "more than once" not in html  # sex is irrelevant to MAP but blocked it
     html = client.post("/", data={"calc": "map", "sbp": (io.BytesIO(b"120"), "sbp.txt"), "dbp": "80"}).get_data(as_text=True)
     assert "sbp was sent as a file upload" in html and "Missing value" not in html  # previously "Missing value for sbp"
+    html = client.post("/", data={"calc": "crcl", "age": "50", "weight": "70", "creatinine": "1.0", "sex": (io.BytesIO(b"male"), "sex.txt")}).get_data(as_text=True)
+    assert "sex was sent as a file upload" in html and "none was given" not in html
 
 
 def test_app_negative_anion_gap_flagged_not_hypoalbuminaemia(client):

@@ -90,6 +90,7 @@ from calculator import (
     isth_dic_score,
     sic_score,
     cha2ds2_vasc,
+    has_bled,
     glasgow_coma_scale,
     sofa_score,
     lights_criteria,
@@ -1625,3 +1626,16 @@ def test_cha2ds2_vasc_values():
 def test_cha2ds2_vasc_bad_input():
     with pytest.raises(ValueError):
         cha2ds2_vasc(-1, False, False, False, False, False, False)
+
+
+def test_has_bled_values():
+    assert has_bled(50, False, False, False, False, False, False, False, False) == 0
+    assert has_bled(65, False, False, False, False, False, False, False, False) == 0
+    assert has_bled(66, False, False, False, False, False, False, False, False) == 1
+    assert has_bled(80, True, True, True, True, True, True, True, True) == 9
+    assert has_bled(70, True, False, False, False, False, False, True, False) == 3
+
+
+def test_has_bled_bad_input():
+    with pytest.raises(ValueError):
+        has_bled(-1, False, False, False, False, False, False, False, False)

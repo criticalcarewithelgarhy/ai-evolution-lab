@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, curb65_score, wells_pe_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, curb65_score, wells_pe_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -924,6 +924,35 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.cv_error is defined %}
     <div class="error">{{ results.cv_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>HAS-BLED Score</h2>
+    <div class="formula">HTN 1 + Abnormal renal 1 + Abnormal liver 1 + Stroke 1 + Bleeding 1 + Labile INR 1 + Age &gt; 65 1 + Drugs 1 + Alcohol 1 → 0–9</div>
+    <form method="POST" action="/#hb">
+      <input type="hidden" name="calc" value="hb">
+      <div class="field"><label>Age (years)</label>
+        <input type="number" step="any" name="hb_age" value="{{ form.hb_age or '' }}" placeholder="72">
+      </div>
+      <div class="field"><label><input type="checkbox" name="hb_htn" value="yes" {% if form.hb_htn == 'yes' %}checked{% endif %}> Hypertension (uncontrolled, SBP &gt; 160 mmHg)</label></div>
+      <div class="field"><label><input type="checkbox" name="hb_renal" value="yes" {% if form.hb_renal == 'yes' %}checked{% endif %}> Abnormal renal function (dialysis, transplant, Cr ≥ 2.26 mg/dL)</label></div>
+      <div class="field"><label><input type="checkbox" name="hb_liver" value="yes" {% if form.hb_liver == 'yes' %}checked{% endif %}> Abnormal liver function (cirrhosis or bilirubin &gt; 2× ULN with AST/ALT &gt; 3× ULN)</label></div>
+      <div class="field"><label><input type="checkbox" name="hb_stroke" value="yes" {% if form.hb_stroke == 'yes' %}checked{% endif %}> Prior stroke</label></div>
+      <div class="field"><label><input type="checkbox" name="hb_bleed" value="yes" {% if form.hb_bleed == 'yes' %}checked{% endif %}> Major bleeding history or predisposition (anaemia, thrombocytopenia)</label></div>
+      <div class="field"><label><input type="checkbox" name="hb_inr" value="yes" {% if form.hb_inr == 'yes' %}checked{% endif %}> Labile INR (time in therapeutic range &lt; 60%)</label></div>
+      <div class="field"><label><input type="checkbox" name="hb_drugs" value="yes" {% if form.hb_drugs == 'yes' %}checked{% endif %}> Antiplatelet or NSAID use</label></div>
+      <div class="field"><label><input type="checkbox" name="hb_alcohol" value="yes" {% if form.hb_alcohol == 'yes' %}checked{% endif %}> Alcohol ≥ 8 drinks/week</label></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.hb is defined %}
+    <div class="result" id="hb">
+      <span class="val">{{ results.hb }}</span><span class="unit">/ 9 points</span>
+      <div class="interp {{ results.hb_cls }}">{{ results.hb_interp }}</div>
+      <div class="interp">Validated in AF on anticoagulation; a high score flags modifiable risks (BP, labile INR, antiplatelets/NSAIDs, alcohol) and closer follow-up — it is not by itself a reason to withhold anticoagulation</div>
+    </div>
+    {% elif results.hb_error is defined %}
+    <div class="error">{{ results.hb_error }}</div>
     {% endif %}
   </div>
 
@@ -2535,7 +2564,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0094 · 2026-12-13 · Added: CHA₂DS₂-VASc stroke risk score</span>
+  <span>gen-wild-0095 · 2026-12-14 · Added: HAS-BLED bleeding risk score</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2677,6 +2706,12 @@ def _cv_interp(v, female):
     if risk <= 0: return f"{v} — low risk; no antithrombotic therapy recommended", "normal"
     if risk == 1: return f"{v} — intermediate risk; consider oral anticoagulation (shared decision, weigh bleeding risk)", "warn"
     return f"{v} — high risk; oral anticoagulation recommended (DOAC preferred) unless contraindicated", "crit"
+
+
+def _hb_interp(v):
+    if v >= 3: return f"{v} — high bleeding risk (≈ 3.7–8.7+ major bleeds/100 patient-years); correct modifiable factors, review early and often", "crit"
+    if v == 2: return f"{v} — moderate bleeding risk (≈ 1.9 major bleeds/100 patient-years); address modifiable factors", "warn"
+    return f"{v} — low bleeding risk (≈ 1.0 major bleeds/100 patient-years)", "normal"
 
 
 def _dic_interp(v):
@@ -3462,6 +3497,15 @@ def index():
             results.update(cv=v, cv_interp=interp, cv_cls=cls)
         except Exception as e:
             results["cv_error"] = str(e)
+
+    elif calc == "hb":
+        try:
+            v = has_bled(float(form["hb_age"]),
+                         *(form.get(f"hb_{k}") == "yes" for k in ("htn", "renal", "liver", "stroke", "bleed", "inr", "drugs", "alcohol")))
+            interp, cls = _hb_interp(v)
+            results.update(hb=v, hb_interp=interp, hb_cls=cls)
+        except Exception as e:
+            results["hb_error"] = str(e)
 
     elif calc == "spesi":
         try:

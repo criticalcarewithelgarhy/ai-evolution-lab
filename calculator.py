@@ -474,6 +474,24 @@ def cha2ds2_vasc(
             + bool(hypertension) + bool(diabetes) + bool(vascular))
 
 
+def has_bled(
+    age: float, hypertension: bool, abnormal_renal: bool, abnormal_liver: bool, stroke: bool,
+    bleeding: bool, labile_inr: bool, drugs: bool, alcohol: bool,
+) -> int:
+    """
+    HAS-BLED major bleeding risk on anticoagulation in atrial fibrillation (Pisters 2010):
+    Hypertension (uncontrolled, SBP > 160) 1, Abnormal renal function (dialysis, transplant,
+    Cr >= 2.26 mg/dL) 1, Abnormal liver function (cirrhosis, bilirubin > 2x ULN with AST/ALT > 3x ULN) 1,
+    Stroke 1, Bleeding history or predisposition 1, Labile INR (TTR < 60%) 1, Elderly age > 65 1,
+    Drugs (antiplatelets/NSAIDs) 1, Alcohol >= 8 drinks/week 1. Score 0-9.
+    >= 3 = high risk: address modifiable factors and review more often — not a reason to withhold OAC.
+    """
+    if age < 0:
+        raise ValueError("Age must be non-negative")
+    return int(age > 65) + sum(bool(x) for x in (
+        hypertension, abnormal_renal, abnormal_liver, stroke, bleeding, labile_inr, drugs, alcohol))
+
+
 def glasgow_coma_scale(eye: int, verbal: int, motor: int) -> int:
     """
     Glasgow Coma Scale (Teasdale & Jennett 1974) = eye (1–4) + verbal (1–5) + motor (1–6), total 3–15.

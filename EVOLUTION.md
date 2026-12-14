@@ -805,3 +805,12 @@ outcome: accepted
 metrics: gen=0085 lines=1128 dead=0 cap=1500 headroom=372
 note: Added cha2ds2_vasc_score (CHF, HTN, age >= 75 → 2 / 65-74 → 1, DM, stroke/TIA → 2, vascular, female via _is_female; 0-9, validated) with two tests, stratifying stroke risk for new-onset AF common in ICU patients; tag gen-headless-0086 could not be pushed (proxy hangs up on tag pushes); protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
 ---
+---
+gen: 0087
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: add has bled score
+outcome: accepted
+metrics: gen=0086 lines=1144 dead=0 cap=1500 headroom=356
+note: Added has_bled_score (uncontrolled HTN, renal, liver, stroke, bleeding, labile INR, age > 65, drugs, alcohol → 0-9, validated) with two tests, the bleeding-risk companion to cha2ds2_vasc_score for anticoagulation decisions in ICU AF; tag gen-headless-0087 could not be pushed (proxy hangs up on tag pushes); session needed the repo attached via add_repo before the branch push succeeded.
+---

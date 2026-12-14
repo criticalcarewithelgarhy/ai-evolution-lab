@@ -902,3 +902,12 @@ outcome: accepted
 metrics: lines=1525 dead=0
 note: BMI < 12 is at/below the survivable extreme and is where a weight/height entry slip lands (age 60, 25 kg, 180 cm male, Cr 1.0 -> BMI 7.7, CrCl 27.8 shown only warn "underweight, CG imprecise"), so the weight-adjusted CrCl line now also appends "BMI < 12: below the survivable range; verify weight and height entries" as crit, with app tests at the BMI 12 boundary, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0094
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: ag-interp-bicarbonate-gap-mild-ag
+outcome: accepted
+metrics: lines=1538 dead=0
+note: Any AG 12–20 with HCO3 ≥ 22 read "mixed metabolic alkalosis?" even when the HCO3 fall matches the AG rise (Na 140, Cl 103, HCO3 24 -> AG 13, bicarbonate gap HCO3 + ΔAG = 25, normal), a false alkalosis call; the alkalosis suggestion now needs HCO3 + (AG − 12) > 26, otherwise the label reads "Mildly elevated AG … no alkalosis evident — early AG-raising process or lab variation" (still warn), with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

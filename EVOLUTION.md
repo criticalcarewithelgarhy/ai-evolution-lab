@@ -885,3 +885,13 @@ outcome: accepted
 metrics: lines=6120 dead=0
 note: Added news2_score() (RCP 2017 NEWS2, SpO2 scale 1: RR, SpO2, supplemental O2 2, SBP, pulse, new confusion/VPU 3, temperature; 0–20, returning the total and whether any single parameter scores 3) with a UI card before CURB-65 grading 0–4 low (single 3 → urgent ward review), 5–6 medium (urgent review), ≥ 7 high (emergency critical-care assessment) with a scale-2 hypercapnic caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0096 tag push hung up at the git proxy.
 ---
+
+---
+gen: wild-0097
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: add wells dvt score
+outcome: accepted
+metrics: lines=6184 dead=0
+note: Added wells_dvt_score() (Wells 1997/2003: 1 point each for active cancer, paralysis/cast, bedridden ≥ 3 d or surgery ≤ 12 wk, deep-vein tenderness, entire leg swollen, calf swelling > 3 cm, pitting oedema, collateral superficial veins, previous DVT; −2 if an alternative diagnosis is as likely; −2 to 9) with a checkbox UI card after Wells PE grading ≤ 0 low, 1 moderate/DVT unlikely (D-dimer), 2 moderate/DVT likely and ≥ 3 high (compression ultrasound) with an outpatient-only/ICU D-dimer caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0097 tag push hung up at the git proxy.
+---

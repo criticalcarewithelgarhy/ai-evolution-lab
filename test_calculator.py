@@ -32,8 +32,9 @@ def test_map_kpa_entry_explained():
     for sbp, dbp in ((16, 10.7), (12, 8)):  # kPa (or dropped digit) previously got only "Systolic outside"
         with pytest.raises(ValueError, match="kPa"):
             mean_arterial_pressure(sbp, dbp)
-    with pytest.raises(ValueError, match="Systolic outside"):
-        mean_arterial_pressure(16, 80)  # DBP not in kPa range: generic message kept
+    for sbp, dbp, msg in ((16, 80, "Systolic outside"), (120, 10.7, "diastolic entered in kPa"), (90, 14.9, "diastolic entered in kPa")):  # 120/10.7 gave MAP 46.8
+        with pytest.raises(ValueError, match=msg):
+            mean_arterial_pressure(sbp, dbp)
     with pytest.raises(ValueError, match="swapped"):
         mean_arterial_pressure(80, 120)  # SBP/DBP entered in the wrong boxes
     for sbp in (0, -0.0, -5):  # previously got the misleading "fields swapped?" hint
@@ -73,10 +74,10 @@ def test_pf_ratio_implausible_low_pao2():
 
 
 def test_anion_gap_implausible_sodium():
-    for args in ((14, 104, 24), (250, 104, 24), (140, 1040, 24)):  # 14: typo for 140
+    for args in ((14, 104, 24), (250, 104, 24), (140, 1040, 24), (200, 100, 2), (140, 130, 40)):  # 14: typo for 140; gap 98 / -30 cannot occur
         with pytest.raises(ValueError):
             anion_gap(*args)
-    assert anion_gap(140, 50, 24) == 66.0 and anion_gap(200, 160, 24) == 16.0 and anion_gap(200, 104, 24) == 72.0 and anion_gap(140, 104, 24) == 12.0 and anion_gap(138, 98, 10) == 30.0  # normal; DKA-like
+    assert anion_gap(200, 100, 20) == 80.0 and anion_gap(140, 50, 24) == 66.0 and anion_gap(200, 160, 24) == 16.0 and anion_gap(200, 104, 24) == 72.0 and anion_gap(140, 104, 24) == 12.0 and anion_gap(138, 98, 10) == 30.0  # normal; DKA-like
 
 
 @pytest.mark.parametrize("hco3", [240, 0.24, 0])  # typo / misplaced decimal for 24
@@ -275,13 +276,6 @@ def test_app_negative_anion_gap_flagged_not_hypoalbuminaemia(client):
     assert "6.0" in html and "hypoalbuminaemia" in html
 
 
-def test_anion_gap_implausibly_high_gap():
-    for args in ((200, 100, 2), (140, 130, 40)):  # gap of 98 cannot occur; chloride typo 130 for 103 → -30
-        with pytest.raises(ValueError):
-            anion_gap(*args)
-    assert anion_gap(200, 100, 20) == 80.0
-
-
 def test_app_stray_symbol_in_value_named(client):
     cases = [(raw, f"contains a &#39;{ch}&#39;") for raw, ch in (("120/80", "/"), ("(120)", "("), ("120!", "!"), ("#80", "#"), ("12\x000", "\\x00"), ("120\x7f", "\\x7f"), ("120-80", "-"), ("5-10", "-"), ("--5", "-"), ("120+5", "+"))]  # control chars were echoed invisibly; BP/range/sum dashes
     cases += [(raw, "contains no digits") for raw in (".", "-", "+.")]  # no digits at all previously got only the bare "must be a number"
@@ -306,13 +300,10 @@ def test_pf_ratio_oxygen_flow_rate_explained():
 
 
 def test_app_negative_form_values_rejected(client):
-    html = client.post("/", data={"calc": "map", "sbp": "-120", "dbp": "80"}).get_data(as_text=True)
-    assert "sbp cannot be negative" in html and "swapped" not in html
-    html = client.post("/", data={"calc": "ag", "na": "140", "cl": "104", "hco3": "-24"}).get_data(as_text=True)
-    assert "hco3 cannot be negative" in html
-    for raw in ("-0", "-0.0"):  # -0.0 < 0 is False, so "-0" slipped past the sign check
+    assert "hco3 cannot be negative" in client.post("/", data={"calc": "ag", "na": "140", "cl": "104", "hco3": "-24"}).get_data(as_text=True)
+    for raw in ("-120", "-0", "-0.0"):  # -120 got "swapped?"; -0.0 < 0 is False, so "-0" slipped past the sign check
         html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
-        assert "sbp cannot be negative" in html and "Systolic outside" not in html
+        assert "sbp cannot be negative" in html and "Systolic outside" not in html and "swapped" not in html
 
 
 def test_app_very_high_crcl_not_labelled_normal(client):

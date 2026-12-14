@@ -30,6 +30,8 @@ def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
         raise ValueError("Systolic outside 30–300 mmHg is implausible — check for a typo")
     if not (10 <= diastolic <= 200):
         raise ValueError("Diastolic outside 10–200 mmHg is implausible — check for a typo")
+    if diastolic < 15 and systolic >= 90:  # e.g. 120/10.7: DBP typed in kPa (= 80 mmHg) gave MAP 46.8
+        raise ValueError("Diastolic below 15 mmHg with systolic ≥ 90 — was the diastolic entered in kPa? Enter mmHg (1 kPa ≈ 7.5 mmHg)")
     if systolic < diastolic:  # e.g. 80/120; after range checks so SBP 0 / -0 is not called a swap
         raise ValueError("Diastolic exceeds systolic — were the SBP and DBP fields swapped?")
     if systolic - diastolic < 5:

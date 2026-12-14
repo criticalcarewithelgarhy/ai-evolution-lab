@@ -1275,3 +1275,22 @@ def test_crcl_adj_underweight_bmi_display_never_crosses_cutoff(wt, ht, shown):
         "creatinine": "1.0", "sex": "female"}).get_data(as_text=True)
     assert shown in html and "BMI 18.5 &lt; 18.5" not in html
     assert creatinine_clearance(70, 53.4, 1.0, "female") == 44.1  # numbers unchanged
+
+
+@pytest.mark.parametrize("v,hco3,corrected,flag", [(10.0, 18, False, True), (12.0, 21.9, False, True),
+                                                   (10.0, 18, True, False), (10.0, 22, False, False),
+                                                   (10.0, None, False, False)])
+def test_ag_interp_nagma_asks_for_albumin(v, hco3, corrected, flag):
+    # Na 140, Cl 112, HCO3 18 -> AG 10 read only "normal-AG acidosis?", yet with albumin 2.0 the
+    # corrected AG is 15 (high-AG acidosis); the uncorrected NAGMA label now asks for albumin
+    from app import _ag_interp, app
+    from calculator import corrected_anion_gap
+    text, c = _ag_interp(v, corrected=corrected, hco3=hco3)
+    assert ("check albumin" in text) is flag
+    assert ("hyperchloraemic" in text) is (hco3 is not None and hco3 < 22) and c == ("warn" if hco3 and hco3 < 22 else "normal")
+    assert anion_gap(140, 112, 18) == 10.0 and corrected_anion_gap(140, 112, 18, 2.0) == 15.0  # numbers unchanged
+    c = app.test_client()
+    html = c.post("/", data={"calc": "ag", "na": "140", "cl": "112", "hco3": "18"}).get_data(as_text=True)
+    assert "10.0" in html and "check albumin" in html
+    html = c.post("/", data={"calc": "ag", "na": "140", "cl": "112", "hco3": "18", "albumin": "2.0"}).get_data(as_text=True)
+    assert "check albumin" not in html and "15.0" in html

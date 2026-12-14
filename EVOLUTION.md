@@ -874,3 +874,12 @@ outcome: accepted
 metrics: lines=6355 dead=0
 note: Added the CIWA-Ar alcohol withdrawal scale (Sullivan 1989: nine items 0–7 plus orientation 0–4, total 0–67; < 8 minimal, 8–15 moderate, ≥ 16 severe) as an items tuple with per-item maxima + validated sum function, 4 tests and a loop-rendered numeric Flask card (also refreshed the stale footer to list Caprini); metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0093 exists locally only.
 ---
+---
+gen: breadth-0094
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: add cows score
+outcome: accepted
+metrics: lines=6428 dead=0
+note: Added the Clinical Opiate Withdrawal Scale (Wesson & Ling 2003: 11 items — pulse, sweating, restlessness, pupils, bone/joint aches, rhinorrhoea/tearing, GI upset, tremor, yawning, anxiety, gooseflesh — with per-item maxima 4/5, total 0–48; 5–12 mild, 13–24 moderate, 25–36 moderately severe, > 36 severe) as an items tuple + validated sum function with 4 tests and a loop-rendered Flask card pairing with CIWA-Ar; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0094 exists locally only.
+---

@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva, bova_score, hestia_criteria, HESTIA_ITEMS, padua_score, PADUA_ITEMS, improve_vte_score, IMPROVE_VTE_ITEMS, improve_bleeding_score, IMPROVE_BLEED_ITEMS, wells_dvt, WELLS_DVT_ITEMS, caprini_score, CAPRINI_ITEMS, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva, bova_score, hestia_criteria, HESTIA_ITEMS, padua_score, PADUA_ITEMS, improve_vte_score, IMPROVE_VTE_ITEMS, improve_bleeding_score, IMPROVE_BLEED_ITEMS, wells_dvt, WELLS_DVT_ITEMS, caprini_score, CAPRINI_ITEMS, ciwa_ar, CIWA_AR_ITEMS, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2748,10 +2748,30 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>CIWA-Ar alcohol withdrawal</h2>
+    <div class="formula">Sullivan 1989: nausea/vomiting, tremor, sweats, anxiety, agitation, tactile, auditory, visual disturbances, headache (0–7 each) + orientation (0–4) — &lt; 8 minimal, 8–15 moderate, ≥ 16 severe</div>
+    <form method="POST" action="/#ciwa">
+      <input type="hidden" name="calc" value="ciwa">
+      {% for item, mx in ciwa_items %}
+      <div class="field"><label>{{ item }} (0–{{ mx }})</label><input type="number" min="0" max="{{ mx }}" step="1" name="ciwa_{{ loop.index0 }}" value="{{ form['ciwa_' ~ loop.index0] or 0 }}"></div>
+      {% endfor %}
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.ciwa is defined %}
+    <div class="result" id="ciwa">
+      <span class="val">{{ results.ciwa }}</span>
+      <div class="interp {{ results.ciwa_cls }}">{{ results.ciwa_interp }}</div>
+    </div>
+    {% elif results.ciwa_error is defined %}
+    <div class="error">{{ results.ciwa_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0091 · 2026-12-13 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete · sPESI · Revised Geneva · BOVA · Hestia · Padua · IMPROVE VTE · IMPROVE Bleeding · Wells DVT</span>
+  <span>gen-breadth-0093 · 2026-12-14 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete · sPESI · Revised Geneva · BOVA · Hestia · Padua · IMPROVE VTE · IMPROVE Bleeding · Wells DVT · Caprini · CIWA-Ar</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3361,6 +3381,12 @@ def _caprini_interp(v):
     if v >= 3: return "Moderate VTE risk (≈ 3 %) — pharmacological or mechanical prophylaxis", "warn"
     if v >= 1: return "Low VTE risk (≈ 1.5 %) — mechanical prophylaxis (IPC)", "normal"
     return "Very low VTE risk (< 0.5 %) — early ambulation", "normal"
+
+
+def _ciwa_interp(v):
+    if v >= 16: return "Severe withdrawal — high risk of seizures/delirium tremens; symptom-triggered benzodiazepines, consider ICU", "crit"
+    if v >= 8: return "Moderate withdrawal — symptom-triggered benzodiazepines, reassess hourly", "warn"
+    return "Minimal withdrawal — supportive care, reassess every 4–8 h", "normal"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -4223,12 +4249,21 @@ def index():
         except Exception as e:
             results["caprini_error"] = str(e)
 
+    elif calc == "ciwa":
+        try:
+            v = ciwa_ar(float(form.get(f"ciwa_{i}") or 0) for i in range(len(CIWA_AR_ITEMS)))
+            interp, cls = _ciwa_interp(v)
+            results.update(ciwa=v, ciwa_interp=interp, ciwa_cls=cls)
+        except Exception as e:
+            results["ciwa_error"] = str(e)
+
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form,
                                   hestia_items=HESTIA_ITEMS, padua_items=PADUA_ITEMS,
                                   improve_vte_items=IMPROVE_VTE_ITEMS,
                                   improve_bleed_items=IMPROVE_BLEED_ITEMS,
                                   wells_dvt_items=WELLS_DVT_ITEMS,
-                                  caprini_items=CAPRINI_ITEMS)
+                                  caprini_items=CAPRINI_ITEMS,
+                                  ciwa_items=CIWA_AR_ITEMS)
 
 
 if __name__ == "__main__":

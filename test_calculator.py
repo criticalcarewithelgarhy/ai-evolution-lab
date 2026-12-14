@@ -1798,3 +1798,27 @@ def test_caprini_bad_input():
         caprini_score(answers)
     with pytest.raises(ValueError):
         caprini_score([False] * 36)
+
+
+from calculator import ciwa_ar, CIWA_AR_ITEMS
+
+
+def test_ciwa_zero():
+    assert ciwa_ar([0] * 10) == 0
+
+
+def test_ciwa_maximum():
+    assert ciwa_ar([mx for _, mx in CIWA_AR_ITEMS]) == 67
+
+
+def test_ciwa_moderate():
+    assert ciwa_ar([2, 3, 1, 2, 1, 0, 0, 0, 1, 0]) == 10
+
+
+def test_ciwa_bad_input():
+    with pytest.raises(ValueError):
+        ciwa_ar([0] * 9 + [5])
+    with pytest.raises(ValueError):
+        ciwa_ar([8] + [0] * 9)
+    with pytest.raises(ValueError):
+        ciwa_ar([0] * 9)

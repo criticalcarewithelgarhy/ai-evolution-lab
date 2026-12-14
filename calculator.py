@@ -1659,3 +1659,32 @@ def caprini_score(criteria) -> int:
     if sum(criteria[i] for i in _CAPRINI_AGE_BANDS) > 1:
         raise ValueError("Select at most one Caprini age band")
     return sum(w for c, (_, w) in zip(criteria, CAPRINI_ITEMS) if c)
+
+
+CIWA_AR_ITEMS = (
+    ("Nausea and vomiting", 7),
+    ("Tremor", 7),
+    ("Paroxysmal sweats", 7),
+    ("Anxiety", 7),
+    ("Agitation", 7),
+    ("Tactile disturbances", 7),
+    ("Auditory disturbances", 7),
+    ("Visual disturbances", 7),
+    ("Headache, fullness in head", 7),
+    ("Orientation and clouding of sensorium", 4),
+)
+
+
+def ciwa_ar(scores) -> int:
+    """
+    Clinical Institute Withdrawal Assessment for Alcohol, revised (Sullivan 1989), 0–67.
+    Takes 10 item scores in CIWA_AR_ITEMS order (nine items 0–7, orientation 0–4).
+    < 8 minimal, 8–15 moderate, >= 16 severe withdrawal (risk of seizures/delirium tremens).
+    """
+    scores = tuple(scores)
+    if len(scores) != len(CIWA_AR_ITEMS):
+        raise ValueError(f"CIWA-Ar requires exactly {len(CIWA_AR_ITEMS)} item scores")
+    for s, (name, mx) in zip(scores, CIWA_AR_ITEMS):
+        if s != int(s) or not 0 <= s <= mx:
+            raise ValueError(f"{name} must be an integer 0–{mx}")
+    return int(sum(scores))

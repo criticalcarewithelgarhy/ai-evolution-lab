@@ -864,3 +864,13 @@ outcome: accepted
 metrics: lines=6285 dead=0
 note: Added the Caprini risk assessment model for surgical VTE risk (Caprini 2005: 37 weighted factors at 1/2/3/5 points incl. age bands 41–60/61–74/≥ 75 enforced as mutually exclusive, surgery type, immobility, malignancy, thrombophilias, stroke, arthroplasty, fracture, spinal cord injury; 0 very low, 1–2 low, 3–4 moderate, ≥ 5 high, max 78) as a weighted items tuple + sum function with 4 tests and a loop-rendered Flask card complementing the medical Padua/IMPROVE VTE scores; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0092 exists locally only.
 ---
+
+---
+gen: breadth-0093
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: add ciwa-ar score
+outcome: accepted
+metrics: lines=6355 dead=0
+note: Added the CIWA-Ar alcohol withdrawal scale (Sullivan 1989: nine items 0–7 plus orientation 0–4, total 0–67; < 8 minimal, 8–15 moderate, ≥ 16 severe) as an items tuple with per-item maxima + validated sum function, 4 tests and a loop-rendered numeric Flask card (also refreshed the stale footer to list Caprini); metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0093 exists locally only.
+---

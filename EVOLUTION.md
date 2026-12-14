@@ -854,3 +854,13 @@ outcome: accepted
 metrics: lines=6177 dead=0
 note: Added the Wells score for DVT (Wells 2003: cancer, paralysis/cast, bedridden ≥ 3 d or surgery ≤ 12 wk, deep-vein tenderness, whole-leg swelling, calf > 3 cm, pitting oedema, collateral veins, previous DVT = 1 each; alternative diagnosis as likely −2; ≥ 2 likely → ultrasound, ≤ 1 unlikely → D-dimer) as a weighted items tuple + sum function with 4 tests and a loop-rendered Flask card completing the Wells PE/Padua/IMPROVE VTE set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0091 exists locally only.
 ---
+
+---
+gen: breadth-0092
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: add caprini score
+outcome: accepted
+metrics: lines=6285 dead=0
+note: Added the Caprini risk assessment model for surgical VTE risk (Caprini 2005: 37 weighted factors at 1/2/3/5 points incl. age bands 41–60/61–74/≥ 75 enforced as mutually exclusive, surgery type, immobility, malignancy, thrombophilias, stroke, arthroplasty, fracture, spinal cord injury; 0 very low, 1–2 low, 3–4 moderate, ≥ 5 high, max 78) as a weighted items tuple + sum function with 4 tests and a loop-rendered Flask card complementing the medical Padua/IMPROVE VTE scores; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0092 exists locally only.
+---

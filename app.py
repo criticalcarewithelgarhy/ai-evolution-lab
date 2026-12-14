@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, news2_score, curb65_score, wells_pe_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -670,6 +670,34 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.wells_pe_error is defined %}
     <div class="error">{{ results.wells_pe_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Wells Score for DVT</h2>
+    <div class="formula">Cancer 1 + Paralysis/cast 1 + Bedridden/surgery 1 + Deep-vein tenderness 1 + Whole leg swollen 1 + Calf &gt; 3 cm 1 + Pitting oedema 1 + Collateral veins 1 + Previous DVT 1 − 2 if alternative diagnosis as likely → −2 to 9</div>
+    <form method="POST" action="/#wells_dvt">
+      <input type="hidden" name="calc" value="wells_dvt">
+      <div class="field"><label><input type="checkbox" name="wdvt_cancer" value="yes" {% if form.wdvt_cancer == 'yes' %}checked{% endif %}> Active cancer (treatment within 6 months or palliative)</label></div>
+      <div class="field"><label><input type="checkbox" name="wdvt_paralysis" value="yes" {% if form.wdvt_paralysis == 'yes' %}checked{% endif %}> Paralysis, paresis or recent plaster cast of the leg</label></div>
+      <div class="field"><label><input type="checkbox" name="wdvt_bedridden" value="yes" {% if form.wdvt_bedridden == 'yes' %}checked{% endif %}> Bedridden ≥ 3 days or major surgery within 12 weeks</label></div>
+      <div class="field"><label><input type="checkbox" name="wdvt_tender" value="yes" {% if form.wdvt_tender == 'yes' %}checked{% endif %}> Localised tenderness along the deep venous system</label></div>
+      <div class="field"><label><input type="checkbox" name="wdvt_leg" value="yes" {% if form.wdvt_leg == 'yes' %}checked{% endif %}> Entire leg swollen</label></div>
+      <div class="field"><label><input type="checkbox" name="wdvt_calf" value="yes" {% if form.wdvt_calf == 'yes' %}checked{% endif %}> Calf swelling &gt; 3 cm versus the asymptomatic leg (10 cm below tibial tuberosity)</label></div>
+      <div class="field"><label><input type="checkbox" name="wdvt_pitting" value="yes" {% if form.wdvt_pitting == 'yes' %}checked{% endif %}> Pitting oedema confined to the symptomatic leg</label></div>
+      <div class="field"><label><input type="checkbox" name="wdvt_collateral" value="yes" {% if form.wdvt_collateral == 'yes' %}checked{% endif %}> Collateral superficial veins (non-varicose)</label></div>
+      <div class="field"><label><input type="checkbox" name="wdvt_prev" value="yes" {% if form.wdvt_prev == 'yes' %}checked{% endif %}> Previously documented DVT</label></div>
+      <div class="field"><label><input type="checkbox" name="wdvt_alt" value="yes" {% if form.wdvt_alt == 'yes' %}checked{% endif %}> Alternative diagnosis at least as likely as DVT (−2)</label></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.wells_dvt is defined %}
+    <div class="result" id="wells_dvt">
+      <span class="val">{{ results.wells_dvt }}</span><span class="unit">/ 9 points</span>
+      <div class="interp {{ results.wells_dvt_cls }}">{{ results.wells_dvt_interp }}</div>
+      <div class="interp">Validated in outpatients with suspected lower-limb DVT; less reliable in inpatients/ICU, where D-dimer is often non-specifically raised — go straight to ultrasound if suspicion is high</div>
+    </div>
+    {% elif results.wells_dvt_error is defined %}
+    <div class="error">{{ results.wells_dvt_error }}</div>
     {% endif %}
   </div>
 
@@ -2594,7 +2622,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0096 · 2026-12-14 · Added: NEWS2 early warning score</span>
+  <span>gen-wild-0097 · 2026-12-14 · Added: Wells DVT score</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2724,6 +2752,13 @@ def _wells_pe_interp(v):
     if v > 4: return "4.5–6 — moderate probability; PE likely (> 4) — CT pulmonary angiography", "warn"
     if v >= 2: return "2–4 — moderate probability; PE unlikely (≤ 4) — D-dimer, image if positive", "warn"
     return "< 2 — low probability; PE unlikely — D-dimer (consider PERC rule) to exclude", "normal"
+
+
+def _wells_dvt_interp(v):
+    if v >= 3: return f"{v} — high probability (~ 50–75% DVT prevalence); DVT likely — compression ultrasound", "crit"
+    if v == 2: return f"{v} — moderate probability (~ 17–33%); DVT likely (≥ 2) — compression ultrasound", "warn"
+    if v == 1: return f"{v} — moderate probability (~ 17%); DVT unlikely (≤ 1) — D-dimer, ultrasound if positive", "warn"
+    return f"{v} — low probability (~ 3–5%); DVT unlikely — a negative D-dimer excludes DVT", "normal"
 
 
 def _fourts_interp(v):
@@ -3485,6 +3520,15 @@ def index():
             results.update(wells_pe=v, wells_pe_interp=interp, wells_pe_cls=cls)
         except Exception as e:
             results["wells_pe_error"] = str(e)
+
+    elif calc == "wells_dvt":
+        try:
+            v = wells_dvt_score(*(form.get(f"wdvt_{k}") == "yes" for k in (
+                "cancer", "paralysis", "bedridden", "tender", "leg", "calf", "pitting", "collateral", "prev", "alt")))
+            interp, cls = _wells_dvt_interp(v)
+            results.update(wells_dvt=v, wells_dvt_interp=interp, wells_dvt_cls=cls)
+        except Exception as e:
+            results["wells_dvt_error"] = str(e)
 
     elif calc == "perc":
         try:

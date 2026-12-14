@@ -346,6 +346,25 @@ def wells_pe_score(
             + 1.0 * bool(haemoptysis) + 1.0 * bool(malignancy))
 
 
+def wells_dvt_score(
+    active_cancer: bool, paralysis_or_cast: bool, bedridden_or_surgery: bool, deep_vein_tenderness: bool,
+    entire_leg_swollen: bool, calf_swelling: bool, pitting_oedema: bool, collateral_veins: bool,
+    previous_dvt: bool, alternative_diagnosis_likely: bool,
+) -> int:
+    """
+    Wells score for deep vein thrombosis (Wells 1997/2003) pre-test probability = 1 point each for
+    active cancer, paralysis/paresis or recent leg cast, bedridden ≥ 3 days or major surgery ≤ 12 weeks,
+    localised tenderness along the deep venous system, entire leg swollen, calf swelling > 3 cm versus
+    the other leg, pitting oedema confined to the symptomatic leg, collateral superficial (non-varicose)
+    veins, previously documented DVT; −2 if an alternative diagnosis is at least as likely. Score −2 to 9.
+    Two-tier: ≤ 1 DVT unlikely (D-dimer first), ≥ 2 DVT likely (compression ultrasound).
+    Three-tier: ≤ 0 low, 1–2 moderate, ≥ 3 high.
+    """
+    return sum(bool(x) for x in (
+        active_cancer, paralysis_or_cast, bedridden_or_surgery, deep_vein_tenderness, entire_leg_swollen,
+        calf_swelling, pitting_oedema, collateral_veins, previous_dvt)) - 2 * bool(alternative_diagnosis_likely)
+
+
 def perc_rule(
     age: float, heart_rate: float, spo2: float, haemoptysis: bool, oestrogen_use: bool,
     previous_vte: bool, unilateral_leg_swelling: bool, recent_surgery_or_trauma: bool,

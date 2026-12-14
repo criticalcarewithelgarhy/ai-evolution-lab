@@ -83,6 +83,7 @@ from calculator import (
     qsofa_score,
     curb65_score,
     wells_pe_score,
+    wells_dvt_score,
     perc_rule,
     geneva_score,
     spesi_score,
@@ -1536,6 +1537,14 @@ def test_wells_pe_score_values():
 def test_wells_pe_score_bad_input():
     with pytest.raises(ValueError):
         wells_pe_score(False, False, -1, False, False, False, False)
+
+
+def test_wells_dvt_score_values():
+    assert wells_dvt_score(*[False] * 10) == 0
+    assert wells_dvt_score(*[True] * 9, False) == 9
+    assert wells_dvt_score(*[False] * 9, True) == -2
+    assert wells_dvt_score(True, False, True, True, False, False, False, False, False, True) == 1
+    assert wells_dvt_score(False, False, False, True, True, True, False, False, False, False) == 3
 
 
 def test_perc_rule_values():

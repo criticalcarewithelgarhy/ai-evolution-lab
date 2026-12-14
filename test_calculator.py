@@ -8,6 +8,7 @@ import pytest
 from calculator import (
     alveolar_oxygen,
     cha2ds2_vasc_score,
+    has_bled_score,
     corrected_qt_fridericia,
     curb65_score,
     sirs_criteria,
@@ -961,3 +962,15 @@ def test_cha2ds2_vasc_score():
 def test_cha2ds2_vasc_score_bad_input():
     with pytest.raises(ValueError):
         cha2ds2_vasc_score(70, "x", False, False, False, False, False)
+
+
+def test_has_bled_score():
+    # 70 y with every risk factor → 9; 60 y with none → 0; 66 y + drugs → 2
+    assert has_bled_score(70, True, True, True, True, True, True, True, True) == 9
+    assert has_bled_score(60, False, False, False, False, False, False, False, False) == 0
+    assert has_bled_score(66, False, False, False, False, False, False, True, False) == 2
+
+
+def test_has_bled_score_bad_input():
+    with pytest.raises(ValueError):
+        has_bled_score(0, False, False, False, False, False, False, False, False)

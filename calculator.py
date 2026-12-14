@@ -693,3 +693,13 @@ def cha2ds2_vasc_score(age: float, sex: str, chf: bool, hypertension: bool, diab
         raise ValueError("Age must be positive")
     return (int(bool(chf)) + int(bool(hypertension)) + (2 if age >= 75 else int(age >= 65))
             + int(bool(diabetes)) + 2 * int(bool(stroke_tia)) + int(bool(vascular)) + int(_is_female(sex)))
+
+
+def has_bled_score(age: float, hypertension: bool, renal: bool, liver: bool, stroke: bool,
+                   bleeding: bool, labile_inr: bool, drugs: bool, alcohol: bool) -> int:
+    """HAS-BLED (0-9): uncontrolled HTN, abnormal renal, abnormal liver, stroke, bleeding,
+    labile INR, age > 65, antiplatelet/NSAID drugs, alcohol — 1 point each; >= 3 high risk"""
+    if age <= 0:
+        raise ValueError("Age must be positive")
+    return int(age > 65) + sum(int(bool(x)) for x in
+                               (hypertension, renal, liver, stroke, bleeding, labile_inr, drugs, alcohol))

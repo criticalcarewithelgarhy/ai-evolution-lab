@@ -765,3 +765,12 @@ idea: sirs-criteria
 outcome: accepted
 metrics: lines=1030 dead=-1 cap=1500 headroom=470
 note: Added sirsCriteria (SIRS count 0–4: +1 each for temp > 38 or < 36 °C, HR > 90, RR > 20 or PaCO2 < 32 mmHg (PaCO2 optional), WBC > 12 or < 4 ×10^9/L; throws if HR, RR, WBC or PaCO2 < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0087 created locally but git proxy rejected tag push).
+
+---
+gen: 0088
+date: 2026-12-14
+model: runtime-selected
+idea: lights-criteria
+outcome: accepted
+metrics: lines=1044 dead=-1 cap=1500 headroom=456
+note: Added lightsCriteria (pleural exudate if pleural/serum protein > 0.5, pleural/serum LDH > 0.6, or pleural LDH > 2/3 × serum LDH ULN, ULN defaults to 222 U/L; throws if pleural values < 0 or serum protein, serum LDH or ULN <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0088 created locally but git proxy rejected tag push).

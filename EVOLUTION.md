@@ -774,3 +774,12 @@ idea: lights-criteria
 outcome: accepted
 metrics: lines=1044 dead=-1 cap=1500 headroom=456
 note: Added lightsCriteria (pleural exudate if pleural/serum protein > 0.5, pleural/serum LDH > 0.6, or pleural LDH > 2/3 × serum LDH ULN, ULN defaults to 222 U/L; throws if pleural values < 0 or serum protein, serum LDH or ULN <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0088 created locally but git proxy rejected tag push).
+
+---
+gen: 0089
+date: 2026-12-14
+model: runtime-selected
+idea: curb65-score
+outcome: accepted
+metrics: lines=1057 dead=-1 cap=1500 headroom=443
+note: Added curb65Score (CURB-65 0–5: +1 each for confusion, BUN > 19 mg/dL, RR >= 30, SBP < 90 or DBP <= 60, age >= 65; throws if BUN, RR, BP or age < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0089 created locally but git proxy rejected tag push).

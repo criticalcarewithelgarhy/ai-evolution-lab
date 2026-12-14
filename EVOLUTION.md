@@ -867,3 +867,12 @@ outcome: accepted
 metrics: lines=1387 dead=0
 note: The bicarbonate deficit card's interpretation now shows the half-replacement dose also as a volume of 8.4% NaHCO₃ (1 mEq/mL), the form in which bicarbonate is usually given in the ICU, changing only interpretation text with all 134 tests passing and no net line change (1387); main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+---
+gen: 0093
+date: 2026-12-14
+model: claude-sonnet-4-6
+idea: flag low svo2 in o2er
+outcome: accepted
+metrics: lines=1388 dead=0
+note: The O₂ extraction ratio card now passes the entered SvO₂/ScvO₂ as an extra to _o2er_interp and appends a note (downgrading "normal extraction" to warn) when it is < 70%, the classic sepsis resuscitation target, since a normal-looking extraction ratio can coexist with a low venous saturation when SaO₂ is itself low, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

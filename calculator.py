@@ -1540,6 +1540,19 @@ def lille_score(
     return round(math.exp(-r) / (1 + math.exp(-r)), 3)
 
 
+def bisap_score(bun: float, impaired_mental_status: bool, sirs: bool, age: float, pleural_effusion: bool) -> int:
+    """
+    BISAP acute pancreatitis severity (Wu 2008), assessed within 24 h of presentation:
+    1 point each for BUN > 25 mg/dL, Impaired mental status (GCS < 15), SIRS (>= 2 criteria),
+    Age > 60 years, Pleural effusion on imaging. Score 0-5.
+    In-hospital mortality ~0.1% (0), 0.4% (1), 1.6% (2), 3.6% (3), 7.4% (4), 9.5% (5);
+    >= 3 marks increased risk of mortality and organ failure.
+    """
+    if bun < 0 or age < 0:
+        raise ValueError("BUN and age must be non-negative")
+    return int(bun > 25) + int(age > 60) + sum(bool(x) for x in (impaired_mental_status, sirs, pleural_effusion))
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

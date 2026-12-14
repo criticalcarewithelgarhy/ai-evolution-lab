@@ -92,6 +92,7 @@ from calculator import (
     sic_score,
     cha2ds2_vasc,
     has_bled,
+    bisap_score,
     news2_score,
     glasgow_coma_scale,
     sofa_score,
@@ -1665,3 +1666,18 @@ def test_news2_score_bad_input():
         news2_score(16, 101, False, 120, 70, False, 37.0)
     with pytest.raises(ValueError):
         news2_score(-1, 98, False, 120, 70, False, 37.0)
+
+
+def test_bisap_score_values():
+    assert bisap_score(20, False, False, 50, False) == 0
+    assert bisap_score(25, False, False, 60, False) == 0
+    assert bisap_score(26, False, False, 61, False) == 2
+    assert bisap_score(40, True, True, 70, True) == 5
+    assert bisap_score(10, True, False, 30, True) == 2
+
+
+def test_bisap_score_bad_input():
+    with pytest.raises(ValueError):
+        bisap_score(-1, False, False, 50, False)
+    with pytest.raises(ValueError):
+        bisap_score(20, False, False, -1, False)

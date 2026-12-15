@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    estimated_blood_volume,
     sofa_score,
     alveolar_oxygen,
     neutrophil_lymphocyte_ratio,
@@ -1025,3 +1026,14 @@ def test_sofa_score():
 def test_sofa_score_bad_input():
     with pytest.raises(ValueError):
         sofa_score(300, 200, 0.8, 85, 16, 0.9)
+
+
+def test_estimated_blood_volume():
+    # 70 kg male → 4900 mL; 60 kg female → 3900 mL
+    assert estimated_blood_volume(70, "m") == 4900
+    assert estimated_blood_volume(60, "female") == 3900
+
+
+def test_estimated_blood_volume_bad_input():
+    with pytest.raises(ValueError):
+        estimated_blood_volume(0, "m")

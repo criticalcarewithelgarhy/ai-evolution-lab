@@ -557,12 +557,18 @@ def kdigo_aki_stage(baseline_cr: float, current_cr: float) -> int:
     return int(ratio >= 1.5 or current_cr - baseline_cr >= 0.3)
 
 
+def estimated_blood_volume(weight: float, sex: str) -> float:
+    """EBV (mL) = 70 mL/kg male, 65 mL/kg female; basis for blood-loss and transfusion estimates"""
+    if weight <= 0:
+        raise ValueError("Weight must be positive")
+    return weight * (65 if _is_female(sex) else 70)
+
+
 def allowable_blood_loss(weight: float, sex: str, initial_hct: float, target_hct: float) -> float:
-    """ABL (mL) = EBV * (Hct_i - Hct_t) / Hct_i; EBV = 70 mL/kg male, 65 mL/kg female"""
-    if weight <= 0 or not (0 < target_hct < initial_hct):
-        raise ValueError("Weight must be positive and 0 < target Hct < initial Hct")
-    ebv = weight * (65 if _is_female(sex) else 70)
-    return round(ebv * (initial_hct - target_hct) / initial_hct)
+    """ABL (mL) = EBV * (Hct_i - Hct_t) / Hct_i; EBV from estimated_blood_volume"""
+    if not (0 < target_hct < initial_hct):
+        raise ValueError("Target Hct must satisfy 0 < target Hct < initial Hct")
+    return round(estimated_blood_volume(weight, sex) * (initial_hct - target_hct) / initial_hct)
 
 
 def meld_score(bilirubin: float, inr: float, creatinine: float) -> int:

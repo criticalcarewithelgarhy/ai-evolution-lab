@@ -316,6 +316,8 @@ def index():
                                  if "calc" in request.files  # an uploaded calc got "Unknown or missing calculator selection"
                                  else f"Request body was sent as {request.mimetype[:40]} — submit the HTML form fields instead"
                                  if request.mimetype not in ("", "application/x-www-form-urlencoded", "multipart/form-data")  # JSON / text/plain posts got "missing calculator selection"
+                                 else "Form data could not be read (malformed body or invalid characters) — reload the page and resubmit"
+                                 if not form and not request.files and request.content_length  # invalid UTF-8 / broken multipart silently dropped every field
                                  else f"Unknown calculator {form.get('calc', '').strip()[:20]!r} — choose one of: {', '.join(CALCS)}"
                                  if form.get("calc", "").strip()  # "bogus" got the same message as a missing calc
                                  else "Unknown or missing calculator selection")

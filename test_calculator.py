@@ -267,6 +267,8 @@ def test_app_duplicate_form_fields_rejected(client):
     assert "sex was sent as a file upload" in html and "none was given" not in html
     html = client.post("/", data={"calc": (io.BytesIO(b"map"), "calc.txt"), "sbp": "120", "dbp": "80"}).get_data(as_text=True)
     assert "Calculator selection was sent as a file upload" in html and "missing calculator" not in html
+    for body, ctype in ((b"calc=map&sbp=\xff&dbp=80", "application/x-www-form-urlencoded"), (b"--x\r\nbroken", "multipart/form-data; boundary=x")):  # got "missing calculator selection"
+        assert "Form data could not be read" in client.post("/", data=body, content_type=ctype).get_data(as_text=True)
 
 
 def test_app_negative_anion_gap_flagged_not_hypoalbuminaemia(client):

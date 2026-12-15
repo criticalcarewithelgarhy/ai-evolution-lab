@@ -894,3 +894,12 @@ outcome: accepted
 metrics: lines=1388 dead=0
 note: The A–a gradient card now passes the entered PaO₂ as an extra to _aa_interp and shows the alveolar PAO₂ (A–a + PaO₂ = FiO₂ × (Patm − 47) − PaCO₂ / 0.8), so the alveolar gas equation step behind the gradient is visible and an implausible FiO₂/Patm entry is easy to spot, changing only interpretation text with all 134 tests passing and no net line change (1388); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+---
+gen: 0096
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: show pf in oxygenation index
+outcome: accepted
+metrics: lines=1389 dead=0
+note: The oxygenation index card now passes P/F (pf_ratio(PaO₂, FiO₂), from the same inputs) as an extra to _oi_interp and shows it, since a "mild" OI at low mean airway pressure can coexist with a moderate-ARDS P/F (e.g. OI 12 with P/F 125), changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

@@ -8,6 +8,7 @@ import pytest
 from calculator import (
     alveolar_oxygen,
     neutrophil_lymphocyte_ratio,
+    corrected_reticulocyte_count,
     cha2ds2_vasc_score,
     has_bled_score,
     wells_pe_score,
@@ -999,3 +1000,14 @@ def test_neutrophil_lymphocyte_ratio():
 def test_neutrophil_lymphocyte_ratio_bad_input():
     with pytest.raises(ValueError):
         neutrophil_lymphocyte_ratio(5, 0)
+
+
+def test_corrected_reticulocyte_count():
+    # Retic 3 %, Hct 30 → 3 × 30/45 = 2.0; Hct 45 → unchanged 3.0
+    assert corrected_reticulocyte_count(3, 30) == 2.0
+    assert corrected_reticulocyte_count(3, 45) == 3.0
+
+
+def test_corrected_reticulocyte_count_bad_input():
+    with pytest.raises(ValueError):
+        corrected_reticulocyte_count(3, 0)

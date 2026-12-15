@@ -720,3 +720,10 @@ def neutrophil_lymphocyte_ratio(neutrophils: float, lymphocytes: float) -> float
     if neutrophils < 0 or lymphocytes <= 0:
         raise ValueError("Neutrophils must be non-negative and lymphocytes positive")
     return round(neutrophils / lymphocytes, 1)
+
+
+def corrected_reticulocyte_count(reticulocyte_percent: float, hematocrit: float, normal_hct: float = 45.0) -> float:
+    """Corrected retic (%) = retic % * (Hct / normal Hct); < 2 % with anaemia suggests hypoproliferation"""
+    if reticulocyte_percent < 0 or hematocrit <= 0 or normal_hct <= 0:
+        raise ValueError("Reticulocyte % must be non-negative and haematocrit values positive")
+    return round(reticulocyte_percent * hematocrit / normal_hct, 2)

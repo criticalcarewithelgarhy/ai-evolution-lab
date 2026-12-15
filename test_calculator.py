@@ -70,6 +70,9 @@ def test_pf_ratio_implausible_low_pao2():
     for pao2 in (0, -0.0, -80):  # previously asked "was it entered in kPa?"
         with pytest.raises(ValueError, match="PaO2 must be above 0"):
             pf_ratio(pao2, 0.5)
+    for pao2, fio2 in ((0.5, 100), (1, 21), (0.21, 80)):  # PaO2/FiO2 typed in each other's box got "was it entered in kPa?"
+        with pytest.raises(ValueError, match="PaO2 and FiO2 fields swapped"):
+            pf_ratio(pao2, fio2)
     assert pf_ratio(20, 0.5) == 40.0 and pf_ratio(60, 0.8) == 75.0  # 75: severe ARDS
 
 
@@ -87,13 +90,10 @@ def test_anion_gap_implausible_bicarbonate(hco3):
     assert anion_gap(140, 70, 60) == 10.0 and anion_gap(140, 100, 2) == 38.0
 
 
-def test_anion_gap_swapped_chloride_bicarbonate_explained():
-    with pytest.raises(ValueError, match="Cl⁻ and HCO₃⁻ fields swapped"):
-        anion_gap(140, 24, 104)  # previously only "Chloride outside 50–160"
-    with pytest.raises(ValueError, match="Chloride outside"):
-        anion_gap(140, 10, 24)
-    with pytest.raises(ValueError, match="Na⁺ and HCO₃⁻ fields swapped"):
-        anion_gap(24, 104, 140)  # previously only "Sodium outside 90–200"
+def test_anion_gap_swapped_chloride_bicarbonate_explained():  # swaps previously got only "Chloride/Sodium outside"
+    for args, msg in (((140, 24, 104), "Cl⁻ and HCO₃⁻ fields swapped"), ((140, 10, 24), "Chloride outside"), ((24, 104, 140), "Na⁺ and HCO₃⁻ fields swapped")):
+        with pytest.raises(ValueError, match=msg):
+            anion_gap(*args)
 
 
 def test_anion_gap_chloride_not_below_sodium():
@@ -219,14 +219,6 @@ def test_app_decimal_comma_gets_specific_error(client):
     assert "Missing value for dbp" in html
 
 
-def test_app_exponent_notation_rejected(client):
-    html = client.post("/", data={"calc": "map", "sbp": "1.2e2", "dbp": "80"}).get_data(as_text=True)
-    assert "exponent notation" in html and "93.3" not in html
-    for raw in ("pending", "see chart"):  # words containing "e" were called exponent notation
-        html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
-        assert "remove units or letters" in html and "exponent" not in html
-
-
 @pytest.mark.parametrize("call", [
     lambda: mean_arterial_pressure(10**400, 80),
     lambda: pf_ratio(100, -10**400),
@@ -282,7 +274,7 @@ def test_app_stray_symbol_in_value_named(client):
     cases = [(raw, f"contains a &#39;{ch}&#39;") for raw, ch in (("120/80", "/"), ("(120)", "("), ("120!", "!"), ("#80", "#"), ("12\x000", "\\x00"), ("120\x7f", "\\x7f"), ("120-80", "-"), ("5-10", "-"), ("--5", "-"), ("120+5", "+"))]  # control chars were echoed invisibly; BP/range/sum dashes
     cases += [(raw, "contains no digits") for raw in (".", "-", "+.")]  # no digits at all previously got only the bare "must be a number"
     cases += [(raw, "more than one decimal point") for raw in ("1.2.0", "120..5")] + [(raw, "sbp must be a finite number") for raw in ("nan", "inf", "-Infinity")] + [("50%", "% sign")]
-    cases += [(raw, "remove units") for raw in ("120 mmHg", "120mmHg")] + [(raw, "contains a space") for raw in ("12 0", "1 20")]  # units / stray space got only the generic message
+    cases += [(raw, "remove units") for raw in ("120 mmHg", "120mmHg")] + [(raw, "contains a space") for raw in ("12 0", "1 20")] + [("1.2e2", "exponent notation")] + [(raw, "remove units or letters") for raw in ("pending", "see chart")]  # units / stray space got only the generic message
     for raw, msg in cases:
         html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
         assert msg in html and "93.3" not in html

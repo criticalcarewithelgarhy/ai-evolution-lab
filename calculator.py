@@ -44,6 +44,8 @@ def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
 def pf_ratio(pao2: float, fio2: float) -> float:
     """P/F ratio = PaO2 / FiO2 (FiO2 as fraction 0-1)"""
     _require_finite(pao2, fio2)
+    if 0 < pao2 <= 1 and fio2 >= 20:  # e.g. pf_ratio(0.5, 100): values typed in each other's box got "was it entered in kPa?"
+        raise ValueError("PaO2 at most 1 with FiO2 ≥ 20 — were the PaO2 and FiO2 fields swapped?")
     if pao2 <= 0:  # 0 / negative is a missing or mistyped value, not a kPa entry
         raise ValueError("PaO2 must be above 0 mmHg — check for a missing or mistyped value")
     if pao2 < 20:

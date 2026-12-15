@@ -922,3 +922,12 @@ outcome: accepted
 metrics: lines=6401 dead=0
 note: Added aims65_score() (Saltzman 2011 upper GI bleeding: 1 point each for albumin < 3.0 g/dL, INR > 1.5, altered mental status, SBP ≤ 90 mmHg, age ≥ 65; 0–5) with a UI card after Glasgow-Blatchford grading 0–1 low, 2 high, ≥ 3 high risk with in-hospital mortality per point (0.3–24.5%) and a "mortality not intervention, pair with GBS" caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0100 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0101
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: add clinical rockall score
+outcome: accepted
+metrics: lines=6475 dead=0
+note: Added clinical_rockall_score() (Rockall 1996 pre-endoscopy: age < 60 0 / 60–79 1 / ≥ 80 2, shock HR ≥ 100 with SBP ≥ 100 1 / SBP < 100 2, comorbidity 0 none / 2 cardiac failure, IHD or major / 3 renal or liver failure or disseminated malignancy; 0–7) with a UI card after AIMS65 using a comorbidity dropdown, grading 0 low risk, 1–4 not low risk, ≥ 5 high risk with a "complete the full Rockall after endoscopy" caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0101 tag push hung up at the git proxy.
+---

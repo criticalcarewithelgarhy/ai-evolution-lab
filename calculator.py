@@ -1768,3 +1768,25 @@ def cpot(scores) -> int:
         if s != int(s) or not 0 <= s <= mx:
             raise ValueError(f"{name} must be an integer 0–{mx}")
     return int(sum(scores))
+
+
+BPS_ITEMS = (
+    ("Facial expression", 1, 4),
+    ("Upper limb movements", 1, 4),
+    ("Compliance with ventilation", 1, 4),
+)
+
+
+def behavioral_pain_scale(scores) -> int:
+    """
+    Behavioral Pain Scale (Payen 2001), 3–12, for intubated sedated patients.
+    Takes 3 item scores (1–4 each) in BPS_ITEMS order.
+    > 5 indicates significant pain; 3 = no pain.
+    """
+    scores = tuple(scores)
+    if len(scores) != len(BPS_ITEMS):
+        raise ValueError(f"BPS requires exactly {len(BPS_ITEMS)} item scores")
+    for s, (name, lo, hi) in zip(scores, BPS_ITEMS):
+        if s != int(s) or not lo <= s <= hi:
+            raise ValueError(f"{name} must be an integer {lo}–{hi}")
+    return int(sum(scores))

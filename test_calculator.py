@@ -1895,3 +1895,25 @@ def test_cpot_bad_input():
         cpot([0, 0, 0])
     with pytest.raises(ValueError):
         cpot([0.5, 0, 0, 0])
+
+
+from calculator import behavioral_pain_scale, BPS_ITEMS
+
+
+def test_bps_minimum():
+    assert behavioral_pain_scale([1, 1, 1]) == 3
+
+
+def test_bps_maximum():
+    assert behavioral_pain_scale([hi for _, _, hi in BPS_ITEMS]) == 12
+
+
+def test_bps_significant_pain():
+    assert behavioral_pain_scale([2, 2, 2]) == 6
+
+
+def test_bps_bad_input():
+    with pytest.raises(ValueError):
+        behavioral_pain_scale([0, 1, 1])
+    with pytest.raises(ValueError):
+        behavioral_pain_scale([1, 1])

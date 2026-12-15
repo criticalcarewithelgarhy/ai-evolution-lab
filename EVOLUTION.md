@@ -832,3 +832,12 @@ outcome: accepted
 metrics: gen=0088 lines=1172 dead=0 cap=1500 headroom=328
 note: Added neutrophil_lymphocyte_ratio (NLR = neutrophils / lymphocytes, validated) with two tests, a cheap CBC-derived sepsis severity and prognostic marker; tag gen-headless-0089 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
 ---
+---
+gen: 0090
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: add corrected reticulocyte count
+outcome: accepted
+metrics: gen=0089 lines=1184 dead=0 cap=1500 headroom=316
+note: Added corrected_reticulocyte_count (retic % × Hct / 45, validated) with two tests to help classify ICU anaemia as hypo- vs hyperproliferative; branch pushed, tag push to remote may have failed (proxy hangup).
+---

@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    sofa_score,
     alveolar_oxygen,
     neutrophil_lymphocyte_ratio,
     corrected_reticulocyte_count,
@@ -1011,3 +1012,16 @@ def test_corrected_reticulocyte_count():
 def test_corrected_reticulocyte_count_bad_input():
     with pytest.raises(ValueError):
         corrected_reticulocyte_count(3, 0)
+
+
+def test_sofa_score():
+    # Normal → 0; ventilated P/F 90 (4), plt 40 (3), bili 3 (2), norepi 0.2 (4), GCS 8 (3), Cr 4 (3) → 19
+    assert sofa_score(450, 200, 0.8, 85, 15, 0.9) == 0
+    assert sofa_score(90, 40, 3.0, 65, 8, 4.0, ventilated=True, norepinephrine=0.2) == 19
+    # Unventilated P/F 90 capped at 2; MAP 65 without pressors → 1
+    assert sofa_score(90, 200, 0.8, 65, 15, 0.9) == 3
+
+
+def test_sofa_score_bad_input():
+    with pytest.raises(ValueError):
+        sofa_score(300, 200, 0.8, 85, 16, 0.9)

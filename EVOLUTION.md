@@ -938,3 +938,12 @@ outcome: accepted
 metrics: lines=1583 dead=0
 note: Augmented renal clearance is a young-patient phenomenon, yet age 70, 100 kg male, Cr 0.65 -> CrCl 149.6 read only "Augmented renal clearance — risk of underdosing", the opposite of the likely overdosing risk when CG overestimates from low muscle mass; at age ≥ 65 the ≥ 130 band (raw and weight-adjusted lines) now appends "ARC uncommon in older adults; CG likely overestimates (low muscle mass?), consider measured urine CrCl before dose escalation" (warn kept), with app tests at the age 65 / CrCl 130 boundaries, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0098
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: crcl-interp-age-above-92-beyond-cg-cohort
+outcome: accepted
+metrics: lines=1598 dead=0
+note: Cockcroft-Gault was derived in patients aged 18–92, yet age 95, 60 kg female, Cr 1.0 got a confident "Moderately reduced" 31.9 mL/min with no caveat although above 92 the (140 − age) term is extrapolated and creatinine-based estimates are least reliable; above 92 both the raw and weight-adjusted CrCl lines now append "age > 92: beyond the CG derivation cohort (18–92 y); estimate less reliable" as warn (crit kept), with app tests at the 92 boundary, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

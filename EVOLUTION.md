@@ -931,3 +931,12 @@ outcome: accepted
 metrics: lines=6475 dead=0
 note: Added clinical_rockall_score() (Rockall 1996 pre-endoscopy: age < 60 0 / 60–79 1 / ≥ 80 2, shock HR ≥ 100 with SBP ≥ 100 1 / SBP < 100 2, comorbidity 0 none / 2 cardiac failure, IHD or major / 3 renal or liver failure or disseminated malignancy; 0–7) with a UI card after AIMS65 using a comorbidity dropdown, grading 0 low risk, 1–4 not low risk, ≥ 5 high risk with a "complete the full Rockall after endoscopy" caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0101 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0102
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: add full rockall score
+outcome: accepted
+metrics: lines=6562 dead=0
+note: Added full_rockall_score() (Rockall 1996 post-endoscopy: clinical Rockall 0–7 reused from clinical_rockall_score() + endoscopic diagnosis Mallory-Weiss/no lesion 0 / other 1 / upper GI malignancy 2 + major stigmata of recent haemorrhage 0 / 2; 0–11, integer-validated) with a UI card after clinical Rockall using descriptor dropdowns, grading ≤ 2 low (rebleed ≈ 4%, mortality ≈ 0.1%), 3–7 intermediate, ≥ 8 high (mortality ≈ 40%) with a "mortality not rebleeding, use GBS for triage" caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions) and the branch push again needed the repo re-added to session sources.
+---

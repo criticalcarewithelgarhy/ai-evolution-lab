@@ -455,11 +455,12 @@ def _dp_interp(v, pplat=0):
     if v <= 15: return "≤ 15 cmH₂O — within lung-protective target" + note, "crit" if note else "normal"
     return "> 15 cmH₂O — associated with higher ARDS mortality, consider lowering VT" + note, "crit"
 
-def _oi_interp(v):
-    if v < 15:  return "< 15 — mild oxygenation impairment", "normal"
-    if v <= 25: return "15–25 — moderate impairment", "warn"
-    if v <= 40: return "25–40 — severe impairment", "crit"
-    return "> 40 — very severe, consider ECMO referral", "crit"
+def _oi_interp(v, pf=None):
+    note = "" if pf is None else f" · P/F {pf:.0f} mmHg (same FiO₂/PaO₂)"
+    if v < 15:  return "< 15 — mild oxygenation impairment" + note, "normal"
+    if v <= 25: return "15–25 — moderate impairment" + note, "warn"
+    if v <= 40: return "25–40 — severe impairment" + note, "crit"
+    return "> 40 — very severe, consider ECMO referral" + note, "crit"
 
 def _sf_interp(v, spo2):
     note = " (SpO₂ > 97% — unreliable)" if spo2 > 97 else ""
@@ -634,7 +635,7 @@ CALCS = {
     "rox": (lambda f: rox_index(_n(f, "rox_spo2"), _n(f, "rox_fio2"), _n(f, "rox_rr")), _rox_interp),
     "qsofa": (lambda f: qsofa_score(_n(f, "qs_rr"), _n(f, "qs_sbp"), f.get("qs_ams") == "yes"), _qsofa_interp),
     "dp": (lambda f: driving_pressure(_n(f, "dp_pplat"), _n(f, "dp_peep")), _dp_interp, lambda f: _n(f, "dp_pplat")),
-    "oi": (lambda f: oxygenation_index(_n(f, "oi_fio2"), _n(f, "oi_mpaw"), _n(f, "oi_pao2")), _oi_interp),
+    "oi": (lambda f: oxygenation_index(_n(f, "oi_fio2"), _n(f, "oi_mpaw"), _n(f, "oi_pao2")), _oi_interp, lambda f: pf_ratio(_n(f, "oi_pao2"), _n(f, "oi_fio2"))),
     "sf": (lambda f: sf_ratio(_n(f, "sf_spo2"), _n(f, "sf_fio2")), _sf_interp, lambda f: _n(f, "sf_spo2")),
     "cst": (lambda f: static_compliance(_n(f, "cst_vt"), _n(f, "cst_pplat"), _n(f, "cst_peep")), _cst_interp, lambda f: driving_pressure(_n(f, "cst_pplat"), _n(f, "cst_peep"))),
     "rsbi": (lambda f: rsbi(_n(f, "rsbi_rr"), _n(f, "rsbi_vt")), _rsbi_interp, lambda f: _n(f, "rsbi_rr")),

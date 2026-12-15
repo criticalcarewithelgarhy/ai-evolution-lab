@@ -1612,6 +1612,23 @@ def clinical_rockall_score(age: float, heart_rate: float, systolic: float, comor
     return score + comorbidity
 
 
+def full_rockall_score(
+    age: float, heart_rate: float, systolic: float, comorbidity: int, diagnosis: int, stigmata: int,
+) -> int:
+    """
+    Complete (post-endoscopy) Rockall score for upper GI bleeding (Rockall 1996):
+    clinical Rockall (0-7) + endoscopic diagnosis (0 Mallory-Weiss tear / no lesion / no SRH,
+    1 all other diagnoses, 2 upper GI malignancy) + major stigmata of recent haemorrhage
+    (0 none or dark spot only, 2 blood in upper GI tract, adherent clot, visible or spurting vessel).
+    Score 0-11. <= 2 low risk (rebleed ~4-5%, mortality ~0.1%); >= 8 high risk (mortality ~40%).
+    """
+    if diagnosis not in (0, 1, 2):
+        raise ValueError("Diagnosis points must be 0, 1 or 2")
+    if stigmata not in (0, 2):
+        raise ValueError("Stigmata points must be 0 or 2")
+    return clinical_rockall_score(age, heart_rate, systolic, comorbidity) + diagnosis + stigmata
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

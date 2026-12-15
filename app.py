@@ -388,7 +388,7 @@ def _delta_ratio_note(v, hco3, uncorrected=False):
     if r > 2:    return f" — delta ratio {r:.2f} > 2: co-existing metabolic alkalosis?"
     return ""
 
-def _crcl_interp(v, creatinine=None):
+def _crcl_interp(v, creatinine=None, age=None):
     # Creatinine < 0.6 mg/dL usually reflects low muscle mass (elderly, cachexia, long ICU stay),
     # not supranormal filtration, so CG overstates clearance (age 80, 50 kg, Cr 0.4 -> CrCl 104
     # shown green "Normal") and renally cleared drugs get overdosed; keep the band but flag it
@@ -418,7 +418,13 @@ def _crcl_interp(v, creatinine=None):
     # > 250 exceeds even reported augmented clearance; CG overestimates at very low creatinine
     # and creatinine in mmol/L read as mg/dL (0.15 -> 1.7 mg/dL) gives CrCl ~650, i.e. overdosing
     if v > 250:  return "Implausibly high (> 250 mL/min) — check creatinine units (mmol/L?); CG overestimates at very low creatinine", "crit"
-    if v >= 130: return "Augmented renal clearance (≥ 130 mL/min) — risk of underdosing", "warn"
+    # ARC is a young-patient phenomenon (ARC risk scores weight age ≤ 50); at age ≥ 65 a CG ≥ 130 more
+    # likely reflects low muscle mass than true hyperfiltration (age 70, 100 kg male, Cr 0.65 -> 149.6
+    # read "risk of underdosing", the opposite of the overdosing risk); keep the band, flag the estimate
+    if v >= 130:
+        return "Augmented renal clearance (≥ 130 mL/min) — risk of underdosing" + (
+            " — age ≥ 65: ARC uncommon in older adults; CG likely overestimates (low muscle mass?), "
+            "consider measured urine CrCl before dose escalation" if age is not None and age >= 65 else ""), "warn"
     return "Normal (90–129 mL/min)", "normal"
 
 
@@ -497,7 +503,7 @@ def index():
                 float(form["age"]), float(form["weight"]),
                 float(form["creatinine"]), form.get("sex", ""),
             )
-            interp, cls = _crcl_interp(v, float(form["creatinine"]))
+            interp, cls = _crcl_interp(v, float(form["creatinine"]), float(form["age"]))
             # > 120 kg exceeds 120% of Devine IBW for any adult up to ~207 cm, so actual-weight
             # CG overestimates (age 50, 150 kg, Cr 1.0 -> 187.5 shown "Augmented", adjusted
             # weight gives ~120); without height the adjusted CrCl was never offered
@@ -521,7 +527,7 @@ def index():
                 wt = round(exact, 1)  # display only; CrCl uses the unrounded weight
                 a = creatinine_clearance(float(form["age"]), exact,
                                          float(form["creatinine"]), form.get("sex", ""))
-                ai, ac = _crcl_interp(a, float(form["creatinine"]))
+                ai, ac = _crcl_interp(a, float(form["creatinine"]), float(form["age"]))
                 # Devine IBW is defined only from 5 ft (152.4 cm); below it the code floors IBW at
                 # 50/45.5 kg, so a 140 cm, 50 kg woman got a confident "ideal" 45.5 kg CrCl although
                 # the floor overstates IBW for short stature; keep the value but flag it

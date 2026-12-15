@@ -1354,3 +1354,21 @@ def test_ag_delta_ratio_low_uncorrected_asks_albumin(v, hco3, corrected, hint):
         "hco3": "14", "albumin": "2.0"}).get_data(as_text=True)
     assert "21.0" in html and "uncorrected for albumin" not in html
     assert anion_gap(140, 110, 14) == 16.0
+
+
+@pytest.mark.parametrize("age,v,flag", [(70, 149.6, True), (65, 130.0, True), (64.9, 149.6, False),
+                                        (70, 129.9, False), (70, 250.1, False), (30, 187.5, False)])
+def test_crcl_interp_elderly_arc_flags_overestimate(age, v, flag):
+    # ARC is a young-patient phenomenon; age 70, 100 kg male, Cr 0.65 -> CrCl 149.6 read "risk of
+    # underdosing" although at ≥ 65 a CG ≥ 130 more likely reflects low muscle mass (overdosing risk)
+    from app import _crcl_interp, app
+    text, c = _crcl_interp(v, age=age)
+    assert ("ARC uncommon in older adults" in text) is flag
+    assert text.startswith(_crcl_interp(v)[0]) and c == _crcl_interp(v)[1]
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "70", "weight": "100",
+        "creatinine": "0.65", "sex": "male"}).get_data(as_text=True)
+    assert "149.6" in html and "ARC uncommon in older adults" in html
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "70", "weight": "100",
+        "creatinine": "0.65", "sex": "male", "height": "185"}).get_data(as_text=True)
+    assert "ARC uncommon in older adults" in html  # raw actual-weight line keeps the flag with height
+    assert creatinine_clearance(70, 100, 0.65, "male") == 149.6  # numbers unchanged

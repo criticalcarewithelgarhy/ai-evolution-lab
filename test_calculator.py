@@ -7,6 +7,7 @@ A generation that breaks any test is rejected entirely.
 import pytest
 from calculator import (
     alveolar_oxygen,
+    neutrophil_lymphocyte_ratio,
     cha2ds2_vasc_score,
     has_bled_score,
     wells_pe_score,
@@ -987,3 +988,14 @@ def test_wells_pe_score():
 def test_wells_pe_score_bad_input():
     with pytest.raises(ValueError):
         wells_pe_score(0, False, False, False, False, False, False)
+
+
+def test_neutrophil_lymphocyte_ratio():
+    # Neutrophils 12, lymphocytes 0.8 → 15.0; 4.0 / 2.0 → 2.0
+    assert neutrophil_lymphocyte_ratio(12, 0.8) == 15.0
+    assert neutrophil_lymphocyte_ratio(4.0, 2.0) == 2.0
+
+
+def test_neutrophil_lymphocyte_ratio_bad_input():
+    with pytest.raises(ValueError):
+        neutrophil_lymphocyte_ratio(5, 0)

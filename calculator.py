@@ -713,3 +713,10 @@ def wells_pe_score(heart_rate: float, dvt_signs: bool, pe_most_likely: bool, imm
         raise ValueError("Heart rate must be positive")
     return (3.0 * (bool(dvt_signs) + bool(pe_most_likely)) + 1.5 * (int(heart_rate > 100)
             + bool(immobilised) + bool(prior_vte)) + bool(haemoptysis) + bool(malignancy))
+
+
+def neutrophil_lymphocyte_ratio(neutrophils: float, lymphocytes: float) -> float:
+    """NLR = absolute neutrophils / absolute lymphocytes (x10^9/L); normal ~1-3, > 10 suggests severe sepsis"""
+    if neutrophils < 0 or lymphocytes <= 0:
+        raise ValueError("Neutrophils must be non-negative and lymphocytes positive")
+    return round(neutrophils / lymphocytes, 1)

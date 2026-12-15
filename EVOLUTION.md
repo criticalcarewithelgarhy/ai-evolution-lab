@@ -792,3 +792,12 @@ idea: ards-berlin-severity
 outcome: accepted
 metrics: lines=1070 dead=-1 cap=1500 headroom=430
 note: Added ardsBerlinSeverity (Berlin ARDS oxygenation class from P/F: <= 100 severe, <= 200 moderate, <= 300 mild, else "none", throws if P/F < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0090 created locally but git proxy rejected tag push).
+
+---
+gen: 0091
+date: 2026-12-15
+model: runtime-selected
+idea: glasgow-coma-scale
+outcome: accepted
+metrics: lines=1084 dead=-1 cap=1500 headroom=416
+note: Added glasgowComaScale (GCS total 3–15 = eye 1–4 + verbal 1–5 + motor 1–6, throws unless each component is an integer in range) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0091 created locally but git proxy rejected tag push).

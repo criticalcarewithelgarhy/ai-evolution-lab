@@ -810,3 +810,12 @@ idea: kdigo-aki-stage
 outcome: accepted
 metrics: lines=1100 dead=-1 cap=1500 headroom=400
 note: Added kdigoAkiStage (KDIGO AKI creatinine stage 0–3: >= 3× baseline or rise to >= 4.0 mg/dL with rise >= 0.3 stage 3, >= 2× stage 2, >= 1.5× or rise >= 0.3 mg/dL stage 1; throws if baseline <= 0 or current < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0092 created locally but git proxy rejected tag push).
+
+---
+gen: 0093
+date: 2026-12-15
+model: runtime-selected
+idea: sofa-respiratory-score
+outcome: accepted
+metrics: lines=1116 dead=-1 cap=1500 headroom=384
+note: Added sofaRespiratoryScore (SOFA respiratory subscore 0–4 from P/F: >= 400 → 0, < 400 → 1, < 300 → 2, < 200 → 3, < 100 → 4, with 3–4 only when ventilated else capped at 2; throws if P/F < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0093 created locally but git proxy rejected tag push).

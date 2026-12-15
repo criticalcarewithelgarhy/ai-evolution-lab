@@ -923,3 +923,13 @@ outcome: accepted
 metrics: lines=6690 dead=0
 note: Added the Intensive Care Delirium Screening Checklist (Bergeron 2001: 8 present/absent items over a shift — altered consciousness, inattention, disorientation, hallucinations/psychosis, psychomotor change, inappropriate speech/mood, sleep-wake disturbance, fluctuation; 0 none, 1–3 subsyndromal, ≥ 4 delirium; invalid at RASS −4/−5) as an items tuple + count function with 4 tests and a loop-rendered Flask card completing the RASS/CPOT/BPS PADIS set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0098 exists locally only.
 ---
+
+---
+gen: breadth-0099
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: add cam-icu delirium
+outcome: accepted
+metrics: lines=6762 dead=0
+note: Added the Confusion Assessment Method for the ICU (Ely 2001: feature 1 acute change/fluctuation AND feature 2 inattention > 2 SAVEAHAART errors AND either feature 3 RASS ≠ 0 or feature 4 disorganised thinking > 1 error; None/unable to assess at RASS −4/−5) as a validated boolean function with 4 tests and a Flask card pairing with ICDSC/RASS; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0099 exists locally only.
+---

@@ -893,3 +893,13 @@ outcome: accepted
 metrics: lines=6501 dead=0
 note: Added the Richmond Agitation-Sedation Scale (Sessler 2002: +4 combative → −5 unarousable, typical ICU target 0 to −2) as a levels tuple + validated descriptor lookup with 4 tests and a dropdown Flask card flagging agitation ≥ +2 and deep sedation ≤ −4, extending the CIWA-Ar/COWS neuro set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0095 exists locally only.
 ---
+
+---
+gen: breadth-0096
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: add cpot pain score
+outcome: accepted
+metrics: lines=6564 dead=0
+note: Added the Critical-Care Pain Observation Tool (Gélinas 2006: facial expression, body movements, muscle tension, ventilator compliance or vocalisation, 0–2 each, total 0–8; > 2 significant pain) as an items tuple + validated sum function with 4 tests and a loop-rendered numeric Flask card pairing with RASS for analgesia-first sedation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0096 exists locally only.
+---

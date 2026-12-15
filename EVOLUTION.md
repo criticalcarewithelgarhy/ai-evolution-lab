@@ -904,3 +904,12 @@ outcome: accepted
 metrics: lines=6247 dead=0
 note: Added bisap_score() (Wu 2008 acute pancreatitis: 1 point each for BUN > 25 mg/dL, impaired mental status, SIRS ≥ 2 criteria, age > 60, pleural effusion; 0–5) with a checkbox UI card after Lille grading 0–1 low, 2 intermediate, ≥ 3 high risk with in-hospital mortality per point (0.1–9.5%) and a 24 h / revised Atlanta caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0098 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0099
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: add glasgow-blatchford score
+outcome: accepted
+metrics: lines=6337 dead=0
+note: Added glasgow_blatchford_score() (Blatchford 2000 upper GI bleeding, BUN mg/dL 18.2–22.3 2 / 22.4–27.9 3 / 28–70 4 / > 70 6, sex-specific Hb g/dL men 12–12.9 1 / 10–11.9 3 / < 10 6 and women 10–11.9 1 / < 10 6, SBP 100–109 1 / 90–99 2 / < 90 3, HR ≥ 100 1, melaena 1, syncope 2, hepatic disease 2, cardiac failure 2; 0–23) with a UI card after BISAP grading ≤ 1 very low risk (consider outpatient), 2–6 admit, ≥ 7 high risk (urgent endoscopy) with a pre-endoscopy triage caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0099 tag push hung up at the git proxy.
+---

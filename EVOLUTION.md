@@ -823,3 +823,12 @@ outcome: accepted
 metrics: gen=0087 lines=1160 dead=0 cap=1500 headroom=340
 note: Added wells_pe_score (DVT signs 3, PE most likely 3, HR > 100 1.5, immobilisation 1.5, prior VTE 1.5, haemoptysis 1, malignancy 1 → 0-12.5, validated) with two tests, stratifying pre-test PE probability in ICU patients; tag gen-headless-0088 could not be pushed (proxy hangs up on tag pushes); protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision; repo had to be re-attached via add_repo before push.
 ---
+---
+gen: 0089
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: add neutrophil lymphocyte ratio
+outcome: accepted
+metrics: gen=0088 lines=1172 dead=0 cap=1500 headroom=328
+note: Added neutrophil_lymphocyte_ratio (NLR = neutrophils / lymphocytes, validated) with two tests, a cheap CBC-derived sepsis severity and prognostic marker; tag gen-headless-0089 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
+---

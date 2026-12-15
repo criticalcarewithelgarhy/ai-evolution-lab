@@ -520,6 +520,13 @@ def index():
             elif float(form["weight"]) < 40 and not form.get("height", "").strip():
                 interp += " — weight < 40 kg: likely underweight, CG imprecise (low muscle mass); enter height"
                 cls = "crit" if cls == "crit" else "warn"
+            # Cockcroft-Gault was derived in patients aged 18–92; above 92 the (140 − age) term is
+            # extrapolated and creatinine-based estimates are least reliable (sarcopenia), yet age 95,
+            # 60 kg female, Cr 1.0 got a confident "Moderately reduced" 31.9 mL/min; keep value, flag it
+            old_age = (" — age > 92: beyond the CG derivation cohort (18–92 y); estimate less reliable"
+                       if float(form["age"]) > 92 else "")
+            if old_age:
+                interp, cls = interp + old_age, ("crit" if cls == "crit" else "warn")
             results.update(crcl=v, crcl_interp=interp, crcl_cls=cls)
             if form.get("height", "").strip():
                 exact, basis = crcl_dosing_weight(float(form["weight"]), float(form["height"]),
@@ -528,6 +535,8 @@ def index():
                 a = creatinine_clearance(float(form["age"]), exact,
                                          float(form["creatinine"]), form.get("sex", ""))
                 ai, ac = _crcl_interp(a, float(form["creatinine"]), float(form["age"]))
+                if old_age:
+                    ai, ac = ai + old_age, ("crit" if ac == "crit" else "warn")
                 # Devine IBW is defined only from 5 ft (152.4 cm); below it the code floors IBW at
                 # 50/45.5 kg, so a 140 cm, 50 kg woman got a confident "ideal" 45.5 kg CrCl although
                 # the floor overstates IBW for short stature; keep the value but flag it

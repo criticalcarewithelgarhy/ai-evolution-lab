@@ -1372,3 +1372,16 @@ def test_crcl_interp_elderly_arc_flags_overestimate(age, v, flag):
         "creatinine": "0.65", "sex": "male", "height": "185"}).get_data(as_text=True)
     assert "ARC uncommon in older adults" in html  # raw actual-weight line keeps the flag with height
     assert creatinine_clearance(70, 100, 0.65, "male") == 149.6  # numbers unchanged
+
+
+@pytest.mark.parametrize("age,height,flag", [("95", "", True), ("92.1", "", True), ("92", "", False),
+                                             ("60", "", False), ("95", "160", True)])
+def test_app_crcl_age_above_92_beyond_cg_cohort(age, height, flag):
+    # CG was derived in ages 18–92; above that the estimate is extrapolated (age 95, 60 kg female,
+    # Cr 1.0 -> 31.9 "Moderately reduced" shown with no caveat); both lines now flag it, value kept
+    from app import app
+    html = app.test_client().post("/", data={"calc": "crcl", "age": age, "weight": "60",
+        "creatinine": "1.0", "sex": "female", "height": height}).get_data(as_text=True)
+    assert str(creatinine_clearance(float(age), 60, 1.0, "female")) in html
+    assert html.count("beyond the CG derivation cohort") == (0 if not flag else 2 if height else 1)
+    assert creatinine_clearance(95, 60, 1.0, "female") == 31.9  # numbers unchanged

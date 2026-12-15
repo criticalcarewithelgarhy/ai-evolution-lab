@@ -1334,3 +1334,23 @@ def test_app_crcl_underweight_without_height_prompts_height(wt, height, flag):
     assert str(creatinine_clearance(70, float(wt), 0.7, "female")) in html
     assert ("weight &lt; 40 kg: likely underweight" in html) is flag
     assert creatinine_clearance(70, 35, 0.7, "female") == 41.3  # numbers unchanged
+
+
+@pytest.mark.parametrize("v,hco3,corrected,hint", [(16.0, 14, False, True), (16.0, 8, False, True),
+                                                   (16.0, 14, True, False), (20.0, 14, False, False),
+                                                   (25.0, 18, False, False)])
+def test_ag_delta_ratio_low_uncorrected_asks_albumin(v, hco3, corrected, hint):
+    # Uncorrected, a delta ratio < 0.8 may only reflect hypoalbuminaemia lowering the AG (Na 140,
+    # Cl 110, HCO3 14 -> AG 16, ratio 0.40 "combined acidosis?" vs corrected AG 21 with albumin 2.0
+    # -> 0.90, simple high-AG acidosis); ratio >= 0.8 and the corrected line carry no hint
+    from app import _ag_interp, app
+    text, c = _ag_interp(v, corrected=corrected, hco3=hco3)
+    assert ("check albumin" in text) is hint
+    assert c == ("crit" if v > 20 else "warn")
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "110",
+        "hco3": "14"}).get_data(as_text=True)
+    assert "16.0" in html and "uncorrected for albumin" in html
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "110",
+        "hco3": "14", "albumin": "2.0"}).get_data(as_text=True)
+    assert "21.0" in html and "uncorrected for albumin" not in html
+    assert anion_gap(140, 110, 14) == 16.0

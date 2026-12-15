@@ -287,7 +287,7 @@ def test_pf_ratio_oxygen_flow_rate_explained():
     for pct in (21, 50):  # 50% typed instead of 0.5
         with pytest.raises(ValueError, match="percentage"):
             pf_ratio(100, pct)
-    for fio2, msg in ((0.05, "at least 0.21"), (0, "above 0"), (-0.0, "above 0"), (-0.5, "above 0")):  # 0.05: typo for 0.5
+    for fio2, msg in ((0.05, "at least 0.21"), (0, "above 0"), (-0.0, "above 0"), (-0.5, "above 0"), (150, "above 100"), (1000, "above 100")):  # 0.05: typo for 0.5; 150/1000 got the generic range message
         with pytest.raises(ValueError, match=msg):
             pf_ratio(100, fio2)
     assert pf_ratio(100, 1.0) == 100.0 and pf_ratio(84, 0.21) == 400.0

@@ -1385,3 +1385,18 @@ def test_app_crcl_age_above_92_beyond_cg_cohort(age, height, flag):
     assert str(creatinine_clearance(float(age), 60, 1.0, "female")) in html
     assert html.count("beyond the CG derivation cohort") == (0 if not flag else 2 if height else 1)
     assert creatinine_clearance(95, 60, 1.0, "female") == 31.9  # numbers unchanged
+
+
+@pytest.mark.parametrize("sbp,dbp,flag,cls", [(175, 115, True, "crit"), (170, 110.2, True, "crit"),
+                                              (170, 110, False, "warn"), (140, 90, False, "warn")])
+def test_map_interp_above_130_autoregulation_flag(sbp, dbp, flag, cls):
+    # SBP 175 / DBP 115 -> MAP 135 (below the SBP 180 / DBP 120 crisis cut-offs) read only warn
+    # "Elevated" although MAP > 130 exceeds cerebral autoregulation; now crit, MAP unchanged
+    from app import _map_interp, app
+    v = mean_arterial_pressure(sbp, dbp)
+    text, k = _map_interp(v, sbp, dbp)
+    assert text.startswith("Elevated (> 100 mmHg)") and ("MAP > 130" in text) is flag and k == cls
+    assert _map_interp(130.0) == ("Elevated (> 100 mmHg)", "warn") and _map_interp(130.1)[1] == "crit"
+    html = app.test_client().post("/", data={"calc": "map", "sbp": sbp, "dbp": dbp}).get_data(as_text=True)
+    assert str(v) in html and ("MAP &gt; 130" in html) is flag
+    assert mean_arterial_pressure(175, 115) == 135.0  # numbers unchanged

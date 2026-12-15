@@ -248,7 +248,13 @@ def _map_interp(v, sbp=None, dbp=None):
     # contradicting the Low label for MAP 65–69.9)
     if v < 70:   return "Low (65–69 mmHg) — monitor closely", "warn"
     if v <= 100: return "Normal (70–100 mmHg)", "normal"
-    return "Elevated", "warn"
+    # MAP > 130 exceeds the upper limit of cerebral autoregulation (hypertensive encephalopathy /
+    # emergency range), yet SBP 175 / DBP 115 -> MAP 135 (below the SBP 180 / DBP 120 crisis cut-offs)
+    # read only warn "Elevated"; keep the band, flag it crit (lower MAP by ≤ 25% in the first hour)
+    if v > 130:
+        return ("Elevated (> 100 mmHg) — MAP > 130 mmHg: above cerebral autoregulation range; "
+                "assess for hypertensive emergency (lower MAP by ≤ 25% in 1st hour)"), "crit"
+    return "Elevated (> 100 mmHg)", "warn"
 
 def _pf_interp(v, pao2=None, fio2=None):
     # PaO2 cannot exceed the alveolar PO2, which at sea level is at most FiO2 x (760 - 47) = FiO2 x 713

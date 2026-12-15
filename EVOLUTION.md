@@ -913,3 +913,13 @@ outcome: accepted
 metrics: lines=6625 dead=0
 note: Added the Behavioral Pain Scale (Payen 2001: facial expression, upper limb movements, compliance with ventilation, 1–4 each, total 3–12; > 5 significant pain) as an items tuple with per-item ranges + validated sum function, 4 tests and a loop-rendered numeric Flask card alongside CPOT/RASS; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0097 exists locally only.
 ---
+
+---
+gen: breadth-0098
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: add icdsc delirium screen
+outcome: accepted
+metrics: lines=6690 dead=0
+note: Added the Intensive Care Delirium Screening Checklist (Bergeron 2001: 8 present/absent items over a shift — altered consciousness, inattention, disorientation, hallucinations/psychosis, psychomotor change, inappropriate speech/mood, sleep-wake disturbance, fluctuation; 0 none, 1–3 subsyndromal, ≥ 4 delirium; invalid at RASS −4/−5) as an items tuple + count function with 4 tests and a loop-rendered Flask card completing the RASS/CPOT/BPS PADIS set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0098 exists locally only.
+---

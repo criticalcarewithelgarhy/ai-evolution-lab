@@ -841,3 +841,12 @@ outcome: accepted
 metrics: gen=0089 lines=1184 dead=0 cap=1500 headroom=316
 note: Added corrected_reticulocyte_count (retic % × Hct / 45, validated) with two tests to help classify ICU anaemia as hypo- vs hyperproliferative; branch pushed, tag push to remote may have failed (proxy hangup).
 ---
+---
+gen: 0091
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: add sofa score
+outcome: accepted
+metrics: gen=0090 lines=1218 dead=0 cap=1500 headroom=282
+note: Added sofa_score (six-organ SOFA 0-24: P/F capped at 2 unless ventilated, platelets, bilirubin, MAP/vasopressor tiers, GCS, creatinine; validated) with two tests, filling the gap of the core ICU organ-dysfunction score behind Sepsis-3; tag gen-headless-0091 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
+---

@@ -1815,3 +1815,24 @@ def icdsc(criteria) -> int:
     if len(criteria) != len(ICDSC_ITEMS):
         raise ValueError(f"ICDSC requires exactly {len(ICDSC_ITEMS)} answers")
     return sum(bool(c) for c in criteria)
+
+
+def cam_icu(acute_change: bool, inattention_errors: int, rass_level: int, disorganized_errors: int):
+    """
+    Confusion Assessment Method for the ICU (Ely 2001).
+    Feature 1: acute change or fluctuating mental status.
+    Feature 2: inattention — > 2 errors on 10-letter SAVEAHAART test (0–10).
+    Feature 3: altered level of consciousness — RASS ≠ 0.
+    Feature 4: disorganised thinking — > 1 error on 4 questions + command (0–5).
+    Delirium = 1 AND 2 AND (3 OR 4). Returns True/False, or None if RASS −4/−5 (unable to assess).
+    """
+    if rass_level != int(rass_level) or not -5 <= rass_level <= 4:
+        raise ValueError("RASS level must be an integer from −5 to +4")
+    if inattention_errors != int(inattention_errors) or not 0 <= inattention_errors <= 10:
+        raise ValueError("Inattention errors must be an integer 0–10")
+    if disorganized_errors != int(disorganized_errors) or not 0 <= disorganized_errors <= 5:
+        raise ValueError("Disorganised thinking errors must be an integer 0–5")
+    if rass_level <= -4:
+        return None
+    f2 = inattention_errors > 2
+    return bool(acute_change) and f2 and (rass_level != 0 or disorganized_errors > 1)

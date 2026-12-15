@@ -1937,3 +1937,31 @@ def test_icdsc_delirium_threshold():
 def test_icdsc_bad_input():
     with pytest.raises(ValueError):
         icdsc([False] * 7)
+
+
+# --- CAM-ICU ---
+from calculator import cam_icu
+
+
+def test_cam_icu_positive_altered_loc():
+    assert cam_icu(True, 3, -1, 0) is True
+
+
+def test_cam_icu_positive_disorganized():
+    assert cam_icu(True, 5, 0, 2) is True
+
+
+def test_cam_icu_negative():
+    assert cam_icu(False, 8, -2, 4) is False
+    assert cam_icu(True, 2, -2, 4) is False
+    assert cam_icu(True, 6, 0, 1) is False
+
+
+def test_cam_icu_coma_and_bad_input():
+    assert cam_icu(True, 10, -4, 5) is None
+    with pytest.raises(ValueError):
+        cam_icu(True, 11, 0, 0)
+    with pytest.raises(ValueError):
+        cam_icu(True, 3, 5, 0)
+    with pytest.raises(ValueError):
+        cam_icu(True, 3, 0, 6)

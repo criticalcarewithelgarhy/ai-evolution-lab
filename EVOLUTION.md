@@ -819,3 +819,12 @@ idea: sofa-respiratory-score
 outcome: accepted
 metrics: lines=1116 dead=-1 cap=1500 headroom=384
 note: Added sofaRespiratoryScore (SOFA respiratory subscore 0–4 from P/F: >= 400 → 0, < 400 → 1, < 300 → 2, < 200 → 3, < 100 → 4, with 3–4 only when ventilated else capped at 2; throws if P/F < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0093 created locally but git proxy rejected tag push).
+
+---
+gen: 0094
+date: 2026-12-15
+model: runtime-selected
+idea: sofa-coagulation-score
+outcome: accepted
+metrics: lines=1131 dead=-1 cap=1500 headroom=369
+note: Added sofaCoagulationScore (SOFA coagulation subscore 0–4 from platelets ×10^3/µL: >= 150 → 0, < 150 → 1, < 100 → 2, < 50 → 3, < 20 → 4; throws if platelets < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0094 created locally but git proxy rejected tag push).

@@ -911,3 +911,13 @@ outcome: accepted
 metrics: lines=722 dead=0
 note: Lines were 718 (below the 720 threshold) so no deletion was needed; made app.py report "Form data could not be read (malformed body or invalid characters) — reload the page and resubmit" when a non-empty form-typed POST parses to no fields and no files (e.g. invalid UTF-8 like sbp=\xff, which makes Werkzeug drop every field, or a truncated multipart body), which previously got the misleading "Unknown or missing calculator selection", with test-client asserts added (an empty POST still gets the missing-calculator message); formula outputs unchanged; lines now 722, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0096
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: flag-swapped-pao2-fio2
+outcome: accepted
+metrics: lines=718 dead=0
+note: Simplified first (lines were 722, past the 720 threshold) by looping test_anion_gap_swapped_chloride_bicarbonate_explained's three raises and folding test_app_exponent_notation_rejected into the stray-symbol app test's cases (722 → 714), then made pf_ratio raise "PaO2 at most 1 with FiO2 ≥ 20 — were the PaO2 and FiO2 fields swapped?" for entries like pf_ratio(0.5, 100), which previously got the misleading "PaO2 below 20 mmHg — was it entered in kPa?", with cases added to the low-PaO2 test; valid outputs unchanged; lines now 718, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

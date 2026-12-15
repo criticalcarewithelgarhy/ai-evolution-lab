@@ -94,6 +94,7 @@ from calculator import (
     has_bled,
     bisap_score,
     glasgow_blatchford_score,
+    aims65_score,
     news2_score,
     glasgow_coma_scale,
     sofa_score,
@@ -1697,3 +1698,16 @@ def test_glasgow_blatchford_score_bad_input():
         glasgow_blatchford_score(-1, 12, "male", 120, 80, False, False, False, False)
     with pytest.raises(ValueError):
         glasgow_blatchford_score(20, 12, "x", 120, 80, False, False, False, False)
+
+
+def test_aims65_score_values():
+    assert aims65_score(3.5, 1.0, False, 120, 50) == 0
+    assert aims65_score(3.0, 1.5, False, 91, 64) == 0
+    assert aims65_score(2.9, 1.6, False, 90, 65) == 4
+    assert aims65_score(2.5, 2.0, True, 80, 80) == 5
+    assert aims65_score(3.2, 1.2, True, 100, 70) == 2
+
+
+def test_aims65_score_bad_input():
+    with pytest.raises(ValueError):
+        aims65_score(-1, 1.0, False, 120, 50)

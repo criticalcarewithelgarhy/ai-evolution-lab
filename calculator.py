@@ -1580,6 +1580,19 @@ def glasgow_blatchford_score(
     return score
 
 
+def aims65_score(albumin: float, inr: float, altered_mental_status: bool, systolic: float, age: float) -> int:
+    """
+    AIMS65 upper GI bleeding in-hospital mortality score (Saltzman 2011):
+    1 point each for Albumin < 3.0 g/dL, INR > 1.5, altered Mental status,
+    Systolic BP <= 90 mmHg, age >= 65 years. Score 0-5.
+    In-hospital mortality ~0.3% (0), 1.2% (1), 5.3% (2), 10.3% (3), 16.5% (4), 24.5% (5);
+    >= 2 marks high risk.
+    """
+    if albumin < 0 or inr < 0 or systolic < 0 or age < 0:
+        raise ValueError("Albumin, INR, SBP and age must be non-negative")
+    return int(albumin < 3.0) + int(inr > 1.5) + int(bool(altered_mental_status)) + int(systolic <= 90) + int(age >= 65)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

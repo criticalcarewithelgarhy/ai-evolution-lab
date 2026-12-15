@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, glasgow_blatchford_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, glasgow_blatchford_score, aims65_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2462,6 +2462,37 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>AIMS65 Score</h2>
+    <div class="formula">1 point each: Albumin &lt; 3.0 g/dL + INR &gt; 1.5 + altered Mental status + SBP ≤ 90 mmHg + age ≥ 65 → 0–5</div>
+    <form method="POST" action="/#aims65">
+      <input type="hidden" name="calc" value="aims65">
+      <div class="field"><label>Albumin (g/dL)</label>
+        <input type="number" step="any" name="aims_alb" value="{{ form.aims_alb or '' }}" placeholder="2.8">
+      </div>
+      <div class="field"><label>INR</label>
+        <input type="number" step="any" name="aims_inr" value="{{ form.aims_inr or '' }}" placeholder="1.6">
+      </div>
+      <div class="field"><label>Systolic BP (mmHg)</label>
+        <input type="number" step="any" name="aims_sbp" value="{{ form.aims_sbp or '' }}" placeholder="88">
+      </div>
+      <div class="field"><label>Age (years)</label>
+        <input type="number" step="any" name="aims_age" value="{{ form.aims_age or '' }}" placeholder="70">
+      </div>
+      <div class="field"><label><input type="checkbox" name="aims_ams" value="yes" {% if form.aims_ams == 'yes' %}checked{% endif %}> Altered mental status (GCS &lt; 14 or disorientation)</label></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.aims65 is defined %}
+    <div class="result" id="aims65">
+      <span class="val">{{ results.aims65 }}</span><span class="unit">/ 5 points</span>
+      <div class="interp {{ results.aims65_cls }}">{{ results.aims65_interp }}</div>
+      <div class="interp">Predicts in-hospital mortality, not need for intervention — pair with Glasgow-Blatchford for triage</div>
+    </div>
+    {% elif results.aims65_error is defined %}
+    <div class="error">{{ results.aims65_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Serum-Ascites Albumin Gradient</h2>
     <div class="formula">SAAG = serum albumin − ascitic albumin</div>
     <form method="POST" action="/#saag">
@@ -2689,7 +2720,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0099 · 2026-12-15 · Added: Glasgow-Blatchford score</span>
+  <span>gen-wild-0100 · 2026-12-15 · Added: AIMS65 score</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2864,6 +2895,12 @@ def _gbs_interp(v):
     if v >= 7: return f"{v} — high risk; likely to need endoscopic intervention or transfusion — urgent endoscopy (within 24 h), consider HDU/ICU", "crit"
     if v >= 2: return f"{v} — not low risk; admit for inpatient endoscopy", "warn"
     return f"{v} — very low risk (≤ 1); consider outpatient management and endoscopy", "normal"
+
+def _aims65_interp(v):
+    mort = ("0.3", "1.2", "5.3", "10.3", "16.5", "24.5")[v]
+    if v >= 3: return f"{v} — high risk (in-hospital mortality ≈ {mort}%); urgent endoscopy, consider HDU/ICU", "crit"
+    if v == 2: return f"{v} — high risk (in-hospital mortality ≈ {mort}%); close monitoring and early endoscopy", "warn"
+    return f"{v} — low risk (in-hospital mortality ≈ {mort}%)", "normal"
 
 
 def _dic_interp(v):
@@ -4214,6 +4251,15 @@ def index():
             results.update(gbs=v, gbs_interp=interp, gbs_cls=cls)
         except Exception as e:
             results["gbs_error"] = str(e)
+
+    elif calc == "aims65":
+        try:
+            v = aims65_score(float(form["aims_alb"]), float(form["aims_inr"]), form.get("aims_ams") == "yes",
+                             float(form["aims_sbp"]), float(form["aims_age"]))
+            interp, cls = _aims65_interp(v)
+            results.update(aims65=v, aims65_interp=interp, aims65_cls=cls)
+        except Exception as e:
+            results["aims65_error"] = str(e)
 
     elif calc == "saag":
         try:

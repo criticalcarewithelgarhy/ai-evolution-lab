@@ -903,3 +903,13 @@ outcome: accepted
 metrics: lines=6564 dead=0
 note: Added the Critical-Care Pain Observation Tool (Gélinas 2006: facial expression, body movements, muscle tension, ventilator compliance or vocalisation, 0–2 each, total 0–8; > 2 significant pain) as an items tuple + validated sum function with 4 tests and a loop-rendered numeric Flask card pairing with RASS for analgesia-first sedation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0096 exists locally only.
 ---
+
+---
+gen: breadth-0097
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: add behavioral pain scale
+outcome: accepted
+metrics: lines=6625 dead=0
+note: Added the Behavioral Pain Scale (Payen 2001: facial expression, upper limb movements, compliance with ventilation, 1–4 each, total 3–12; > 5 significant pain) as an items tuple with per-item ranges + validated sum function, 4 tests and a loop-rendered numeric Flask card alongside CPOT/RASS; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0097 exists locally only.
+---

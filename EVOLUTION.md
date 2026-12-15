@@ -921,3 +921,13 @@ outcome: accepted
 metrics: lines=718 dead=0
 note: Simplified first (lines were 722, past the 720 threshold) by looping test_anion_gap_swapped_chloride_bicarbonate_explained's three raises and folding test_app_exponent_notation_rejected into the stray-symbol app test's cases (722 → 714), then made pf_ratio raise "PaO2 at most 1 with FiO2 ≥ 20 — were the PaO2 and FiO2 fields swapped?" for entries like pf_ratio(0.5, 100), which previously got the misleading "PaO2 below 20 mmHg — was it entered in kPa?", with cases added to the low-PaO2 test; valid outputs unchanged; lines now 718, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0097
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: explain-fio2-above-100
+outcome: accepted
+metrics: lines=720 dead=0
+note: Lines were 718 (below the 720 threshold) so no deletion was needed; made pf_ratio raise "FiO2 above 100 is implausible even as a percentage — enter it as a fraction (e.g. 0.5 for 50%)" for FiO2 > 100 (e.g. 150, 210, 1000), which previously got the generic "must be between 0 and 1, and at least 0.21", with cases added to the FiO2 loop in the O₂-flow test (FiO2 100 still gets the percentage hint); valid outputs unchanged; lines now 720, at the threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

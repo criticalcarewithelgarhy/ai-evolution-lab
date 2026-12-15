@@ -885,3 +885,12 @@ outcome: accepted
 metrics: lines=1388 dead=0
 note: The SVR card now passes the entered MAP as an extra to _svr_interp and appends a hypotension note (escalating to crit) when MAP < 65 mmHg, since a normal or raised SVR can coexist with hypotension in low-output states and the SVR value alone hides that the vasopressor target is not met, changing only interpretation text with all 134 tests passing and no net line change (1388); main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+---
+gen: 0095
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: show alveolar po2 in aa
+outcome: accepted
+metrics: lines=1388 dead=0
+note: The A–a gradient card now passes the entered PaO₂ as an extra to _aa_interp and shows the alveolar PAO₂ (A–a + PaO₂ = FiO₂ × (Patm − 47) − PaCO₂ / 0.8), so the alveolar gas equation step behind the gradient is visible and an implausible FiO₂/Patm entry is easy to spot, changing only interpretation text with all 134 tests passing and no net line change (1388); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

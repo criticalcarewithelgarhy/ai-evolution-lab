@@ -903,3 +903,12 @@ outcome: accepted
 metrics: lines=1389 dead=0
 note: The oxygenation index card now passes P/F (pf_ratio(PaO₂, FiO₂), from the same inputs) as an extra to _oi_interp and shows it, since a "mild" OI at low mean airway pressure can coexist with a moderate-ARDS P/F (e.g. OI 12 with P/F 125), changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+---
+gen: 0097
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: show qsofa met criteria
+outcome: accepted
+metrics: lines=1391 dead=0
+note: The qSOFA card now passes the met criteria (RR ≥ 22, SBP ≤ 100, altered mentation) as an extra to _qsofa_interp and lists them beside the risk band, so the score's drivers are visible without re-reading the inputs, changing only interpretation text with all 134 tests passing and adding 2 lines to stay under the 1400 threshold; flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

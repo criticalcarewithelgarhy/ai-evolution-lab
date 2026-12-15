@@ -1917,3 +1917,23 @@ def test_bps_bad_input():
         behavioral_pain_scale([0, 1, 1])
     with pytest.raises(ValueError):
         behavioral_pain_scale([1, 1])
+
+
+from calculator import icdsc, ICDSC_ITEMS
+
+
+def test_icdsc_none():
+    assert icdsc([False] * 8) == 0
+
+
+def test_icdsc_all_present():
+    assert icdsc([True] * len(ICDSC_ITEMS)) == 8
+
+
+def test_icdsc_delirium_threshold():
+    assert icdsc([True, True, True, True, False, False, False, False]) == 4
+
+
+def test_icdsc_bad_input():
+    with pytest.raises(ValueError):
+        icdsc([False] * 7)

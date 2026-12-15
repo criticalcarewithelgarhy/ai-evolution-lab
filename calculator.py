@@ -1790,3 +1790,28 @@ def behavioral_pain_scale(scores) -> int:
         if s != int(s) or not lo <= s <= hi:
             raise ValueError(f"{name} must be an integer {lo}–{hi}")
     return int(sum(scores))
+
+
+ICDSC_ITEMS = (
+    "Altered level of consciousness (exaggerated response or drowsiness to mild stimulation; not deep sedation/coma)",
+    "Inattention (difficulty following conversation/instructions, easily distracted)",
+    "Disorientation (to time, place or person)",
+    "Hallucinations, delusions or psychosis",
+    "Psychomotor agitation or retardation",
+    "Inappropriate speech or mood",
+    "Sleep/wake cycle disturbance",
+    "Symptom fluctuation over 24 h",
+)
+
+
+def icdsc(criteria) -> int:
+    """
+    Intensive Care Delirium Screening Checklist (Bergeron 2001), 0–8.
+    Takes 8 present/absent answers in ICDSC_ITEMS order over an 8–24 h shift.
+    ≥ 4 = delirium; 1–3 = subsyndromal delirium; 0 = no delirium.
+    Not valid if RASS −4/−5 (coma/deep sedation) — assess consciousness first.
+    """
+    criteria = tuple(criteria)
+    if len(criteria) != len(ICDSC_ITEMS):
+        raise ValueError(f"ICDSC requires exactly {len(ICDSC_ITEMS)} answers")
+    return sum(bool(c) for c in criteria)

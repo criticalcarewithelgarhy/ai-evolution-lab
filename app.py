@@ -403,10 +403,10 @@ def _dr_interp(v, ag=None):
     if v <= 2:   return "1–2 — pure high-AG metabolic acidosis" + note, "normal"
     return "> 2 — concurrent metabolic alkalosis" + note, "crit"
 
-def _aa_interp(v, age):
-    limit = age / 4 + 4 if age is not None else 15
-    if v <= limit: return f"Normal (≤ {limit:.0f} mmHg expected)", "normal"
-    return f"Elevated (> {limit:.0f}) — V/Q mismatch, shunt or diffusion defect", "warn"
+def _aa_interp(v, age, pao2=None):
+    limit, note = (age / 4 + 4 if age is not None else 15), ("" if pao2 is None else f" · alveolar PAO₂ {v + pao2:.1f} mmHg")
+    if v <= limit: return f"Normal (≤ {limit:.0f} mmHg expected)" + note, "normal"
+    return f"Elevated (> {limit:.0f}) — V/Q mismatch, shunt or diffusion defect" + note, "warn"
 
 def _osm_interp(v, measured, eff=None):
     note = "" if eff is None else f" · effective (tonicity) {eff:.1f} mOsm/kg" + (" (> 320 — HHS range)" if eff > 320 else "")
@@ -624,7 +624,7 @@ CALCS = {
     "malk": (lambda f: alkalosis_expected_paco2(_n(f, "malk_hco3")), _win_interp, lambda f: _opt(f, "malk_paco2")),
     "dr": (lambda f: delta_ratio(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3")), _dr_interp,
            lambda f: anion_gap(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3"))),
-    "aa": (lambda f: aa_gradient(_n(f, "aa_pao2"), _n(f, "aa_paco2"), _n(f, "aa_fio2"), _opt(f, "aa_patm") or 760), _aa_interp, lambda f: _opt(f, "aa_age")),
+    "aa": (lambda f: aa_gradient(_n(f, "aa_pao2"), _n(f, "aa_paco2"), _n(f, "aa_fio2"), _opt(f, "aa_patm") or 760), _aa_interp, lambda f: _opt(f, "aa_age"), lambda f: _n(f, "aa_pao2")),
     "osm": (lambda f: serum_osmolality(_n(f, "osm_na"), _n(f, "osm_glu"), _n(f, "osm_bun")), _osm_interp, lambda f: _opt(f, "osm_meas"),
             lambda f: 2 * _n(f, "osm_na") + _n(f, "osm_glu") / 18),
     "cca": (lambda f: corrected_calcium(_n(f, "cca_ca"), _n(f, "cca_alb")), _cca_interp),

@@ -929,3 +929,12 @@ outcome: accepted
 metrics: lines=1566 dead=0
 note: Without albumin a delta ratio < 0.8 may only reflect hypoalbuminaemia lowering the AG (Na 140, Cl 110, HCO3 14 -> AG 16, ratio 0.40 "possible combined high-AG + normal-AG acidosis", yet with albumin 2.0 the corrected AG 21 gives 0.90, a simple high-AG acidosis), so the uncorrected < 0.4 and 0.4–0.8 delta-ratio notes now append "uncorrected for albumin (low albumin lowers the ratio) — check albumin" (corrected line and ratio ≥ 0.8 unchanged, class unchanged), with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0097
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: crcl-interp-elderly-arc-overestimate-caveat
+outcome: accepted
+metrics: lines=1583 dead=0
+note: Augmented renal clearance is a young-patient phenomenon, yet age 70, 100 kg male, Cr 0.65 -> CrCl 149.6 read only "Augmented renal clearance — risk of underdosing", the opposite of the likely overdosing risk when CG overestimates from low muscle mass; at age ≥ 65 the ≥ 130 band (raw and weight-adjusted lines) now appends "ARC uncommon in older adults; CG likely overestimates (low muscle mass?), consider measured urine CrCl before dose escalation" (warn kept), with app tests at the age 65 / CrCl 130 boundaries, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

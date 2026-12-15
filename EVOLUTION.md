@@ -920,3 +920,12 @@ outcome: accepted
 metrics: lines=1550 dead=0
 note: Without height, < 40 kg (BMI < 18.5 at any adult height ≥ 147 cm) got a confident CrCl with no underweight caveat (age 70, 35 kg female, Cr 0.7 -> 41.3 "Moderately reduced"), because the gen 88 BMI caveat needs height; the raw CrCl line now appends "weight < 40 kg: likely underweight, CG imprecise (low muscle mass); enter height" as warn (crit kept), the mirror of the obese no-height prompt, with app tests at the 40 kg boundary, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0096
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: ag-delta-ratio-uncorrected-albumin-hint
+outcome: accepted
+metrics: lines=1566 dead=0
+note: Without albumin a delta ratio < 0.8 may only reflect hypoalbuminaemia lowering the AG (Na 140, Cl 110, HCO3 14 -> AG 16, ratio 0.40 "possible combined high-AG + normal-AG acidosis", yet with albumin 2.0 the corrected AG 21 gives 0.90, a simple high-AG acidosis), so the uncorrected < 0.4 and 0.4–0.8 delta-ratio notes now append "uncorrected for albumin (low albumin lowers the ratio) — check albumin" (corrected line and ratio ≥ 0.8 unchanged, class unchanged), with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

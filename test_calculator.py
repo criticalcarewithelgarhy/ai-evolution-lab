@@ -1871,3 +1871,27 @@ def test_rass_bad_input():
         rass(-6)
     with pytest.raises(ValueError):
         rass(1.5)
+
+
+from calculator import cpot, CPOT_ITEMS
+
+
+def test_cpot_zero():
+    assert cpot([0, 0, 0, 0]) == 0
+
+
+def test_cpot_maximum():
+    assert cpot([mx for _, mx in CPOT_ITEMS]) == 8
+
+
+def test_cpot_significant_pain():
+    assert cpot([1, 1, 1, 0]) == 3
+
+
+def test_cpot_bad_input():
+    with pytest.raises(ValueError):
+        cpot([3, 0, 0, 0])
+    with pytest.raises(ValueError):
+        cpot([0, 0, 0])
+    with pytest.raises(ValueError):
+        cpot([0.5, 0, 0, 0])

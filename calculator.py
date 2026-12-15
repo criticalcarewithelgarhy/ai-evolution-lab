@@ -1745,3 +1745,26 @@ def rass(level) -> str:
         if v == level:
             return desc
     raise ValueError("RASS level must be an integer from −5 to +4")
+
+
+CPOT_ITEMS = (
+    ("Facial expression", 2),
+    ("Body movements", 2),
+    ("Muscle tension", 2),
+    ("Compliance with ventilator (intubated) or vocalisation (extubated)", 2),
+)
+
+
+def cpot(scores) -> int:
+    """
+    Critical-Care Pain Observation Tool (Gélinas 2006), 0–8.
+    Takes 4 item scores (0–2 each) in CPOT_ITEMS order.
+    > 2 indicates significant pain in patients unable to self-report.
+    """
+    scores = tuple(scores)
+    if len(scores) != len(CPOT_ITEMS):
+        raise ValueError(f"CPOT requires exactly {len(CPOT_ITEMS)} item scores")
+    for s, (name, mx) in zip(scores, CPOT_ITEMS):
+        if s != int(s) or not 0 <= s <= mx:
+            raise ValueError(f"{name} must be an integer 0–{mx}")
+    return int(sum(scores))

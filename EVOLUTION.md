@@ -947,3 +947,13 @@ outcome: accepted
 metrics: lines=1598 dead=0
 note: Cockcroft-Gault was derived in patients aged 18–92, yet age 95, 60 kg female, Cr 1.0 got a confident "Moderately reduced" 31.9 mL/min with no caveat although above 92 the (140 − age) term is extrapolated and creatinine-based estimates are least reliable; above 92 both the raw and weight-adjusted CrCl lines now append "age > 92: beyond the CG derivation cohort (18–92 y); estimate less reliable" as warn (crit kept), with app tests at the 92 boundary, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0099
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: map-interp-above-130-autoregulation-flag
+outcome: accepted
+metrics: lines=1612 dead=0
+note: MAP > 130 mmHg exceeds the upper limit of cerebral autoregulation (hypertensive emergency range), yet SBP 175 / DBP 115 -> MAP 135, below the SBP 180 / DBP 120 crisis cut-offs, read only warn "Elevated"; the band now reads "Elevated (> 100 mmHg)" and above 130 appends "above cerebral autoregulation range; assess for hypertensive emergency (lower MAP by ≤ 25% in 1st hour)" as crit, with app tests at the 130 boundary, leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

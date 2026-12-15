@@ -95,6 +95,7 @@ from calculator import (
     bisap_score,
     glasgow_blatchford_score,
     aims65_score,
+    clinical_rockall_score,
     news2_score,
     glasgow_coma_scale,
     sofa_score,
@@ -1711,3 +1712,18 @@ def test_aims65_score_values():
 def test_aims65_score_bad_input():
     with pytest.raises(ValueError):
         aims65_score(-1, 1.0, False, 120, 50)
+
+
+def test_clinical_rockall_score_values():
+    assert clinical_rockall_score(50, 80, 120, 0) == 0
+    assert clinical_rockall_score(60, 100, 100, 0) == 2
+    assert clinical_rockall_score(79, 120, 99, 2) == 5
+    assert clinical_rockall_score(85, 130, 80, 3) == 7
+    assert clinical_rockall_score(59.9, 99, 140, 3) == 3
+
+
+def test_clinical_rockall_score_bad_input():
+    with pytest.raises(ValueError):
+        clinical_rockall_score(-1, 80, 120, 0)
+    with pytest.raises(ValueError):
+        clinical_rockall_score(50, 80, 120, 1)

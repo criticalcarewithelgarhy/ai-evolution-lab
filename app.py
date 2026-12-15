@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, glasgow_blatchford_score, aims65_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2493,6 +2493,40 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Clinical Rockall Score</h2>
+    <div class="formula">Age (&lt; 60 0, 60–79 1, ≥ 80 2) + shock (HR ≥ 100 1, SBP &lt; 100 2) + comorbidity (IHD/CCF/major 2, renal/liver failure/disseminated malignancy 3) → 0–7</div>
+    <form method="POST" action="/#rockall">
+      <input type="hidden" name="calc" value="rockall">
+      <div class="field"><label>Age (years)</label>
+        <input type="number" step="any" name="rock_age" value="{{ form.rock_age or '' }}" placeholder="72">
+      </div>
+      <div class="field"><label>Heart rate (bpm)</label>
+        <input type="number" step="any" name="rock_hr" value="{{ form.rock_hr or '' }}" placeholder="105">
+      </div>
+      <div class="field"><label>Systolic BP (mmHg)</label>
+        <input type="number" step="any" name="rock_sbp" value="{{ form.rock_sbp or '' }}" placeholder="110">
+      </div>
+      <div class="field"><label>Comorbidity</label>
+        <select name="rock_comorb">
+          <option value="0" {% if form.rock_comorb == '0' %}selected{% endif %}>None (0)</option>
+          <option value="2" {% if form.rock_comorb == '2' %}selected{% endif %}>Cardiac failure, IHD or any major comorbidity (2)</option>
+          <option value="3" {% if form.rock_comorb == '3' %}selected{% endif %}>Renal failure, liver failure or disseminated malignancy (3)</option>
+        </select>
+      </div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.rockall is defined %}
+    <div class="result" id="rockall">
+      <span class="val">{{ results.rockall }}</span><span class="unit">/ 7 points</span>
+      <div class="interp {{ results.rockall_cls }}">{{ results.rockall_interp }}</div>
+      <div class="interp">Pre-endoscopy score only — complete the full Rockall (0–11) with endoscopic diagnosis and stigmata of recent haemorrhage</div>
+    </div>
+    {% elif results.rockall_error is defined %}
+    <div class="error">{{ results.rockall_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Serum-Ascites Albumin Gradient</h2>
     <div class="formula">SAAG = serum albumin − ascitic albumin</div>
     <form method="POST" action="/#saag">
@@ -2720,7 +2754,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0100 · 2026-12-15 · Added: AIMS65 score</span>
+  <span>gen-wild-0101 · 2026-12-15 · Added: clinical Rockall score</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2901,6 +2935,12 @@ def _aims65_interp(v):
     if v >= 3: return f"{v} — high risk (in-hospital mortality ≈ {mort}%); urgent endoscopy, consider HDU/ICU", "crit"
     if v == 2: return f"{v} — high risk (in-hospital mortality ≈ {mort}%); close monitoring and early endoscopy", "warn"
     return f"{v} — low risk (in-hospital mortality ≈ {mort}%)", "normal"
+
+
+def _rockall_interp(v):
+    if v >= 5: return f"{v} — high risk of rebleeding and death; urgent endoscopy, consider HDU/ICU", "crit"
+    if v >= 1: return f"{v} — not low risk; admit and complete full Rockall after endoscopy", "warn"
+    return f"{v} — low risk (clinical Rockall 0); consider early discharge after endoscopy", "normal"
 
 
 def _dic_interp(v):
@@ -4260,6 +4300,15 @@ def index():
             results.update(aims65=v, aims65_interp=interp, aims65_cls=cls)
         except Exception as e:
             results["aims65_error"] = str(e)
+
+    elif calc == "rockall":
+        try:
+            v = clinical_rockall_score(float(form["rock_age"]), float(form["rock_hr"]), float(form["rock_sbp"]),
+                                       int(form.get("rock_comorb", "0")))
+            interp, cls = _rockall_interp(v)
+            results.update(rockall=v, rockall_interp=interp, rockall_cls=cls)
+        except Exception as e:
+            results["rockall_error"] = str(e)
 
     elif calc == "saag":
         try:

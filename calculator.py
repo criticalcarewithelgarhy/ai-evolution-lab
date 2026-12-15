@@ -1593,6 +1593,25 @@ def aims65_score(albumin: float, inr: float, altered_mental_status: bool, systol
     return int(albumin < 3.0) + int(inr > 1.5) + int(bool(altered_mental_status)) + int(systolic <= 90) + int(age >= 65)
 
 
+def clinical_rockall_score(age: float, heart_rate: float, systolic: float, comorbidity: int) -> int:
+    """
+    Pre-endoscopy (clinical) Rockall score for upper GI bleeding (Rockall 1996):
+    age < 60 0, 60-79 1, >= 80 2;
+    shock: none (HR < 100 and SBP >= 100) 0, tachycardia (HR >= 100, SBP >= 100) 1,
+    hypotension (SBP < 100) 2;
+    comorbidity: 0 none, 2 cardiac failure / ischaemic heart disease / any major,
+    3 renal failure / liver failure / disseminated malignancy. Score 0-7.
+    0 low risk of rebleeding and death; full Rockall adds endoscopic findings.
+    """
+    if age < 0 or heart_rate < 0 or systolic < 0:
+        raise ValueError("Age, HR and SBP must be non-negative")
+    if comorbidity not in (0, 2, 3):
+        raise ValueError("Comorbidity points must be 0, 2 or 3")
+    score = 2 if age >= 80 else 1 if age >= 60 else 0
+    score += 2 if systolic < 100 else 1 if heart_rate >= 100 else 0
+    return score + comorbidity
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

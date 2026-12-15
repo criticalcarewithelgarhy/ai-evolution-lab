@@ -850,3 +850,12 @@ outcome: accepted
 metrics: gen=0090 lines=1218 dead=0 cap=1500 headroom=282
 note: Added sofa_score (six-organ SOFA 0-24: P/F capped at 2 unless ventilated, platelets, bilirubin, MAP/vasopressor tiers, GCS, creatinine; validated) with two tests, filling the gap of the core ICU organ-dysfunction score behind Sepsis-3; tag gen-headless-0091 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
 ---
+---
+gen: 0092
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: add estimated blood volume
+outcome: accepted
+metrics: gen=0091 lines=1229 dead=0 cap=1500 headroom=271
+note: Added estimated_blood_volume (70 mL/kg male, 65 mL/kg female, validated) with two tests and made allowable_blood_loss reuse it (outputs unchanged), exposing EBV for transfusion and haemorrhage estimates; tag gen-headless-0092 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — clone output showed the last 3 commit subjects, no history used in the decision.
+---

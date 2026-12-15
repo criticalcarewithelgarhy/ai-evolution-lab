@@ -901,3 +901,13 @@ outcome: accepted
 metrics: lines=718 dead=0
 note: Simplified first (lines were 723, past the 720 threshold) by folding test_anion_gap_implausibly_high_gap into the implausible-sodium test and merging the -120 case into the negative-value app test's loop (723 → 715), then made mean_arterial_pressure raise "Diastolic below 15 mmHg with systolic ≥ 90 — was the diastolic entered in kPa?" for mixed-unit entries like 120/10.7 (DBP 80 mmHg typed in kPa), which previously passed every check and returned a misleading MAP of 46.8, with cases added to the kPa test (70/10 still gives 30.0); valid outputs unchanged; lines now 718, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0095
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: explain-unreadable-form-body
+outcome: accepted
+metrics: lines=722 dead=0
+note: Lines were 718 (below the 720 threshold) so no deletion was needed; made app.py report "Form data could not be read (malformed body or invalid characters) — reload the page and resubmit" when a non-empty form-typed POST parses to no fields and no files (e.g. invalid UTF-8 like sbp=\xff, which makes Werkzeug drop every field, or a truncated multipart body), which previously got the misleading "Unknown or missing calculator selection", with test-client asserts added (an empty POST still gets the missing-calculator message); formula outputs unchanged; lines now 722, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

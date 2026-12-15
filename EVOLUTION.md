@@ -931,3 +931,13 @@ outcome: accepted
 metrics: lines=720 dead=0
 note: Lines were 718 (below the 720 threshold) so no deletion was needed; made pf_ratio raise "FiO2 above 100 is implausible even as a percentage — enter it as a fraction (e.g. 0.5 for 50%)" for FiO2 > 100 (e.g. 150, 210, 1000), which previously got the generic "must be between 0 and 1, and at least 0.21", with cases added to the FiO2 loop in the O₂-flow test (FiO2 100 still gets the percentage hint); valid outputs unchanged; lines now 720, at the threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0098
+date: 2026-12-15
+model: claude-sonnet-4-6
+idea: explain-creatinine-too-high-even-umol
+outcome: accepted
+metrics: lines=717 dead=0
+note: Simplified first (lines were 720, at the threshold) by folding test_anion_gap_swapped_chloride_bicarbonate_explained into the chloride-below-sodium test as one (args, message) loop (720 → 716), then made creatinine_clearance raise "Creatinine above 30 mg/dL is implausible — too high even in µmol/L (max ≈ 2650) — check for a typo" for creatinine > 2700 (e.g. 5000 or 88000), which previously got the misleading "was it entered in µmol/L?" even though such values are impossible in µmol/L too, with cases added to the implausible-creatinine test (88 and 2700 still get the µmol/L hint); valid outputs unchanged; lines now 717, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

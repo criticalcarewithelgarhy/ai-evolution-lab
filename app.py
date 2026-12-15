@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, glasgow_blatchford_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2422,6 +2422,46 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Glasgow-Blatchford Score</h2>
+    <div class="formula">BUN (2–6) + Hb by sex (1–6) + SBP (1–3) + HR ≥ 100 1 + Melaena 1 + Syncope 2 + Hepatic disease 2 + Cardiac failure 2 → 0–23</div>
+    <form method="POST" action="/#gbs">
+      <input type="hidden" name="calc" value="gbs">
+      <div class="field"><label>BUN (mg/dL)</label>
+        <input type="number" step="any" name="gbs_bun" value="{{ form.gbs_bun or '' }}" placeholder="30">
+      </div>
+      <div class="field"><label>Haemoglobin (g/dL)</label>
+        <input type="number" step="any" name="gbs_hb" value="{{ form.gbs_hb or '' }}" placeholder="9.5">
+      </div>
+      <div class="field"><label>Sex</label>
+        <select name="gbs_sex">
+          <option value="male" {% if form.gbs_sex != 'female' %}selected{% endif %}>Male</option>
+          <option value="female" {% if form.gbs_sex == 'female' %}selected{% endif %}>Female</option>
+        </select>
+      </div>
+      <div class="field"><label>Systolic BP (mmHg)</label>
+        <input type="number" step="any" name="gbs_sbp" value="{{ form.gbs_sbp or '' }}" placeholder="95">
+      </div>
+      <div class="field"><label>Heart rate (/min)</label>
+        <input type="number" step="any" name="gbs_hr" value="{{ form.gbs_hr or '' }}" placeholder="110">
+      </div>
+      <div class="field"><label><input type="checkbox" name="gbs_melena" value="yes" {% if form.gbs_melena == 'yes' %}checked{% endif %}> Melaena</label></div>
+      <div class="field"><label><input type="checkbox" name="gbs_syncope" value="yes" {% if form.gbs_syncope == 'yes' %}checked{% endif %}> Presented with syncope</label></div>
+      <div class="field"><label><input type="checkbox" name="gbs_hepatic" value="yes" {% if form.gbs_hepatic == 'yes' %}checked{% endif %}> Hepatic disease (history or evidence)</label></div>
+      <div class="field"><label><input type="checkbox" name="gbs_cardiac" value="yes" {% if form.gbs_cardiac == 'yes' %}checked{% endif %}> Cardiac failure (history or evidence)</label></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.gbs is defined %}
+    <div class="result" id="gbs">
+      <span class="val">{{ results.gbs }}</span><span class="unit">/ 23 points</span>
+      <div class="interp {{ results.gbs_cls }}">{{ results.gbs_interp }}</div>
+      <div class="interp">Pre-endoscopy triage for upper GI bleeding; does not replace haemodynamic resuscitation or clinical judgement on endoscopy timing</div>
+    </div>
+    {% elif results.gbs_error is defined %}
+    <div class="error">{{ results.gbs_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Serum-Ascites Albumin Gradient</h2>
     <div class="formula">SAAG = serum albumin − ascitic albumin</div>
     <form method="POST" action="/#saag">
@@ -2649,7 +2689,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0098 · 2026-12-14 · Added: BISAP score</span>
+  <span>gen-wild-0099 · 2026-12-15 · Added: Glasgow-Blatchford score</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2818,6 +2858,12 @@ def _bisap_interp(v):
     if v >= 3: return f"{v} — high risk (in-hospital mortality ≈ {mort}%); increased risk of organ failure and pancreatic necrosis — consider HDU/ICU", "crit"
     if v == 2: return f"{v} — intermediate risk (in-hospital mortality ≈ {mort}%); monitor closely for organ failure", "warn"
     return f"{v} — low risk (in-hospital mortality ≈ {mort}%)", "normal"
+
+
+def _gbs_interp(v):
+    if v >= 7: return f"{v} — high risk; likely to need endoscopic intervention or transfusion — urgent endoscopy (within 24 h), consider HDU/ICU", "crit"
+    if v >= 2: return f"{v} — not low risk; admit for inpatient endoscopy", "warn"
+    return f"{v} — very low risk (≤ 1); consider outpatient management and endoscopy", "normal"
 
 
 def _dic_interp(v):
@@ -4157,6 +4203,17 @@ def index():
             results.update(bisap=v, bisap_interp=interp, bisap_cls=cls)
         except Exception as e:
             results["bisap_error"] = str(e)
+
+    elif calc == "gbs":
+        try:
+            v = glasgow_blatchford_score(float(form["gbs_bun"]), float(form["gbs_hb"]), form.get("gbs_sex", "male"),
+                                         float(form["gbs_sbp"]), float(form["gbs_hr"]),
+                                         form.get("gbs_melena") == "yes", form.get("gbs_syncope") == "yes",
+                                         form.get("gbs_hepatic") == "yes", form.get("gbs_cardiac") == "yes")
+            interp, cls = _gbs_interp(v)
+            results.update(gbs=v, gbs_interp=interp, gbs_cls=cls)
+        except Exception as e:
+            results["gbs_error"] = str(e)
 
     elif calc == "saag":
         try:

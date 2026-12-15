@@ -93,6 +93,7 @@ from calculator import (
     cha2ds2_vasc,
     has_bled,
     bisap_score,
+    glasgow_blatchford_score,
     news2_score,
     glasgow_coma_scale,
     sofa_score,
@@ -1681,3 +1682,18 @@ def test_bisap_score_bad_input():
         bisap_score(-1, False, False, 50, False)
     with pytest.raises(ValueError):
         bisap_score(20, False, False, -1, False)
+
+
+def test_glasgow_blatchford_score_values():
+    assert glasgow_blatchford_score(15, 14, "male", 120, 80, False, False, False, False) == 0
+    assert glasgow_blatchford_score(18.2, 12.5, "male", 105, 100, True, False, False, False) == 6
+    assert glasgow_blatchford_score(25, 11, "female", 95, 90, False, True, False, False) == 8
+    assert glasgow_blatchford_score(80, 8, "male", 85, 120, True, True, True, True) == 23
+    assert glasgow_blatchford_score(28, 12.5, "female", 110, 99, False, False, False, False) == 4
+
+
+def test_glasgow_blatchford_score_bad_input():
+    with pytest.raises(ValueError):
+        glasgow_blatchford_score(-1, 12, "male", 120, 80, False, False, False, False)
+    with pytest.raises(ValueError):
+        glasgow_blatchford_score(20, 12, "x", 120, 80, False, False, False, False)

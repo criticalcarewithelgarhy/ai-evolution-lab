@@ -1553,6 +1553,33 @@ def bisap_score(bun: float, impaired_mental_status: bool, sirs: bool, age: float
     return int(bun > 25) + int(age > 60) + sum(bool(x) for x in (impaired_mental_status, sirs, pleural_effusion))
 
 
+def glasgow_blatchford_score(
+    bun: float, hemoglobin: float, sex: str, systolic: float, heart_rate: float,
+    melena: bool, syncope: bool, hepatic_disease: bool, cardiac_failure: bool,
+) -> int:
+    """
+    Glasgow-Blatchford upper GI bleeding score (Blatchford 2000), BUN in mg/dL, Hb in g/dL:
+    BUN 18.2-22.3 2, 22.4-27.9 3, 28-70 4, > 70 6;
+    Hb men 12-12.9 1, 10-11.9 3, < 10 6; women 10-11.9 1, < 10 6;
+    SBP 100-109 1, 90-99 2, < 90 3; HR >= 100 1; melaena 1; syncope 2;
+    hepatic disease 2; cardiac failure 2. Score 0-23.
+    <= 1 very low risk (consider outpatient management); >= 7 high risk of needing intervention.
+    """
+    if bun < 0 or hemoglobin < 0 or systolic < 0 or heart_rate < 0:
+        raise ValueError("BUN, haemoglobin, SBP and HR must be non-negative")
+    male = sex.lower() in ("m", "male")
+    if not male and sex.lower() not in ("f", "female"):
+        raise ValueError("Sex must be 'male' or 'female'")
+    score = 6 if bun > 70 else 4 if bun >= 28 else 3 if bun >= 22.4 else 2 if bun >= 18.2 else 0
+    if male:
+        score += 6 if hemoglobin < 10 else 3 if hemoglobin < 12 else 1 if hemoglobin < 13 else 0
+    else:
+        score += 6 if hemoglobin < 10 else 1 if hemoglobin < 12 else 0
+    score += 3 if systolic < 90 else 2 if systolic < 100 else 1 if systolic < 110 else 0
+    score += int(heart_rate >= 100) + int(bool(melena)) + 2 * sum(bool(x) for x in (syncope, hepatic_disease, cardiac_failure))
+    return score
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

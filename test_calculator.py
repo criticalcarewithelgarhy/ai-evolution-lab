@@ -90,22 +90,17 @@ def test_anion_gap_implausible_bicarbonate(hco3):
     assert anion_gap(140, 70, 60) == 10.0 and anion_gap(140, 100, 2) == 38.0
 
 
-def test_anion_gap_swapped_chloride_bicarbonate_explained():  # swaps previously got only "Chloride/Sodium outside"
-    for args, msg in (((140, 24, 104), "Cl⁻ and HCO₃⁻ fields swapped"), ((140, 10, 24), "Chloride outside"), ((24, 104, 140), "Na⁺ and HCO₃⁻ fields swapped")):
+def test_anion_gap_chloride_not_below_sodium():  # Na/Cl swaps previously gave a plausible gap of -7; other swaps got only "Chloride/Sodium outside"
+    for args, msg in (((120, 125, 2), "swapped"), ((110, 110, 3), "swapped"), ((140, 24, 104), "Cl⁻ and HCO₃⁻ fields swapped"), ((140, 10, 24), "Chloride outside"), ((24, 104, 140), "Na⁺ and HCO₃⁻ fields swapped")):
         with pytest.raises(ValueError, match=msg):
             anion_gap(*args)
-
-
-def test_anion_gap_chloride_not_below_sodium():
-    for na, cl, hco3 in ((120, 125, 2), (110, 110, 3)):  # Na/Cl swapped; previously a plausible gap of -7
-        with pytest.raises(ValueError, match="swapped"):
-            anion_gap(na, cl, hco3)
     assert anion_gap(126, 125, 2) == -1.0 and str(anion_gap(140, 115.04, 25)) == "0.0"  # gap -0.04 once shown as "-0.0"
 
 
 def test_crcl_implausible_creatinine():
-    with pytest.raises(ValueError, match="µmol/L"):
-        creatinine_clearance(50, 70, 88, "male")  # µmol/L typed as mg/dL
+    for cr, msg in ((88, "entered in µmol/L"), (2700, "entered in µmol/L"), (5000, "even in µmol/L"), (88000, "even in µmol/L")):  # 5000 was asked "entered in µmol/L?"
+        with pytest.raises(ValueError, match=msg):
+            creatinine_clearance(50, 70, cr, "male")  # µmol/L typed as mg/dL
     with pytest.raises(ValueError):
         creatinine_clearance(50, 70, 0.01, "male")  # typo for 0.1/1.0
     for cr in (0, -0.0, -1):  # previously told to "check for a misplaced decimal"

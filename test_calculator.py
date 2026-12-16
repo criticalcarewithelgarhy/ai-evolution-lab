@@ -1414,3 +1414,17 @@ def test_crcl_adj_bmi_above_80_entry_check(wt, ht, flag):
     assert ("BMI &gt; 80: beyond the recorded range" in html) is flag
     assert ('interp crit">Using' if flag else 'interp warn">Using') in html  # crit only when > 80
     assert creatinine_clearance(50, 150, 1.0, "male") == 187.5  # numbers unchanged
+
+
+@pytest.mark.parametrize("sbp,dbp,flag,cls", [(68, 64, True, "crit"), (69.9, 62, True, "crit"),
+                                              (70, 63, False, "warn"), (75, 70, False, "warn")])
+def test_map_interp_flags_severe_systolic_hypotension(sbp, dbp, flag, cls):
+    # SBP 68 / DBP 64 -> MAP 65.3 read only warn "Low" although SBP < 70 mmHg is peri-arrest hypotension
+    from app import _map_interp, app
+    v = mean_arterial_pressure(sbp, dbp)
+    text, k = _map_interp(v, sbp, dbp)
+    assert ("SBP < 70 mmHg" in text) is flag and k == cls
+    assert text.startswith(_map_interp(v)[0]) and "SBP < 90 mmHg" in text
+    assert mean_arterial_pressure(68, 64) == 65.3  # numbers unchanged
+    html = app.test_client().post("/", data={"calc": "map", "sbp": sbp, "dbp": dbp}).get_data(as_text=True)
+    assert str(v) in html and ("severe hypotension" in html) is flag

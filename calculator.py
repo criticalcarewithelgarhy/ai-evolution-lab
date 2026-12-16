@@ -1836,3 +1836,26 @@ def cam_icu(acute_change: bool, inattention_errors: int, rass_level: int, disorg
         return None
     f2 = inattention_errors > 2
     return bool(acute_change) and f2 and (rass_level != 0 or disorganized_errors > 1)
+
+
+def murray_lung_injury_score(pf: float, cxr_quadrants: int, peep: float, compliance: float) -> float:
+    """
+    Murray Lung Injury Score (Murray 1988), 0–4 = mean of 4 components scored 0–4:
+    P/F ≥ 300 / 225–299 / 175–224 / 100–174 / < 100;
+    CXR quadrants with alveolar consolidation 0–4;
+    PEEP (cmH2O) ≤ 5 / 6–8 / 9–11 / 12–14 / ≥ 15;
+    static compliance (mL/cmH2O) ≥ 80 / 60–79 / 40–59 / 20–39 / ≤ 19.
+    0 = no injury, 0.1–2.5 = mild–moderate, > 2.5 = severe (ECMO referral criterion ≥ 3).
+    """
+    if pf <= 0:
+        raise ValueError("P/F ratio must be positive")
+    if cxr_quadrants != int(cxr_quadrants) or not 0 <= cxr_quadrants <= 4:
+        raise ValueError("CXR quadrants must be an integer 0–4")
+    if peep < 0:
+        raise ValueError("PEEP must be ≥ 0")
+    if compliance <= 0:
+        raise ValueError("Compliance must be positive")
+    pf_pts = 0 if pf >= 300 else 1 if pf >= 225 else 2 if pf >= 175 else 3 if pf >= 100 else 4
+    peep_pts = 0 if peep <= 5 else 1 if peep <= 8 else 2 if peep <= 11 else 3 if peep <= 14 else 4
+    c_pts = 0 if compliance >= 80 else 1 if compliance >= 60 else 2 if compliance >= 40 else 3 if compliance >= 20 else 4
+    return round((pf_pts + int(cxr_quadrants) + peep_pts + c_pts) / 4, 2)

@@ -1965,3 +1965,30 @@ def test_cam_icu_coma_and_bad_input():
         cam_icu(True, 3, 5, 0)
     with pytest.raises(ValueError):
         cam_icu(True, 3, 0, 6)
+
+
+# --- Murray Lung Injury Score ---
+from calculator import murray_lung_injury_score
+
+
+def test_murray_no_injury():
+    assert murray_lung_injury_score(400, 0, 5, 90) == 0.0
+
+
+def test_murray_moderate():
+    # P/F 200 → 2, 2 quadrants → 2, PEEP 10 → 2, Cstat 50 → 2
+    assert murray_lung_injury_score(200, 2, 10, 50) == 2.0
+
+
+def test_murray_severe():
+    # P/F 80 → 4, 4 quadrants → 4, PEEP 16 → 4, Cstat 25 → 3
+    assert murray_lung_injury_score(80, 4, 16, 25) == 3.75
+
+
+def test_murray_bad_input():
+    with pytest.raises(ValueError):
+        murray_lung_injury_score(200, 5, 10, 50)
+    with pytest.raises(ValueError):
+        murray_lung_injury_score(0, 2, 10, 50)
+    with pytest.raises(ValueError):
+        murray_lung_injury_score(200, 2, -1, 50)

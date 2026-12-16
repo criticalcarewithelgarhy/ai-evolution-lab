@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva, bova_score, hestia_criteria, HESTIA_ITEMS, padua_score, PADUA_ITEMS, improve_vte_score, IMPROVE_VTE_ITEMS, improve_bleeding_score, IMPROVE_BLEED_ITEMS, wells_dvt, WELLS_DVT_ITEMS, caprini_score, CAPRINI_ITEMS, ciwa_ar, CIWA_AR_ITEMS, cows_score, COWS_ITEMS, rass, RASS_LEVELS, cpot, CPOT_ITEMS, behavioral_pain_scale, BPS_ITEMS, icdsc, ICDSC_ITEMS, cam_icu, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva, bova_score, hestia_criteria, HESTIA_ITEMS, padua_score, PADUA_ITEMS, improve_vte_score, IMPROVE_VTE_ITEMS, improve_bleeding_score, IMPROVE_BLEED_ITEMS, wells_dvt, WELLS_DVT_ITEMS, caprini_score, CAPRINI_ITEMS, ciwa_ar, CIWA_AR_ITEMS, cows_score, COWS_ITEMS, rass, RASS_LEVELS, cpot, CPOT_ITEMS, behavioral_pain_scale, BPS_ITEMS, icdsc, ICDSC_ITEMS, cam_icu, murray_lung_injury_score, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2897,10 +2897,31 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Murray Lung Injury Score</h2>
+    <div class="formula">Murray 1988: mean of 4 components (0–4 each) — P/F (≥ 300/225–299/175–224/100–174/&lt; 100), CXR quadrants consolidated (0–4), PEEP (≤ 5/6–8/9–11/12–14/≥ 15 cmH₂O), static compliance (≥ 80/60–79/40–59/20–39/≤ 19 mL/cmH₂O). &gt; 2.5 severe; ≥ 3 ECMO referral criterion.</div>
+    <form method="POST" action="/#murray">
+      <input type="hidden" name="calc" value="murray">
+      <div class="field"><label>P/F ratio (mmHg)</label><input type="number" name="mur_pf" step="any" value="{{ form.mur_pf or '' }}"></div>
+      <div class="field"><label>CXR quadrants with consolidation (0–4)</label><input type="number" name="mur_cxr" min="0" max="4" step="1" value="{{ form.mur_cxr or '' }}"></div>
+      <div class="field"><label>PEEP (cmH₂O)</label><input type="number" name="mur_peep" step="any" value="{{ form.mur_peep or '' }}"></div>
+      <div class="field"><label>Static compliance (mL/cmH₂O)</label><input type="number" name="mur_c" step="any" value="{{ form.mur_c or '' }}"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.murray is defined %}
+    <div class="result" id="murray">
+      <span class="val">{{ results.murray }}</span>
+      <div class="interp {{ results.murray_cls }}">{{ results.murray_interp }}</div>
+    </div>
+    {% elif results.murray_error is defined %}
+    <div class="error">{{ results.murray_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0099 · 2026-12-15 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete · sPESI · Revised Geneva · BOVA · Hestia · Padua · IMPROVE VTE · IMPROVE Bleeding · Wells DVT · Caprini · CIWA-Ar · COWS · RASS · CPOT · BPS · ICDSC · CAM-ICU</span>
+  <span>gen-breadth-0100 · 2026-12-16 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete · sPESI · Revised Geneva · BOVA · Hestia · Padua · IMPROVE VTE · IMPROVE Bleeding · Wells DVT · Caprini · CIWA-Ar · COWS · RASS · CPOT · BPS · ICDSC · CAM-ICU · Murray LIS</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3554,6 +3575,13 @@ def _cam_icu_interp(v):
     if v is None: return "Unable to assess — RASS −4/−5 (coma/deep sedation); reassess when lighter", "warn"
     if v: return "Delirium present — search for causes (drugs, sepsis, hypoxia, metabolic), minimise benzodiazepines, non-drug bundle", "crit"
     return "No delirium — continue screening each shift", "normal"
+
+
+def _murray_interp(v):
+    if v >= 3: return "Severe lung injury — meets Murray ≥ 3 ECMO referral criterion; optimise lung-protective ventilation, prone positioning", "crit"
+    if v > 2.5: return "Severe lung injury (ARDS) — lung-protective ventilation, consider prone positioning", "crit"
+    if v > 0: return "Mild–moderate lung injury", "warn"
+    return "No lung injury", "normal"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -4474,6 +4502,15 @@ def index():
             results.update(cam_icu=label, cam_icu_interp=interp, cam_icu_cls=cls)
         except Exception as e:
             results["cam_icu_error"] = str(e)
+
+    elif calc == "murray":
+        try:
+            v = murray_lung_injury_score(float(form["mur_pf"]), float(form["mur_cxr"]),
+                                         float(form["mur_peep"]), float(form["mur_c"]))
+            interp, cls = _murray_interp(v)
+            results.update(murray=v, murray_interp=interp, murray_cls=cls)
+        except Exception as e:
+            results["murray_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form,
                                   hestia_items=HESTIA_ITEMS, padua_items=PADUA_ITEMS,

@@ -2018,3 +2018,28 @@ def test_hacor_bad_input():
         hacor_score(90, 9.0, 15, 300, 20)
     with pytest.raises(ValueError):
         hacor_score(90, 7.40, 15, 0, 20)
+
+
+# --- Ventilatory ratio ---
+from calculator import ventilatory_ratio
+
+
+def test_ventilatory_ratio_normal():
+    # 7.5 L/min, PaCO2 37.5, PBW 75 kg → exactly predicted
+    assert ventilatory_ratio(7.5, 37.5, 75) == 1.0
+
+
+def test_ventilatory_ratio_high():
+    # 12 L/min × 50 mmHg / (70 × 100 × 37.5) = 2.29
+    assert ventilatory_ratio(12, 50, 70) == 2.29
+
+
+def test_ventilatory_ratio_low():
+    assert ventilatory_ratio(5, 35, 70) == 0.67
+
+
+def test_ventilatory_ratio_bad_input():
+    with pytest.raises(ValueError):
+        ventilatory_ratio(0, 40, 70)
+    with pytest.raises(ValueError):
+        ventilatory_ratio(8, 40, -1)

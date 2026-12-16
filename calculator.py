@@ -1883,3 +1883,14 @@ def hacor_score(heart_rate: float, ph: float, gcs: int, pf: float, resp_rate: fl
     pf_pts = 0 if pf > 200 else 2 if pf > 175 else 3 if pf > 150 else 4 if pf > 125 else 5 if pf > 100 else 6
     rr_pts = 0 if resp_rate <= 30 else 1 if resp_rate <= 35 else 2 if resp_rate <= 40 else 3 if resp_rate <= 45 else 4
     return hr_pts + ph_pts + gcs_pts + pf_pts + rr_pts
+
+
+def ventilatory_ratio(minute_ventilation_l: float, paco2: float, pbw_kg: float) -> float:
+    """
+    Ventilatory ratio (Sinha 2009/2019), a bedside surrogate of dead space:
+    VR = (VE_measured [mL/min] × PaCO2_measured) / (PBW × 100 mL/kg/min × 37.5 mmHg).
+    Normal ≈ 1; > 2 marks high dead space and is associated with ARDS mortality.
+    """
+    if minute_ventilation_l <= 0 or paco2 <= 0 or pbw_kg <= 0:
+        raise ValueError("Minute ventilation, PaCO2 and predicted body weight must be positive")
+    return round((minute_ventilation_l * 1000 * paco2) / (pbw_kg * 100 * 37.5), 2)

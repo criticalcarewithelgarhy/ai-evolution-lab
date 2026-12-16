@@ -93,6 +93,7 @@ from calculator import (
     cha2ds2_vasc,
     has_bled,
     bisap_score,
+    ranson_score,
     glasgow_blatchford_score,
     aims65_score,
     clinical_rockall_score,
@@ -1744,3 +1745,16 @@ def test_full_rockall_score_bad_input():
         full_rockall_score(50, 80, 120, 0, 0, 1)
     with pytest.raises(ValueError):
         full_rockall_score(50, 80, 120, 1, 0, 0)
+
+
+def test_ranson_score_values():
+    assert ranson_score(40, 10, 120, 200, 40, 5, 2, 9, 90, 0, 2) == 0
+    assert ranson_score(55, 16, 200, 350, 250, 10, 5, 8, 60, 4, 6) == 0
+    assert ranson_score(56, 17, 201, 351, 251, 0, 0, 9, 90, 0, 0) == 5
+    assert ranson_score(70, 20, 250, 400, 300, 12, 6, 7.5, 55, 5, 7) == 11
+    assert ranson_score(60, 10, 120, 200, 40, 11, 0, 7.9, 90, 0, 0) == 3
+
+
+def test_ranson_score_bad_input():
+    with pytest.raises(ValueError):
+        ranson_score(-1, 10, 120, 200, 40, 5, 2, 9, 90, 0, 2)

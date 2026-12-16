@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -2422,6 +2422,57 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Ranson Criteria</h2>
+    <div class="formula">Admission: age &gt; 55, WBC &gt; 16, glucose &gt; 200, LDH &gt; 350, AST &gt; 250 · 48 h: Hct fall &gt; 10, BUN rise &gt; 5, Ca &lt; 8, PaO₂ &lt; 60, base deficit &gt; 4, fluid sequestration &gt; 6 L → 1 point each, 0–11</div>
+    <form method="POST" action="/#ranson">
+      <input type="hidden" name="calc" value="ranson">
+      <div class="field"><label>Age (years)</label>
+        <input type="number" step="any" name="ranson_age" value="{{ form.ranson_age or '' }}" placeholder="62">
+      </div>
+      <div class="field"><label>WBC (×10⁹/L)</label>
+        <input type="number" step="any" name="ranson_wbc" value="{{ form.ranson_wbc or '' }}" placeholder="18">
+      </div>
+      <div class="field"><label>Glucose (mg/dL)</label>
+        <input type="number" step="any" name="ranson_glucose" value="{{ form.ranson_glucose or '' }}" placeholder="220">
+      </div>
+      <div class="field"><label>LDH (IU/L)</label>
+        <input type="number" step="any" name="ranson_ldh" value="{{ form.ranson_ldh or '' }}" placeholder="400">
+      </div>
+      <div class="field"><label>AST (IU/L)</label>
+        <input type="number" step="any" name="ranson_ast" value="{{ form.ranson_ast or '' }}" placeholder="120">
+      </div>
+      <div class="field"><label>Haematocrit fall at 48 h (percentage points)</label>
+        <input type="number" step="any" name="ranson_hct" value="{{ form.ranson_hct or '' }}" placeholder="6">
+      </div>
+      <div class="field"><label>BUN rise at 48 h (mg/dL)</label>
+        <input type="number" step="any" name="ranson_bun" value="{{ form.ranson_bun or '' }}" placeholder="3">
+      </div>
+      <div class="field"><label>Calcium at 48 h (mg/dL)</label>
+        <input type="number" step="any" name="ranson_ca" value="{{ form.ranson_ca or '' }}" placeholder="7.8">
+      </div>
+      <div class="field"><label>PaO₂ at 48 h (mmHg)</label>
+        <input type="number" step="any" name="ranson_pao2" value="{{ form.ranson_pao2 or '' }}" placeholder="70">
+      </div>
+      <div class="field"><label>Base deficit at 48 h (mEq/L)</label>
+        <input type="number" step="any" name="ranson_bd" value="{{ form.ranson_bd or '' }}" placeholder="2">
+      </div>
+      <div class="field"><label>Fluid sequestration at 48 h (L)</label>
+        <input type="number" step="any" name="ranson_fluid" value="{{ form.ranson_fluid or '' }}" placeholder="4">
+      </div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.ranson is defined %}
+    <div class="result" id="ranson">
+      <span class="val">{{ results.ranson }}</span><span class="unit">/ 11 points</span>
+      <div class="interp {{ results.ranson_cls }}">{{ results.ranson_interp }}</div>
+      <div class="interp">Non-gallstone criteria; full score needs 48 h of data — use BISAP for early triage and reassess for persistent organ failure</div>
+    </div>
+    {% elif results.ranson_error is defined %}
+    <div class="error">{{ results.ranson_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Glasgow-Blatchford Score</h2>
     <div class="formula">BUN (2–6) + Hb by sex (1–6) + SBP (1–3) + HR ≥ 100 1 + Melaena 1 + Syncope 2 + Hepatic disease 2 + Cardiac failure 2 → 0–23</div>
     <form method="POST" action="/#gbs">
@@ -2801,7 +2852,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0102 · 2026-12-15 · Added: full (post-endoscopy) Rockall score</span>
+  <span>gen-wild-0103 · 2026-12-16 · Added: Ranson criteria (acute pancreatitis)</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -2970,6 +3021,13 @@ def _bisap_interp(v):
     if v >= 3: return f"{v} — high risk (in-hospital mortality ≈ {mort}%); increased risk of organ failure and pancreatic necrosis — consider HDU/ICU", "crit"
     if v == 2: return f"{v} — intermediate risk (in-hospital mortality ≈ {mort}%); monitor closely for organ failure", "warn"
     return f"{v} — low risk (in-hospital mortality ≈ {mort}%)", "normal"
+
+
+def _ranson_interp(v):
+    if v >= 7: return f"{v} — very severe pancreatitis (mortality ≈ 100% historically); ICU care", "crit"
+    if v >= 5: return f"{v} — severe pancreatitis (mortality ≈ 40%); ICU care", "crit"
+    if v >= 3: return f"{v} — severe pancreatitis (mortality ≈ 15%); consider HDU/ICU", "warn"
+    return f"{v} — mild pancreatitis (mortality ≈ 0–3%)", "normal"
 
 
 def _gbs_interp(v):
@@ -4333,6 +4391,15 @@ def index():
             results.update(bisap=v, bisap_interp=interp, bisap_cls=cls)
         except Exception as e:
             results["bisap_error"] = str(e)
+
+    elif calc == "ranson":
+        try:
+            keys = ("age", "wbc", "glucose", "ldh", "ast", "hct", "bun", "ca", "pao2", "bd", "fluid")
+            v = ranson_score(*(float(form[f"ranson_{k}"]) for k in keys))
+            interp, cls = _ranson_interp(v)
+            results.update(ranson=v, ranson_interp=interp, ranson_cls=cls)
+        except Exception as e:
+            results["ranson_error"] = str(e)
 
     elif calc == "gbs":
         try:

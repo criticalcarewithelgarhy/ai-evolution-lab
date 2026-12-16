@@ -1553,6 +1553,24 @@ def bisap_score(bun: float, impaired_mental_status: bool, sirs: bool, age: float
     return int(bun > 25) + int(age > 60) + sum(bool(x) for x in (impaired_mental_status, sirs, pleural_effusion))
 
 
+def ranson_score(
+    age: float, wbc: float, glucose: float, ldh: float, ast: float,
+    hct_fall: float, bun_rise: float, calcium: float, pao2: float, base_deficit: float, fluid_sequestration: float,
+) -> int:
+    """
+    Ranson criteria for non-gallstone acute pancreatitis (Ranson 1974), 1 point each.
+    On admission: age > 55 years, WBC > 16 x10^9/L, glucose > 200 mg/dL, LDH > 350 IU/L, AST > 250 IU/L.
+    Within 48 h: haematocrit fall > 10 percentage points, BUN rise > 5 mg/dL, calcium < 8 mg/dL,
+    PaO2 < 60 mmHg, base deficit > 4 mEq/L, fluid sequestration > 6 L. Score 0-11.
+    Mortality ~0-3% (0-2), ~15% (3-4), ~40% (5-6), ~100% (>= 7); >= 3 marks severe pancreatitis.
+    """
+    if min(age, wbc, glucose, ldh, ast, calcium, pao2) < 0:
+        raise ValueError("Age, WBC, glucose, LDH, AST, calcium and PaO2 must be non-negative")
+    admission = (age > 55, wbc > 16, glucose > 200, ldh > 350, ast > 250)
+    at_48h = (hct_fall > 10, bun_rise > 5, calcium < 8, pao2 < 60, base_deficit > 4, fluid_sequestration > 6)
+    return sum(admission) + sum(at_48h)
+
+
 def glasgow_blatchford_score(
     bun: float, hemoglobin: float, sex: str, systolic: float, heart_rate: float,
     melena: bool, syncope: bool, hepatic_disease: bool, cardiac_failure: bool,

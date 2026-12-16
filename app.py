@@ -573,11 +573,12 @@ def _hh_interp(v, measured):
     if v <= 7.45: return "7.35–7.45 — normal pH" + (" (consistent with measured)" if measured is not None else ""), "normal"
     return "> 7.45 — alkalaemia", "crit" if v > 7.55 else "warn"
 
-def _sid_interp(v):
-    if v < 34:  return "< 34 — markedly low SID; strong-ion acidosis (e.g. saline-induced hyperchloraemia, lactate)", "crit"
-    if v < 38:  return "34–38 — low SID; strong-ion metabolic acidosis", "warn"
-    if v <= 44: return "38–44 — normal SID", "normal"
-    return "> 44 — high SID; strong-ion metabolic alkalosis (e.g. Cl⁻ loss)", "warn"
+def _sid_interp(v, k=4):
+    note = f" · K⁺ {k:g} mEq/L — " + ("hyperkalaemia (> 5.5), check ECG" if k > 5.5 else "hypokalaemia (< 3.5)") if not 3.5 <= k <= 5.5 else ""
+    if v < 34:  return "< 34 — markedly low SID; strong-ion acidosis (e.g. saline-induced hyperchloraemia, lactate)" + note, "crit"
+    if v < 38:  return "34–38 — low SID; strong-ion metabolic acidosis" + note, "crit" if k > 6 else "warn"
+    if v <= 44: return "38–44 — normal SID" + note, ("crit" if k > 6 else "warn") if note else "normal"
+    return "> 44 — high SID; strong-ion metabolic alkalosis (e.g. Cl⁻ loss)" + note, "crit" if k > 6 else "warn"
 
 def _svr_interp(v, mapv=65):
     wu = f" ({v / 80:.1f} Wood units)" + (f" · MAP {mapv:g} < 65 mmHg — hypotension, below vasopressor target" if mapv < 65 else "")
@@ -660,7 +661,7 @@ CALCS = {
     "lac": (lambda f: lactate_clearance(_n(f, "lac_init"), _n(f, "lac_rep")), _lac_interp, lambda f: _n(f, "lac_rep")),
     "vdvt": (lambda f: dead_space_fraction(_n(f, "vdvt_paco2"), _n(f, "vdvt_peco2")), _vdvt_interp),
     "hh": (lambda f: henderson_hasselbalch_ph(_n(f, "hh_hco3"), _n(f, "hh_paco2")), _hh_interp, lambda f: _opt(f, "hh_ph")),
-    "sid": (lambda f: strong_ion_difference(_n(f, "sid_na"), _n(f, "sid_k"), _n(f, "sid_cl"), _opt(f, "sid_lac") or 0), _sid_interp),
+    "sid": (lambda f: strong_ion_difference(_n(f, "sid_na"), _n(f, "sid_k"), _n(f, "sid_cl"), _opt(f, "sid_lac") or 0), _sid_interp, lambda f: _n(f, "sid_k")),
     "svr": (lambda f: systemic_vascular_resistance(_n(f, "svr_map"), _n(f, "svr_cvp"), _n(f, "svr_co")), _svr_interp, lambda f: _n(f, "svr_map")),
     "pvr": (lambda f: pulmonary_vascular_resistance(_n(f, "pvr_mpap"), _n(f, "pvr_pawp"), _n(f, "pvr_co")), _pvr_interp, lambda f: _n(f, "pvr_mpap")),
     "pco2": (lambda f: co2_gap(_n(f, "pco2_v"), _n(f, "pco2_a")), _pco2_interp),

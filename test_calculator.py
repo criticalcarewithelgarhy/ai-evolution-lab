@@ -121,6 +121,9 @@ def test_crcl_implausible_creatinine():
 def test_crcl_implausible_weight(weight):
     with pytest.raises(ValueError, match="Weight"):
         creatinine_clearance(50, weight, 1.0, "male")
+    for w, msg in ((450, "pounds"), (900, "pounds"), (70000, "grams"), (20000, "grams"), (5000, "check for a typo"), (10**6, "check for a typo")):  # all got "grams or pounds?"
+        with pytest.raises(ValueError, match=msg):
+            creatinine_clearance(50, w, 1.0, "male")
     for weight in (0, -0.0, -70):  # previously "implausible for an adult"
         with pytest.raises(ValueError, match="Weight must be above 0"):
             creatinine_clearance(50, weight, 1.0, "male")

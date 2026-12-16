@@ -939,3 +939,12 @@ outcome: accepted
 metrics: lines=1394 dead=0
 note: The free water deficit card now passes the entered Na⁺ as an extra to _fwd_interp and, when Na < 135, reports hyponatraemia with the free water excess (TBW × (1 − Na/140), e.g. ~4.5 L at Na 125 in a 70 kg man) and points to the Adrogué–Madias card instead of a bare "no deficit", changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+---
+gen: 0101
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: flag paco2 in hh ph
+outcome: accepted
+metrics: lines=1395 dead=0
+note: The Henderson–Hasselbalch card now passes the entered PaCO₂ as an extra to _hh_interp and appends it to the acidaemia/normal/alkalaemia text, labelled as a respiratory acidosis (> 45 mmHg) or alkalosis (< 35 mmHg) component, so the respiratory contribution to the calculated pH is visible without re-reading the inputs, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

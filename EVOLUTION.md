@@ -836,4 +836,4 @@ model: runtime-selected
 idea: sofa-liver-score
 outcome: accepted
 metrics: lines=1155 dead=-1 cap=1500 headroom=345
-note: Added sofaLiverScore (SOFA liver subscore 0–4 from bilirubin mg/dL: < 1.2 → 0, 1.2–1.9 → 1, 2.0–5.9 → 2, 6.0–11.9 → 3, >= 12 → 4; throws if bilirubin < 0) with two tests; four original formulas untouched, oracle 16/16 passing.
+note: Added sofaLiverScore (SOFA liver subscore 0–4 from bilirubin mg/dL: < 1.2 → 0, 1.2–1.9 → 1, 2.0–5.9 → 2, 6.0–11.9 → 3, >= 12 → 4; throws if bilirubin < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0095 created locally but git proxy rejected tag push).

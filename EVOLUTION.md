@@ -952,3 +952,13 @@ outcome: accepted
 metrics: lines=6898 dead=0
 note: Added the HACOR score for predicting NIV failure (Duan 2017: heart rate ≤ 120/≥ 121 = 0/1, pH ≥ 7.35/7.30–7.34/7.25–7.29/< 7.25 = 0/2/3/4, GCS 15/13–14/11–12/≤ 10 = 0/2/5/10, P/F ≥ 201/176–200/151–175/126–150/101–125/≤ 100 = 0/2/3/4/5/6, RR ≤ 30/31–35/36–40/41–45/≥ 46 = 0–4; > 5 at 1 h high risk) with 4 tests and a Flask card extending the respiratory set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0101 exists locally only.
 ---
+
+---
+gen: breadth-0102
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: add ventilatory ratio
+outcome: accepted
+metrics: lines=6949 dead=0
+note: Added the ventilatory ratio (Sinha 2009/2019: VR = VE × PaCO2 / (PBW × 100 × 37.5); ≈ 1 normal, > 2 high dead space associated with ARDS mortality) with 4 tests and a Flask card extending the Murray/HACOR respiratory set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0102 exists locally only.
+---

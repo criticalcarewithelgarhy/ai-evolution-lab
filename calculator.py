@@ -312,6 +312,28 @@ def qsofa_score(resp_rate: float, systolic: float, altered_mentation: bool) -> i
     return int(resp_rate >= 22) + int(systolic <= 100) + int(bool(altered_mentation))
 
 
+def sirs_criteria(
+    temp_c: float, heart_rate: float, resp_rate: float, wbc: float,
+    paco2: float | None = None, bands_pct: float = 0,
+) -> int:
+    """
+    SIRS criteria (ACCP/SCCM 1992 consensus, Bone 1992) = 1 point each for
+    temperature > 38 or < 36 °C, heart rate > 90/min, RR > 20/min or PaCO2 < 32 mmHg,
+    WBC > 12 or < 4 ×10⁹/L or > 10% immature (band) forms. Score 0–4.
+    ≥ 2 = SIRS present (with suspected infection: Sepsis-1 definition, superseded by Sepsis-3).
+    paco2 is optional (None = not measured).
+    """
+    if temp_c <= 0 or heart_rate < 0 or resp_rate < 0 or wbc < 0:
+        raise ValueError("Temperature must be positive; heart rate, respiratory rate and WBC non-negative")
+    if paco2 is not None and paco2 <= 0:
+        raise ValueError("PaCO2 must be positive")
+    if not 0 <= bands_pct <= 100:
+        raise ValueError("Band forms must be 0–100%")
+    return (int(temp_c > 38 or temp_c < 36) + int(heart_rate > 90)
+            + int(resp_rate > 20 or (paco2 is not None and paco2 < 32))
+            + int(wbc > 12 or wbc < 4 or bands_pct > 10))
+
+
 def curb65_score(
     confused: bool, bun: float, resp_rate: float, systolic: float, diastolic: float, age: float
 ) -> int:

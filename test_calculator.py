@@ -93,6 +93,7 @@ from calculator import (
     cha2ds2_vasc,
     has_bled,
     padua_score,
+    sirs_criteria,
     bisap_score,
     ranson_score,
     hacor_score,
@@ -1791,3 +1792,24 @@ def test_padua_score_bad_input():
         padua_score(-1, False, False, False, False, False, False, False, False, 25, False)
     with pytest.raises(ValueError):
         padua_score(50, False, False, False, False, False, False, False, False, 0, False)
+
+
+def test_sirs_criteria_values():
+    assert sirs_criteria(37, 80, 16, 8) == 0
+    assert sirs_criteria(38.5, 95, 16, 8) == 2
+    assert sirs_criteria(35.5, 120, 24, 15) == 4
+    assert sirs_criteria(37, 80, 16, 8, paco2=30) == 1
+    assert sirs_criteria(37, 80, 16, 8, bands_pct=12) == 1
+    assert sirs_criteria(38, 90, 20, 12, paco2=32, bands_pct=10) == 0
+    assert sirs_criteria(37, 80, 16, 3) == 1
+
+
+def test_sirs_criteria_bad_input():
+    with pytest.raises(ValueError):
+        sirs_criteria(0, 80, 16, 8)
+    with pytest.raises(ValueError):
+        sirs_criteria(37, -1, 16, 8)
+    with pytest.raises(ValueError):
+        sirs_criteria(37, 80, 16, 8, paco2=0)
+    with pytest.raises(ValueError):
+        sirs_criteria(37, 80, 16, 8, bands_pct=101)

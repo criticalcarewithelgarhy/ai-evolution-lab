@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, sofa_score, rox_index, hacor_score, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, sirs_criteria, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, sofa_score, rox_index, hacor_score, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -550,6 +550,36 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.qsofa_error is defined %}
     <div class="error">{{ results.qsofa_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>SIRS criteria</h2>
+    <div class="formula">1 point each: T &gt; 38 or &lt; 36 °C, HR &gt; 90, RR &gt; 20 or PaCO₂ &lt; 32 mmHg, WBC &gt; 12 or &lt; 4 ×10⁹/L or &gt; 10% bands</div>
+    <form method="POST" action="/#sirs">
+      <input type="hidden" name="calc" value="sirs">
+      <div class="field"><label>Temperature (°C)</label>
+        <input type="number" name="sirs_temp" step="any" value="{{ form.sirs_temp or '' }}" placeholder="38.6"></div>
+      <div class="field"><label>Heart rate (bpm)</label>
+        <input type="number" name="sirs_hr" step="any" value="{{ form.sirs_hr or '' }}" placeholder="105"></div>
+      <div class="field"><label>Respiratory rate (breaths/min)</label>
+        <input type="number" name="sirs_rr" step="any" value="{{ form.sirs_rr or '' }}" placeholder="22"></div>
+      <div class="field"><label>PaCO₂ (mmHg, optional)</label>
+        <input type="number" name="sirs_paco2" step="any" value="{{ form.sirs_paco2 or '' }}" placeholder="30"></div>
+      <div class="field"><label>WBC (×10⁹/L)</label>
+        <input type="number" name="sirs_wbc" step="any" value="{{ form.sirs_wbc or '' }}" placeholder="14"></div>
+      <div class="field"><label>Band forms (%, optional)</label>
+        <input type="number" name="sirs_bands" step="any" value="{{ form.sirs_bands or '' }}" placeholder="0"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.sirs is defined %}
+    <div class="result" id="sirs">
+      <span class="val">{{ results.sirs }}</span><span class="unit">/ 4</span>
+      <div class="interp {{ results.sirs_cls }}">{{ results.sirs_interp }}</div>
+      <div class="interp">Sensitive but non-specific (Sepsis-1); Sepsis-3 replaced SIRS with SOFA-based organ dysfunction — use alongside qSOFA/SOFA</div>
+    </div>
+    {% elif results.sirs_error is defined %}
+    <div class="error">{{ results.sirs_error }}</div>
     {% endif %}
   </div>
 
@@ -2915,7 +2945,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0105 · 2026-12-16 · Added: Padua prediction score (VTE risk)</span>
+  <span>gen-wild-0106 · 2026-12-16 · Added: SIRS criteria</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3031,6 +3061,11 @@ def _qsofa_interp(v):
     if v >= 2: return "≥ 2 — high risk of poor outcome in suspected infection; assess full SOFA and organ dysfunction", "crit"
     if v == 1: return "1 — not positive; reassess frequently if infection suspected", "warn"
     return "0 — qSOFA negative (low sensitivity; does not exclude sepsis)", "normal"
+
+
+def _sirs_interp(v):
+    if v >= 2: return f"{v} — SIRS present (≥ 2 criteria); with suspected infection, assess for sepsis and organ dysfunction (SOFA)", "warn"
+    return f"{v} — SIRS absent (< 2 criteria); does not exclude infection or sepsis", "normal"
 
 
 def _curb65_interp(v):
@@ -3830,6 +3865,18 @@ def index():
             results.update(qsofa=v, qsofa_interp=interp, qsofa_cls=cls)
         except Exception as e:
             results["qsofa_error"] = str(e)
+
+    elif calc == "sirs":
+        try:
+            paco2 = form.get("sirs_paco2", "").strip()
+            bands = form.get("sirs_bands", "").strip()
+            v = sirs_criteria(float(form["sirs_temp"]), float(form["sirs_hr"]), float(form["sirs_rr"]),
+                              float(form["sirs_wbc"]), float(paco2) if paco2 else None,
+                              float(bands) if bands else 0)
+            interp, cls = _sirs_interp(v)
+            results.update(sirs=v, sirs_interp=interp, sirs_cls=cls)
+        except Exception as e:
+            results["sirs_error"] = str(e)
 
     elif calc == "news2":
         try:

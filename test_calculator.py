@@ -65,8 +65,9 @@ def test_pf_ratio_pao2_exceeds_inspired_oxygen():
 
 
 def test_pf_ratio_implausible_low_pao2():
-    with pytest.raises(ValueError):
-        pf_ratio(13, 0.21)  # kPa typed as mmHg
+    for pao2, msg in ((13, "entered in kPa"), (2, "entered in kPa"), (1.3, "even in kPa"), (0.5, "even in kPa")):  # kPa typed as mmHg; < 2 is impossible in kPa too
+        with pytest.raises(ValueError, match=msg):
+            pf_ratio(pao2, 0.21)
     for pao2 in (0, -0.0, -80):  # previously asked "was it entered in kPa?"
         with pytest.raises(ValueError, match="PaO2 must be above 0"):
             pf_ratio(pao2, 0.5)

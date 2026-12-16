@@ -930,3 +930,12 @@ outcome: accepted
 metrics: lines=1393 dead=0
 note: The strong ion difference card now passes the entered K⁺ as an extra to _sid_interp and appends a hyperkalaemia (> 5.5, check ECG) or hypokalaemia (< 3.5) note, downgrading a "normal SID" to warn and escalating to crit when K⁺ > 6, since the card already collects potassium but ignored a dangerous value, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+---
+gen: 0100
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: flag hyponatraemia in fwd
+outcome: accepted
+metrics: lines=1394 dead=0
+note: The free water deficit card now passes the entered Na⁺ as an extra to _fwd_interp and, when Na < 135, reports hyponatraemia with the free water excess (TBW × (1 − Na/140), e.g. ~4.5 L at Na 125 in a 70 kg man) and points to the Adrogué–Madias card instead of a bare "no deficit", changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

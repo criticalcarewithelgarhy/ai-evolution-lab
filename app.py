@@ -391,12 +391,14 @@ def _delta_ratio_note(v, hco3, uncorrected=False):
     # HCO3 14 -> AG 16, ratio 0.40 "combined acidosis?", yet with albumin 2.0 the corrected AG 21 gives
     # 0.90, a simple high-AG acidosis); ask for albumin before a second (normal-AG) acidosis is worked up
     alb = "; uncorrected for albumin (low albumin lowers the ratio) — check albumin" if uncorrected else ""
-    if r < 0.4:  return f" — delta ratio {r:.2f} < 0.4: co-existing normal-AG acidosis?" + alb
+    # Shown to 2 dp, a ratio within 0.005 of a cut-off rounded onto it (AG 14, HCO3 18.99 -> 0.3992
+    # printed "0.40 < 0.4"; 0.7975 "0.80 (0.4–0.8)"; 2.004 "2.00 > 2"); clamp the shown value into its band
+    if r < 0.4:  return f" — delta ratio {min(r, 0.39):.2f} < 0.4: co-existing normal-AG acidosis?" + alb
     # 0.4–0.8 was silent (Na 140, Cl 108, HCO3 16 -> AG 16, ratio 0.50 read as a simple high-AG
     # acidosis), yet the standard reading of this band is a combined high-AG + normal-AG acidosis
     # (or the acidosis of renal failure); a pure high-AG acidosis gives ~0.8–2
-    if r < 0.8:  return f" — delta ratio {r:.2f} (0.4–0.8): possible combined high-AG + normal-AG acidosis (or renal failure)" + alb
-    if r > 2:    return f" — delta ratio {r:.2f} > 2: co-existing metabolic alkalosis?"
+    if r < 0.8:  return f" — delta ratio {min(r, 0.79):.2f} (0.4–0.8): possible combined high-AG + normal-AG acidosis (or renal failure)" + alb
+    if r > 2:    return f" — delta ratio {max(r, 2.01):.2f} > 2: co-existing metabolic alkalosis?"
     return ""
 
 def _crcl_interp(v, creatinine=None, age=None):

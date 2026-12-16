@@ -1428,3 +1428,18 @@ def test_map_interp_flags_severe_systolic_hypotension(sbp, dbp, flag, cls):
     assert mean_arterial_pressure(68, 64) == 65.3  # numbers unchanged
     html = app.test_client().post("/", data={"calc": "map", "sbp": sbp, "dbp": dbp}).get_data(as_text=True)
     assert str(v) in html and ("severe hypotension" in html) is flag
+
+
+@pytest.mark.parametrize("v,hco3,shown", [(14.0, 18.99, "0.39 &lt; 0.4"), (16.0, 8, "0.25 &lt; 0.4"),
+                                          (15.9, 19.11, "0.79 (0.4–0.8)"), (16.0, 16, "0.50 (0.4–0.8)"),
+                                          (24.0, 18.01, "2.01 &gt; 2"), (25.0, 18, "2.17 &gt; 2")])
+def test_ag_delta_ratio_display_never_contradicts_band(v, hco3, shown):
+    # A ratio within 0.005 of a cut-off rounded onto it in 2-dp display (AG 14, HCO3 18.99 -> 0.3992
+    # printed "0.40 < 0.4"); the shown value is now clamped into its band, band decision unchanged
+    from app import _ag_interp
+    from markupsafe import escape
+    text, _ = _ag_interp(v, hco3=hco3)
+    assert "delta ratio " + shown in str(escape(text))
+    for bad in ("0.40 < 0.4", "0.80 (0.4", "2.00 > 2"):
+        assert bad not in text
+    assert anion_gap(140, 107.01, 18.99) == 14.0  # numbers unchanged

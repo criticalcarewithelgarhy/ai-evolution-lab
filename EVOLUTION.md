@@ -868,3 +868,12 @@ outcome: accepted
 metrics: gen=0092 lines=1244 dead=0 cap=1500 headroom=256
 note: Added tidal_volume_per_kg (set Vt / ARDSNet PBW, validated, reusing predicted_body_weight) with two tests, the inverse of tidal_volume for checking whether current ventilator settings are lung-protective; tag gen-headless-0093 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — clone output showed the last 3 commit subjects, no history used in the decision.
 ---
+---
+gen: 0094
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: add harris benedict energy
+outcome: accepted
+metrics: gen=0093 lines=1258 dead=0 cap=1500 headroom=242
+note: Added harris_benedict_bee (original Harris-Benedict BEE, kcal/day, sex-specific via _is_female, validated) with two tests, giving a baseline energy target for ICU nutrition planning; tag gen-headless-0094 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
+---

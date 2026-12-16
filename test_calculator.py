@@ -137,7 +137,7 @@ def test_crcl_implausible_age():
             creatinine_clearance(age, 70, 1.0, "male")
     assert creatinine_clearance(120, 72, 1.0, "male") == 20.0
     # birth year, plain typo, 18–120 years in months, and in days (18250 = 50 y) got only "above 120 years"
-    for age, msg in ((1975, "birth year"), (150, "above 120"), (216, "months"), (1440, "months"), (6570, "days"), (18250, "days"), (43830, "days")):
+    for age, msg in ((1975, "birth year"), (150, "above 120"), (216, "months"), (1440, "months"), (6570, "days"), (18250, "days"), (43830, "days"), (19750315, "date of birth"), (20011231, "date of birth")):
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(age, 70, 1.0, "male")
 
@@ -209,8 +209,6 @@ def test_app_rejects_oversized_post(client):
 
 
 def test_app_decimal_comma_gets_specific_error(client):
-    html = client.post("/", data={"calc": "pf", "pao2": "100", "fio2": "0,5"}).get_data(as_text=True)
-    assert "use a dot for decimals" in html
     html = client.post("/", data={"calc": "crcl", "age": "50", "weight": " ", "sex": "male"}).get_data(as_text=True)
     assert "Missing values for weight, creatinine" in html  # previously named only the first blank field
     html = client.post("/", data={"calc": "map", "sbp": "120"}).get_data(as_text=True)
@@ -271,7 +269,7 @@ def test_app_negative_anion_gap_flagged_not_hypoalbuminaemia(client):
 def test_app_stray_symbol_in_value_named(client):
     cases = [(raw, f"contains a &#39;{ch}&#39;") for raw, ch in (("120/80", "/"), ("(120)", "("), ("120!", "!"), ("#80", "#"), ("12\x000", "\\x00"), ("120\x7f", "\\x7f"), ("120-80", "-"), ("5-10", "-"), ("--5", "-"), ("120+5", "+"))]  # control chars were echoed invisibly; BP/range/sum dashes
     cases += [(raw, "contains no digits") for raw in (".", "-", "+.")]  # no digits at all previously got only the bare "must be a number"
-    cases += [(raw, "more than one decimal point") for raw in ("1.2.0", "120..5")] + [(raw, "sbp must be a finite number") for raw in ("nan", "inf", "-Infinity")] + [("50%", "% sign")]
+    cases += [(raw, "more than one decimal point") for raw in ("1.2.0", "120..5")] + [(raw, "sbp must be a finite number") for raw in ("nan", "inf", "-Infinity")] + [("50%", "% sign"), ("0,5", "use a dot for decimals")]
     cases += [(raw, "remove units") for raw in ("120 mmHg", "120mmHg")] + [(raw, "contains a space") for raw in ("12 0", "1 20")] + [("1.2e2", "exponent notation")] + [(raw, "remove units or letters") for raw in ("pending", "see chart")]  # units / stray space got only the generic message
     for raw, msg in cases:
         html = client.post("/", data={"calc": "map", "sbp": raw, "dbp": "80"}).get_data(as_text=True)
@@ -279,13 +277,8 @@ def test_app_stray_symbol_in_value_named(client):
 
 
 def test_pf_ratio_oxygen_flow_rate_explained():
-    for flow in (2, 15, 20.5):  # L/min nasal cannula / mask flow typed as FiO2
-        with pytest.raises(ValueError, match="O₂ flow in L/min"):
-            pf_ratio(100, flow)
-    for pct in (21, 50):  # 50% typed instead of 0.5
-        with pytest.raises(ValueError, match="percentage"):
-            pf_ratio(100, pct)
-    for fio2, msg in ((0.05, "at least 0.21"), (0, "above 0"), (-0.0, "above 0"), (-0.5, "above 0"), (150, "above 100"), (1000, "above 100")):  # 0.05: typo for 0.5; 150/1000 got the generic range message
+    flows = [(f, "O₂ flow in L/min") for f in (2, 15, 20.5)] + [(p, "percentage") for p in (21, 50)]  # L/min flow or 50% typed as FiO2
+    for fio2, msg in flows + [(0.05, "at least 0.21"), (0, "above 0"), (-0.0, "above 0"), (-0.5, "above 0"), (150, "above 100"), (1000, "above 100")]:  # 0.05: typo for 0.5; 150/1000 got the generic range message
         with pytest.raises(ValueError, match=msg):
             pf_ratio(100, fio2)
     assert pf_ratio(100, 1.0) == 100.0 and pf_ratio(84, 0.21) == 400.0

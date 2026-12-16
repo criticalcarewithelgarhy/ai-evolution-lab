@@ -975,3 +975,13 @@ outcome: accepted
 metrics: lines=1639 dead=0
 note: SBP < 70 mmHg is severe (peri-arrest) hypotension, yet with a narrow pulse pressure the MAP stays ≥ 65 (SBP 68 / DBP 64 -> MAP 65.3) and the reading was shown only warn "Low"; the MAP interpretation now keeps the band and the SBP < 90 note but appends "SBP < 70 mmHg: severe hypotension (peri-arrest?)" as crit, with app tests at the SBP 70 boundary, leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0102
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: ag-delta-ratio-display-no-contradiction
+outcome: accepted
+metrics: lines=1650 dead=0
+note: The AG delta ratio was shown to 2 dp, so a ratio within 0.005 of a cut-off rounded onto it and printed self-contradictory labels (AG 14, HCO3 18.99 -> 0.3992 "0.40 < 0.4"; 0.7975 "0.80 (0.4–0.8)"; 2.004 "2.00 > 2"); the shown value is now clamped into its band (≤ 0.39, ≤ 0.79, ≥ 2.01), band decision unchanged, the mirror of gen 91's BMI display fix, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

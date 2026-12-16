@@ -951,3 +951,12 @@ outcome: accepted
 metrics: lines=723 dead=0
 note: Lines were 717 (below the 720 threshold) so no deletion was needed; made anion_gap raise "<Sodium|Chloride|Bicarbonate> must be above 0 mEq/L — check for a missing or mistyped value" for 0, -0.0 or negative inputs, which previously got "outside 90–200"/"outside 2–60" or a misleading "were the fields swapped?" hint (e.g. Cl -0.0 with HCO₃⁻ 104), matching the PaO2/FiO2/creatinine/weight/age ≤ 0 guards, with the bicarbonate test's 0 case moved into a new per-field message loop; valid outputs unchanged; lines now 723, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+---
+gen: robust-0100
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: explain-age-entered-as-dob
+outcome: accepted
+metrics: lines=718 dead=0
+note: Simplified first (lines were 723, past the 720 threshold) by folding the O₂-flow and percentage FiO2 loops into the FiO2 (value, message) loop and moving the decimal-comma app check into the stray-symbol app test's cases (723 → 716), then made creatinine_clearance raise "Age looks like a date of birth (YYYYMMDD) — enter age in years" for ages 19000101–21001231 (e.g. 19750315), which previously got only the generic "above 120 years — check for a typo", with cases added to the implausible-age loop; valid outputs unchanged; lines now 718, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

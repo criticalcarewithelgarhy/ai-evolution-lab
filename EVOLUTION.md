@@ -940,3 +940,12 @@ outcome: accepted
 metrics: lines=6562 dead=0
 note: Added full_rockall_score() (Rockall 1996 post-endoscopy: clinical Rockall 0–7 reused from clinical_rockall_score() + endoscopic diagnosis Mallory-Weiss/no lesion 0 / other 1 / upper GI malignancy 2 + major stigmata of recent haemorrhage 0 / 2; 0–11, integer-validated) with a UI card after clinical Rockall using descriptor dropdowns, grading ≤ 2 low (rebleed ≈ 4%, mortality ≈ 0.1%), 3–7 intermediate, ≥ 8 high (mortality ≈ 40%) with a "mortality not rebleeding, use GBS for triage" caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions) and the branch push again needed the repo re-added to session sources.
 ---
+---
+gen: wild-0103
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: add ranson criteria
+outcome: accepted
+metrics: lines=6651 dead=0
+note: Added ranson_score() (Ranson 1974 non-gallstone acute pancreatitis: admission age > 55, WBC > 16, glucose > 200 mg/dL, LDH > 350, AST > 250; 48 h Hct fall > 10 points, BUN rise > 5 mg/dL, Ca < 8 mg/dL, PaO2 < 60, base deficit > 4, fluid sequestration > 6 L; 1 point each, 0–11) with a UI card after BISAP grading 0–2 mild (≈ 0–3%), 3–4 severe (≈ 15%), 5–6 severe (≈ 40%), ≥ 7 very severe with a 48 h data / use-BISAP-for-early-triage caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0103 tag push hung up at the git proxy.
+---

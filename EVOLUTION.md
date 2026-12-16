@@ -958,3 +958,12 @@ outcome: accepted
 metrics: lines=6727 dead=0
 note: Added hacor_score() (Duan 2017 NIV failure in hypoxaemic respiratory failure: HR ≥ 121 1, pH ≥ 7.35 0 / 7.30–7.34 2 / 7.25–7.29 3 / < 7.25 4, GCS 15 0 / 13–14 2 / 11–12 5 / ≤ 10 10, P/F ≥ 201 0 / 176–200 2 / 151–175 3 / 126–150 4 / 101–125 5 / ≤ 100 6, RR ≤ 30 0 / 31–35 1 / 36–40 2 / 41–45 3 / ≥ 46 4; 0–25, GCS integer-validated, FiO2 0.21–1.0) with a UI card after ROX grading ≤ 5 low and > 5 high risk of NIV failure (consider early intubation) with a 1-hour-of-NIV caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0104 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0105
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: add padua prediction score
+outcome: accepted
+metrics: lines=6801 dead=0
+note: Added padua_score() (Barbar 2010 VTE risk in hospitalised medical patients: active cancer 3, previous VTE 3, reduced mobility ≥ 3 d 3, thrombophilia 3, trauma/surgery ≤ 1 month 2, age ≥ 70 1, heart/respiratory failure 1, acute MI/ischaemic stroke 1, acute infection/rheumatologic disorder 1, BMI ≥ 30 1, hormonal treatment 1; 0–20) with a checkbox UI card after HAS-BLED grading ≥ 4 high risk (≈ 11% VTE, prophylaxis recommended) and < 4 low (≈ 0.3%) with a medical-not-surgical / weigh-bleeding-risk caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0105 tag push hung up at the git proxy.
+---

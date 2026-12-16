@@ -942,3 +942,13 @@ outcome: accepted
 metrics: lines=6830 dead=0
 note: Added the Murray Lung Injury Score (Murray 1988: mean of P/F ≥ 300/225–299/175–224/100–174/< 100, CXR quadrants 0–4, PEEP ≤ 5/6–8/9–11/12–14/≥ 15, static compliance ≥ 80/60–79/40–59/20–39/≤ 19, each 0–4; > 2.5 severe, ≥ 3 ECMO referral criterion) with 4 tests and a Flask card extending the respiratory set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0100 exists locally only.
 ---
+
+---
+gen: breadth-0101
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: add hacor niv failure score
+outcome: accepted
+metrics: lines=6898 dead=0
+note: Added the HACOR score for predicting NIV failure (Duan 2017: heart rate ≤ 120/≥ 121 = 0/1, pH ≥ 7.35/7.30–7.34/7.25–7.29/< 7.25 = 0/2/3/4, GCS 15/13–14/11–12/≤ 10 = 0/2/5/10, P/F ≥ 201/176–200/151–175/126–150/101–125/≤ 100 = 0/2/3/4/5/6, RR ≤ 30/31–35/36–40/41–45/≥ 46 = 0–4; > 5 at 1 h high risk) with 4 tests and a Flask card extending the respiratory set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0101 exists locally only.
+---

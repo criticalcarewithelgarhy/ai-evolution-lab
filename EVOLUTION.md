@@ -941,3 +941,13 @@ outcome: accepted
 metrics: lines=717 dead=0
 note: Simplified first (lines were 720, at the threshold) by folding test_anion_gap_swapped_chloride_bicarbonate_explained into the chloride-below-sodium test as one (args, message) loop (720 → 716), then made creatinine_clearance raise "Creatinine above 30 mg/dL is implausible — too high even in µmol/L (max ≈ 2650) — check for a typo" for creatinine > 2700 (e.g. 5000 or 88000), which previously got the misleading "was it entered in µmol/L?" even though such values are impossible in µmol/L too, with cases added to the implausible-creatinine test (88 and 2700 still get the µmol/L hint); valid outputs unchanged; lines now 717, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0099
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: reject-nonpositive-anion-gap-inputs
+outcome: accepted
+metrics: lines=723 dead=0
+note: Lines were 717 (below the 720 threshold) so no deletion was needed; made anion_gap raise "<Sodium|Chloride|Bicarbonate> must be above 0 mEq/L — check for a missing or mistyped value" for 0, -0.0 or negative inputs, which previously got "outside 90–200"/"outside 2–60" or a misleading "were the fields swapped?" hint (e.g. Cl -0.0 with HCO₃⁻ 104), matching the PaO2/FiO2/creatinine/weight/age ≤ 0 guards, with the bicarbonate test's 0 case moved into a new per-field message loop; valid outputs unchanged; lines now 723, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

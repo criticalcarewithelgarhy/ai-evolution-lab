@@ -985,3 +985,13 @@ outcome: accepted
 metrics: lines=1650 dead=0
 note: The AG delta ratio was shown to 2 dp, so a ratio within 0.005 of a cut-off rounded onto it and printed self-contradictory labels (AG 14, HCO3 18.99 -> 0.3992 "0.40 < 0.4"; 0.7975 "0.80 (0.4–0.8)"; 2.004 "2.00 > 2"); the shown value is now clamped into its band (≤ 0.39, ≤ 0.79, ≥ 2.01), band decision unchanged, the mirror of gen 91's BMI display fix, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0103
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: crcl-obese-bmi-display-no-contradiction
+outcome: accepted
+metrics: lines=1659 dead=0
+note: The BMI ≥ 40 caveat formatted BMI with .0f, so BMI 80.0–80.49 (age 50, 135.3 kg, 130 cm male -> 80.06, correctly flagged by gen 100) printed the self-contradictory "BMI 80 ≥ 40 … BMI > 80"; above 80 the shown BMI is now one decimal clamped to ≥ 80.1 ("BMI 80.1"), flag decisions unchanged, the mirror of gens 91/102, with app tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

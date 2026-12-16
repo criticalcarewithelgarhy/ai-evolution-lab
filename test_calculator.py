@@ -94,6 +94,7 @@ from calculator import (
     has_bled,
     bisap_score,
     ranson_score,
+    hacor_score,
     glasgow_blatchford_score,
     aims65_score,
     clinical_rockall_score,
@@ -1758,3 +1759,20 @@ def test_ranson_score_values():
 def test_ranson_score_bad_input():
     with pytest.raises(ValueError):
         ranson_score(-1, 10, 120, 200, 40, 5, 2, 9, 90, 0, 2)
+
+
+def test_hacor_score_values():
+    assert hacor_score(90, 7.40, 15, 120, 0.5, 24) == 0
+    assert hacor_score(121, 7.32, 14, 90, 0.5, 33) == 1 + 2 + 2 + 2 + 1
+    assert hacor_score(130, 7.20, 8, 40, 0.5, 50) == 1 + 4 + 10 + 6 + 4
+    assert hacor_score(100, 7.27, 12, 70, 0.5, 38) == 0 + 3 + 5 + 4 + 2
+    assert hacor_score(100, 7.35, 15, 50, 0.4, 30) == 5
+
+
+def test_hacor_score_bad_input():
+    with pytest.raises(ValueError):
+        hacor_score(90, 7.40, 16, 120, 0.5, 24)
+    with pytest.raises(ValueError):
+        hacor_score(90, 7.40, 15, 120, 0.1, 24)
+    with pytest.raises(ValueError):
+        hacor_score(-1, 7.40, 15, 120, 0.5, 24)

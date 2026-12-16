@@ -1647,6 +1647,30 @@ def full_rockall_score(
     return clinical_rockall_score(age, heart_rate, systolic, comorbidity) + diagnosis + stigmata
 
 
+def hacor_score(heart_rate: float, ph: float, gcs: int, pao2: float, fio2: float, respiratory_rate: float) -> int:
+    """
+    HACOR score for non-invasive ventilation failure in hypoxaemic respiratory failure (Duan 2017):
+    Heart rate >= 121 1; Acidosis pH >= 7.35 0 / 7.30-7.34 2 / 7.25-7.29 3 / < 7.25 4;
+    Consciousness GCS 15 0 / 13-14 2 / 11-12 5 / <= 10 10;
+    Oxygenation PaO2/FiO2 >= 201 0 / 176-200 2 / 151-175 3 / 126-150 4 / 101-125 5 / <= 100 6;
+    Respiratory rate <= 30 0 / 31-35 1 / 36-40 2 / 41-45 3 / >= 46 4. Score 0-25.
+    > 5 after 1 h of NIV marks high risk of NIV failure (consider early intubation).
+    """
+    if heart_rate < 0 or respiratory_rate < 0 or pao2 < 0 or ph <= 0:
+        raise ValueError("Heart rate, respiratory rate and PaO2 must be non-negative and pH positive")
+    if not 0.21 <= fio2 <= 1.0:
+        raise ValueError("FiO2 must be between 0.21 and 1.0")
+    if int(gcs) != gcs or not 3 <= gcs <= 15:
+        raise ValueError("GCS must be an integer 3-15")
+    pf = pao2 / fio2
+    hr_pts = int(heart_rate >= 121)
+    ph_pts = 0 if ph >= 7.35 else 2 if ph >= 7.30 else 3 if ph >= 7.25 else 4
+    gcs_pts = 0 if gcs == 15 else 2 if gcs >= 13 else 5 if gcs >= 11 else 10
+    pf_pts = 0 if pf >= 201 else 2 if pf >= 176 else 3 if pf >= 151 else 4 if pf >= 126 else 5 if pf > 100 else 6
+    rr_pts = 0 if respiratory_rate <= 30 else 1 if respiratory_rate <= 35 else 2 if respiratory_rate <= 40 else 3 if respiratory_rate <= 45 else 4
+    return hr_pts + ph_pts + gcs_pts + pf_pts + rr_pts
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

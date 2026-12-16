@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, glasgow_coma_scale, sofa_score, rox_index, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, glasgow_coma_scale, sofa_score, rox_index, hacor_score, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1125,6 +1125,36 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.rox_error is defined %}
     <div class="error">{{ results.rox_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>HACOR Score</h2>
+    <div class="formula">Heart rate + Acidosis + Consciousness + Oxygenation + Respiratory rate (0–25)</div>
+    <form method="POST" action="/#hacor">
+      <input type="hidden" name="calc" value="hacor">
+      <div class="field"><label>Heart Rate (bpm)</label>
+        <input type="number" step="any" name="hacor_hr" value="{{ form.hacor_hr or '' }}" placeholder="118"></div>
+      <div class="field"><label>Arterial pH</label>
+        <input type="number" step="0.01" name="hacor_ph" value="{{ form.hacor_ph or '' }}" placeholder="7.31"></div>
+      <div class="field"><label>GCS (3 – 15)</label>
+        <input type="number" name="hacor_gcs" value="{{ form.hacor_gcs or '' }}" placeholder="15"></div>
+      <div class="field"><label>PaO₂ (mmHg)</label>
+        <input type="number" step="any" name="hacor_pao2" value="{{ form.hacor_pao2 or '' }}" placeholder="80"></div>
+      <div class="field"><label>FiO₂ (0.21 – 1.0)</label>
+        <input type="number" step="0.01" name="hacor_fio2" value="{{ form.hacor_fio2 or '' }}" placeholder="0.5"></div>
+      <div class="field"><label>Respiratory Rate (breaths/min)</label>
+        <input type="number" step="any" name="hacor_rr" value="{{ form.hacor_rr or '' }}" placeholder="34"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.hacor is defined %}
+    <div class="result" id="hacor">
+      <span class="val">{{ results.hacor }}</span><span class="unit">/ 25 points</span>
+      <div class="interp {{ results.hacor_cls }}">{{ results.hacor_interp }}</div>
+      <div class="interp">Validated after 1 h of NIV in hypoxaemic respiratory failure; do not delay indicated intubation.</div>
+    </div>
+    {% elif results.hacor_error is defined %}
+    <div class="error">{{ results.hacor_error }}</div>
     {% endif %}
   </div>
 
@@ -2852,7 +2882,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0103 · 2026-12-16 · Added: Ranson criteria (acute pancreatitis)</span>
+  <span>gen-wild-0104 · 2026-12-16 · Added: HACOR score (NIV failure)</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3095,6 +3125,10 @@ def _rox_interp(v):
     if v >= 4.88: return "≥ 4.88 — low risk of HFNC failure", "normal"
     if v >= 3.85: return "3.85–4.88 — intermediate, reassess in 1–2 h", "warn"
     return "< 3.85 — high risk of HFNC failure / intubation", "crit"
+
+def _hacor_interp(v):
+    if v <= 5: return "≤ 5 — low risk of NIV failure, continue NIV and reassess", "normal"
+    return "> 5 — high risk of NIV failure, consider early intubation", "crit"
 
 def _dp_interp(v):
     if v < 15:   return "< 15 cmH₂O — within lung-protective target", "normal"
@@ -3883,6 +3917,15 @@ def index():
             results.update(rox=v, rox_interp=interp, rox_cls=cls)
         except Exception as e:
             results["rox_error"] = str(e)
+
+    elif calc == "hacor":
+        try:
+            keys = ("hr", "ph", "gcs", "pao2", "fio2", "rr")
+            v = hacor_score(*(float(form[f"hacor_{k}"]) for k in keys))
+            interp, cls = _hacor_interp(v)
+            results.update(hacor=v, hacor_interp=interp, hacor_cls=cls)
+        except Exception as e:
+            results["hacor_error"] = str(e)
 
     elif calc == "dp":
         try:

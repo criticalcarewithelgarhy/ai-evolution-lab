@@ -134,6 +134,15 @@ def free_water_deficit(sodium: float, weight: float, sex: str) -> float:
     return round(_total_body_water(weight, sex) * (sodium / 140 - 1), 1)
 
 
+def sodium_deficit(sodium: float, weight: float, sex: str, target: float = 135.0) -> float:
+    """Na deficit (mEq) = TBW * (target Na - Na); TBW = 0.6 * kg (male) or 0.5 * kg (female)"""
+    if sodium <= 0 or weight <= 0:
+        raise ValueError("Sodium and weight must be positive")
+    if sodium >= target:
+        raise ValueError("Sodium must be below target")
+    return round(_total_body_water(weight, sex) * (target - sodium), 1)
+
+
 def corrected_calcium(calcium: float, albumin: float) -> float:
     """Payne-corrected Ca = Ca + 0.8 * (4.0 - albumin); Ca mg/dL, albumin g/dL"""
     if calcium <= 0 or albumin <= 0:

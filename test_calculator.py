@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    sodium_deficit,
     mifflin_st_jeor,
     harris_benedict_bee,
     tidal_volume_per_kg,
@@ -1073,3 +1074,14 @@ def test_mifflin_st_jeor():
 def test_mifflin_st_jeor_bad_input():
     with pytest.raises(ValueError):
         mifflin_st_jeor(70, 0, 40, "m")
+
+
+def test_sodium_deficit():
+    # 70 kg male Na 120 → 42 L * 15 = 630 mEq; 60 kg female Na 125, target 130 → 30 L * 5 = 150 mEq
+    assert sodium_deficit(120, 70, "m") == 630.0
+    assert sodium_deficit(125, 60, "f", target=130) == 150.0
+
+
+def test_sodium_deficit_bad_input():
+    with pytest.raises(ValueError):
+        sodium_deficit(140, 70, "m")

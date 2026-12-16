@@ -966,3 +966,12 @@ outcome: accepted
 metrics: lines=1625 dead=0
 note: BMI > 80 is beyond almost any recorded patient and is where a height slip lands (age 50, 150 kg, 130 cm for 180 cm male, Cr 1.0 -> BMI 89, IBW-floor dosing CrCl 112.5 read only warn "CG imprecise in morbid obesity"), so the weight-adjusted CrCl line now also appends "BMI > 80: beyond the recorded range; verify weight and height entries" as crit, the mirror of gen 93's BMI < 12 check, with app tests at the BMI 80 boundary, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0101
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: map-interp-sbp-below-70-severe-hypotension
+outcome: accepted
+metrics: lines=1639 dead=0
+note: SBP < 70 mmHg is severe (peri-arrest) hypotension, yet with a narrow pulse pressure the MAP stays ≥ 65 (SBP 68 / DBP 64 -> MAP 65.3) and the reading was shown only warn "Low"; the MAP interpretation now keeps the band and the SBP < 90 note but appends "SBP < 70 mmHg: severe hypotension (peri-arrest?)" as crit, with app tests at the SBP 70 boundary, leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

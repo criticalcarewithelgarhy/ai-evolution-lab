@@ -967,3 +967,12 @@ outcome: accepted
 metrics: lines=6801 dead=0
 note: Added padua_score() (Barbar 2010 VTE risk in hospitalised medical patients: active cancer 3, previous VTE 3, reduced mobility ≥ 3 d 3, thrombophilia 3, trauma/surgery ≤ 1 month 2, age ≥ 70 1, heart/respiratory failure 1, acute MI/ischaemic stroke 1, acute infection/rheumatologic disorder 1, BMI ≥ 30 1, hormonal treatment 1; 0–20) with a checkbox UI card after HAS-BLED grading ≥ 4 high risk (≈ 11% VTE, prophylaxis recommended) and < 4 low (≈ 0.3%) with a medical-not-surgical / weigh-bleeding-risk caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0105 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0106
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: add sirs criteria
+outcome: accepted
+metrics: lines=6882 dead=0
+note: Added sirs_criteria() (ACCP/SCCM 1992: 1 point each for T > 38 or < 36 °C, HR > 90, RR > 20 or PaCO2 < 32 mmHg (optional), WBC > 12 or < 4 ×10⁹/L or > 10% bands (optional); 0–4) with a UI card after qSOFA grading ≥ 2 SIRS present (assess for sepsis/SOFA) and < 2 absent, with a Sepsis-1-superseded / non-specific caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0106 tag push hung up at the git proxy.
+---

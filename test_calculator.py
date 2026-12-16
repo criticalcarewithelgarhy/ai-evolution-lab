@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    mifflin_st_jeor,
     harris_benedict_bee,
     tidal_volume_per_kg,
     estimated_blood_volume,
@@ -1061,3 +1062,14 @@ def test_harris_benedict_bee():
 def test_harris_benedict_bee_bad_input():
     with pytest.raises(ValueError):
         harris_benedict_bee(0, 175, 40, "m")
+
+
+def test_mifflin_st_jeor():
+    # 70 kg, 175 cm, 40 y male → 1599 kcal; 60 kg, 165 cm, 30 y female → 1320 kcal
+    assert mifflin_st_jeor(70, 175, 40, "m") == 1599
+    assert mifflin_st_jeor(60, 165, 30, "f") == 1320
+
+
+def test_mifflin_st_jeor_bad_input():
+    with pytest.raises(ValueError):
+        mifflin_st_jeor(70, 0, 40, "m")

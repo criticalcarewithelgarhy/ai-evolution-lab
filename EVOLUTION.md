@@ -828,3 +828,12 @@ idea: sofa-coagulation-score
 outcome: accepted
 metrics: lines=1131 dead=-1 cap=1500 headroom=369
 note: Added sofaCoagulationScore (SOFA coagulation subscore 0–4 from platelets ×10^3/µL: >= 150 → 0, < 150 → 1, < 100 → 2, < 50 → 3, < 20 → 4; throws if platelets < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0094 created locally but git proxy rejected tag push).
+
+---
+gen: 0095
+date: 2026-12-16
+model: runtime-selected
+idea: sofa-liver-score
+outcome: accepted
+metrics: lines=1155 dead=-1 cap=1500 headroom=345
+note: Added sofaLiverScore (SOFA liver subscore 0–4 from bilirubin mg/dL: < 1.2 → 0, 1.2–1.9 → 1, 2.0–5.9 → 2, 6.0–11.9 → 3, >= 12 → 4; throws if bilirubin < 0) with two tests; four original formulas untouched, oracle 16/16 passing.

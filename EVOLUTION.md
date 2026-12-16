@@ -962,3 +962,13 @@ outcome: accepted
 metrics: lines=6949 dead=0
 note: Added the ventilatory ratio (Sinha 2009/2019: VR = VE × PaCO2 / (PBW × 100 × 37.5); ≈ 1 normal, > 2 high dead space associated with ARDS mortality) with 4 tests and a Flask card extending the Murray/HACOR respiratory set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0102 exists locally only.
 ---
+
+---
+gen: breadth-0103
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: add spo2 fio2 ratio
+outcome: accepted
+metrics: lines=7005 dead=0
+note: Added the SpO2/FiO2 ratio with Rice 2007 imputed P/F ((S/F − 64) / 0.84; S/F 235 ≈ P/F 200, 315 ≈ P/F 300 Kigali ARDS criterion; flagged unreliable when SpO2 > 97 %) with 4 tests and a Flask card extending the Murray/HACOR/VR respiratory set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0103 exists locally only.
+---

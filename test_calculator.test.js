@@ -3,7 +3,7 @@
  * The oracle (test_oracle.test.js) is the locked reference.
  */
 
-const { meanArterialPressure, pfRatio, anionGap, correctedAnionGap, deltaRatio, wintersExpectedPco2, serumOsmolality, osmolalGap, correctedSodium, sfRatio, aaGradient, shockIndex, modifiedShockIndex, correctedCalcium, freeWaterDeficit, roxIndex, oxygenationIndex, idealBodyWeight, protectiveTidalVolume, tidalVolumePerKg, adjustedBodyWeight, drivingPressure, staticCompliance, dynamicCompliance, airwayResistance, respiratoryTimeConstant, mechanicalPower, ventilatoryRatio, deadSpaceFraction, arterialOxygenContent, oxygenDelivery, oxygenExtractionRatio, oxygenConsumption, fickCardiacOutput, bodySurfaceArea, bodyMassIndex, cardiacIndex, systemicVascularResistance, pulmonaryVascularResistance, cardiacPowerOutput, rapidShallowBreathingIndex, bicarbonateDeficit, sodiumDeficit, parklandFluid, qtcBazett, qtcFridericia, qtcFramingham, qtcHodges, fractionalExcretionSodium, fractionalExcretionUrea, fractionalExcretionPotassium, strongIonDifference, cerebralPerfusionPressure, meanPerfusionPressure, lactateClearance, urineOutputRate, pulsePressureVariation, strokeVolume, strokeVolumeIndex, systemicVascularResistanceIndex, pulmonaryVascularResistanceIndex, cardiacPowerIndex, oxygenDeliveryIndex, oxygenConsumptionIndex, transpulmonaryPressure, oxygenSaturationIndex, pco2Gap, hendersonHasselbalchPh, alveolarOxygen, arterialAlveolarRatio, correctedMinuteVentilation, pulsePressure, electrolyteFreeWaterClearance, urineAnionGap, urineOsmolalGap, transtubularPotassiumGradient, serumAscitesAlbuminGradient, bunCreatinineRatio, renalFailureIndex, maintenanceFluidRate, effectiveOsmolality, fluidOverloadPercent, pfpRatio, alkalosisExpectedPco2, adrogueMadiasSodiumChange, respiratoryAcidosisExpectedHco3, respiratoryAlkalosisExpectedHco3, bicarbonateGap, qsofaScore, sirsCriteria, lightsCriteria, curb65Score, ardsBerlinSeverity, glasgowComaScale, kdigoAkiStage, sofaRespiratoryScore, sofaCoagulationScore, sofaLiverScore, sofaRenalScore, sofaCnsScore, creatinineClearance, DISCLAIMER } =
+const { meanArterialPressure, pfRatio, anionGap, correctedAnionGap, deltaRatio, wintersExpectedPco2, serumOsmolality, osmolalGap, correctedSodium, sfRatio, aaGradient, shockIndex, modifiedShockIndex, correctedCalcium, freeWaterDeficit, roxIndex, oxygenationIndex, idealBodyWeight, protectiveTidalVolume, tidalVolumePerKg, adjustedBodyWeight, drivingPressure, staticCompliance, dynamicCompliance, airwayResistance, respiratoryTimeConstant, mechanicalPower, ventilatoryRatio, deadSpaceFraction, arterialOxygenContent, oxygenDelivery, oxygenExtractionRatio, oxygenConsumption, fickCardiacOutput, bodySurfaceArea, bodyMassIndex, cardiacIndex, systemicVascularResistance, pulmonaryVascularResistance, cardiacPowerOutput, rapidShallowBreathingIndex, bicarbonateDeficit, sodiumDeficit, parklandFluid, qtcBazett, qtcFridericia, qtcFramingham, qtcHodges, fractionalExcretionSodium, fractionalExcretionUrea, fractionalExcretionPotassium, strongIonDifference, cerebralPerfusionPressure, meanPerfusionPressure, lactateClearance, urineOutputRate, pulsePressureVariation, strokeVolume, strokeVolumeIndex, systemicVascularResistanceIndex, pulmonaryVascularResistanceIndex, cardiacPowerIndex, oxygenDeliveryIndex, oxygenConsumptionIndex, transpulmonaryPressure, oxygenSaturationIndex, pco2Gap, hendersonHasselbalchPh, alveolarOxygen, arterialAlveolarRatio, correctedMinuteVentilation, pulsePressure, electrolyteFreeWaterClearance, urineAnionGap, urineOsmolalGap, transtubularPotassiumGradient, serumAscitesAlbuminGradient, bunCreatinineRatio, renalFailureIndex, maintenanceFluidRate, effectiveOsmolality, fluidOverloadPercent, pfpRatio, alkalosisExpectedPco2, adrogueMadiasSodiumChange, respiratoryAcidosisExpectedHco3, respiratoryAlkalosisExpectedHco3, bicarbonateGap, qsofaScore, sirsCriteria, lightsCriteria, curb65Score, ardsBerlinSeverity, glasgowComaScale, kdigoAkiStage, sofaRespiratoryScore, sofaCoagulationScore, sofaLiverScore, sofaRenalScore, sofaCnsScore, sofaCardiovascularScore, creatinineClearance, DISCLAIMER } =
     require("./calculator");
 
 test("MAP typical", () => {
@@ -1022,6 +1022,22 @@ test("SOFA CNS score invalid input", () => {
     expect(() => sofaCnsScore(2)).toThrow();
     expect(() => sofaCnsScore(16)).toThrow();
     expect(() => sofaCnsScore(12.5)).toThrow();
+});
+
+test("SOFA cardiovascular score thresholds", () => {
+    expect(sofaCardiovascularScore(75)).toBe(0);
+    expect(sofaCardiovascularScore(65)).toBe(1);
+    expect(sofaCardiovascularScore(65, { dopamine: 5 })).toBe(2);
+    expect(sofaCardiovascularScore(80, { dobutamine: 3 })).toBe(2);
+    expect(sofaCardiovascularScore(65, { dopamine: 6 })).toBe(3);
+    expect(sofaCardiovascularScore(65, { norepinephrine: 0.1 })).toBe(3);
+    expect(sofaCardiovascularScore(65, { dopamine: 16 })).toBe(4);
+    expect(sofaCardiovascularScore(65, { epinephrine: 0.2 })).toBe(4);
+});
+
+test("SOFA cardiovascular score invalid input", () => {
+    expect(() => sofaCardiovascularScore(-1)).toThrow();
+    expect(() => sofaCardiovascularScore(65, { norepinephrine: -0.1 })).toThrow();
 });
 
 test("CrCl male", () => {

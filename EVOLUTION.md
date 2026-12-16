@@ -957,3 +957,12 @@ outcome: accepted
 metrics: lines=1612 dead=0
 note: MAP > 130 mmHg exceeds the upper limit of cerebral autoregulation (hypertensive emergency range), yet SBP 175 / DBP 115 -> MAP 135, below the SBP 180 / DBP 120 crisis cut-offs, read only warn "Elevated"; the band now reads "Elevated (> 100 mmHg)" and above 130 appends "above cerebral autoregulation range; assess for hypertensive emergency (lower MAP by ≤ 25% in 1st hour)" as crit, with app tests at the 130 boundary, leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0100
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: crcl-adj-bmi-above-80-entry-check
+outcome: accepted
+metrics: lines=1625 dead=0
+note: BMI > 80 is beyond almost any recorded patient and is where a height slip lands (age 50, 150 kg, 130 cm for 180 cm male, Cr 1.0 -> BMI 89, IBW-floor dosing CrCl 112.5 read only warn "CG imprecise in morbid obesity"), so the weight-adjusted CrCl line now also appends "BMI > 80: beyond the recorded range; verify weight and height entries" as crit, the mirror of gen 93's BMI < 12 check, with app tests at the BMI 80 boundary, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

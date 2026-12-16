@@ -960,3 +960,13 @@ outcome: accepted
 metrics: lines=718 dead=0
 note: Simplified first (lines were 723, past the 720 threshold) by folding the O₂-flow and percentage FiO2 loops into the FiO2 (value, message) loop and moving the decimal-comma app check into the stray-symbol app test's cases (723 → 716), then made creatinine_clearance raise "Age looks like a date of birth (YYYYMMDD) — enter age in years" for ages 19000101–21001231 (e.g. 19750315), which previously got only the generic "above 120 years — check for a typo", with cases added to the implausible-age loop; valid outputs unchanged; lines now 718, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0101
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: split-weight-pounds-vs-grams
+outcome: accepted
+metrics: lines=721 dead=0
+note: Lines were 718 (below the 720 threshold) so no deletion was needed; made creatinine_clearance's weight > 400 kg message specific — "was it entered in pounds? Enter kg (1 kg ≈ 2.2 lb)" for 400–900, "was it entered in grams? Enter kg" for 20000–400000, and "check for a typo" otherwise (e.g. 5000 or 10**6) — where every such value previously got the ambiguous "grams or pounds?", with a (value, message) loop added to the implausible-weight test; valid outputs unchanged; lines now 721, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

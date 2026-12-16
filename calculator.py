@@ -68,6 +68,9 @@ def pf_ratio(pao2: float, fio2: float) -> float:
 def anion_gap(sodium: float, chloride: float, bicarbonate: float) -> float:
     """AG = Na - (Cl + HCO3)"""
     _require_finite(sodium, chloride, bicarbonate)
+    zero = next((n for n, v in (("Sodium", sodium), ("Chloride", chloride), ("Bicarbonate", bicarbonate)) if v <= 0), None)
+    if zero:  # 0 / negative got "outside 90–200" or a misleading "swapped?" hint, unlike the PaO2/creatinine ≤ 0 guards
+        raise ValueError(f"{zero} must be above 0 mEq/L — check for a missing or mistyped value")
     if sodium < 90 <= bicarbonate:  # e.g. Na 24, HCO₃⁻ 140: values typed in each other's box
         raise ValueError("Sodium below 90 with bicarbonate ≥ 90 — were the Na⁺ and HCO₃⁻ fields swapped?")
     if not (90 <= sodium <= 200):

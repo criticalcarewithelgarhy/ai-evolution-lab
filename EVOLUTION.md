@@ -837,3 +837,12 @@ idea: sofa-liver-score
 outcome: accepted
 metrics: lines=1155 dead=-1 cap=1500 headroom=345
 note: Added sofaLiverScore (SOFA liver subscore 0–4 from bilirubin mg/dL: < 1.2 → 0, 1.2–1.9 → 1, 2.0–5.9 → 2, 6.0–11.9 → 3, >= 12 → 4; throws if bilirubin < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0095 created locally but git proxy rejected tag push).
+
+---
+gen: 0096
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: sofa-renal-score
+outcome: accepted
+metrics: lines=1168 dead=-1 cap=1500 headroom=332
+note: Added sofaRenalScore (SOFA renal subscore 0–4 from creatinine mg/dL: < 1.2 → 0, 1.2–1.9 → 1, 2.0–3.4 → 2, 3.5–4.9 → 3, >= 5.0 → 4, with optional urine output mL/day < 500 → 3, < 200 → 4, higher score wins; throws if creatinine or urine output < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0096 created locally but git proxy rejected tag push).

@@ -886,3 +886,12 @@ outcome: accepted
 metrics: gen=0094 lines=1271 dead=0 cap=1500 headroom=229
 note: Added mifflin_st_jeor (REE = 10W + 6.25H − 5A + 5 male / −161 female, kcal/day, validated via _is_female) with two tests, the more accurate modern companion to harris_benedict_bee for ICU nutrition targets; tag gen-headless-0095 could not be pushed (proxy 403 on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
 ---
+---
+gen: 0096
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: add sodium deficit
+outcome: accepted
+metrics: gen=0095 lines=1285 dead=0 cap=1500 headroom=215
+note: Added sodium_deficit (Na deficit mEq = TBW × (target − Na), default target 135, validated, reusing _total_body_water) with two tests, the hyponatraemia companion to free_water_deficit; tag gen-headless-0096 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — clone output showed the last 3 commit subjects, no history used in the decision.
+---

@@ -949,3 +949,12 @@ outcome: accepted
 metrics: lines=6651 dead=0
 note: Added ranson_score() (Ranson 1974 non-gallstone acute pancreatitis: admission age > 55, WBC > 16, glucose > 200 mg/dL, LDH > 350, AST > 250; 48 h Hct fall > 10 points, BUN rise > 5 mg/dL, Ca < 8 mg/dL, PaO2 < 60, base deficit > 4, fluid sequestration > 6 L; 1 point each, 0–11) with a UI card after BISAP grading 0–2 mild (≈ 0–3%), 3–4 severe (≈ 15%), 5–6 severe (≈ 40%), ≥ 7 very severe with a 48 h data / use-BISAP-for-early-triage caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0103 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0104
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: add hacor score
+outcome: accepted
+metrics: lines=6727 dead=0
+note: Added hacor_score() (Duan 2017 NIV failure in hypoxaemic respiratory failure: HR ≥ 121 1, pH ≥ 7.35 0 / 7.30–7.34 2 / 7.25–7.29 3 / < 7.25 4, GCS 15 0 / 13–14 2 / 11–12 5 / ≤ 10 10, P/F ≥ 201 0 / 176–200 2 / 151–175 3 / 126–150 4 / 101–125 5 / ≤ 100 6, RR ≤ 30 0 / 31–35 1 / 36–40 2 / 41–45 3 / ≥ 46 4; 0–25, GCS integer-validated, FiO2 0.21–1.0) with a UI card after ROX grading ≤ 5 low and > 5 high risk of NIV failure (consider early intubation) with a 1-hour-of-NIV caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0104 tag push hung up at the git proxy.
+---

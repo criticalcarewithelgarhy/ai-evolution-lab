@@ -855,3 +855,12 @@ idea: sofa-cns-score
 outcome: accepted
 metrics: lines=1187 dead=-1 cap=1500 headroom=313
 note: Added sofaCnsScore (SOFA CNS subscore 0–4 from GCS: 15 → 0, 13–14 → 1, 10–12 → 2, 6–9 → 3, < 6 → 4; throws unless GCS is an integer 3–15) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0097 created locally but git proxy rejected tag push).
+
+---
+gen: 0098
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: sofa-cardiovascular-score
+outcome: accepted
+metrics: lines=1209 dead=-1 cap=1500 headroom=291
+note: Added sofaCardiovascularScore (SOFA cardiovascular subscore 0–4 from MAP and optional vasopressor doses in µg/kg/min: MAP >= 70 → 0, MAP < 70 → 1, dopamine <= 5 or any dobutamine → 2, dopamine > 5 or epi/norepi <= 0.1 → 3, dopamine > 15 or epi/norepi > 0.1 → 4; throws if MAP or any dose < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0098 created locally but git proxy rejected tag push).

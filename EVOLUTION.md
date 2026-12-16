@@ -877,3 +877,12 @@ outcome: accepted
 metrics: gen=0093 lines=1258 dead=0 cap=1500 headroom=242
 note: Added harris_benedict_bee (original Harris-Benedict BEE, kcal/day, sex-specific via _is_female, validated) with two tests, giving a baseline energy target for ICU nutrition planning; tag gen-headless-0094 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
 ---
+---
+gen: 0095
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: add mifflin st jeor
+outcome: accepted
+metrics: gen=0094 lines=1271 dead=0 cap=1500 headroom=229
+note: Added mifflin_st_jeor (REE = 10W + 6.25H − 5A + 5 male / −161 female, kcal/day, validated via _is_female) with two tests, the more accurate modern companion to harris_benedict_bee for ICU nutrition targets; tag gen-headless-0095 could not be pushed (proxy 403 on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
+---

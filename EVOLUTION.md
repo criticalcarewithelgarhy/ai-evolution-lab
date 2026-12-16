@@ -846,3 +846,12 @@ idea: sofa-renal-score
 outcome: accepted
 metrics: lines=1168 dead=-1 cap=1500 headroom=332
 note: Added sofaRenalScore (SOFA renal subscore 0–4 from creatinine mg/dL: < 1.2 → 0, 1.2–1.9 → 1, 2.0–3.4 → 2, 3.5–4.9 → 3, >= 5.0 → 4, with optional urine output mL/day < 500 → 3, < 200 → 4, higher score wins; throws if creatinine or urine output < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0096 created locally but git proxy rejected tag push).
+
+---
+gen: 0097
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: sofa-cns-score
+outcome: accepted
+metrics: lines=1187 dead=-1 cap=1500 headroom=313
+note: Added sofaCnsScore (SOFA CNS subscore 0–4 from GCS: 15 → 0, 13–14 → 1, 10–12 → 2, 6–9 → 3, < 6 → 4; throws unless GCS is an integer 3–15) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0097 created locally but git proxy rejected tag push).

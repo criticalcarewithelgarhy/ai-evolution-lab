@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, glasgow_coma_scale, sofa_score, rox_index, hacor_score, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, sofa_score, rox_index, hacor_score, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1011,6 +1011,39 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.hb_error is defined %}
     <div class="error">{{ results.hb_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Padua Prediction Score</h2>
+    <div class="formula">Cancer 3 + Previous VTE 3 + Reduced mobility 3 + Thrombophilia 3 + Trauma/surgery ≤ 1 mo 2 + Age ≥ 70 1 + Heart/resp failure 1 + MI/stroke 1 + Infection/rheum 1 + BMI ≥ 30 1 + Hormones 1 → 0–20</div>
+    <form method="POST" action="/#pad">
+      <input type="hidden" name="calc" value="pad">
+      <div class="field"><label>Age (years)</label>
+        <input type="number" step="any" name="pad_age" value="{{ form.pad_age or '' }}" placeholder="74">
+      </div>
+      <div class="field"><label>BMI (kg/m²)</label>
+        <input type="number" step="any" name="pad_bmi" value="{{ form.pad_bmi or '' }}" placeholder="27">
+      </div>
+      <div class="field"><label><input type="checkbox" name="pad_cancer" value="yes" {% if form.pad_cancer == 'yes' %}checked{% endif %}> Active cancer (metastases and/or chemo/radiotherapy in last 6 months)</label></div>
+      <div class="field"><label><input type="checkbox" name="pad_vte" value="yes" {% if form.pad_vte == 'yes' %}checked{% endif %}> Previous VTE (excluding superficial thrombosis)</label></div>
+      <div class="field"><label><input type="checkbox" name="pad_mobility" value="yes" {% if form.pad_mobility == 'yes' %}checked{% endif %}> Reduced mobility (bed rest ≥ 3 days)</label></div>
+      <div class="field"><label><input type="checkbox" name="pad_thrombophilia" value="yes" {% if form.pad_thrombophilia == 'yes' %}checked{% endif %}> Known thrombophilic condition</label></div>
+      <div class="field"><label><input type="checkbox" name="pad_trauma" value="yes" {% if form.pad_trauma == 'yes' %}checked{% endif %}> Recent trauma and/or surgery (≤ 1 month)</label></div>
+      <div class="field"><label><input type="checkbox" name="pad_hrf" value="yes" {% if form.pad_hrf == 'yes' %}checked{% endif %}> Heart and/or respiratory failure</label></div>
+      <div class="field"><label><input type="checkbox" name="pad_mi" value="yes" {% if form.pad_mi == 'yes' %}checked{% endif %}> Acute myocardial infarction or ischaemic stroke</label></div>
+      <div class="field"><label><input type="checkbox" name="pad_infection" value="yes" {% if form.pad_infection == 'yes' %}checked{% endif %}> Acute infection and/or rheumatologic disorder</label></div>
+      <div class="field"><label><input type="checkbox" name="pad_hormones" value="yes" {% if form.pad_hormones == 'yes' %}checked{% endif %}> Ongoing hormonal treatment</label></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.pad is defined %}
+    <div class="result" id="pad">
+      <span class="val">{{ results.pad }}</span><span class="unit">/ 20 points</span>
+      <div class="interp {{ results.pad_cls }}">{{ results.pad_interp }}</div>
+      <div class="interp">Derived in hospitalised medical (not surgical) patients; weigh against bleeding risk before starting pharmacological prophylaxis — most ICU patients warrant prophylaxis regardless</div>
+    </div>
+    {% elif results.pad_error is defined %}
+    <div class="error">{{ results.pad_error }}</div>
     {% endif %}
   </div>
 
@@ -2882,7 +2915,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0104 · 2026-12-16 · Added: HACOR score (NIV failure)</span>
+  <span>gen-wild-0105 · 2026-12-16 · Added: Padua prediction score (VTE risk)</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3038,6 +3071,11 @@ def _cv_interp(v, female):
     if risk <= 0: return f"{v} — low risk; no antithrombotic therapy recommended", "normal"
     if risk == 1: return f"{v} — intermediate risk; consider oral anticoagulation (shared decision, weigh bleeding risk)", "warn"
     return f"{v} — high risk; oral anticoagulation recommended (DOAC preferred) unless contraindicated", "crit"
+
+
+def _pad_interp(v):
+    if v >= 4: return f"{v} — high VTE risk (≈ 11% VTE without prophylaxis); pharmacological prophylaxis recommended unless bleeding risk is high", "crit"
+    return f"{v} — low VTE risk (≈ 0.3% VTE without prophylaxis); routine pharmacological prophylaxis not required", "normal"
 
 
 def _hb_interp(v):
@@ -3899,6 +3937,16 @@ def index():
             results.update(hb=v, hb_interp=interp, hb_cls=cls)
         except Exception as e:
             results["hb_error"] = str(e)
+
+    elif calc == "pad":
+        try:
+            v = padua_score(float(form["pad_age"]),
+                            *(form.get(f"pad_{k}") == "yes" for k in ("cancer", "vte", "mobility", "thrombophilia", "trauma", "hrf", "mi", "infection")),
+                            float(form["pad_bmi"]), form.get("pad_hormones") == "yes")
+            interp, cls = _pad_interp(v)
+            results.update(pad=v, pad_interp=interp, pad_cls=cls)
+        except Exception as e:
+            results["pad_error"] = str(e)
 
     elif calc == "spesi":
         try:

@@ -92,6 +92,7 @@ from calculator import (
     sic_score,
     cha2ds2_vasc,
     has_bled,
+    padua_score,
     bisap_score,
     ranson_score,
     hacor_score,
@@ -1776,3 +1777,17 @@ def test_hacor_score_bad_input():
         hacor_score(90, 7.40, 15, 120, 0.1, 24)
     with pytest.raises(ValueError):
         hacor_score(-1, 7.40, 15, 120, 0.5, 24)
+
+
+def test_padua_score_values():
+    assert padua_score(50, False, False, False, False, False, False, False, False, 25, False) == 0
+    assert padua_score(70, False, False, False, False, False, False, False, False, 30, False) == 2
+    assert padua_score(80, True, True, True, True, True, True, True, True, 35, True) == 20
+    assert padua_score(60, False, False, True, False, False, True, False, False, 22, False) == 4
+
+
+def test_padua_score_bad_input():
+    with pytest.raises(ValueError):
+        padua_score(-1, False, False, False, False, False, False, False, False, 25, False)
+    with pytest.raises(ValueError):
+        padua_score(50, False, False, False, False, False, False, False, False, 0, False)

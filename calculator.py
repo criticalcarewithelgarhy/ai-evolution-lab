@@ -511,6 +511,27 @@ def has_bled(
         hypertension, abnormal_renal, abnormal_liver, stroke, bleeding, labile_inr, drugs, alcohol))
 
 
+def padua_score(
+    age: float, active_cancer: bool, previous_vte: bool, reduced_mobility: bool, thrombophilia: bool,
+    recent_trauma_surgery: bool, heart_respiratory_failure: bool, acute_mi_stroke: bool,
+    infection_rheumatologic: bool, bmi: float, hormonal_treatment: bool,
+) -> int:
+    """
+    Padua Prediction Score for VTE risk in hospitalised medical patients (Barbar 2010):
+    active cancer 3, previous VTE 3, reduced mobility (bed rest >= 3 days) 3, known thrombophilia 3,
+    recent trauma and/or surgery (<= 1 month) 2, age >= 70 1, heart and/or respiratory failure 1,
+    acute MI or ischaemic stroke 1, acute infection and/or rheumatologic disorder 1, BMI >= 30 1,
+    ongoing hormonal treatment 1. Score 0-20.
+    >= 4 = high risk (VTE ~11% without prophylaxis; consider pharmacological prophylaxis).
+    """
+    if age < 0 or bmi <= 0:
+        raise ValueError("Age must be non-negative and BMI positive")
+    return (3 * sum(bool(x) for x in (active_cancer, previous_vte, reduced_mobility, thrombophilia))
+            + 2 * bool(recent_trauma_surgery) + int(age >= 70) + int(bmi >= 30)
+            + sum(bool(x) for x in (heart_respiratory_failure, acute_mi_stroke,
+                                    infection_rheumatologic, hormonal_treatment)))
+
+
 def news2_score(
     resp_rate: float, spo2: float, on_oxygen: bool, systolic: float,
     heart_rate: float, new_confusion: bool, temperature: float,

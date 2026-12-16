@@ -1894,3 +1894,18 @@ def ventilatory_ratio(minute_ventilation_l: float, paco2: float, pbw_kg: float) 
     if minute_ventilation_l <= 0 or paco2 <= 0 or pbw_kg <= 0:
         raise ValueError("Minute ventilation, PaCO2 and predicted body weight must be positive")
     return round((minute_ventilation_l * 1000 * paco2) / (pbw_kg * 100 * 37.5), 2)
+
+
+def spo2_fio2_ratio(spo2: float, fio2: float):
+    """
+    SpO2/FiO2 ratio with Rice 2007 imputed P/F (FiO2 as fraction 0–1):
+    S/F = SpO2 / FiO2; estimated P/F = (S/F − 64) / 0.84.
+    S/F 235 ≈ P/F 200, S/F 315 ≈ P/F 300 (Kigali ARDS: S/F ≤ 315 with SpO2 ≤ 97 %).
+    Only valid when SpO2 ≤ 97 % (flat top of the dissociation curve). Returns (S/F, est. P/F).
+    """
+    if not 0 < spo2 <= 100:
+        raise ValueError("SpO2 must be between 0 and 100 %")
+    if not 0 < fio2 <= 1:
+        raise ValueError("FiO2 must be between 0 and 1")
+    sf = spo2 / fio2
+    return round(sf, 1), round((sf - 64) / 0.84, 1)

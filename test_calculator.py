@@ -2043,3 +2043,28 @@ def test_ventilatory_ratio_bad_input():
         ventilatory_ratio(0, 40, 70)
     with pytest.raises(ValueError):
         ventilatory_ratio(8, 40, -1)
+
+
+from calculator import spo2_fio2_ratio
+
+
+def test_spo2_fio2_ratio_room_air():
+    # 95 / 0.21 = 452.4; (452.4 − 64) / 0.84 = 462.4
+    assert spo2_fio2_ratio(95, 0.21) == (452.4, 462.4)
+
+
+def test_spo2_fio2_ratio_ards_threshold():
+    # 94 / 0.4 = 235 → estimated P/F 203.6 (≈ 200 Berlin moderate cut-off)
+    assert spo2_fio2_ratio(94, 0.4) == (235.0, 203.6)
+
+
+def test_spo2_fio2_ratio_severe():
+    # 88 / 1.0 = 88 → estimated P/F 28.6
+    assert spo2_fio2_ratio(88, 1.0) == (88.0, 28.6)
+
+
+def test_spo2_fio2_ratio_bad_input():
+    with pytest.raises(ValueError):
+        spo2_fio2_ratio(0, 0.5)
+    with pytest.raises(ValueError):
+        spo2_fio2_ratio(95, 21)

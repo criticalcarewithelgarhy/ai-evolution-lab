@@ -421,6 +421,7 @@ def _osm_interp(v, measured, eff=None):
 
 def _cca_interp(v):
     mm = f" · {v / 4.008:.2f} mmol/L"
+    if v < 7.5:   return "Severe hypocalcaemia (< 7.5 mg/dL) — tetany/arrhythmia risk, check ionised Ca and ECG" + mm, "crit"
     if v < 8.5:   return "Hypocalcaemia (< 8.5 mg/dL) — check ionised Ca" + mm, "warn"
     if v <= 10.5: return "Normal (8.5–10.5 mg/dL)" + mm, "normal"
     if v <= 12:   return "Mild hypercalcaemia" + mm, "warn"

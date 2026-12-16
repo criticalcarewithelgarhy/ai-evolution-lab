@@ -556,6 +556,12 @@ def index():
                 if bmi >= 40:
                     ai += f" — BMI {bmi:.0f} ≥ 40: CG imprecise in morbid obesity; consider measured urine CrCl"
                     ac = "crit" if ac == "crit" else "warn"
+                    # BMI > 80 is beyond almost any recorded patient (super-super obesity is ≥ 60) and is
+                    # where a height slip lands (130 cm for 180: age 50, 150 kg male, Cr 1.0 -> BMI 89 read
+                    # only warn "imprecise" with an IBW-floor dosing CrCl); mirror of BMI < 12, flag it crit
+                    if bmi > 80:
+                        ai += " — BMI > 80: beyond the recorded range; verify weight and height entries"
+                        ac = "crit"
                 # BMI < 18.5 is the other extreme where CG was not validated: low muscle mass makes
                 # creatinine fall faster than GFR (age 70, 42 kg, 170 cm female, BMI 14.5, Cr 0.7 got a
                 # confident "Moderately reduced" 49.6 mL/min); mirror the BMI ≥ 40 flag, value kept

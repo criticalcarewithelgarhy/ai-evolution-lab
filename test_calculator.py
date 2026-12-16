@@ -1400,3 +1400,17 @@ def test_map_interp_above_130_autoregulation_flag(sbp, dbp, flag, cls):
     html = app.test_client().post("/", data={"calc": "map", "sbp": sbp, "dbp": dbp}).get_data(as_text=True)
     assert str(v) in html and ("MAP &gt; 130" in html) is flag
     assert mean_arterial_pressure(175, 115) == 135.0  # numbers unchanged
+
+
+@pytest.mark.parametrize("wt,ht,flag", [("150", "130", True), ("135.3", "130", True), ("135.2", "130", False),
+                                        ("180", "170", False)])
+def test_crcl_adj_bmi_above_80_entry_check(wt, ht, flag):
+    # BMI > 80 is beyond almost any recorded patient and where a height slip lands (150 kg, 130 cm for
+    # 180, BMI 89 read only warn "imprecise"); the weight-adjusted line now flags it crit, mirror of BMI < 12
+    from app import app
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "50", "weight": wt, "height": ht,
+        "creatinine": "1.0", "sex": "male"}).get_data(as_text=True)
+    assert "CG imprecise in morbid obesity" in html  # BMI ≥ 40 caveat kept in every case
+    assert ("BMI &gt; 80: beyond the recorded range" in html) is flag
+    assert ('interp crit">Using' if flag else 'interp warn">Using') in html  # crit only when > 80
+    assert creatinine_clearance(50, 150, 1.0, "male") == 187.5  # numbers unchanged

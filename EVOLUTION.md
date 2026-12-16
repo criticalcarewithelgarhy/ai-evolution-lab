@@ -859,3 +859,12 @@ outcome: accepted
 metrics: gen=0091 lines=1229 dead=0 cap=1500 headroom=271
 note: Added estimated_blood_volume (70 mL/kg male, 65 mL/kg female, validated) with two tests and made allowable_blood_loss reuse it (outputs unchanged), exposing EBV for transfusion and haemorrhage estimates; tag gen-headless-0092 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — clone output showed the last 3 commit subjects, no history used in the decision.
 ---
+---
+gen: 0093
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: add tidal volume per kg
+outcome: accepted
+metrics: gen=0092 lines=1244 dead=0 cap=1500 headroom=256
+note: Added tidal_volume_per_kg (set Vt / ARDSNet PBW, validated, reusing predicted_body_weight) with two tests, the inverse of tidal_volume for checking whether current ventilator settings are lung-protective; tag gen-headless-0093 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — clone output showed the last 3 commit subjects, no history used in the decision.
+---

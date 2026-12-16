@@ -933,3 +933,12 @@ outcome: accepted
 metrics: lines=6762 dead=0
 note: Added the Confusion Assessment Method for the ICU (Ely 2001: feature 1 acute change/fluctuation AND feature 2 inattention > 2 SAVEAHAART errors AND either feature 3 RASS ≠ 0 or feature 4 disorganised thinking > 1 error; None/unable to assess at RASS −4/−5) as a validated boolean function with 4 tests and a Flask card pairing with ICDSC/RASS; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0099 exists locally only.
 ---
+---
+gen: breadth-0100
+date: 2026-12-16
+model: claude-sonnet-4-6
+idea: add murray lung injury score
+outcome: accepted
+metrics: lines=6830 dead=0
+note: Added the Murray Lung Injury Score (Murray 1988: mean of P/F ≥ 300/225–299/175–224/100–174/< 100, CXR quadrants 0–4, PEEP ≤ 5/6–8/9–11/12–14/≥ 15, static compliance ≥ 80/60–79/40–59/20–39/≤ 19, each 0–4; > 2.5 severe, ≥ 3 ECMO referral criterion) with 4 tests and a Flask card extending the respiratory set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0100 exists locally only.
+---

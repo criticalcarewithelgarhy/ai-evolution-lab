@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    tidal_volume_per_kg,
     estimated_blood_volume,
     sofa_score,
     alveolar_oxygen,
@@ -1037,3 +1038,14 @@ def test_estimated_blood_volume():
 def test_estimated_blood_volume_bad_input():
     with pytest.raises(ValueError):
         estimated_blood_volume(0, "m")
+
+
+def test_tidal_volume_per_kg():
+    # 170 cm male PBW 66.0 → 396 mL = 6.0 mL/kg; 160 cm female PBW 52.4 → 500 mL = 9.5 mL/kg
+    assert tidal_volume_per_kg(396, 170, "m") == 6.0
+    assert tidal_volume_per_kg(500, 160, "f") == 9.5
+
+
+def test_tidal_volume_per_kg_bad_input():
+    with pytest.raises(ValueError):
+        tidal_volume_per_kg(0, 170, "m")

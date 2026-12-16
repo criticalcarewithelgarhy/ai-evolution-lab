@@ -761,3 +761,13 @@ def sofa_score(pf: float, platelets: float, bilirubin: float, map_mmhg: float, g
     cns = sum(gcs < t for t in (15, 13, 10, 6))
     renal = sum(creatinine >= t for t in (1.2, 2.0, 3.5, 5.0))
     return int(resp + coag + liver + cv + cns + renal)
+
+
+def tidal_volume_per_kg(tidal_volume_ml: float, height_cm: float, sex: str) -> float:
+    """Vt (mL/kg PBW) = set Vt / ARDSNet PBW; > 8 mL/kg exceeds lung-protective range"""
+    if tidal_volume_ml <= 0:
+        raise ValueError("Tidal volume must be positive")
+    pbw = predicted_body_weight(height_cm, sex)
+    if pbw <= 0:
+        raise ValueError("Predicted body weight must be positive")
+    return round(tidal_volume_ml / pbw, 1)

@@ -771,3 +771,12 @@ def tidal_volume_per_kg(tidal_volume_ml: float, height_cm: float, sex: str) -> f
     if pbw <= 0:
         raise ValueError("Predicted body weight must be positive")
     return round(tidal_volume_ml / pbw, 1)
+
+
+def harris_benedict_bee(weight: float, height_cm: float, age: float, sex: str) -> int:
+    """Basal energy expenditure (kcal/day), original Harris-Benedict equations"""
+    if weight <= 0 or height_cm <= 0 or age <= 0:
+        raise ValueError("Weight, height, and age must be positive")
+    if _is_female(sex):
+        return round(655.1 + 9.563 * weight + 1.850 * height_cm - 4.676 * age)
+    return round(66.5 + 13.75 * weight + 5.003 * height_cm - 6.755 * age)

@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    harris_benedict_bee,
     tidal_volume_per_kg,
     estimated_blood_volume,
     sofa_score,
@@ -1049,3 +1050,14 @@ def test_tidal_volume_per_kg():
 def test_tidal_volume_per_kg_bad_input():
     with pytest.raises(ValueError):
         tidal_volume_per_kg(0, 170, "m")
+
+
+def test_harris_benedict_bee():
+    # 70 kg, 175 cm, 40 y male → 1634 kcal; 60 kg, 165 cm, 30 y female → 1394 kcal
+    assert harris_benedict_bee(70, 175, 40, "m") == 1634
+    assert harris_benedict_bee(60, 165, 30, "f") == 1394
+
+
+def test_harris_benedict_bee_bad_input():
+    with pytest.raises(ValueError):
+        harris_benedict_bee(0, 175, 40, "m")

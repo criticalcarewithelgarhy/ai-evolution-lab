@@ -436,7 +436,8 @@ def _si_interp(v, sbp=120):
     if v <= 0.9: return "Borderline (0.7–0.9) — reassess" + note, "crit" if note else "warn"
     return "Elevated (> 0.9) — possible occult shock" + note, "crit"
 
-def _fwd_interp(v):
+def _fwd_interp(v, na=140):
+    if na < 135: return f"Na {na:g} < 135 — hyponatraemia: free water excess ~{-v:.1f} L, not a deficit; see Adrogué–Madias card", "warn"
     if v <= 0:  return "No free water deficit (Na ≤ 140)", "normal"
     plan = f" — replace over ~48 h (~{v * 1000 / 48:.0f} mL/h free water + ongoing losses); correct Na ≤ 10 mEq/L per 24 h"
     return ("Mild deficit" + plan, "warn") if v <= 3 else ("Significant deficit" + plan, "crit")
@@ -634,7 +635,7 @@ CALCS = {
     "cca": (lambda f: corrected_calcium(_n(f, "cca_ca"), _n(f, "cca_alb")), _cca_interp),
     "pbw": (lambda f: predicted_body_weight(_n(f, "pbw_ht"), f.get("pbw_sex", "male")), _pbw_interp),
     "si": (lambda f: shock_index(_n(f, "si_hr"), _n(f, "si_sbp")), _si_interp, lambda f: _n(f, "si_sbp")),
-    "fwd": (lambda f: free_water_deficit(_n(f, "fwd_na"), _n(f, "fwd_wt"), f.get("fwd_sex", "male")), _fwd_interp),
+    "fwd": (lambda f: free_water_deficit(_n(f, "fwd_na"), _n(f, "fwd_wt"), f.get("fwd_sex", "male")), _fwd_interp, lambda f: _n(f, "fwd_na")),
     "rox": (lambda f: rox_index(_n(f, "rox_spo2"), _n(f, "rox_fio2"), _n(f, "rox_rr")), _rox_interp),
     "qsofa": (lambda f: qsofa_score(_n(f, "qs_rr"), _n(f, "qs_sbp"), f.get("qs_ams") == "yes"), _qsofa_interp,
               lambda f: ", ".join(c for c, m in (("RR ≥ 22", _n(f, "qs_rr") >= 22), ("SBP ≤ 100", _n(f, "qs_sbp") <= 100), ("altered mentation", f.get("qs_ams") == "yes")) if m)),

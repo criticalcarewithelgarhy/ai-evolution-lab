@@ -1992,3 +1992,29 @@ def test_murray_bad_input():
         murray_lung_injury_score(0, 2, 10, 50)
     with pytest.raises(ValueError):
         murray_lung_injury_score(200, 2, -1, 50)
+
+
+# --- HACOR score ---
+from calculator import hacor_score
+
+
+def test_hacor_zero():
+    assert hacor_score(90, 7.40, 15, 300, 20) == 0
+
+
+def test_hacor_moderate():
+    # HR 125 → 1, pH 7.32 → 2, GCS 14 → 2, P/F 160 → 3, RR 33 → 1
+    assert hacor_score(125, 7.32, 14, 160, 33) == 9
+
+
+def test_hacor_max():
+    assert hacor_score(140, 7.10, 8, 80, 50) == 25
+
+
+def test_hacor_bad_input():
+    with pytest.raises(ValueError):
+        hacor_score(90, 7.40, 16, 300, 20)
+    with pytest.raises(ValueError):
+        hacor_score(90, 9.0, 15, 300, 20)
+    with pytest.raises(ValueError):
+        hacor_score(90, 7.40, 15, 0, 20)

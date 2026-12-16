@@ -1859,3 +1859,27 @@ def murray_lung_injury_score(pf: float, cxr_quadrants: int, peep: float, complia
     peep_pts = 0 if peep <= 5 else 1 if peep <= 8 else 2 if peep <= 11 else 3 if peep <= 14 else 4
     c_pts = 0 if compliance >= 80 else 1 if compliance >= 60 else 2 if compliance >= 40 else 3 if compliance >= 20 else 4
     return round((pf_pts + int(cxr_quadrants) + peep_pts + c_pts) / 4, 2)
+
+
+def hacor_score(heart_rate: float, ph: float, gcs: int, pf: float, resp_rate: float) -> int:
+    """
+    HACOR score for non-invasive ventilation failure (Duan 2017), 0–25:
+    Heart rate ≤ 120 = 0, ≥ 121 = 1;
+    Acidosis pH ≥ 7.35 = 0, 7.30–7.34 = 2, 7.25–7.29 = 3, < 7.25 = 4;
+    Consciousness GCS 15 = 0, 13–14 = 2, 11–12 = 5, ≤ 10 = 10;
+    Oxygenation P/F ≥ 201 = 0, 176–200 = 2, 151–175 = 3, 126–150 = 4, 101–125 = 5, ≤ 100 = 6;
+    Respiratory rate ≤ 30 = 0, 31–35 = 1, 36–40 = 2, 41–45 = 3, ≥ 46 = 4.
+    > 5 after 1 h of NIV = high risk of failure (consider early intubation).
+    """
+    if heart_rate <= 0 or resp_rate <= 0 or pf <= 0:
+        raise ValueError("Heart rate, respiratory rate and P/F must be positive")
+    if not 6.5 <= ph <= 8.0:
+        raise ValueError("pH must be between 6.5 and 8.0")
+    if gcs != int(gcs) or not 3 <= gcs <= 15:
+        raise ValueError("GCS must be an integer 3–15")
+    hr_pts = 0 if heart_rate <= 120 else 1
+    ph_pts = 0 if ph >= 7.35 else 2 if ph >= 7.30 else 3 if ph >= 7.25 else 4
+    gcs_pts = 0 if gcs == 15 else 2 if gcs >= 13 else 5 if gcs >= 11 else 10
+    pf_pts = 0 if pf > 200 else 2 if pf > 175 else 3 if pf > 150 else 4 if pf > 125 else 5 if pf > 100 else 6
+    rr_pts = 0 if resp_rate <= 30 else 1 if resp_rate <= 35 else 2 if resp_rate <= 40 else 3 if resp_rate <= 45 else 4
+    return hr_pts + ph_pts + gcs_pts + pf_pts + rr_pts

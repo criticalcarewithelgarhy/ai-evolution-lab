@@ -1443,3 +1443,15 @@ def test_ag_delta_ratio_display_never_contradicts_band(v, hco3, shown):
     for bad in ("0.40 < 0.4", "0.80 (0.4", "2.00 > 2"):
         assert bad not in text
     assert anion_gap(140, 107.01, 18.99) == 14.0  # numbers unchanged
+
+
+@pytest.mark.parametrize("wt,ht,shown", [("135.3", "130", "BMI 80.1 ≥ 40"), ("135.2", "130", "BMI 80 ≥ 40"),
+                                         ("150", "130", "BMI 88.8 ≥ 40"), ("180", "170", "BMI 62 ≥ 40")])
+def test_crcl_adj_obese_bmi_display_never_contradicts_above_80(wt, ht, shown):
+    # 135.3 kg, 130 cm (BMI 80.06) printed "BMI 80 ≥ 40" beside "BMI > 80"; above 80 the shown BMI is
+    # now 1 dp clamped to ≥ 80.1, flag decisions and CrCl numbers unchanged
+    from app import app
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "50", "weight": wt, "height": ht,
+        "creatinine": "1.0", "sex": "male"}).get_data(as_text=True)
+    assert shown in html and not ("BMI 80 ≥ 40" in html and "BMI &gt; 80" in html)
+    assert creatinine_clearance(50, 135.3, 1.0, "male") == 169.1  # numbers unchanged

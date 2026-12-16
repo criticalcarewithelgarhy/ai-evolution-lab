@@ -561,7 +561,10 @@ def index():
                 # "Normal" 95.9 mL/min dosing CrCl; keep the value but flag the estimate
                 bmi = float(form["weight"]) / (float(form["height"]) / 100) ** 2
                 if bmi >= 40:
-                    ai += f" — BMI {bmi:.0f} ≥ 40: CG imprecise in morbid obesity; consider measured urine CrCl"
+                    # Shown to 0 dp, BMI 80.0–80.49 (135.3 kg, 130 cm -> 80.06) printed "BMI 80 ≥ 40" beside
+                    # "BMI > 80", a self-contradiction; above 80 show 1 dp clamped to ≥ 80.1 (mirror of gen 91)
+                    shown = f"{bmi:.0f}" if bmi <= 80 else f"{max(bmi, 80.1):.1f}"
+                    ai += f" — BMI {shown} ≥ 40: CG imprecise in morbid obesity; consider measured urine CrCl"
                     ac = "crit" if ac == "crit" else "warn"
                     # BMI > 80 is beyond almost any recorded patient (super-super obesity is ≥ 60) and is
                     # where a height slip lands (130 cm for 180: age 50, 150 kg male, Cr 1.0 -> BMI 89 read

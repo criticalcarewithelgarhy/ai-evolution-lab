@@ -105,6 +105,7 @@ from calculator import (
     full_rockall_score,
     news2_score,
     glasgow_coma_scale,
+    four_score,
     sofa_score,
     lights_criteria,
     serum_effusion_albumin_gradient,
@@ -1854,3 +1855,19 @@ def test_murray_lis_bad_input():
         murray_lis(2, 100, 0.1, 5)
     with pytest.raises(ValueError):
         murray_lis(2, 100, 0.5, 5, 0)
+
+
+def test_four_score_values():
+    assert four_score(4, 4, 4, 4) == 16
+    assert four_score(0, 0, 0, 0) == 0
+    assert four_score(3, 2, 4, 1) == 10
+    assert four_score(1, 1, 2, 0) == 4
+
+
+def test_four_score_bad_input():
+    with pytest.raises(ValueError):
+        four_score(5, 4, 4, 4)
+    with pytest.raises(ValueError):
+        four_score(4, -1, 4, 4)
+    with pytest.raises(ValueError):
+        four_score(4, 4, 2.5, 4)

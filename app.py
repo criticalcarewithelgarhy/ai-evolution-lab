@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, sofa_score, rox_index, hacor_score, murray_lis, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, four_score, sofa_score, rox_index, hacor_score, murray_lis, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1197,6 +1197,60 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.gcs_error is defined %}
     <div class="error">{{ results.gcs_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>FOUR Score</h2>
+    <div class="formula">FOUR = Eye + Motor + Brainstem + Respiration (0–4 each, 0–16)</div>
+    <form method="POST" action="/#four">
+      <input type="hidden" name="calc" value="four">
+      <div class="field"><label>Eye response</label>
+        <select name="four_eye">
+          <option value="4" {% if form.four_eye == '4' %}selected{% endif %}>4 — Eyelids open or opened, tracking or blinking to command</option>
+          <option value="3" {% if form.four_eye == '3' %}selected{% endif %}>3 — Eyelids open but not tracking</option>
+          <option value="2" {% if form.four_eye == '2' %}selected{% endif %}>2 — Eyelids closed, open to loud voice</option>
+          <option value="1" {% if form.four_eye == '1' %}selected{% endif %}>1 — Eyelids closed, open to pain</option>
+          <option value="0" {% if form.four_eye == '0' %}selected{% endif %}>0 — Eyelids remain closed with pain</option>
+        </select>
+      </div>
+      <div class="field"><label>Motor response</label>
+        <select name="four_motor">
+          <option value="4" {% if form.four_motor == '4' %}selected{% endif %}>4 — Thumbs-up, fist or peace sign</option>
+          <option value="3" {% if form.four_motor == '3' %}selected{% endif %}>3 — Localising to pain</option>
+          <option value="2" {% if form.four_motor == '2' %}selected{% endif %}>2 — Flexion response to pain</option>
+          <option value="1" {% if form.four_motor == '1' %}selected{% endif %}>1 — Extension response to pain</option>
+          <option value="0" {% if form.four_motor == '0' %}selected{% endif %}>0 — No response to pain or generalised myoclonus status</option>
+        </select>
+      </div>
+      <div class="field"><label>Brainstem reflexes</label>
+        <select name="four_brainstem">
+          <option value="4" {% if form.four_brainstem == '4' %}selected{% endif %}>4 — Pupil and corneal reflexes present</option>
+          <option value="3" {% if form.four_brainstem == '3' %}selected{% endif %}>3 — One pupil wide and fixed</option>
+          <option value="2" {% if form.four_brainstem == '2' %}selected{% endif %}>2 — Pupil or corneal reflexes absent</option>
+          <option value="1" {% if form.four_brainstem == '1' %}selected{% endif %}>1 — Pupil and corneal reflexes absent</option>
+          <option value="0" {% if form.four_brainstem == '0' %}selected{% endif %}>0 — Absent pupil, corneal and cough reflexes</option>
+        </select>
+      </div>
+      <div class="field"><label>Respiration</label>
+        <select name="four_resp">
+          <option value="4" {% if form.four_resp == '4' %}selected{% endif %}>4 — Not intubated, regular breathing pattern</option>
+          <option value="3" {% if form.four_resp == '3' %}selected{% endif %}>3 — Not intubated, Cheyne–Stokes breathing</option>
+          <option value="2" {% if form.four_resp == '2' %}selected{% endif %}>2 — Not intubated, irregular breathing</option>
+          <option value="1" {% if form.four_resp == '1' %}selected{% endif %}>1 — Breathes above ventilator rate</option>
+          <option value="0" {% if form.four_resp == '0' %}selected{% endif %}>0 — Breathes at ventilator rate or apnoea</option>
+        </select>
+      </div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.four is defined %}
+    <div class="result" id="four">
+      <span class="val">{{ results.four }}</span><span class="unit">/ 16 ({{ results.four_parts }})</span>
+      <div class="interp {{ results.four_cls }}">{{ results.four_interp }}</div>
+      <div class="interp">Testable when intubated; E0 M0 B0 R0 prompts brain-death evaluation per local protocol</div>
+    </div>
+    {% elif results.four_error is defined %}
+    <div class="error">{{ results.four_error }}</div>
     {% endif %}
   </div>
 
@@ -3005,7 +3059,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0108 · 2026-12-17 · Added: Murray Lung Injury Score</span>
+  <span>gen-wild-0109 · 2026-12-17 · Added: FOUR Score</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3257,6 +3311,14 @@ def _gcs_interp(v):
     if v <= 12: return "9–12 — moderate impairment", "warn"
     if v <= 14: return "13–14 — mild impairment", "warn"
     return "15 — fully alert and oriented", "normal"
+
+
+def _four_interp(v):
+    if v == 0:  return "0 — no eye, motor, brainstem or respiratory response; evaluate for brain death", "crit"
+    if v <= 7:  return "1–7 — severe impairment of consciousness (high mortality)", "crit"
+    if v <= 12: return "8–12 — moderate impairment", "warn"
+    if v <= 15: return "13–15 — mild impairment", "warn"
+    return "16 — fully responsive", "normal"
 
 
 def _rox_interp(v):
@@ -3912,6 +3974,15 @@ def index():
             results.update(gcs=v, gcs_parts=f"E{e}V{vb}M{m}", gcs_interp=interp, gcs_cls=cls)
         except Exception as ex:
             results["gcs_error"] = str(ex)
+
+    elif calc == "four":
+        try:
+            p = [int(form.get(f"four_{k}", 4)) for k in ("eye", "motor", "brainstem", "resp")]
+            v = four_score(*p)
+            interp, cls = _four_interp(v)
+            results.update(four=v, four_parts="E{}M{}B{}R{}".format(*p), four_interp=interp, four_cls=cls)
+        except Exception as ex:
+            results["four_error"] = str(ex)
 
     elif calc == "sofa":
         try:

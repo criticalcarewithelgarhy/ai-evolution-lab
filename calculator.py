@@ -624,6 +624,21 @@ def glasgow_coma_scale(eye: int, verbal: int, motor: int) -> int:
     return int(eye) + int(verbal) + int(motor)
 
 
+def four_score(eye: int, motor: int, brainstem: int, respiration: int) -> int:
+    """
+    FOUR score — Full Outline of UnResponsiveness (Wijdicks 2005): four components graded 0-4 each:
+    Eye response (4 tracking/blinking to command ... 0 eyelids closed to pain);
+    Motor response (4 thumbs-up/fist/peace sign ... 0 no response to pain or myoclonus status);
+    Brainstem reflexes (4 pupil and corneal reflexes present ... 0 absent pupil, corneal and cough reflexes);
+    Respiration (4 not intubated, regular ... 0 breathes at ventilator rate or apnoea). Score 0-16.
+    Lower = worse; unlike GCS it remains fully testable in intubated patients.
+    """
+    parts = (eye, motor, brainstem, respiration)
+    if any(int(p) != p or not 0 <= p <= 4 for p in parts):
+        raise ValueError("Each FOUR component must be an integer 0-4")
+    return int(sum(parts))
+
+
 def sofa_score(
     pf: float, ventilated: bool, platelets: float, bilirubin: float, map_mmhg: float,
     vasopressor_level: int, gcs: int, creatinine: float, urine_output: float = None,

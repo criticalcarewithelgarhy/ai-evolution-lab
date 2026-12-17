@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    airway_resistance,
     measured_creatinine_clearance,
     sodium_deficit,
     mifflin_st_jeor,
@@ -1109,3 +1110,14 @@ def test_corrected_qt_framingham():
 def test_corrected_qt_framingham_bad_input():
     with pytest.raises(ValueError):
         corrected_qt_framingham(0, 60)
+
+
+def test_airway_resistance():
+    # PIP 30, Pplat 20, flow 60 L/min (1 L/s) → 10.0; PIP 35, Pplat 20, flow 45 L/min (0.75 L/s) → 20.0
+    assert airway_resistance(30, 20, 60) == 10.0
+    assert airway_resistance(35, 20, 45) == 20.0
+
+
+def test_airway_resistance_bad_input():
+    with pytest.raises(ValueError):
+        airway_resistance(18, 20, 60)

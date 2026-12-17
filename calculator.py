@@ -213,6 +213,15 @@ def static_compliance(tidal_volume_ml: float, plateau: float, peep: float) -> fl
     return round(tidal_volume_ml / dp, 1)
 
 
+def airway_resistance(peak: float, plateau: float, flow_lpm: float) -> float:
+    """Raw (cmH2O/L/s) = (PIP - Pplat) / inspiratory flow (L/s); > 15 in intubated suggests obstruction"""
+    if flow_lpm <= 0 or plateau <= 0:
+        raise ValueError("Flow and plateau must be positive")
+    if peak < plateau:
+        raise ValueError("Peak pressure must be >= plateau")
+    return round((peak - plateau) / (flow_lpm / 60), 1)
+
+
 def oxygenation_index(pao2: float, fio2: float, mean_airway_pressure: float) -> float:
     """OI = FiO2 * 100 * mean airway pressure / PaO2; > 25 suggests severe hypoxaemia"""
     if mean_airway_pressure <= 0:

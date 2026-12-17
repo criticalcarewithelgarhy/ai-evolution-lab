@@ -982,3 +982,13 @@ outcome: accepted
 metrics: lines=7066 dead=0
 note: Added the oxygenation saturation index (Thomas 2010/PALICC: OSI = FiO2 × MAP × 100 / SpO2, valid with SpO2 ≤ 97 %; PARDS 5–7.5 mild, 7.5–12.3 moderate, ≥ 12.3 severe, PALICC-2 ≥ 7.5 severe) with 4 tests and a Flask card pairing it with OI and S/F; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0104 exists locally only.
 ---
+
+---
+gen: breadth-0105
+date: 2026-12-17
+model: claude-sonnet-4-6
+idea: add mnutric score
+outcome: accepted
+metrics: lines=7134 dead=0
+note: Added the modified NUTRIC score for ICU nutrition risk (Rahman 2016, NUTRIC without IL-6: age < 50/50–74/≥ 75 = 0/1/2, APACHE II < 15/15–19/20–27/≥ 28 = 0–3, SOFA < 6/6–9/≥ 10 = 0/1/2, ≥ 2 comorbidities = 1, ≥ 1 day hospital→ICU = 1; 0–9, ≥ 5 high risk) with 4 tests and a Flask card opening a nutrition category; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0105 exists locally only.
+---

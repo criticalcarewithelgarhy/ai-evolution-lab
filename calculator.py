@@ -334,6 +334,36 @@ def sirs_criteria(
             + int(wbc > 12 or wbc < 4 or bands_pct > 10))
 
 
+def cpis_score(
+    temp_c: float, wbc: float, bands_ge_50: bool, secretions: int, pf: float,
+    ards: bool, cxr: int, culture: int = 0,
+) -> int:
+    """
+    Clinical Pulmonary Infection Score (Pugin 1991, modified) for ventilator-associated pneumonia.
+    Temperature 36.5–38.4 °C 0 / 38.5–38.9 1 / ≥ 39 or ≤ 36 2;
+    WBC 4–11 ×10⁹/L 0 / < 4 or > 11 1 (+1 if band forms ≥ 50%);
+    tracheal secretions 0 none / 1 non-purulent / 2 purulent;
+    P/F > 240 or ARDS 0 / ≤ 240 without ARDS 2;
+    chest X-ray 0 no infiltrate / 1 diffuse or patchy / 2 localised;
+    tracheal aspirate culture 0 none or light / 1 moderate or heavy / 2 plus same organism on Gram stain.
+    Score 0–12; > 6 suggests VAP.
+    """
+    if temp_c <= 0 or wbc < 0 or pf <= 0:
+        raise ValueError("Temperature and P/F must be positive; WBC non-negative")
+    for name, v in (("Secretions", secretions), ("Chest X-ray", cxr), ("Culture", culture)):
+        if v not in (0, 1, 2):
+            raise ValueError(f"{name} grade must be 0, 1 or 2")
+    if temp_c >= 39 or temp_c <= 36:
+        t = 2
+    elif temp_c >= 38.5:
+        t = 1
+    else:
+        t = 0
+    w = int(wbc < 4 or wbc > 11) + int(bool(bands_ge_50))
+    oxy = 0 if (pf > 240 or ards) else 2
+    return t + w + secretions + oxy + cxr + culture
+
+
 def curb65_score(
     confused: bool, bun: float, resp_rate: float, systolic: float, diastolic: float, age: float
 ) -> int:

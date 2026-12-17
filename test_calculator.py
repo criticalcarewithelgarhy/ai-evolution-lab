@@ -94,6 +94,7 @@ from calculator import (
     has_bled,
     padua_score,
     sirs_criteria,
+    cpis_score,
     bisap_score,
     ranson_score,
     hacor_score,
@@ -1813,3 +1814,23 @@ def test_sirs_criteria_bad_input():
         sirs_criteria(37, 80, 16, 8, paco2=0)
     with pytest.raises(ValueError):
         sirs_criteria(37, 80, 16, 8, bands_pct=101)
+
+
+def test_cpis_score_values():
+    assert cpis_score(37, 8, False, 0, 400, False, 0) == 0
+    assert cpis_score(38.5, 12, False, 1, 300, False, 1) == 4
+    assert cpis_score(39, 15, True, 2, 200, False, 2, 2) == 12
+    assert cpis_score(36, 3, False, 2, 180, True, 2, 1) == 8
+    assert cpis_score(38.4, 11, False, 0, 240, False, 0) == 2
+    assert cpis_score(36.5, 4, True, 0, 241, False, 0) == 1
+
+
+def test_cpis_score_bad_input():
+    with pytest.raises(ValueError):
+        cpis_score(0, 8, False, 0, 400, False, 0)
+    with pytest.raises(ValueError):
+        cpis_score(37, 8, False, 3, 400, False, 0)
+    with pytest.raises(ValueError):
+        cpis_score(37, 8, False, 0, 0, False, 0)
+    with pytest.raises(ValueError):
+        cpis_score(37, 8, False, 0, 400, False, 0, culture=-1)

@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, sirs_criteria, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, sofa_score, rox_index, hacor_score, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, sofa_score, rox_index, hacor_score, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -580,6 +580,38 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.sirs_error is defined %}
     <div class="error">{{ results.sirs_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>CPIS (VAP)</h2>
+    <div class="formula">Temp 0–2 + WBC 0–1 (+1 bands ≥ 50%) + Secretions 0–2 + P/F ≤ 240 without ARDS 2 + CXR 0–2 + Culture 0–2 → 0–12</div>
+    <form method="POST" action="/#cpis">
+      <input type="hidden" name="calc" value="cpis">
+      <div class="field"><label>Temperature (°C)</label>
+        <input type="number" name="cpis_temp" step="any" value="{{ form.cpis_temp or '' }}" placeholder="38.7"></div>
+      <div class="field"><label>WBC (×10⁹/L)</label>
+        <input type="number" name="cpis_wbc" step="any" value="{{ form.cpis_wbc or '' }}" placeholder="13"></div>
+      <div class="field"><label><input type="checkbox" name="cpis_bands" value="yes" {% if form.cpis_bands == 'yes' %}checked{% endif %}> Band forms ≥ 50%</label></div>
+      <div class="field"><label>Tracheal secretions</label>
+        <select name="cpis_sec"><option value="0" {% if form.cpis_sec == '0' %}selected{% endif %}>None</option><option value="1" {% if form.cpis_sec == '1' %}selected{% endif %}>Non-purulent</option><option value="2" {% if form.cpis_sec == '2' %}selected{% endif %}>Purulent</option></select></div>
+      <div class="field"><label>P/F ratio (mmHg)</label>
+        <input type="number" name="cpis_pf" step="any" value="{{ form.cpis_pf or '' }}" placeholder="210"></div>
+      <div class="field"><label><input type="checkbox" name="cpis_ards" value="yes" {% if form.cpis_ards == 'yes' %}checked{% endif %}> ARDS present</label></div>
+      <div class="field"><label>Chest X-ray</label>
+        <select name="cpis_cxr"><option value="0" {% if form.cpis_cxr == '0' %}selected{% endif %}>No infiltrate</option><option value="1" {% if form.cpis_cxr == '1' %}selected{% endif %}>Diffuse / patchy infiltrate</option><option value="2" {% if form.cpis_cxr == '2' %}selected{% endif %}>Localised infiltrate</option></select></div>
+      <div class="field"><label>Tracheal aspirate culture</label>
+        <select name="cpis_cul"><option value="0" {% if form.cpis_cul == '0' %}selected{% endif %}>Not done / none / light growth</option><option value="1" {% if form.cpis_cul == '1' %}selected{% endif %}>Moderate or heavy growth</option><option value="2" {% if form.cpis_cul == '2' %}selected{% endif %}>Moderate/heavy + same organism on Gram stain</option></select></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.cpis is defined %}
+    <div class="result" id="cpis">
+      <span class="val">{{ results.cpis }}</span><span class="unit">/ 12</span>
+      <div class="interp {{ results.cpis_cls }}">{{ results.cpis_interp }}</div>
+      <div class="interp">Moderate sensitivity and specificity for VAP; supports, not replaces, clinical judgement and microbiological diagnosis</div>
+    </div>
+    {% elif results.cpis_error is defined %}
+    <div class="error">{{ results.cpis_error }}</div>
     {% endif %}
   </div>
 
@@ -2945,7 +2977,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0106 · 2026-12-16 · Added: SIRS criteria</span>
+  <span>gen-wild-0107 · 2026-12-17 · Added: CPIS (VAP)</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3061,6 +3093,11 @@ def _qsofa_interp(v):
     if v >= 2: return "≥ 2 — high risk of poor outcome in suspected infection; assess full SOFA and organ dysfunction", "crit"
     if v == 1: return "1 — not positive; reassess frequently if infection suspected", "warn"
     return "0 — qSOFA negative (low sensitivity; does not exclude sepsis)", "normal"
+
+
+def _cpis_interp(v):
+    if v > 6: return f"{v} — CPIS > 6: suggests ventilator-associated pneumonia; obtain cultures and consider empirical antibiotics", "crit"
+    return f"{v} — CPIS ≤ 6: VAP less likely; reassess at 72 h (consider stopping antibiotics if score stays ≤ 6)", "normal"
 
 
 def _sirs_interp(v):
@@ -3877,6 +3914,16 @@ def index():
             results.update(sirs=v, sirs_interp=interp, sirs_cls=cls)
         except Exception as e:
             results["sirs_error"] = str(e)
+
+    elif calc == "cpis":
+        try:
+            v = cpis_score(float(form["cpis_temp"]), float(form["cpis_wbc"]), form.get("cpis_bands") == "yes",
+                           int(form.get("cpis_sec", 0)), float(form["cpis_pf"]), form.get("cpis_ards") == "yes",
+                           int(form.get("cpis_cxr", 0)), int(form.get("cpis_cul", 0)))
+            interp, cls = _cpis_interp(v)
+            results.update(cpis=v, cpis_interp=interp, cpis_cls=cls)
+        except Exception as e:
+            results["cpis_error"] = str(e)
 
     elif calc == "news2":
         try:

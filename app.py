@@ -94,7 +94,7 @@ TEMPLATE = """{% macro result(key, unit="") %}
   </div>
 </header>
 
-<div class="disclaimer">⚠ NOT FOR CLINICAL USE · AI-modified experiment ·
+<div class="disclaimer">⚠ {{ disclaimer }} · AI-modified experiment ·
   <a href="https://github.com/criticalcarewithelgarhy/ai-evolution-lab" style="color:var(--yellow);">See the experiment →</a>
 </div>
 

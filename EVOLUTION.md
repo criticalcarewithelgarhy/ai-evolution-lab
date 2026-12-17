@@ -995,3 +995,12 @@ outcome: accepted
 metrics: lines=1659 dead=0
 note: The BMI ≥ 40 caveat formatted BMI with .0f, so BMI 80.0–80.49 (age 50, 135.3 kg, 130 cm male -> 80.06, correctly flagged by gen 100) printed the self-contradictory "BMI 80 ≥ 40 … BMI > 80"; above 80 the shown BMI is now one decimal clamped to ≥ 80.1 ("BMI 80.1"), flag decisions unchanged, the mirror of gens 91/102, with app tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0104
+date: 2026-12-17
+model: claude-sonnet-4-6
+idea: ag-raw-bicarbonate-gap-defers-to-corrected
+outcome: accepted
+metrics: lines=1677 dead=0
+note: With albumin entered, the raw AG line still judged the bicarbonate gap from the uncorrected AG, so Na 140, Cl 104, HCO3 22, albumin 2.0 read "no alkalosis evident" (22 + 2 = 24) on the raw line while the corrected AG 19 read "mixed metabolic alkalosis?" (22 + 7 = 29), a contradiction; for raw AG 12–20 with HCO3 ≥ 22 and albumin known the raw line now reads "not a simple acidosis; bicarbonate gap: see albumin-corrected AG" (warn), the mirror of the gen 96 delta-ratio deferral, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, sofa_score, rox_index, hacor_score, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, sofa_score, rox_index, hacor_score, murray_lis, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1250,6 +1250,34 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.hacor_error is defined %}
     <div class="error">{{ results.hacor_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Murray Lung Injury Score</h2>
+    <div class="formula">Mean of CXR quadrants + P/F + PEEP (+ compliance) points, each 0–4</div>
+    <form method="POST" action="/#lis">
+      <input type="hidden" name="calc" value="lis">
+      <div class="field"><label>CXR — quadrants with consolidation (0 – 4)</label>
+        <input type="number" name="lis_cxr" value="{{ form.lis_cxr or '' }}" placeholder="3"></div>
+      <div class="field"><label>PaO₂ (mmHg)</label>
+        <input type="number" step="any" name="lis_pao2" value="{{ form.lis_pao2 or '' }}" placeholder="90"></div>
+      <div class="field"><label>FiO₂ (0.21 – 1.0)</label>
+        <input type="number" step="0.01" name="lis_fio2" value="{{ form.lis_fio2 or '' }}" placeholder="0.6"></div>
+      <div class="field"><label>PEEP (cmH₂O)</label>
+        <input type="number" step="any" name="lis_peep" value="{{ form.lis_peep or '' }}" placeholder="10"></div>
+      <div class="field"><label>Static compliance (mL/cmH₂O, optional)</label>
+        <input type="number" step="any" name="lis_cs" value="{{ form.lis_cs or '' }}" placeholder="35"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.lis is defined %}
+    <div class="result" id="lis">
+      <span class="val">{{ results.lis }}</span><span class="unit">/ 4</span>
+      <div class="interp {{ results.lis_cls }}">{{ results.lis_interp }}</div>
+      <div class="interp">Pre-Berlin severity score; LIS &gt; 3 is a common ECMO-referral criterion (CESAR).</div>
+    </div>
+    {% elif results.lis_error is defined %}
+    <div class="error">{{ results.lis_error }}</div>
     {% endif %}
   </div>
 
@@ -2977,7 +3005,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0107 · 2026-12-17 · Added: CPIS (VAP)</span>
+  <span>gen-wild-0108 · 2026-12-17 · Added: Murray Lung Injury Score</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3239,6 +3267,11 @@ def _rox_interp(v):
 def _hacor_interp(v):
     if v <= 5: return "≤ 5 — low risk of NIV failure, continue NIV and reassess", "normal"
     return "> 5 — high risk of NIV failure, consider early intubation", "crit"
+
+def _lis_interp(v):
+    if v == 0:   return "0 — no lung injury", "normal"
+    if v <= 2.5: return "0.1–2.5 — mild to moderate lung injury", "warn"
+    return "> 2.5 — severe lung injury (ARDS)", "crit"
 
 def _dp_interp(v):
     if v < 15:   return "< 15 cmH₂O — within lung-protective target", "normal"
@@ -4068,6 +4101,16 @@ def index():
             results.update(hacor=v, hacor_interp=interp, hacor_cls=cls)
         except Exception as e:
             results["hacor_error"] = str(e)
+
+    elif calc == "lis":
+        try:
+            cs = form.get("lis_cs", "").strip()
+            v = murray_lis(float(form["lis_cxr"]), float(form["lis_pao2"]), float(form["lis_fio2"]),
+                           float(form["lis_peep"]), float(cs) if cs else None)
+            interp, cls = _lis_interp(v)
+            results.update(lis=v, lis_interp=interp, lis_cls=cls)
+        except Exception as e:
+            results["lis_error"] = str(e)
 
     elif calc == "dp":
         try:

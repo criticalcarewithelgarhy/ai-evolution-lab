@@ -95,6 +95,7 @@ from calculator import (
     padua_score,
     sirs_criteria,
     cpis_score,
+    murray_lis,
     bisap_score,
     ranson_score,
     hacor_score,
@@ -1834,3 +1835,22 @@ def test_cpis_score_bad_input():
         cpis_score(37, 8, False, 0, 0, False, 0)
     with pytest.raises(ValueError):
         cpis_score(37, 8, False, 0, 400, False, 0, culture=-1)
+
+
+def test_murray_lis_values():
+    assert murray_lis(0, 100, 0.21, 5) == 0
+    assert murray_lis(0, 100, 0.21, 5, 80) == 0
+    assert murray_lis(4, 50, 1.0, 15, 19) == 4
+    assert murray_lis(2, 120, 0.5, 10) == 1.67
+    assert murray_lis(3, 90, 0.6, 10, 35) == 2.75
+    assert murray_lis(3, 60, 0.6, 12, 30) == 3.0
+    assert murray_lis(1, 67.5, 0.3, 8) == 1.0
+
+
+def test_murray_lis_bad_input():
+    with pytest.raises(ValueError):
+        murray_lis(5, 100, 0.5, 5)
+    with pytest.raises(ValueError):
+        murray_lis(2, 100, 0.1, 5)
+    with pytest.raises(ValueError):
+        murray_lis(2, 100, 0.5, 5, 0)

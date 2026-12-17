@@ -1744,6 +1744,32 @@ def hacor_score(heart_rate: float, ph: float, gcs: int, pao2: float, fio2: float
     return hr_pts + ph_pts + gcs_pts + pf_pts + rr_pts
 
 
+def murray_lis(cxr_quadrants: int, pao2: float, fio2: float, peep: float, compliance: float = None) -> float:
+    """
+    Murray Lung Injury Score (Murray 1988): mean of the component scores used (0-4 each):
+    CXR consolidation quadrants 0-4;
+    Hypoxaemia PaO2/FiO2 >= 300 0 / 225-299 1 / 175-224 2 / 100-174 3 / < 100 4;
+    PEEP (cmH2O) <= 5 0 / 6-8 1 / 9-11 2 / 12-14 3 / >= 15 4;
+    Static compliance (mL/cmH2O, optional) >= 80 0 / 60-79 1 / 40-59 2 / 20-39 3 / <= 19 4.
+    Score 0 none, 0.1-2.5 mild-moderate lung injury, > 2.5 severe (ARDS); rounded to 2 dp.
+    """
+    if int(cxr_quadrants) != cxr_quadrants or not 0 <= cxr_quadrants <= 4:
+        raise ValueError("CXR quadrants must be an integer 0-4")
+    if pao2 < 0 or peep < 0:
+        raise ValueError("PaO2 and PEEP must be non-negative")
+    if not 0.21 <= fio2 <= 1.0:
+        raise ValueError("FiO2 must be between 0.21 and 1.0")
+    pf = pao2 / fio2
+    pts = [int(cxr_quadrants),
+           0 if pf >= 300 else 1 if pf >= 225 else 2 if pf >= 175 else 3 if pf >= 100 else 4,
+           0 if peep <= 5 else 1 if peep <= 8 else 2 if peep <= 11 else 3 if peep <= 14 else 4]
+    if compliance is not None:
+        if compliance <= 0:
+            raise ValueError("Compliance must be positive")
+        pts.append(0 if compliance >= 80 else 1 if compliance >= 60 else 2 if compliance >= 40 else 3 if compliance >= 20 else 4)
+    return round(sum(pts) / len(pts), 2)
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

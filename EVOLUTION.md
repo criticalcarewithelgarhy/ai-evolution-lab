@@ -904,3 +904,14 @@ outcome: accepted
 metrics: gen=0096 lines=1298 dead=0 cap=1500 headroom=202
 note: Added measured_creatinine_clearance (CrCl = UCr × V / (PCr × minutes), default 24 h collection, validated) with two tests, letting users detect augmented renal clearance in ICU patients where Cockcroft-Gault estimates are unreliable; tag gen-headless-0097 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
 ---
+
+---
+gen: 0098
+date: 2026-12-17
+model: claude-sonnet-4-6
+idea: add framingham qtc correction
+outcome: accepted
+metrics: gen=0097 lines=1310 dead=0 cap=1500 headroom=190
+note: Added corrected_qt_framingham (QTc = QT + 154 × (1 − RR), validated) with two tests, a linear QT correction that complements Bazett and Fridericia and is less biased at heart-rate extremes; tag gen-headless-0098 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
+
+---

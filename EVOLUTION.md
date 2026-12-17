@@ -985,3 +985,12 @@ outcome: accepted
 metrics: lines=6970 dead=0
 note: Added cpis_score() (Pugin 1991 modified Clinical Pulmonary Infection Score for VAP: temperature 36.5–38.4 0 / 38.5–38.9 1 / ≥ 39 or ≤ 36 2, WBC < 4 or > 11 1 (+1 bands ≥ 50%), secretions 0–2, P/F ≤ 240 without ARDS 2, CXR 0 none / 1 diffuse / 2 localised, culture 0–2; 0–12, grades integer-validated) with a UI card after SIRS grading > 6 suggests VAP and ≤ 6 VAP less likely (reassess at 72 h), plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0107 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0108
+date: 2026-12-17
+model: claude-sonnet-4-6
+idea: add murray lung injury score
+outcome: accepted
+metrics: lines=7050 dead=0
+note: Added murray_lis() (Murray 1988: mean of CXR consolidation quadrants 0–4, P/F ≥ 300 0 / 225–299 1 / 175–224 2 / 100–174 3 / < 100 4, PEEP ≤ 5 0 / 6–8 1 / 9–11 2 / 12–14 3 / ≥ 15 4 and optional static compliance ≥ 80 0 / 60–79 1 / 40–59 2 / 20–39 3 / ≤ 19 4; 0–4, quadrants integer-validated) with a UI card after HACOR grading 0 none, 0.1–2.5 mild-moderate, > 2.5 severe lung injury with a pre-Berlin / LIS > 3 ECMO-referral caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0108 tag push hung up at the git proxy.
+---

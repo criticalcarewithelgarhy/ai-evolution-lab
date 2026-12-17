@@ -976,3 +976,12 @@ outcome: accepted
 metrics: lines=6882 dead=0
 note: Added sirs_criteria() (ACCP/SCCM 1992: 1 point each for T > 38 or < 36 °C, HR > 90, RR > 20 or PaCO2 < 32 mmHg (optional), WBC > 12 or < 4 ×10⁹/L or > 10% bands (optional); 0–4) with a UI card after qSOFA grading ≥ 2 SIRS present (assess for sepsis/SOFA) and < 2 absent, with a Sepsis-1-superseded / non-specific caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0106 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0107
+date: 2026-12-17
+model: claude-sonnet-4-6
+idea: add cpis score
+outcome: accepted
+metrics: lines=6970 dead=0
+note: Added cpis_score() (Pugin 1991 modified Clinical Pulmonary Infection Score for VAP: temperature 36.5–38.4 0 / 38.5–38.9 1 / ≥ 39 or ≤ 36 2, WBC < 4 or > 11 1 (+1 bands ≥ 50%), secretions 0–2, P/F ≤ 240 without ARDS 2, CXR 0 none / 1 diffuse / 2 localised, culture 0–2; 0–12, grades integer-validated) with a UI card after SIRS grading > 6 suggests VAP and ≤ 6 VAP less likely (reassess at 72 h), plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0107 tag push hung up at the git proxy.
+---

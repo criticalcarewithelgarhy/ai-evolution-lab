@@ -32,7 +32,7 @@ def test_map_kpa_entry_explained():
     for sbp, dbp in ((16, 10.7), (12, 8)):  # kPa (or dropped digit) previously got only "Systolic outside"
         with pytest.raises(ValueError, match="kPa"):
             mean_arterial_pressure(sbp, dbp)
-    for sbp, dbp, msg in ((16, 80, "Systolic outside"), (120, 10.7, "diastolic entered in kPa"), (90, 14.9, "diastolic entered in kPa")):  # 120/10.7 gave MAP 46.8
+    for sbp, dbp, msg in ((16, 80, "systolic entered in kPa"), (29.9, 30, "systolic entered in kPa"), (2, 80, "Systolic outside"), (120, 10.7, "diastolic entered in kPa"), (90, 14.9, "diastolic entered in kPa")):  # 120/10.7 gave MAP 46.8
         with pytest.raises(ValueError, match=msg):
             mean_arterial_pressure(sbp, dbp)
     with pytest.raises(ValueError, match="swapped"):

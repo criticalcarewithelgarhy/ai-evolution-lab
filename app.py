@@ -363,6 +363,12 @@ def _ag_interp(v, corrected=False, hco3=None, albumin_known=False, corr=None):
     # Bicarbonate gap: HCO3 + (AG − 12) is the pre-acidosis HCO3; ≤ 26 means the HCO3 fall matches the
     # AG rise within error, so AG 13, HCO3 24 (corrected 25) is no evidence of an alkalosis, yet it read
     # "mixed metabolic alkalosis?"; only a corrected HCO3 > 26 (AG 16, HCO3 30 -> 34) suggests one
+    # With albumin entered the RAW AG's bicarbonate gap is misleading (Na 140, Cl 104, HCO3 22, albumin
+    # 2.0: raw AG 14 -> 24 "no alkalosis evident" while corrected AG 19 -> 29 "mixed alkalosis?"), the
+    # mirror of the delta-ratio deferral below; only the albumin-corrected AG carries the bicarbonate gap
+    if v <= 20 and hco3 is not None and hco3 >= 22 and albumin_known and not corrected:
+        return ("Elevated AG but HCO₃ ≥ 22 — not a simple acidosis; bicarbonate gap: "
+                "see albumin-corrected AG"), "warn"
     if v <= 20 and hco3 is not None and hco3 >= 22 and hco3 + (v - 12) <= 26:
         return ("Mildly elevated AG, HCO₃ + ΔAG ≤ 26 (no alkalosis evident) — early AG-raising process "
                 "(lactate, ketones?) or lab variation; recheck"), "warn"

@@ -1455,3 +1455,23 @@ def test_crcl_adj_obese_bmi_display_never_contradicts_above_80(wt, ht, shown):
         "creatinine": "1.0", "sex": "male"}).get_data(as_text=True)
     assert shown in html and not ("BMI 80 ≥ 40" in html and "BMI &gt; 80" in html)
     assert creatinine_clearance(50, 135.3, 1.0, "male") == 169.1  # numbers unchanged
+
+
+@pytest.mark.parametrize("cl,hco3,alb", [(104, 22, 2.0), (102, 24, 2.5), (96, 28, 3.0)])
+def test_raw_ag_bicarbonate_gap_defers_to_corrected_when_albumin_known(cl, hco3, alb):
+    # Na 140, Cl 104, HCO3 22, albumin 2.0: raw AG 14 read "no alkalosis evident" (22 + 2 = 24) while
+    # the corrected AG 19 reads "mixed metabolic alkalosis?" (22 + 7 = 29); the raw line now defers
+    from app import _ag_interp, app
+    from calculator import corrected_anion_gap
+    v, c = anion_gap(140, cl, hco3), corrected_anion_gap(140, cl, hco3, alb)
+    assert 12 < v <= 20 and c > 12
+    text, k = _ag_interp(v, hco3=hco3, albumin_known=True, corr=c)
+    assert "see albumin-corrected AG" in text and k == "warn"
+    assert "no alkalosis evident" not in text and "mixed metabolic alkalosis" not in text
+    # unchanged without albumin, and the corrected line still carries the bicarbonate gap
+    assert "no alkalosis evident" in _ag_interp(14.0, hco3=22)[0]
+    assert "mixed metabolic alkalosis" in _ag_interp(19.0, corrected=True, hco3=22)[0]
+    assert anion_gap(140, 104, 22) == 14.0 and corrected_anion_gap(140, 104, 22, 2.0) == 19.0
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": str(cl), "hco3": str(hco3),
+        "albumin": str(alb)}).get_data(as_text=True)
+    assert "no alkalosis evident" not in html and "see albumin-corrected AG" in html

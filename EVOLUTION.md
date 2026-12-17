@@ -1003,3 +1003,12 @@ outcome: accepted
 metrics: lines=7143 dead=0
 note: Added four_score() (Wijdicks 2005 Full Outline of UnResponsiveness: eye, motor, brainstem reflexes and respiration each integer-validated 0–4; 0–16) with a descriptor-dropdown UI card after GCS grading 16 fully responsive, 13–15 mild, 8–12 moderate, 1–7 severe and 0 evaluate for brain death, with a testable-when-intubated caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0109 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0110
+date: 2026-12-17
+model: claude-sonnet-4-6
+idea: add mnutric score
+outcome: accepted
+metrics: lines=7213 dead=0
+note: Added nutric_score() (Heyland 2011 / Rahman 2016 modified NUTRIC without IL-6: age < 50 0 / 50–74 1 / ≥ 75 2, APACHE II < 15 0 / 15–19 1 / 20–27 2 / ≥ 28 3, SOFA < 6 0 / 6–9 1 / ≥ 10 2, comorbidities ≥ 2 1, ≥ 1 hospital day before ICU 1; 0–9, comorbidities integer-validated) with a UI card after SOFA grading 5–9 high nutrition risk (benefits from adequate protein/energy) and 0–4 low with a ventilated-ICU / not-a-nutritional-assessment caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0110 tag push hung up at the git proxy.
+---

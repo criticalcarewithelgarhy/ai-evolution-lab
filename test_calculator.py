@@ -2068,3 +2068,29 @@ def test_spo2_fio2_ratio_bad_input():
         spo2_fio2_ratio(0, 0.5)
     with pytest.raises(ValueError):
         spo2_fio2_ratio(95, 21)
+
+
+from calculator import oxygenation_saturation_index
+
+
+def test_osi_mild():
+    # 0.4 × 12 × 100 / 92 = 5.2
+    assert oxygenation_saturation_index(0.4, 12, 92) == 5.2
+
+
+def test_osi_severe():
+    # 0.8 × 20 × 100 / 88 = 18.2
+    assert oxygenation_saturation_index(0.8, 20, 88) == 18.2
+
+
+def test_osi_zero_pressure():
+    assert oxygenation_saturation_index(0.21, 0, 95) == 0.0
+
+
+def test_osi_bad_input():
+    with pytest.raises(ValueError):
+        oxygenation_saturation_index(21, 10, 95)
+    with pytest.raises(ValueError):
+        oxygenation_saturation_index(0.5, 10, 0)
+    with pytest.raises(ValueError):
+        oxygenation_saturation_index(0.5, -1, 95)

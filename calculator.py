@@ -1909,3 +1909,19 @@ def spo2_fio2_ratio(spo2: float, fio2: float):
         raise ValueError("FiO2 must be between 0 and 1")
     sf = spo2 / fio2
     return round(sf, 1), round((sf - 64) / 0.84, 1)
+
+
+def oxygenation_saturation_index(fio2: float, mean_airway_pressure: float, spo2: float) -> float:
+    """
+    Oxygenation saturation index (Thomas 2010; PALICC 2015/2023) = FiO2 × MAP × 100 / SpO2.
+    FiO2 as fraction 0–1, mean airway pressure in cmH2O, SpO2 in % (valid only with SpO2 ≤ 97 %).
+    Non-invasive surrogate of the oxygenation index. PALICC-1 PARDS severity:
+    5–7.5 mild, 7.5–12.3 moderate, ≥ 12.3 severe (PALICC-2: < 7.5 mild/moderate, ≥ 7.5 severe).
+    """
+    if not 0 < fio2 <= 1:
+        raise ValueError("FiO2 must be between 0 and 1")
+    if mean_airway_pressure < 0:
+        raise ValueError("Mean airway pressure must be non-negative")
+    if not 0 < spo2 <= 100:
+        raise ValueError("SpO2 must be between 0 and 100 %")
+    return round(fio2 * mean_airway_pressure * 100 / spo2, 1)

@@ -915,3 +915,12 @@ metrics: gen=0097 lines=1310 dead=0 cap=1500 headroom=190
 note: Added corrected_qt_framingham (QTc = QT + 154 × (1 − RR), validated) with two tests, a linear QT correction that complements Bazett and Fridericia and is less biased at heart-rate extremes; tag gen-headless-0098 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
 
 ---
+---
+gen: 0099
+date: 2026-12-17
+model: claude-sonnet-4-6
+idea: add airway resistance
+outcome: accepted
+metrics: gen=0098 lines=1324 dead=0 cap=1500 headroom=176
+note: Added airway_resistance (Raw = (PIP − Pplat) / flow in L/s, flow entered in L/min, validated peak >= plateau) with two tests, complementing static_compliance and driving_pressure so ventilator mechanics separate resistive from elastic load; tag gen-headless-0099 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
+---

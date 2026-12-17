@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva, bova_score, hestia_criteria, HESTIA_ITEMS, padua_score, PADUA_ITEMS, improve_vte_score, IMPROVE_VTE_ITEMS, improve_bleeding_score, IMPROVE_BLEED_ITEMS, wells_dvt, WELLS_DVT_ITEMS, caprini_score, CAPRINI_ITEMS, ciwa_ar, CIWA_AR_ITEMS, cows_score, COWS_ITEMS, rass, RASS_LEVELS, cpot, CPOT_ITEMS, behavioral_pain_scale, BPS_ITEMS, icdsc, ICDSC_ITEMS, cam_icu, murray_lung_injury_score, hacor_score, ventilatory_ratio, spo2_fio2_ratio, oxygenation_saturation_index, mnutric_score, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva, bova_score, hestia_criteria, HESTIA_ITEMS, padua_score, PADUA_ITEMS, improve_vte_score, IMPROVE_VTE_ITEMS, improve_bleeding_score, IMPROVE_BLEED_ITEMS, wells_dvt, WELLS_DVT_ITEMS, caprini_score, CAPRINI_ITEMS, ciwa_ar, CIWA_AR_ITEMS, cows_score, COWS_ITEMS, rass, RASS_LEVELS, cpot, CPOT_ITEMS, behavioral_pain_scale, BPS_ITEMS, icdsc, ICDSC_ITEMS, cam_icu, murray_lung_injury_score, hacor_score, ventilatory_ratio, spo2_fio2_ratio, oxygenation_saturation_index, mnutric_score, penn_state_rmr, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -3021,10 +3021,33 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Penn State equation (ventilated RMR)</h2>
+    <div class="formula">Mifflin-St Jeor = 10·wt + 6.25·ht − 5·age + 5 (♂) / − 161 (♀). 2003b: Mifflin × 0.96 + VE × 31 + Tmax × 167 − 6212. Modified 2010 (age ≥ 60 and BMI ≥ 30): Mifflin × 0.71 + VE × 64 + Tmax × 85 − 3085. kcal/day.</div>
+    <form method="POST" action="/#pennstate">
+      <input type="hidden" name="calc" value="pennstate">
+      <div class="field"><label>Weight (kg, actual)</label><input type="number" name="ps_wt" step="any" value="{{ form.ps_wt or '' }}"></div>
+      <div class="field"><label>Height (cm)</label><input type="number" name="ps_ht" step="any" value="{{ form.ps_ht or '' }}"></div>
+      <div class="field"><label>Age (years)</label><input type="number" name="ps_age" step="any" value="{{ form.ps_age or '' }}"></div>
+      <div class="field"><label>Sex</label><select name="ps_sex"><option value="male" {% if form.ps_sex == 'male' %}selected{% endif %}>Male</option><option value="female" {% if form.ps_sex == 'female' %}selected{% endif %}>Female</option></select></div>
+      <div class="field"><label>Minute ventilation (L/min)</label><input type="number" name="ps_ve" step="any" value="{{ form.ps_ve or '' }}"></div>
+      <div class="field"><label>Tmax past 24 h (°C)</label><input type="number" name="ps_tmax" step="any" value="{{ form.ps_tmax or '' }}"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.pennstate is defined %}
+    <div class="result" id="pennstate">
+      <span class="val">{{ results.pennstate }} kcal/day</span>
+      <div class="interp normal">{{ results.pennstate_interp }}</div>
+    </div>
+    {% elif results.pennstate_error is defined %}
+    <div class="error">{{ results.pennstate_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0105 · 2026-12-17 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete · sPESI · Revised Geneva · BOVA · Hestia · Padua · IMPROVE VTE · IMPROVE Bleeding · Wells DVT · Caprini · CIWA-Ar · COWS · RASS · CPOT · BPS · ICDSC · CAM-ICU · Murray LIS · HACOR · VR · S/F · OSI · mNUTRIC</span>
+  <span>gen-breadth-0106 · 2026-12-17 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete · sPESI · Revised Geneva · BOVA · Hestia · Padua · IMPROVE VTE · IMPROVE Bleeding · Wells DVT · Caprini · CIWA-Ar · COWS · RASS · CPOT · BPS · ICDSC · CAM-ICU · Murray LIS · HACOR · VR · S/F · OSI · mNUTRIC · Penn State</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -4689,6 +4712,14 @@ def index():
             results.update(mnutric=v, mnutric_interp=interp, mnutric_cls=cls)
         except Exception as e:
             results["mnutric_error"] = str(e)
+
+    elif calc == "pennstate":
+        try:
+            v, eq = penn_state_rmr(float(form["ps_wt"]), float(form["ps_ht"]), float(form["ps_age"]),
+                                   form.get("ps_sex", "male"), float(form["ps_ve"]), float(form["ps_tmax"]))
+            results.update(pennstate=v, pennstate_interp=f"{eq} — validated in ventilated adults; indirect calorimetry preferred when available")
+        except Exception as e:
+            results["pennstate_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form,
                                   hestia_items=HESTIA_ITEMS, padua_items=PADUA_ITEMS,

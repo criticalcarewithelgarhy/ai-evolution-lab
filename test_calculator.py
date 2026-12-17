@@ -2123,3 +2123,31 @@ def test_mnutric_bad_input():
         mnutric_score(60, 10, 30, 0, 0)
     with pytest.raises(ValueError):
         mnutric_score(60, 10, 5, 1.5, 0)
+
+
+from calculator import penn_state_rmr
+
+
+def test_penn_state_2003b():
+    # Mifflin 1598.75 × 0.96 + 10 × 31 + 37.5 × 167 − 6212 = 1895.3
+    assert penn_state_rmr(70, 175, 40, "male", 10, 37.5) == (1895, "Penn State 2003b")
+
+
+def test_penn_state_modified_elderly_obese():
+    # age 60, BMI 39: Mifflin 1539 × 0.71 + 8 × 64 + 38 × 85 − 3085 = 1749.7
+    assert penn_state_rmr(100, 160, 60, "female", 8, 38) == (1750, "Penn State 2010 (modified)")
+
+
+def test_penn_state_elderly_non_obese_uses_2003b():
+    assert penn_state_rmr(70, 175, 70, "m", 10, 37.5)[1] == "Penn State 2003b"
+
+
+def test_penn_state_bad_input():
+    with pytest.raises(ValueError):
+        penn_state_rmr(0, 175, 40, "male", 10, 37)
+    with pytest.raises(ValueError):
+        penn_state_rmr(70, 175, 40, "male", -1, 37)
+    with pytest.raises(ValueError):
+        penn_state_rmr(70, 175, 40, "male", 10, 50)
+    with pytest.raises(ValueError):
+        penn_state_rmr(70, 175, 40, "x", 10, 37)

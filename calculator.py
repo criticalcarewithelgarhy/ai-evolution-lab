@@ -1947,3 +1947,30 @@ def mnutric_score(age: float, apache_ii: float, sofa: float, comorbidities: int,
     ap_pts = 0 if apache_ii < 15 else 1 if apache_ii < 20 else 2 if apache_ii < 28 else 3
     sofa_pts = 0 if sofa < 6 else 1 if sofa < 10 else 2
     return age_pts + ap_pts + sofa_pts + (1 if comorbidities >= 2 else 0) + (1 if days_hospital_to_icu >= 1 else 0)
+
+
+def penn_state_rmr(weight_kg: float, height_cm: float, age: float, sex: str,
+                   minute_ventilation: float, tmax_c: float) -> tuple:
+    """
+    Penn State equation for resting metabolic rate in mechanically ventilated adults (kcal/day).
+    Mifflin-St Jeor = 10 × wt(kg) + 6.25 × ht(cm) − 5 × age + 5 (male) or − 161 (female).
+    2003b: RMR = Mifflin × 0.96 + VE(L/min) × 31 + Tmax(°C) × 167 − 6212.
+    Modified 2010 (age ≥ 60 and BMI ≥ 30): RMR = Mifflin × 0.71 + VE × 64 + Tmax × 85 − 3085.
+    Returns (RMR kcal/day rounded, equation label).
+    """
+    if weight_kg <= 0 or height_cm <= 0:
+        raise ValueError("Weight and height must be positive")
+    if age < 0:
+        raise ValueError("Age must be non-negative")
+    if minute_ventilation < 0:
+        raise ValueError("Minute ventilation must be non-negative")
+    if not 30 <= tmax_c <= 45:
+        raise ValueError("Tmax must be between 30 and 45 °C")
+    s = sex.strip().lower()
+    if s not in ("male", "female", "m", "f"):
+        raise ValueError("Sex must be 'male' or 'female'")
+    mifflin = 10 * weight_kg + 6.25 * height_cm - 5 * age + (5 if s.startswith("m") else -161)
+    bmi = weight_kg / (height_cm / 100) ** 2
+    if age >= 60 and bmi >= 30:
+        return round(mifflin * 0.71 + minute_ventilation * 64 + tmax_c * 85 - 3085), "Penn State 2010 (modified)"
+    return round(mifflin * 0.96 + minute_ventilation * 31 + tmax_c * 167 - 6212), "Penn State 2003b"

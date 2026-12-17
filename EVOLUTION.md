@@ -1022,3 +1022,12 @@ outcome: accepted
 metrics: lines=1701 dead=0
 note: Values are shown to 1 dp but the MAP Low and CrCl band labels printed integer upper edges, so MAP 69.7 read "Low (65–69 mmHg)" and CrCl 59.6 read "Moderately reduced (30–59 mL/min)", a value above its own printed band; the labels now end at the last 1-dp value (65–69.9, 15–29.9, 30–59.9, 60–89.9, 90–129.9), band decisions unchanged, with a parametrized test that every boundary value lies inside its printed band, leaving all MAP and CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0107
+date: 2026-12-17
+model: claude-sonnet-4-6
+idea: map-pp-float-tie-boundary
+outcome: accepted
+metrics: lines=1716 dead=0
+note: Binary float subtraction put exact-tie pulse pressures on the wrong side of the MAP interpretation cut-offs (137.7/127.7 -> 9.999… flagged "pulse pressure < 10"; 156.3/56.3 -> 100.000…1 flagged "> 100"; 105.2/78.9 PP 26.3 flagged "< 25% of SBP"), so pulse pressure and 0.25 × SBP are now compared rounded to 6 dp, with tests that ties are not flagged and values just past each cut-off still are, leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

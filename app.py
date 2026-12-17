@@ -563,10 +563,11 @@ def _lac_interp(v, repeat=0):
     if v < 10:  return "< 10% — inadequate clearance, associated with higher sepsis mortality" + note, "warn"
     return "≥ 10% — adequate clearance; continue lactate-guided resuscitation" + note, "warn" if note else "normal"
 
-def _vdvt_interp(v):
-    if v <= 0.35: return "≤ 0.35 — normal dead space", "normal"
-    if v < 0.57:  return "0.35–0.57 — increased dead space (e.g. ARDS, PE, low cardiac output)", "warn"
-    return "≥ 0.57 — markedly increased; associated with higher ARDS mortality", "crit"
+def _vdvt_interp(v, paco2=40):
+    note = f" · PaCO₂ {paco2:g} > 45 mmHg — hypercapnia; dead space not offset by ventilation" if paco2 > 45 else ""
+    if v <= 0.35: return "≤ 0.35 — normal dead space" + note, "warn" if note else "normal"
+    if v < 0.57:  return "0.35–0.57 — increased dead space (e.g. ARDS, PE, low cardiac output)" + note, "warn"
+    return "≥ 0.57 — markedly increased; associated with higher ARDS mortality" + note, "crit"
 
 def _hh_interp(v, measured, paco2=40):
     note = f" · PaCO₂ {paco2:g} mmHg" + (" (> 45 — respiratory acidosis component)" if paco2 > 45 else " (< 35 — respiratory alkalosis component)" if paco2 < 35 else "")
@@ -662,7 +663,7 @@ CALCS = {
     "o2er": (lambda f: oxygen_extraction_ratio(_n(f, "o2er_sao2"), _n(f, "o2er_svo2")), _o2er_interp, lambda f: _n(f, "o2er_svo2")),
     "uo": (lambda f: urine_output_rate(_n(f, "uo_vol"), _n(f, "uo_wt"), _n(f, "uo_hr")), _uo_interp, lambda f: _n(f, "uo_hr")),
     "lac": (lambda f: lactate_clearance(_n(f, "lac_init"), _n(f, "lac_rep")), _lac_interp, lambda f: _n(f, "lac_rep")),
-    "vdvt": (lambda f: dead_space_fraction(_n(f, "vdvt_paco2"), _n(f, "vdvt_peco2")), _vdvt_interp),
+    "vdvt": (lambda f: dead_space_fraction(_n(f, "vdvt_paco2"), _n(f, "vdvt_peco2")), _vdvt_interp, lambda f: _n(f, "vdvt_paco2")),
     "hh": (lambda f: henderson_hasselbalch_ph(_n(f, "hh_hco3"), _n(f, "hh_paco2")), _hh_interp, lambda f: _opt(f, "hh_ph"), lambda f: _n(f, "hh_paco2")),
     "sid": (lambda f: strong_ion_difference(_n(f, "sid_na"), _n(f, "sid_k"), _n(f, "sid_cl"), _opt(f, "sid_lac") or 0), _sid_interp, lambda f: _n(f, "sid_k")),
     "svr": (lambda f: systemic_vascular_resistance(_n(f, "svr_map"), _n(f, "svr_cvp"), _n(f, "svr_co")), _svr_interp, lambda f: _n(f, "svr_map")),

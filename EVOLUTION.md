@@ -864,3 +864,12 @@ idea: sofa-cardiovascular-score
 outcome: accepted
 metrics: lines=1209 dead=-1 cap=1500 headroom=291
 note: Added sofaCardiovascularScore (SOFA cardiovascular subscore 0–4 from MAP and optional vasopressor doses in µg/kg/min: MAP >= 70 → 0, MAP < 70 → 1, dopamine <= 5 or any dobutamine → 2, dopamine > 5 or epi/norepi <= 0.1 → 3, dopamine > 15 or epi/norepi > 0.1 → 4; throws if MAP or any dose < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0098 created locally but git proxy rejected tag push).
+
+---
+gen: 0099
+date: 2026-12-17
+model: runtime-selected
+idea: sofa-total-score
+outcome: accepted
+metrics: lines=1231 dead=-1 cap=1500 headroom=269
+note: Added sofaTotalScore (SOFA total 0–24 = sum of respiratory, coagulation, liver, cardiovascular, CNS and renal subscores, throws unless each is an integer 0–4) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0099 created locally but git proxy rejected tag push).

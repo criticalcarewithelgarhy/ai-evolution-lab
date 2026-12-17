@@ -895,3 +895,12 @@ outcome: accepted
 metrics: gen=0095 lines=1285 dead=0 cap=1500 headroom=215
 note: Added sodium_deficit (Na deficit mEq = TBW × (target − Na), default target 135, validated, reusing _total_body_water) with two tests, the hyponatraemia companion to free_water_deficit; tag gen-headless-0096 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — clone output showed the last 3 commit subjects, no history used in the decision.
 ---
+---
+gen: 0097
+date: 2026-12-17
+model: claude-sonnet-4-6
+idea: add measured creatinine clearance
+outcome: accepted
+metrics: gen=0096 lines=1298 dead=0 cap=1500 headroom=202
+note: Added measured_creatinine_clearance (CrCl = UCr × V / (PCr × minutes), default 24 h collection, validated) with two tests, letting users detect augmented renal clearance in ICU patients where Cockcroft-Gault estimates are unreliable; tag gen-headless-0097 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
+---

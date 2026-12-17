@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, four_score, sofa_score, rox_index, hacor_score, murray_lis, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, four_score, sofa_score, nutric_score, rox_index, hacor_score, murray_lis, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1152,6 +1152,34 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.sofa_error is defined %}
     <div class="error">{{ results.sofa_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>mNUTRIC Score</h2>
+    <div class="formula">Age (0–2) + APACHE II (0–3) + SOFA (0–2) + comorbidities ≥ 2 (1) + ≥ 1 hospital day before ICU (1) → 0–9</div>
+    <form method="POST" action="/#nutric">
+      <input type="hidden" name="calc" value="nutric">
+      <div class="field"><label>Age (years)</label>
+        <input type="number" name="nutric_age" step="any" value="{{ form.nutric_age or '' }}" placeholder="68"></div>
+      <div class="field"><label>APACHE II</label>
+        <input type="number" name="nutric_apache" step="any" value="{{ form.nutric_apache or '' }}" placeholder="22"></div>
+      <div class="field"><label>SOFA</label>
+        <input type="number" name="nutric_sofa" step="any" value="{{ form.nutric_sofa or '' }}" placeholder="7"></div>
+      <div class="field"><label>Number of comorbidities</label>
+        <input type="number" name="nutric_comorb" step="1" value="{{ form.nutric_comorb or '' }}" placeholder="2"></div>
+      <div class="field"><label>Days in hospital before ICU</label>
+        <input type="number" name="nutric_days" step="any" value="{{ form.nutric_days or '' }}" placeholder="0"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.nutric is defined %}
+    <div class="result" id="nutric">
+      <span class="val">{{ results.nutric }}</span><span class="unit">/ 9 points</span>
+      <div class="interp {{ results.nutric_cls }}">{{ results.nutric_interp }}</div>
+      <div class="interp">Modified score (no IL-6); validated in mechanically ventilated ICU patients — not a substitute for nutritional assessment</div>
+    </div>
+    {% elif results.nutric_error is defined %}
+    <div class="error">{{ results.nutric_error }}</div>
     {% endif %}
   </div>
 
@@ -3059,7 +3087,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0109 · 2026-12-17 · Added: FOUR Score</span>
+  <span>gen-wild-0110 · 2026-12-17 · Added: mNUTRIC Score</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3311,6 +3339,11 @@ def _gcs_interp(v):
     if v <= 12: return "9–12 — moderate impairment", "warn"
     if v <= 14: return "13–14 — mild impairment", "warn"
     return "15 — fully alert and oriented", "normal"
+
+
+def _nutric_interp(v):
+    if v >= 5: return "5–9 — high nutrition risk: likely to benefit from early, adequate protein/energy delivery", "crit"
+    return "0–4 — low nutrition risk", "normal"
 
 
 def _four_interp(v):
@@ -3983,6 +4016,15 @@ def index():
             results.update(four=v, four_parts="E{}M{}B{}R{}".format(*p), four_interp=interp, four_cls=cls)
         except Exception as ex:
             results["four_error"] = str(ex)
+
+    elif calc == "nutric":
+        try:
+            v = nutric_score(float(form["nutric_age"]), float(form["nutric_apache"]), float(form["nutric_sofa"]),
+                             float(form["nutric_comorb"]), float(form["nutric_days"]))
+            interp, cls = _nutric_interp(v)
+            results.update(nutric=v, nutric_interp=interp, nutric_cls=cls)
+        except Exception as e:
+            results["nutric_error"] = str(e)
 
     elif calc == "sofa":
         try:

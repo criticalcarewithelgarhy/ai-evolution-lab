@@ -106,6 +106,7 @@ from calculator import (
     news2_score,
     glasgow_coma_scale,
     four_score,
+    nutric_score,
     sofa_score,
     lights_criteria,
     serum_effusion_albumin_gradient,
@@ -1871,3 +1872,20 @@ def test_four_score_bad_input():
         four_score(4, -1, 4, 4)
     with pytest.raises(ValueError):
         four_score(4, 4, 2.5, 4)
+
+
+def test_nutric_score_values():
+    assert nutric_score(40, 10, 3, 0, 0) == 0
+    assert nutric_score(80, 30, 12, 3, 2) == 9
+    assert nutric_score(50, 15, 6, 2, 1) == 5
+    assert nutric_score(74, 27, 9, 1, 0.5) == 4
+    assert nutric_score(75, 20, 10, 0, 0) == 6
+
+
+def test_nutric_score_bad_input():
+    with pytest.raises(ValueError):
+        nutric_score(60, 20, 8, 1.5, 0)
+    with pytest.raises(ValueError):
+        nutric_score(60, -1, 8, 1, 0)
+    with pytest.raises(ValueError):
+        nutric_score(60, 20, 25, 1, 0)

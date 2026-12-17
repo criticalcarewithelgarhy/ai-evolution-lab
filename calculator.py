@@ -1785,6 +1785,26 @@ def murray_lis(cxr_quadrants: int, pao2: float, fio2: float, peep: float, compli
     return round(sum(pts) / len(pts), 2)
 
 
+def nutric_score(age: float, apache_ii: float, sofa: float, comorbidities: int, days_to_icu: float) -> int:
+    """
+    Modified NUTRIC score (Heyland 2011 / Rahman 2016, without IL-6): nutrition risk in the critically ill.
+    Age < 50 0 / 50-74 1 / >= 75 2; APACHE II < 15 0 / 15-19 1 / 20-27 2 / >= 28 3;
+    SOFA < 6 0 / 6-9 1 / >= 10 2; comorbidities 0-1 0 / >= 2 1; days in hospital before ICU < 1 0 / >= 1 1.
+    Score 0-9: 5-9 high nutrition risk (likely to benefit from aggressive feeding), 0-4 low risk.
+    """
+    if int(comorbidities) != comorbidities or comorbidities < 0:
+        raise ValueError("Comorbidities must be a non-negative integer")
+    if min(age, apache_ii, sofa, days_to_icu) < 0:
+        raise ValueError("Age, APACHE II, SOFA and days to ICU must be non-negative")
+    if apache_ii > 71 or sofa > 24:
+        raise ValueError("APACHE II must be 0-71 and SOFA 0-24")
+    return ((0 if age < 50 else 1 if age < 75 else 2)
+            + (0 if apache_ii < 15 else 1 if apache_ii < 20 else 2 if apache_ii < 28 else 3)
+            + (0 if sofa < 6 else 1 if sofa < 10 else 2)
+            + (1 if comorbidities >= 2 else 0)
+            + (1 if days_to_icu >= 1 else 0))
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

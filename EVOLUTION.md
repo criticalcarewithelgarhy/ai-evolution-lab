@@ -994,3 +994,12 @@ outcome: accepted
 metrics: lines=7050 dead=0
 note: Added murray_lis() (Murray 1988: mean of CXR consolidation quadrants 0–4, P/F ≥ 300 0 / 225–299 1 / 175–224 2 / 100–174 3 / < 100 4, PEEP ≤ 5 0 / 6–8 1 / 9–11 2 / 12–14 3 / ≥ 15 4 and optional static compliance ≥ 80 0 / 60–79 1 / 40–59 2 / 20–39 3 / ≤ 19 4; 0–4, quadrants integer-validated) with a UI card after HACOR grading 0 none, 0.1–2.5 mild-moderate, > 2.5 severe lung injury with a pre-Berlin / LIS > 3 ECMO-referral caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0108 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0109
+date: 2026-12-17
+model: claude-sonnet-4-6
+idea: add four score
+outcome: accepted
+metrics: lines=7143 dead=0
+note: Added four_score() (Wijdicks 2005 Full Outline of UnResponsiveness: eye, motor, brainstem reflexes and respiration each integer-validated 0–4; 0–16) with a descriptor-dropdown UI card after GCS grading 16 fully responsive, 13–15 mild, 8–12 moderate, 1–7 severe and 0 evaluate for brain death, with a testable-when-intubated caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0109 tag push hung up at the git proxy.
+---

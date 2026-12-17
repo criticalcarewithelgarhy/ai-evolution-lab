@@ -986,3 +986,12 @@ outcome: accepted
 metrics: lines=1373 dead=0
 note: Collapsed the multi-line docstrings of corrected_sodium, aa_gradient, serum_osmolality, corrected_calcium, predicted_body_weight, shock_index and free_water_deficit into equivalent one-liners (same formulas, references and units), a documentation-only cleanup cutting 24 lines (1397 → 1373) to restore headroom below the 1400 threshold, with all 134 tests passing and no formula output changed; flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the first tag push hung up but a retry reported it up to date.
 ---
+---
+gen: 0106
+date: 2026-12-17
+model: claude-sonnet-4-6
+idea: rox time-specific thresholds
+outcome: accepted
+metrics: lines=1376 dead=0
+note: The ROX card now takes an optional hours-on-HFNC field and applies the time-specific failure cut-offs from Roca 2019 (< 2.85 at 2 h, < 3.47 at 6 h, < 3.85 at 12 h; ≥ 4.88 success throughout) instead of 3.85 at every time point, so an early ROX of 3.6 reads as indeterminate rather than high-risk, changing only interpretation text with all 134 tests passing and adding 3 lines (1373 → 1376); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
+---

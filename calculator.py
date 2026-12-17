@@ -105,6 +105,8 @@ def creatinine_clearance(
         raise ValueError("Creatinine must be above 0 mg/dL — check for a missing or mistyped value")
     if creatinine < 0.1:  # 0.02–0.1 is likely mmol/L, e.g. 0.088 mmol/L (= 1.0 mg/dL)
         raise ValueError("Creatinine below 0.1 mg/dL" + (" — was it entered in mmol/L? Enter mg/dL (1 mg/dL ≈ 0.088 mmol/L)" if creatinine >= 0.02 else " is implausible — check for a misplaced decimal"))
+    if 0 < weight < 20 and 20 <= creatinine <= 400:  # e.g. weight 1.0, Cr 70: values in each other's box got "was it entered in µmol/L?"
+        raise ValueError("Weight below 20 kg with creatinine ≥ 20 — were the weight and creatinine fields swapped?")
     if creatinine > 30:  # 5000 is implausible even as µmol/L (30 mg/dL ≈ 2650 µmol/L) but was asked "entered in µmol/L?"
         raise ValueError("Creatinine above 30 mg/dL is implausible — " + ("was it entered in µmol/L?" if creatinine <= 2700 else "too high even in µmol/L (max ≈ 2650) — check for a typo"))
     if weight <= 0:  # 0 / negative is a missing or mistyped value, not a small adult

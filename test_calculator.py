@@ -128,6 +128,9 @@ def test_crcl_implausible_weight(weight):
     for weight in (0, -0.0, -70):  # previously "implausible for an adult"
         with pytest.raises(ValueError, match="Weight must be above 0"):
             creatinine_clearance(50, weight, 1.0, "male")
+    for w, cr in ((1.0, 70), (0.8, 20), (19.9, 400)):  # swapped boxes previously got "was it entered in µmol/L?"
+        with pytest.raises(ValueError, match="weight and creatinine fields swapped"):
+            creatinine_clearance(50, w, cr, "male")
     assert creatinine_clearance(50, 400, 1.0, "male") == 500.0 and creatinine_clearance(50, 20, 1.0, "male") == 25.0
 
 

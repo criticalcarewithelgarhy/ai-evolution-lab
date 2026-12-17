@@ -37,9 +37,9 @@ def test_map_kpa_entry_explained():
             mean_arterial_pressure(sbp, dbp)
     with pytest.raises(ValueError, match="swapped"):
         mean_arterial_pressure(80, 120)  # SBP/DBP entered in the wrong boxes
-    for sbp in (0, -0.0, -5):  # previously got the misleading "fields swapped?" hint
-        with pytest.raises(ValueError, match="Systolic outside"):
-            mean_arterial_pressure(sbp, 80)
+    for sbp, dbp, name in ((0, 80, "Systolic"), (-0.0, 80, "Systolic"), (-5, 80, "Systolic"), (120, 0, "Diastolic"), (120, -0.0, "Diastolic"), (20, -80, "Diastolic")):  # got "outside" ranges / "swapped?"
+        with pytest.raises(ValueError, match=f"{name} must be above 0"):
+            mean_arterial_pressure(sbp, dbp)
 
 
 @pytest.mark.parametrize("sbp,dbp", [(120, 8), (290, 250)])  # typo for 120/80; implausible DBP

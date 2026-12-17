@@ -35,8 +35,7 @@ TEMPLATE = """<!DOCTYPE html>
   .disclaimer{background:rgba(227,179,65,.1);border:1px solid rgba(227,179,65,.3);border-radius:6px;padding:10px 14px;font-size:.78rem;color:var(--yellow);margin:16px 0 24px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   @media(max-width:600px){.grid{grid-template-columns:1fr}}
-  .card{background:var(--surface);border:1px solid var(--border);
-    border-radius:8px;padding:20px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px}
   .card h2{font-size:.95rem;font-weight:600;margin-bottom:3px}
   .formula{font-size:.72rem;color:var(--muted);font-family:monospace;margin-bottom:14px}
   .field{margin-bottom:10px}
@@ -45,14 +44,12 @@ TEMPLATE = """<!DOCTYPE html>
   .btn{width:100%;margin-top:14px;background:var(--blue);color:#000;border:none;border-radius:6px;padding:9px;font-size:.875rem;font-weight:600;cursor:pointer}
   .btn:hover{opacity:.9}
   .result{margin-top:12px;background:var(--bg);border-radius:6px;padding:12px 14px}
-  .result .val{font-size:1.8rem;font-weight:700;color:var(--blue);
-    font-variant-numeric:tabular-nums}
+  .result .val{font-size:1.8rem;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums}
   .result .unit{font-size:.8rem;color:var(--muted);margin-left:6px}
   .interp{font-size:.78rem;margin-top:4px}
   .normal{color:var(--green)} .warn{color:var(--yellow)} .crit{color:var(--red)}
   .error{color:var(--red);font-size:.8rem;margin-top:8px}
-  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);
-    font-size:.72rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);font-size:.72rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
 </style>
 </head>
 <body>

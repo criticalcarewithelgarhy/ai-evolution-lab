@@ -24,6 +24,9 @@ def _require_finite(*values: float) -> None:
 def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
     """MAP = DBP + 1/3 (SBP - DBP)"""
     _require_finite(systolic, diastolic)
+    zero = next((n for n, v in (("Systolic", systolic), ("Diastolic", diastolic)) if v <= 0), None)
+    if zero:  # 0 / negative got "outside 30–300"/"outside 10–200", unlike the PaO2/creatinine/AG ≤ 0 guards
+        raise ValueError(f"{zero} must be above 0 mmHg — check for a missing or mistyped value")
     if 4 <= systolic < 30 and 1.4 <= diastolic < systolic:  # e.g. 16/10.7 kPa (= 120/80 mmHg)
         raise ValueError("Systolic below 30 mmHg — were the values entered in kPa? Enter mmHg (1 kPa ≈ 7.5 mmHg)")
     if 4 <= systolic < 30 and 30 <= diastolic <= 200:  # e.g. 16/80: SBP typed in kPa (= 120 mmHg) got only "Systolic outside 30–300"

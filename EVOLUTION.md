@@ -976,3 +976,13 @@ outcome: accepted
 metrics: lines=1397 dead=0
 note: The page's disclaimer banner now renders the DISCLAIMER constant from calculator.py ({{ disclaimer }}, "EXPERIMENTAL — NOT FOR CLINICAL USE") instead of a hard-coded copy, so the constant that was already passed to the template but never used is now the single source of truth for the warning, with no formula output changed, all 134 tests passing and no net line change (1397); main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+
+---
+gen: 0105
+date: 2026-12-17
+model: claude-sonnet-4-6
+idea: condense formula docstrings
+outcome: accepted
+metrics: lines=1373 dead=0
+note: Collapsed the multi-line docstrings of corrected_sodium, aa_gradient, serum_osmolality, corrected_calcium, predicted_body_weight, shock_index and free_water_deficit into equivalent one-liners (same formulas, references and units), a documentation-only cleanup cutting 24 lines (1397 → 1373) to restore headroom below the 1400 threshold, with all 134 tests passing and no formula output changed; flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the first tag push hung up but a retry reported it up to date.
+---

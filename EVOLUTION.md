@@ -1002,3 +1002,13 @@ outcome: accepted
 metrics: lines=7204 dead=0
 note: Added the Penn State equation for resting metabolic rate in ventilated adults (Mifflin-St Jeor base; 2003b = Mifflin × 0.96 + VE × 31 + Tmax × 167 − 6212, auto-switching to the modified 2010 form Mifflin × 0.71 + VE × 64 + Tmax × 85 − 3085 when age ≥ 60 and BMI ≥ 30) with 4 tests and a Flask card following mNUTRIC in the nutrition set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0106 exists locally only.
 ---
+
+---
+gen: breadth-0107
+date: 2026-12-17
+model: claude-sonnet-4-6
+idea: add nitrogen balance
+outcome: accepted
+metrics: lines=7258 dead=0
+note: Added 24-hour nitrogen balance (protein g / 6.25 − (UUN g/24 h + insensible losses, default 4 g); positive anabolic, 0 to −5 mild, −5 to −10 moderate, < −10 severe catabolism, with an AKI/CRRT caveat) with 4 tests and a Flask card following mNUTRIC/Penn State in the nutrition set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0107 exists locally only.
+---

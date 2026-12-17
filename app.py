@@ -329,11 +329,16 @@ def _ag_interp(v, corrected=False, hco3=None, albumin_known=False, corr=None):
     # (hyperchloraemic) acidosis?" while the corrected AG 15 is a high-AG acidosis (opposite workup)
     # Albumin > 4 (haemoconcentration) RAISES the raw AG: Na 140, Cl 102, HCO3 24, albumin 5.5 -> raw
     # AG 14 read "high AG acidosis" while the corrected AG 10.3 is normal; defer the raw line then too
-    if albumin_known and not corrected and (v <= 12 or (corr is not None and corr <= 12)):
+    # Likewise a RAW AG > 20 with corrected AG 12–20 (Na 140, Cl 97, HCO3 22, albumin 6.0 -> raw AG 21
+    # read crit "concurrent metabolic alkalosis?" while the corrected AG 16 reads "no alkalosis evident";
+    # with HCO3 < 22 crit "Markedly elevated" vs corrected warn "high AG acidosis"); defer then too
+    marked = corr is not None and corr <= 20 < v
+    if albumin_known and not corrected and (v <= 12 or marked or (corr is not None and corr <= 12)):
         low = hco3 is not None and hco3 < 22
         return ("Low (< 8) — " if v < 8 else "Uncorrected 8–12 — " if v <= 12 else
-                "Uncorrected > 12 (albumin > 4 raises AG) — ") + ("HCO₃ < 22, acidosis present; "
-                if low else "") + "see albumin-corrected AG", "warn" if v < 8 or low else "normal"
+                "Uncorrected > 12 (albumin > 4 raises AG) — " if corr <= 12 else
+                "Uncorrected > 20 (albumin > 4 raises AG; corrected 12–20) — ") + ("HCO₃ < 22, acidosis present; "
+                if low else "") + "see albumin-corrected AG", "warn" if v < 8 or low or marked else "normal"
     if v < 8 and hco3 is not None and hco3 < 22:
         return ("Low (< 8) but HCO₃ < 22 — acidosis present; " + ("paraprotein, lithium/bromide or lab error?"
                 if corrected else "hypoalbuminaemia may mask a high AG — enter albumin")), "warn"

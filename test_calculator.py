@@ -1475,3 +1475,23 @@ def test_raw_ag_bicarbonate_gap_defers_to_corrected_when_albumin_known(cl, hco3,
     html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": str(cl), "hco3": str(hco3),
         "albumin": str(alb)}).get_data(as_text=True)
     assert "no alkalosis evident" not in html and "see albumin-corrected AG" in html
+
+
+@pytest.mark.parametrize("cl,hco3,alb", [(97, 22, 6.0), (100, 18, 5.5), (95, 24, 5.0)])
+def test_raw_marked_ag_defers_to_corrected_when_albumin_high(cl, hco3, alb):
+    # Na 140, Cl 97, HCO3 22, albumin 6.0: raw AG 21 read crit "concurrent metabolic alkalosis?" while
+    # the corrected AG 16 reads "no alkalosis evident"; the raw line now defers to the corrected AG
+    from app import _ag_interp, app
+    from calculator import corrected_anion_gap
+    v, c = anion_gap(140, cl, hco3), corrected_anion_gap(140, cl, hco3, alb)
+    assert v > 20 and 12 < c <= 20
+    text, k = _ag_interp(v, hco3=hco3, albumin_known=True, corr=c)
+    assert "Markedly elevated" not in text and "see albumin-corrected AG" in text and k == "warn"
+    assert ("acidosis present" in text) is (hco3 < 22)
+    # unchanged when the corrected AG is also > 20, or without albumin
+    assert "Markedly elevated" in _ag_interp(22.0, hco3=18, albumin_known=True, corr=25.0)[0]
+    assert "Markedly elevated" in _ag_interp(21.0, hco3=22)[0]
+    assert anion_gap(140, 97, 22) == 21.0 and corrected_anion_gap(140, 97, 22, 6.0) == 16.0
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": str(cl), "hco3": str(hco3),
+        "albumin": str(alb)}).get_data(as_text=True)
+    assert str(v) in html and str(c) in html and "see albumin-corrected AG" in html

@@ -1013,3 +1013,12 @@ outcome: accepted
 metrics: lines=1694 dead=0
 note: With albumin > 4 entered, a raw AG > 20 whose corrected AG is 12–20 kept its crit "Markedly elevated" reading and contradicted the corrected line (Na 140, Cl 97, HCO3 22, albumin 6.0 -> raw AG 21 "high-AG acidosis + concurrent metabolic alkalosis?" vs corrected AG 16 "no alkalosis evident"); the raw line now reads "Uncorrected > 20 (albumin > 4 raises AG; corrected 12–20) — see albumin-corrected AG" (warn), extending the gen-era corr ≤ 12 deferral, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0106
+date: 2026-12-17
+model: claude-sonnet-4-6
+idea: band-labels-one-decimal-upper-edge
+outcome: accepted
+metrics: lines=1701 dead=0
+note: Values are shown to 1 dp but the MAP Low and CrCl band labels printed integer upper edges, so MAP 69.7 read "Low (65–69 mmHg)" and CrCl 59.6 read "Moderately reduced (30–59 mL/min)", a value above its own printed band; the labels now end at the last 1-dp value (65–69.9, 15–29.9, 30–59.9, 60–89.9, 90–129.9), band decisions unchanged, with a parametrized test that every boundary value lies inside its printed band, leaving all MAP and CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

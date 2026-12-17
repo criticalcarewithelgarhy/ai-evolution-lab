@@ -882,3 +882,12 @@ idea: meld-score
 outcome: accepted
 metrics: lines=1247 dead=-1 cap=1500 headroom=253
 note: Added meldScore (original MELD = 3.78 ln(bili) + 11.2 ln(INR) + 9.57 ln(Cr) + 6.43 rounded, values < 1 floored to 1, Cr capped at 4 or set to 4 if dialysed; throws if any input <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0100 created locally but git proxy rejected tag push).
+
+---
+gen: 0101
+date: 2026-12-17
+model: runtime-selected
+idea: meld-na-score
+outcome: accepted
+metrics: lines=1265 dead=-1 cap=1500 headroom=235
+note: Added meldNaScore (UNOS 2016 MELD-Na: MELD(i) to 1 dp with MELD floors/caps, then if > 11 add 1.32 × (137 − Na) − 0.033 × MELD(i) × (137 − Na) with Na bounded 125–137, rounded; throws if any input <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0101 created locally but git proxy rejected tag push).

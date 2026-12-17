@@ -1506,3 +1506,22 @@ def test_band_labels_contain_one_decimal_value(v):
     text = _map_interp(v)[0] if 65 <= v < 70 else _crcl_interp(v)[0]
     lo, hi = map(float, re.search(r"\((\d+(?:\.\d)?)–(\d+(?:\.\d)?) ", text).groups())
     assert lo <= v <= hi, text
+
+
+@pytest.mark.parametrize("sbp,dbp,phrase", [(137.7, 127.7, "pulse pressure < 10"),
+                                            (156.3, 56.3, "pulse pressure > 100"),
+                                            (105.2, 78.9, "pulse pressure < 25%")])
+def test_map_interp_pulse_pressure_exact_tie_not_flagged(sbp, dbp, phrase):
+    # Binary float subtraction put exact-tie pulse pressures across the cut-off (137.7 − 127.7 =
+    # 9.999…; 156.3 − 56.3 = 100.000…1; PP 26.3 vs 0.25 × 105.2), flagging values that sit on the edge
+    from app import _map_interp, app
+    v = mean_arterial_pressure(sbp, dbp)
+    text, _ = _map_interp(v, sbp, dbp)
+    assert phrase not in text
+    # just past each cut-off still flags
+    s2, d2 = {"pulse pressure < 10": (137.6, 127.7), "pulse pressure > 100": (156.4, 56.3),
+              "pulse pressure < 25%": (105.2, 79.0)}[phrase]
+    assert phrase in _map_interp(mean_arterial_pressure(s2, d2), s2, d2)[0]
+    assert mean_arterial_pressure(137.7, 127.7) == 131.0  # numbers unchanged
+    html = app.test_client().post("/", data={"calc": "map", "sbp": sbp, "dbp": dbp}).get_data(as_text=True)
+    assert str(v) in html and phrase.replace("<", "&lt;").replace(">", "&gt;") not in html

@@ -213,7 +213,11 @@ def _map_interp(v, sbp=None, dbp=None):
     # SBP 130 / DBP 125 (DBP > 120) lost the crisis flag and was shown only warn
     if sbp is not None and dbp is not None:
         text, cls = _map_interp(v)
-        if sbp - dbp < 10:
+        # Binary floats put decimal readings on the wrong side of the PP cut-offs (137.7 − 127.7 =
+        # 9.99999… flagged "< 10"; 156.3 − 56.3 = 100.00…01 flagged "> 100"; 105.2 / 78.9 PP 26.3 vs
+        # 0.25 × 105.2 = 26.3 flagged "< 25%"); compare values rounded to 6 dp so exact ties are not flagged
+        pp, quarter = round(sbp - dbp, 6), round(0.25 * sbp, 6)
+        if pp < 10:
             text += " — pulse pressure < 10 mmHg: damped line, entry error or LVAD? (formula unreliable)"
             cls = "crit" if cls == "crit" else "warn"
         # DBP < 40 with a wide pulse pressure (SBP 160 / DBP 35 -> MAP 76.7) was shown green "Normal",
@@ -225,7 +229,7 @@ def _map_interp(v, sbp=None, dbp=None):
         # A proportional pulse pressure (PP / SBP) < 25% signals a low stroke volume (cardiogenic
         # shock, tamponade, hypovolaemia; Stevenson: predicts cardiac index < 2.2), yet SBP 100 /
         # DBP 85 -> MAP 90 was shown green "Normal"; PP < 10 already has its own flag above
-        if 10 <= sbp - dbp < 0.25 * sbp:
+        if 10 <= pp < quarter:
             text += " — pulse pressure < 25% of SBP: narrow (low stroke volume: cardiogenic shock, tamponade, hypovolaemia?)"
             cls = "crit" if cls == "crit" else "warn"
         # SBP < 90 is systolic hypotension (shock criterion alongside MAP < 65) whatever the MAP:
@@ -241,7 +245,7 @@ def _map_interp(v, sbp=None, dbp=None):
         # PP > 100 mmHg (SBP 170 / DBP 60 -> MAP 96.7 shown green "Normal") signals aortic
         # regurgitation, a hyperdynamic circulation or stiff arteries, and the fixed 1/3 form factor
         # of DBP + PP/3 is least reliable there; keep the band but flag it (measured MAP preferred)
-        if sbp - dbp > 100:
+        if pp > 100:
             text += " — pulse pressure > 100 mmHg: wide (aortic regurgitation / hyperdynamic / stiff arteries?); estimate less reliable, use measured MAP"
             cls = "crit" if cls == "crit" else "warn"
         if sbp > 180 or dbp > 120:

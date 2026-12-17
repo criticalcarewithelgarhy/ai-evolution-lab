@@ -251,7 +251,9 @@ def _map_interp(v, sbp=None, dbp=None):
     if v < 65:  return "Below target — vasopressor threshold", "crit"
     # 65–69.9 is flagged Low, so the Normal band must start at 70 (it claimed 65–100,
     # contradicting the Low label for MAP 65–69.9)
-    if v < 70:   return "Low (65–69 mmHg) — monitor closely", "warn"
+    # Values are shown to 1 dp, so integer band edges contradicted the value (MAP 69.7 read "Low
+    # (65–69 mmHg)", CrCl 59.6 "30–59 mL/min"); band labels now end at x9.9, the last 1-dp value
+    if v < 70:   return "Low (65–69.9 mmHg) — monitor closely", "warn"
     if v <= 100: return "Normal (70–100 mmHg)", "normal"
     # MAP > 130 exceeds the upper limit of cerebral autoregulation (hypertensive encephalopathy /
     # emergency range), yet SBP 175 / DBP 115 -> MAP 135 (below the SBP 180 / DBP 120 crisis cut-offs)
@@ -434,9 +436,9 @@ def _crcl_interp(v, creatinine=None, age=None):
     # Renal-dosing bands (FDA). Not CKD stages: staging needs eGFR persisting > 3 months,
     # and a single ICU creatinine (e.g. in AKI) is not at steady state
     if v < 15:   return "Kidney failure range (< 15 mL/min)", "crit"
-    if v < 30:   return "Severely reduced (15–29 mL/min)", "crit"
-    if v < 60:   return "Moderately reduced (30–59 mL/min)", "warn"
-    if v < 90:   return "Mildly reduced (60–89 mL/min)", "warn"
+    if v < 30:   return "Severely reduced (15–29.9 mL/min)", "crit"
+    if v < 60:   return "Moderately reduced (30–59.9 mL/min)", "warn"
+    if v < 90:   return "Mildly reduced (60–89.9 mL/min)", "warn"
     # ≥ 130 is augmented renal clearance (common in young septic/trauma ICU patients):
     # standard beta-lactam/vancomycin doses then give subtherapeutic levels, so not "Normal"
     # > 250 exceeds even reported augmented clearance; CG overestimates at very low creatinine
@@ -449,7 +451,7 @@ def _crcl_interp(v, creatinine=None, age=None):
         return "Augmented renal clearance (≥ 130 mL/min) — risk of underdosing" + (
             " — age ≥ 65: ARC uncommon in older adults; CG likely overestimates (low muscle mass?), "
             "consider measured urine CrCl before dose escalation" if age is not None and age >= 65 else ""), "warn"
-    return "Normal (90–129 mL/min)", "normal"
+    return "Normal (90–129.9 mL/min)", "normal"
 
 
 @app.route("/", methods=["GET", "POST"])

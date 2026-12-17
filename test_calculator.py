@@ -1495,3 +1495,14 @@ def test_raw_marked_ag_defers_to_corrected_when_albumin_high(cl, hco3, alb):
     html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": str(cl), "hco3": str(hco3),
         "albumin": str(alb)}).get_data(as_text=True)
     assert str(v) in html and str(c) in html and "see albumin-corrected AG" in html
+
+
+@pytest.mark.parametrize("v", [65.0, 69.7, 69.9, 15.0, 29.6, 30.0, 59.6, 59.9, 60.0, 89.6, 89.9, 90.0, 129.6, 129.9])
+def test_band_labels_contain_one_decimal_value(v):
+    # Shown to 1 dp, a value like MAP 69.7 or CrCl 59.6 must not sit above its band's printed upper
+    # edge ("Low (65–69 mmHg)", "30–59 mL/min" contradicted the number shown beside them)
+    import re
+    from app import _map_interp, _crcl_interp
+    text = _map_interp(v)[0] if 65 <= v < 70 else _crcl_interp(v)[0]
+    lo, hi = map(float, re.search(r"\((\d+(?:\.\d)?)–(\d+(?:\.\d)?) ", text).groups())
+    assert lo <= v <= hi, text

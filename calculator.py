@@ -40,11 +40,7 @@ def corrected_anion_gap(sodium: float, chloride: float, bicarbonate: float, albu
 
 
 def corrected_sodium(sodium: float, glucose: float, factor: float = 1.6) -> float:
-    """
-    Corrected sodium for hyperglycaemia: measured Na + factor × (glucose − 100) / 100.
-    factor 1.6 (Katz, 1973) by default; 2.4 (Hillier, 1999) fits better, especially with glucose > 400.
-    sodium in mEq/L, glucose in mg/dL.
-    """
+    """Corrected sodium for hyperglycaemia: measured Na + factor × (glucose − 100) / 100. factor 1.6 (Katz, 1973) by default; 2.4 (Hillier, 1999) fits better, especially with glucose > 400. sodium in mEq/L, glucose in mg/dL."""
     if glucose < 0:
         raise ValueError("Glucose must be non-negative")
     return round(sodium + factor * (glucose - 100) / 100, 1)
@@ -73,42 +69,28 @@ def delta_ratio(sodium: float, chloride: float, bicarbonate: float) -> float:
 
 
 def aa_gradient(pao2: float, paco2: float, fio2: float, patm: float = 760) -> float:
-    """
-    Alveolar-arterial O2 gradient = PAO2 − PaO2,
-    where PAO2 = FiO2 × (Patm − 47) − PaCO2 / 0.8.
-    Pressures in mmHg, FiO2 as fraction 0-1.
-    """
+    """Alveolar-arterial O2 gradient = PAO2 − PaO2, where PAO2 = FiO2 × (Patm − 47) − PaCO2 / 0.8. Pressures in mmHg, FiO2 as fraction 0-1."""
     _check_fio2(fio2)
     alveolar = fio2 * (patm - 47) - paco2 / 0.8
     return round(alveolar - pao2, 1)
 
 
 def serum_osmolality(sodium: float, glucose: float, bun: float) -> float:
-    """
-    Calculated serum osmolality = 2 × Na + glucose / 18 + BUN / 2.8.
-    sodium in mEq/L, glucose and BUN in mg/dL; result in mOsm/kg.
-    """
+    """Calculated serum osmolality = 2 × Na + glucose / 18 + BUN / 2.8. sodium in mEq/L, glucose and BUN in mg/dL; result in mOsm/kg."""
     if glucose < 0 or bun < 0:
         raise ValueError("Glucose and BUN must be non-negative")
     return round(2 * sodium + glucose / 18 + bun / 2.8, 1)
 
 
 def corrected_calcium(calcium: float, albumin: float) -> float:
-    """
-    Albumin-corrected calcium (Payne, 1973) = Ca + 0.8 × (4.0 − albumin).
-    calcium in mg/dL, albumin in g/dL.
-    """
+    """Albumin-corrected calcium (Payne, 1973) = Ca + 0.8 × (4.0 − albumin). calcium in mg/dL, albumin in g/dL."""
     if calcium < 0 or albumin < 0:
         raise ValueError("Calcium and albumin must be non-negative")
     return round(calcium + 0.8 * (4.0 - albumin), 1)
 
 
 def predicted_body_weight(height_cm: float, sex: str) -> float:
-    """
-    ARDSnet predicted body weight (Devine):
-    male 50 + 0.91 × (height − 152.4); female 45.5 + 0.91 × (height − 152.4).
-    height in cm; result in kg. Used to set lung-protective tidal volume (6 mL/kg).
-    """
+    """ARDSnet predicted body weight (Devine): male 50 + 0.91 × (height − 152.4); female 45.5 + 0.91 × (height − 152.4). height in cm; result in kg. Used to set lung-protective tidal volume (6 mL/kg)."""
     if height_cm <= 0:
         raise ValueError("Height must be positive")
     base = 45.5 if _is_female(sex) else 50.0
@@ -116,10 +98,7 @@ def predicted_body_weight(height_cm: float, sex: str) -> float:
 
 
 def shock_index(heart_rate: float, systolic: float) -> float:
-    """
-    Shock index = HR / SBP. Normal 0.5–0.7; > 0.9 suggests occult shock.
-    heart_rate in bpm, systolic in mmHg.
-    """
+    """Shock index = HR / SBP. Normal 0.5–0.7; > 0.9 suggests occult shock. heart_rate in bpm, systolic in mmHg."""
     if systolic <= 0 or heart_rate < 0:
         raise ValueError("SBP must be positive and HR non-negative")
     return round(heart_rate / systolic, 2)
@@ -131,10 +110,7 @@ def total_body_water(weight: float, sex: str) -> float:
 
 
 def free_water_deficit(sodium: float, weight: float, sex: str) -> float:
-    """
-    Free water deficit = TBW × (Na / 140 − 1), TBW = 0.6 × weight (male) or 0.5 × weight (female).
-    sodium in mEq/L, weight in kg; result in litres. Negative means no deficit.
-    """
+    """Free water deficit = TBW × (Na / 140 − 1), TBW = 0.6 × weight (male) or 0.5 × weight (female). sodium in mEq/L, weight in kg; result in litres. Negative means no deficit."""
     if sodium <= 0 or weight <= 0:
         raise ValueError("Sodium and weight must be positive")
     tbw = total_body_water(weight, sex)

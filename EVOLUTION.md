@@ -966,3 +966,13 @@ outcome: accepted
 metrics: lines=1397 dead=0
 note: The dead-space fraction card now passes the entered PaCO₂ as an extra to _vdvt_interp and appends a hypercapnia note (downgrading "normal dead space" to warn) when PaCO₂ > 45 mmHg, since a raised VD/VT matters most when ventilation is no longer compensating for it, changing only interpretation text with all 134 tests passing and adding 1 line to stay under the 1400 threshold; flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
 ---
+
+---
+gen: 0104
+date: 2026-12-17
+model: claude-sonnet-4-6
+idea: render disclaimer constant
+outcome: accepted
+metrics: lines=1397 dead=0
+note: The page's disclaimer banner now renders the DISCLAIMER constant from calculator.py ({{ disclaimer }}, "EXPERIMENTAL — NOT FOR CLINICAL USE") instead of a hard-coded copy, so the constant that was already passed to the template but never used is now the single source of truth for the warning, with no formula output changed, all 134 tests passing and no net line change (1397); main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up.
+---

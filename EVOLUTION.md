@@ -972,3 +972,13 @@ outcome: accepted
 metrics: lines=7005 dead=0
 note: Added the SpO2/FiO2 ratio with Rice 2007 imputed P/F ((S/F − 64) / 0.84; S/F 235 ≈ P/F 200, 315 ≈ P/F 300 Kigali ARDS criterion; flagged unreliable when SpO2 > 97 %) with 4 tests and a Flask card extending the Murray/HACOR/VR respiratory set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0103 exists locally only.
 ---
+
+---
+gen: breadth-0104
+date: 2026-12-17
+model: claude-sonnet-4-6
+idea: add oxygenation saturation index
+outcome: accepted
+metrics: lines=7066 dead=0
+note: Added the oxygenation saturation index (Thomas 2010/PALICC: OSI = FiO2 × MAP × 100 / SpO2, valid with SpO2 ≤ 97 %; PARDS 5–7.5 mild, 7.5–12.3 moderate, ≥ 12.3 severe, PALICC-2 ≥ 7.5 severe) with 4 tests and a Flask card pairing it with OI and S/F; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0104 exists locally only.
+---

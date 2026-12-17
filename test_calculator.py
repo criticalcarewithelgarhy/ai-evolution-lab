@@ -264,6 +264,7 @@ def test_app_duplicate_form_fields_rejected(client):
     assert "Calculator selection was sent as a file upload" in html and "missing calculator" not in html
     for body, ctype in ((b"calc=map&sbp=\xff&dbp=80", "application/x-www-form-urlencoded"), (b"--x\r\nbroken", "multipart/form-data; boundary=x")):  # got "missing calculator selection"
         assert "Form data could not be read" in client.post("/", data=body, content_type=ctype).get_data(as_text=True)
+    assert "no boundary parameter" in client.post("/", data=b"calc=map&sbp=120&dbp=80", content_type="multipart/form-data").get_data(as_text=True)
 
 
 def test_app_negative_anion_gap_flagged_not_hypoalbuminaemia(client):

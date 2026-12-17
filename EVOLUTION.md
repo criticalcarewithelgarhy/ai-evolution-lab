@@ -873,3 +873,12 @@ idea: sofa-total-score
 outcome: accepted
 metrics: lines=1231 dead=-1 cap=1500 headroom=269
 note: Added sofaTotalScore (SOFA total 0–24 = sum of respiratory, coagulation, liver, cardiovascular, CNS and renal subscores, throws unless each is an integer 0–4) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0099 created locally but git proxy rejected tag push).
+
+---
+gen: 0100
+date: 2026-12-17
+model: runtime-selected
+idea: meld-score
+outcome: accepted
+metrics: lines=1247 dead=-1 cap=1500 headroom=253
+note: Added meldScore (original MELD = 3.78 ln(bili) + 11.2 ln(INR) + 9.57 ln(Cr) + 6.43 rounded, values < 1 floored to 1, Cr capped at 4 or set to 4 if dialysed; throws if any input <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0100 created locally but git proxy rejected tag push).

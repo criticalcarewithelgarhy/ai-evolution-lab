@@ -797,3 +797,11 @@ def mifflin_st_jeor(weight: float, height_cm: float, age: float, sex: str) -> in
         raise ValueError("Weight, height, and age must be positive")
     offset = -161 if _is_female(sex) else 5
     return round(10 * weight + 6.25 * height_cm - 5 * age + offset)
+
+
+def measured_creatinine_clearance(urine_cr: float, urine_volume_ml: float, plasma_cr: float,
+                                  hours: float = 24) -> float:
+    """Measured CrCl (mL/min) = UCr * V (mL) / (PCr * minutes); > 130 suggests augmented renal clearance"""
+    if min(urine_cr, urine_volume_ml, plasma_cr, hours) <= 0:
+        raise ValueError("Urine and plasma creatinine, volume and hours must be positive")
+    return round(urine_cr * urine_volume_ml / (plasma_cr * hours * 60), 1)

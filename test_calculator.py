@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    measured_creatinine_clearance,
     sodium_deficit,
     mifflin_st_jeor,
     harris_benedict_bee,
@@ -1085,3 +1086,14 @@ def test_sodium_deficit():
 def test_sodium_deficit_bad_input():
     with pytest.raises(ValueError):
         sodium_deficit(140, 70, "m")
+
+
+def test_measured_creatinine_clearance():
+    # UCr 100 mg/dL, 1440 mL/24 h, PCr 1.0 → 100.0 mL/min; UCr 60, 1200 mL over 12 h, PCr 0.5 → 200.0
+    assert measured_creatinine_clearance(100, 1440, 1.0) == 100.0
+    assert measured_creatinine_clearance(60, 1200, 0.5, hours=12) == 200.0
+
+
+def test_measured_creatinine_clearance_bad_input():
+    with pytest.raises(ValueError):
+        measured_creatinine_clearance(100, 1440, 0)

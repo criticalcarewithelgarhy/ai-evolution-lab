@@ -1974,3 +1974,14 @@ def penn_state_rmr(weight_kg: float, height_cm: float, age: float, sex: str,
     if age >= 60 and bmi >= 30:
         return round(mifflin * 0.71 + minute_ventilation * 64 + tmax_c * 85 - 3085), "Penn State 2010 (modified)"
     return round(mifflin * 0.96 + minute_ventilation * 31 + tmax_c * 167 - 6212), "Penn State 2003b"
+
+
+def nitrogen_balance(protein_intake_g: float, uun_g_per_day: float, insensible_losses_g: float = 4.0) -> float:
+    """
+    24-hour nitrogen balance (g N/day) = protein intake (g) / 6.25 − (UUN (g/24 h) + insensible losses).
+    Insensible (faecal, skin, non-urea urinary) losses conventionally 4 g/day (2–4 g used in practice).
+    Positive = anabolic; 0 to −5 mild, −5 to −10 moderate, < −10 severe catabolism.
+    """
+    if protein_intake_g < 0 or uun_g_per_day < 0 or insensible_losses_g < 0:
+        raise ValueError("Protein intake, UUN and insensible losses must be non-negative")
+    return round(protein_intake_g / 6.25 - (uun_g_per_day + insensible_losses_g), 1)

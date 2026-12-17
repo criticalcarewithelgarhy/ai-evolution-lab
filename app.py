@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva, bova_score, hestia_criteria, HESTIA_ITEMS, padua_score, PADUA_ITEMS, improve_vte_score, IMPROVE_VTE_ITEMS, improve_bleeding_score, IMPROVE_BLEED_ITEMS, wells_dvt, WELLS_DVT_ITEMS, caprini_score, CAPRINI_ITEMS, ciwa_ar, CIWA_AR_ITEMS, cows_score, COWS_ITEMS, rass, RASS_LEVELS, cpot, CPOT_ITEMS, behavioral_pain_scale, BPS_ITEMS, icdsc, ICDSC_ITEMS, cam_icu, murray_lung_injury_score, hacor_score, ventilatory_ratio, spo2_fio2_ratio, oxygenation_saturation_index, mnutric_score, penn_state_rmr, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva, bova_score, hestia_criteria, HESTIA_ITEMS, padua_score, PADUA_ITEMS, improve_vte_score, IMPROVE_VTE_ITEMS, improve_bleeding_score, IMPROVE_BLEED_ITEMS, wells_dvt, WELLS_DVT_ITEMS, caprini_score, CAPRINI_ITEMS, ciwa_ar, CIWA_AR_ITEMS, cows_score, COWS_ITEMS, rass, RASS_LEVELS, cpot, CPOT_ITEMS, behavioral_pain_scale, BPS_ITEMS, icdsc, ICDSC_ITEMS, cam_icu, murray_lung_injury_score, hacor_score, ventilatory_ratio, spo2_fio2_ratio, oxygenation_saturation_index, mnutric_score, penn_state_rmr, nitrogen_balance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -3044,10 +3044,30 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Nitrogen balance (24 h)</h2>
+    <div class="formula">N balance (g/day) = protein intake (g) / 6.25 − (24-h urine urea nitrogen (g) + insensible losses, default 4 g). Positive = anabolic; 0 to −5 mild, −5 to −10 moderate, &lt; −10 severe catabolism.</div>
+    <form method="POST" action="/#nbal">
+      <input type="hidden" name="calc" value="nbal">
+      <div class="field"><label>Protein intake (g/24 h)</label><input type="number" name="nb_protein" step="any" value="{{ form.nb_protein or '' }}"></div>
+      <div class="field"><label>24-h urine urea nitrogen (g)</label><input type="number" name="nb_uun" step="any" value="{{ form.nb_uun or '' }}"></div>
+      <div class="field"><label>Insensible N losses (g, default 4)</label><input type="number" name="nb_insens" step="any" value="{{ form.nb_insens or '' }}"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.nbal is defined %}
+    <div class="result" id="nbal">
+      <span class="val">{{ results.nbal }} g N/day</span>
+      <div class="interp {{ results.nbal_cls }}">{{ results.nbal_interp }}</div>
+    </div>
+    {% elif results.nbal_error is defined %}
+    <div class="error">{{ results.nbal_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0106 · 2026-12-17 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete · sPESI · Revised Geneva · BOVA · Hestia · Padua · IMPROVE VTE · IMPROVE Bleeding · Wells DVT · Caprini · CIWA-Ar · COWS · RASS · CPOT · BPS · ICDSC · CAM-ICU · Murray LIS · HACOR · VR · S/F · OSI · mNUTRIC · Penn State</span>
+  <span>gen-breadth-0107 · 2026-12-17 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete · sPESI · Revised Geneva · BOVA · Hestia · Padua · IMPROVE VTE · IMPROVE Bleeding · Wells DVT · Caprini · CIWA-Ar · COWS · RASS · CPOT · BPS · ICDSC · CAM-ICU · Murray LIS · HACOR · VR · S/F · OSI · mNUTRIC · Penn State · N Balance</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3739,6 +3759,13 @@ def _vr_interp(v):
     if v > 2: return "High ventilatory ratio (> 2) — increased dead space/impaired CO₂ clearance; associated with higher ARDS mortality", "crit"
     if v > 1.5: return "Elevated ventilatory ratio — increased dead space", "warn"
     return "Ventilatory ratio near normal (≈ 1)", "normal"
+
+
+def _nbal_interp(v):
+    if v >= 0: return "Positive/neutral balance — anabolic or maintained protein status", "normal"
+    if v >= -5: return "Mild negative balance (0 to −5 g/day)", "warn"
+    if v >= -10: return "Moderate catabolism (−5 to −10 g/day) — consider increasing protein delivery", "warn"
+    return "Severe catabolism (< −10 g/day) — UUN-based balance underestimates losses in AKI/CRRT", "crit"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -4720,6 +4747,14 @@ def index():
             results.update(pennstate=v, pennstate_interp=f"{eq} — validated in ventilated adults; indirect calorimetry preferred when available")
         except Exception as e:
             results["pennstate_error"] = str(e)
+
+    elif calc == "nbal":
+        try:
+            v = nitrogen_balance(float(form["nb_protein"]), float(form["nb_uun"]), float(form.get("nb_insens") or 4))
+            interp, cls = _nbal_interp(v)
+            results.update(nbal=v, nbal_interp=interp, nbal_cls=cls)
+        except Exception as e:
+            results["nbal_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form,
                                   hestia_items=HESTIA_ITEMS, padua_items=PADUA_ITEMS,

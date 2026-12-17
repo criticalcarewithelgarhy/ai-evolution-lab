@@ -2151,3 +2151,30 @@ def test_penn_state_bad_input():
         penn_state_rmr(70, 175, 40, "male", 10, 50)
     with pytest.raises(ValueError):
         penn_state_rmr(70, 175, 40, "x", 10, 37)
+
+
+from calculator import nitrogen_balance
+
+
+def test_nitrogen_balance_negative():
+    # 75 g protein = 12 g N; losses 14 + 4 = 18 → −6
+    assert nitrogen_balance(75, 14) == -6.0
+
+
+def test_nitrogen_balance_positive():
+    # 125 g protein = 20 g N; losses 12 + 4 = 16 → +4
+    assert nitrogen_balance(125, 12) == 4.0
+
+
+def test_nitrogen_balance_custom_insensible():
+    # 100 g protein = 16 g N; losses 10 + 2 = 12 → +4
+    assert nitrogen_balance(100, 10, 2) == 4.0
+
+
+def test_nitrogen_balance_bad_input():
+    with pytest.raises(ValueError):
+        nitrogen_balance(-1, 10)
+    with pytest.raises(ValueError):
+        nitrogen_balance(80, -2)
+    with pytest.raises(ValueError):
+        nitrogen_balance(80, 10, -1)

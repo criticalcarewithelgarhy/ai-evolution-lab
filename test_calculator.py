@@ -20,6 +20,7 @@ from calculator import (
     has_bled_score,
     wells_pe_score,
     corrected_qt_fridericia,
+    corrected_qt_framingham,
     curb65_score,
     sirs_criteria,
     fick_cardiac_output,
@@ -1097,3 +1098,14 @@ def test_measured_creatinine_clearance():
 def test_measured_creatinine_clearance_bad_input():
     with pytest.raises(ValueError):
         measured_creatinine_clearance(100, 1440, 0)
+
+
+def test_corrected_qt_framingham():
+    # HR 60 → RR 1 s → QTc = QT; HR 100 → RR 0.6 s → 400 + 154 × 0.4 = 461.6 → 462
+    assert corrected_qt_framingham(400, 60) == 400
+    assert corrected_qt_framingham(400, 100) == 462
+
+
+def test_corrected_qt_framingham_bad_input():
+    with pytest.raises(ValueError):
+        corrected_qt_framingham(0, 60)

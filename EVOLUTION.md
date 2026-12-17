@@ -1004,3 +1004,12 @@ outcome: accepted
 metrics: lines=1677 dead=0
 note: With albumin entered, the raw AG line still judged the bicarbonate gap from the uncorrected AG, so Na 140, Cl 104, HCO3 22, albumin 2.0 read "no alkalosis evident" (22 + 2 = 24) on the raw line while the corrected AG 19 read "mixed metabolic alkalosis?" (22 + 7 = 29), a contradiction; for raw AG 12–20 with HCO3 ≥ 22 and albumin known the raw line now reads "not a simple acidosis; bicarbonate gap: see albumin-corrected AG" (warn), the mirror of the gen 96 delta-ratio deferral, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0105
+date: 2026-12-17
+model: claude-sonnet-4-6
+idea: ag-raw-marked-ag-defers-to-corrected
+outcome: accepted
+metrics: lines=1694 dead=0
+note: With albumin > 4 entered, a raw AG > 20 whose corrected AG is 12–20 kept its crit "Markedly elevated" reading and contradicted the corrected line (Na 140, Cl 97, HCO3 22, albumin 6.0 -> raw AG 21 "high-AG acidosis + concurrent metabolic alkalosis?" vs corrected AG 16 "no alkalosis evident"); the raw line now reads "Uncorrected > 20 (albumin > 4 raises AG; corrected 12–20) — see albumin-corrected AG" (warn), extending the gen-era corr ≤ 12 deferral, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

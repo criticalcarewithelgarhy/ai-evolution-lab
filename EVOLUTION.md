@@ -990,3 +990,13 @@ outcome: accepted
 metrics: lines=718 dead=0
 note: Lines were 716 (below the 720 threshold) so no deletion was needed; made mean_arterial_pressure raise "Systolic below 30 mmHg with diastolic ≥ 30 — was the systolic entered in kPa?" for mixed-unit entries like 16/80 (SBP 120 mmHg typed in kPa), which previously got only the generic "Systolic outside 30–300 mmHg", mirroring gen 0094's diastolic-in-kPa check, with the kPa test's 16/80 case updated and 29.9/30 and 2/80 cases added; valid outputs unchanged; lines now 718, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0104
+date: 2026-12-17
+model: claude-sonnet-4-6
+idea: flag-swapped-weight-creatinine
+outcome: accepted
+metrics: lines=723 dead=0
+note: Lines were 718 (below the 720 threshold) so no deletion was needed; made creatinine_clearance raise "Weight below 20 kg with creatinine ≥ 20 — were the weight and creatinine fields swapped?" for entries like weight 1.0 / Cr 70, which previously got the misleading "Creatinine above 30 mg/dL — was it entered in µmol/L?", matching the existing SBP/DBP, PaO2/FiO2 and Na/Cl/HCO₃⁻ swap checks, with a loop of cases added to the implausible-weight test; valid outputs unchanged; lines now 723 (metrics.py's count_code_lines does include test files), past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

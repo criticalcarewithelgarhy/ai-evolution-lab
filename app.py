@@ -192,6 +192,7 @@ TEMPLATE = """{% macro result(key, unit="") %}
       {{ num("rox_spo2", "SpO₂ (%)", "95") }}
       {{ num("rox_fio2", "FiO₂ (0.21 – 1.0)", "0.5", "0.01") }}
       {{ num("rox_rr", "Respiratory Rate (breaths/min)", "20") }}
+      {{ num("rox_h", "Hours on HFNC (optional; 2, 6 or 12)", "6", "0.5") }}
   {% endcall %}
 
   {% call card("qsofa", "qSOFA", "1 pt each: RR ≥ 22 · SBP ≤ 100 · altered mentation", "/ 3") %}
@@ -443,10 +444,12 @@ def _fwd_interp(v, na=140):
     plan = f" — replace over ~48 h (~{v * 1000 / 48:.0f} mL/h free water + ongoing losses); correct Na ≤ 10 mEq/L per 24 h"
     return ("Mild deficit" + plan, "warn") if v <= 3 else ("Significant deficit" + plan, "crit")
 
-def _rox_interp(v):
-    if v >= 4.88: return "≥ 4.88 — HFNC success likely", "normal"
-    if v >= 3.85: return "3.85–4.88 — indeterminate, reassess in 1–2 h", "warn"
-    return "< 3.85 — high risk of HFNC failure, consider intubation", "crit"
+def _rox_interp(v, hours=None):
+    lo = 3.85 if hours is None or hours >= 12 else 3.47 if hours >= 6 else 2.85  # Roca 2019 failure cut-offs at 12/6/2 h
+    at = "" if hours is None else f" (at {hours:g} h on HFNC)"
+    if v >= 4.88: return "≥ 4.88 — HFNC success likely" + at, "normal"
+    if v >= lo: return f"{lo}–4.88 — indeterminate, reassess in 1–2 h" + at, "warn"
+    return f"< {lo} — high risk of HFNC failure, consider intubation" + at, "crit"
 
 def _qsofa_interp(v, met=""):
     note = f" · met: {met}" if met else ""
@@ -639,7 +642,7 @@ CALCS = {
     "pbw": (lambda f: predicted_body_weight(_n(f, "pbw_ht"), f.get("pbw_sex", "male")), _pbw_interp),
     "si": (lambda f: shock_index(_n(f, "si_hr"), _n(f, "si_sbp")), _si_interp, lambda f: _n(f, "si_sbp")),
     "fwd": (lambda f: free_water_deficit(_n(f, "fwd_na"), _n(f, "fwd_wt"), f.get("fwd_sex", "male")), _fwd_interp, lambda f: _n(f, "fwd_na")),
-    "rox": (lambda f: rox_index(_n(f, "rox_spo2"), _n(f, "rox_fio2"), _n(f, "rox_rr")), _rox_interp),
+    "rox": (lambda f: rox_index(_n(f, "rox_spo2"), _n(f, "rox_fio2"), _n(f, "rox_rr")), _rox_interp, lambda f: _opt(f, "rox_h")),
     "qsofa": (lambda f: qsofa_score(_n(f, "qs_rr"), _n(f, "qs_sbp"), f.get("qs_ams") == "yes"), _qsofa_interp,
               lambda f: ", ".join(c for c, m in (("RR ≥ 22", _n(f, "qs_rr") >= 22), ("SBP ≤ 100", _n(f, "qs_sbp") <= 100), ("altered mentation", f.get("qs_ams") == "yes")) if m)),
     "dp": (lambda f: driving_pressure(_n(f, "dp_pplat"), _n(f, "dp_peep")), _dp_interp, lambda f: _n(f, "dp_pplat")),

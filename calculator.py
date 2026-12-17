@@ -1925,3 +1925,25 @@ def oxygenation_saturation_index(fio2: float, mean_airway_pressure: float, spo2:
     if not 0 < spo2 <= 100:
         raise ValueError("SpO2 must be between 0 and 100 %")
     return round(fio2 * mean_airway_pressure * 100 / spo2, 1)
+
+
+def mnutric_score(age: float, apache_ii: float, sofa: float, comorbidities: int, days_hospital_to_icu: float) -> int:
+    """
+    Modified NUTRIC score (Rahman 2016; NUTRIC without IL-6), 0–9, nutrition risk in ICU:
+    Age < 50 = 0, 50–74 = 1, ≥ 75 = 2; APACHE II < 15 = 0, 15–19 = 1, 20–27 = 2, ≥ 28 = 3;
+    SOFA < 6 = 0, 6–9 = 1, ≥ 10 = 2; comorbidities 0–1 = 0, ≥ 2 = 1;
+    days from hospital to ICU admission 0 to < 1 = 0, ≥ 1 = 1.
+    ≥ 5 high nutrition risk (likely to benefit from aggressive nutrition therapy); 0–4 low risk.
+    """
+    if age < 0 or days_hospital_to_icu < 0:
+        raise ValueError("Age and days from hospital to ICU admission must be non-negative")
+    if not 0 <= apache_ii <= 71:
+        raise ValueError("APACHE II must be between 0 and 71")
+    if not 0 <= sofa <= 24:
+        raise ValueError("SOFA must be between 0 and 24")
+    if comorbidities != int(comorbidities) or comorbidities < 0:
+        raise ValueError("Comorbidities must be a non-negative integer")
+    age_pts = 0 if age < 50 else 1 if age < 75 else 2
+    ap_pts = 0 if apache_ii < 15 else 1 if apache_ii < 20 else 2 if apache_ii < 28 else 3
+    sofa_pts = 0 if sofa < 6 else 1 if sofa < 10 else 2
+    return age_pts + ap_pts + sofa_pts + (1 if comorbidities >= 2 else 0) + (1 if days_hospital_to_icu >= 1 else 0)

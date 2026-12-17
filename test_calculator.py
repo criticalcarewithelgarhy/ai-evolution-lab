@@ -2094,3 +2094,32 @@ def test_osi_bad_input():
         oxygenation_saturation_index(0.5, 10, 0)
     with pytest.raises(ValueError):
         oxygenation_saturation_index(0.5, -1, 95)
+
+
+from calculator import mnutric_score
+
+
+def test_mnutric_low_risk():
+    # age 45 (0), APACHE 12 (0), SOFA 4 (0), 1 comorbidity (0), same-day ICU (0)
+    assert mnutric_score(45, 12, 4, 1, 0) == 0
+
+
+def test_mnutric_high_risk():
+    # age 68 (1), APACHE 22 (2), SOFA 8 (1), 3 comorbidities (1), 2 days (1) = 6
+    assert mnutric_score(68, 22, 8, 3, 2) == 6
+
+
+def test_mnutric_maximum():
+    # age 80 (2), APACHE 30 (3), SOFA 12 (2), 2 comorbidities (1), 1 day (1) = 9
+    assert mnutric_score(80, 30, 12, 2, 1) == 9
+
+
+def test_mnutric_bad_input():
+    with pytest.raises(ValueError):
+        mnutric_score(-1, 10, 5, 0, 0)
+    with pytest.raises(ValueError):
+        mnutric_score(60, 80, 5, 0, 0)
+    with pytest.raises(ValueError):
+        mnutric_score(60, 10, 30, 0, 0)
+    with pytest.raises(ValueError):
+        mnutric_score(60, 10, 5, 1.5, 0)

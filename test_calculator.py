@@ -2230,3 +2230,34 @@ def test_propofol_calories_bad_input():
         propofol_calories(50, 0)
     with pytest.raises(ValueError):
         propofol_calories(50, 70, 5)
+
+
+from calculator import aspen_nutrition_targets
+
+
+def test_aspen_targets_normal_bmi():
+    # 70 kg, 175 cm → BMI 22.9 → 25–30 kcal/kg, 1.2–2.0 g/kg actual weight
+    kl, kh, pl, ph, bmi, _ = aspen_nutrition_targets(70, 175, "male")
+    assert (kl, kh, pl, ph, bmi) == (1750, 2100, 84.0, 140.0, 22.9)
+
+
+def test_aspen_targets_obese_class1():
+    # 100 kg, 175 cm → BMI 32.7; IBW 70.6 → 11–14 kcal/kg actual, 2.0 g/kg IBW
+    kl, kh, pl, ph, bmi, _ = aspen_nutrition_targets(100, 175, "male")
+    assert (kl, kh, pl, ph) == (1100, 1400, 141.2, 141.2)
+
+
+def test_aspen_targets_bmi_over_50_uses_ibw():
+    # 160 kg, 170 cm → BMI 55.4; IBW 66.0 → 22–25 kcal/kg IBW, 2.5 g/kg IBW
+    kl, kh, pl, ph, bmi, basis = aspen_nutrition_targets(160, 170, "male")
+    assert (kl, kh, pl, ph) == (1452, 1650, 165.0, 165.0)
+    assert "BMI > 50" in basis
+
+
+def test_aspen_targets_bad_input():
+    with pytest.raises(ValueError):
+        aspen_nutrition_targets(0, 170, "male")
+    with pytest.raises(ValueError):
+        aspen_nutrition_targets(70, 0, "male")
+    with pytest.raises(ValueError):
+        aspen_nutrition_targets(70, 170, "x")

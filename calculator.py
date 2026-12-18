@@ -2032,3 +2032,30 @@ def propofol_calories(dose_mcg_kg_min: float, weight_kg: float, concentration_mg
         raise ValueError("Concentration must be 10 (1 %) or 20 (2 %) mg/mL")
     ml_day = dose_mcg_kg_min * weight_kg * 60 / 1000 / concentration_mg_ml * 24
     return round(ml_day, 1), round(ml_day * 1.1)
+
+
+def aspen_nutrition_targets(weight_kg: float, height_cm: float, sex: str) -> tuple:
+    """
+    ASPEN/SCCM 2016 weight-based energy and protein targets for critically ill adults
+    (when indirect calorimetry is unavailable).
+    BMI < 30: 25–30 kcal/kg actual weight; protein 1.2–2.0 g/kg actual weight.
+    BMI 30–50: 11–14 kcal/kg actual weight (hypocaloric, high-protein);
+    BMI > 50: 22–25 kcal/kg ideal body weight.
+    Obese protein: 2.0 g/kg IBW for BMI 30–40, 2.5 g/kg IBW for BMI ≥ 40.
+    Returns (kcal_low, kcal_high, protein_low_g, protein_high_g, bmi, basis).
+    """
+    if weight_kg <= 0 or height_cm <= 0:
+        raise ValueError("Weight and height must be positive")
+    if sex.strip().lower() not in ("male", "female", "m", "f"):
+        raise ValueError("Sex must be 'male' or 'female'")
+    bmi = round(weight_kg / (height_cm / 100) ** 2, 1)
+    if bmi < 30:
+        return (round(weight_kg * 25), round(weight_kg * 30),
+                round(weight_kg * 1.2, 1), round(weight_kg * 2.0, 1), bmi, "actual weight (BMI < 30)")
+    ibw = ideal_body_weight(height_cm, sex.strip())
+    protein = round(ibw * (2.0 if bmi < 40 else 2.5), 1)
+    if bmi <= 50:
+        return (round(weight_kg * 11), round(weight_kg * 14), protein, protein, bmi,
+                f"hypocaloric: actual weight for kcal, IBW {ibw} kg for protein (BMI 30–50)")
+    return (round(ibw * 22), round(ibw * 25), protein, protein, bmi,
+            f"hypocaloric: IBW {ibw} kg for kcal and protein (BMI > 50)")

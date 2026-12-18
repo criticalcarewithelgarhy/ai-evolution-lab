@@ -1049,3 +1049,13 @@ outcome: accepted
 metrics: lines=716 dead=0
 note: Simplified first (lines were 720, at the threshold) by joining the .grid/@media, .card h2/.formula, .result .val/.unit and .crit/.error CSS rules in app.py's template onto shared lines (720 → 716, styling unchanged), then replaced pf_ratio's now-only-reachable-for-0<FiO2<0.21 generic "must be between 0 and 1, and at least 0.21" with "FiO2 below 0.21 is less than room air — check for a misplaced decimal (e.g. 0.05 for 0.5)" for 0.021–0.1 and "— check for a typo (room air is 0.21)" otherwise (e.g. 0.12, 0.001), with cases added to the FiO2 loop; valid outputs unchanged; lines now 716, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0110
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: explain-sodium-extra-digit
+outcome: accepted
+metrics: lines=721 dead=0
+note: Lines were 716 (below the 720 threshold) so no deletion was needed; made anion_gap raise "Sodium above 200 mEq/L is implausible — was an extra digit typed (e.g. 1400 for 140)?" for sodium 900–2000, which previously got only the generic "Sodium outside 90–200", mirroring gens 0107/0108's systolic/diastolic extra-digit checks, with a (value, message) loop added to the implausible-sodium test (899 and 2001 still get the generic message); valid outputs unchanged; lines now 721, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

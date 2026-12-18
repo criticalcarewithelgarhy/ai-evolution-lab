@@ -271,14 +271,18 @@ def _pf_interp(v, pao2=None, fio2=None):
     # PaO2 cannot exceed the alveolar PO2, which at sea level is at most FiO2 x (760 - 47) = FiO2 x 713
     # even with PaCO2 0; validation allows up to FiO2 x 800, so PaO2 150 "on room air" (air bubble in
     # the syringe equilibrates toward ~150) gave P/F 714 shown green "Normal"; flag the reading
-    if pao2 is not None and fio2 is not None and pao2 > 713 * fio2:
+    # Binary floats put exact ties above the ceilings (713 × 0.29 = 206.76999…, so PaO2 206.77 on FiO2 0.29
+    # was flagged crit "above the alveolar maximum"; 713 × 0.21 − 25 = 124.72999… flagged 124.73 warn);
+    # compare against the ceilings rounded to 6 dp so a PaO2 exactly at a ceiling is not flagged
+    amax = None if fio2 is None else round(713 * fio2, 6)
+    if pao2 is not None and fio2 is not None and pao2 > amax:
         text, cls = _pf_interp(v, pao2)
         return (text + f" — PaO₂ > FiO₂ × 713 ({713 * fio2:.0f} mmHg), above the sea-level alveolar "
                 "maximum: air bubble in sample, FiO₂ underestimated, or hyperbaric?"), "crit"
     # Between FiO2 x 713 - 25 and FiO2 x 713 the PaO2 needs PaCO2 < 20 mmHg AND a zero A-a gradient
     # (alveolar gas equation PAO2 = FiO2 x 713 - PaCO2/0.8), so PaO2 130 on room air (P/F 619) was shown
     # green "Normal" although it is almost always an air bubble or an underestimated FiO2; flag it warn
-    if pao2 is not None and fio2 is not None and pao2 > 713 * fio2 - 25 and pao2 >= 30:
+    if pao2 is not None and fio2 is not None and pao2 > round(amax - 25, 6) and pao2 >= 30:
         text, cls = _pf_interp(v, pao2)
         return (text + f" — PaO₂ > FiO₂ × 713 − 25 ({713 * fio2 - 25:.0f} mmHg): needs PaCO₂ < 20 mmHg "
                 "with no A–a gradient; air bubble or FiO₂ underestimated?"), ("crit" if cls == "crit" else "warn")

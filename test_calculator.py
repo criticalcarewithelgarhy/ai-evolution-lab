@@ -1554,3 +1554,19 @@ def test_pf_ratio_exact_800_tie_accepted(pao2, fio2):
 def test_pf_ratio_just_over_800_still_rejected(pao2, fio2):
     with pytest.raises(ValueError, match="must not exceed"):
         pf_ratio(pao2, fio2)
+
+
+@pytest.mark.parametrize("pao2,fio2,phrase", [(206.77, 0.29, "above the sea-level alveolar maximum"),
+                                              (249.55, 0.35, "above the sea-level alveolar maximum"),
+                                              (124.73, 0.21, "no A–a gradient"),
+                                              (181.77, 0.29, "no A–a gradient")])
+def test_pf_interp_alveolar_ceiling_exact_tie_not_flagged(pao2, fio2, phrase):
+    # 713 x FiO2 in binary floats can fall just below the true ceiling (206.76999... for 0.29),
+    # so a PaO2 exactly at FiO2 x 713 (or FiO2 x 713 - 25) was flagged as above it
+    from app import _pf_interp, app
+    v = pf_ratio(pao2, fio2)
+    assert phrase not in _pf_interp(v, pao2, fio2)[0]
+    # just past the ceiling still flags
+    assert phrase in _pf_interp(pf_ratio(pao2 + 0.01, fio2), pao2 + 0.01, fio2)[0]
+    html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
+    assert str(v) in html and phrase not in html

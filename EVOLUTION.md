@@ -1031,3 +1031,13 @@ outcome: accepted
 metrics: lines=1716 dead=0
 note: Binary float subtraction put exact-tie pulse pressures on the wrong side of the MAP interpretation cut-offs (137.7/127.7 -> 9.999… flagged "pulse pressure < 10"; 156.3/56.3 -> 100.000…1 flagged "> 100"; 105.2/78.9 PP 26.3 flagged "< 25% of SBP"), so pulse pressure and 0.25 × SBP are now compared rounded to 6 dp, with tests that ties are not flagged and values just past each cut-off still are, leaving all MAP numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0108
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: crcl-bmi-float-tie-boundary
+outcome: accepted
+metrics: lines=1728 dead=0
+note: Binary float division put exact-tie BMIs across the CrCl body-size cut-offs (102.4 kg, 160 cm = BMI 40.0 computed 39.999… and lost the "BMI ≥ 40: CG imprecise in morbid obesity" caveat; 156.8 kg, 140 cm = BMI 80.0 computed 80.000…1 and was flagged crit "BMI > 80"), so the BMI is now rounded to 6 dp before comparison, the mirror of gen 107's pulse-pressure tie fix, with app tests on four tie cases, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

@@ -2059,3 +2059,44 @@ def aspen_nutrition_targets(weight_kg: float, height_cm: float, sex: str) -> tup
                 f"hypocaloric: actual weight for kcal, IBW {ibw} kg for protein (BMI 30–50)")
     return (round(ibw * 22), round(ibw * 25), protein, protein, bmi,
             f"hypocaloric: IBW {ibw} kg for kcal and protein (BMI > 50)")
+
+
+def kdigo_aki_stage(baseline_cr: float, current_cr: float, uo_ml_kg_h: float = None,
+                    uo_hours: float = 0, rrt: bool = False) -> tuple:
+    """
+    KDIGO 2012 acute kidney injury staging (creatinine in mg/dL; worst of Cr and UO criteria).
+    Stage 1: Cr 1.5–1.9 × baseline or rise ≥ 0.3 mg/dL (48 h); UO < 0.5 mL/kg/h for 6–12 h.
+    Stage 2: Cr 2.0–2.9 × baseline; UO < 0.5 mL/kg/h for ≥ 12 h.
+    Stage 3: Cr ≥ 3 × baseline, Cr ≥ 4.0 mg/dL, or RRT started;
+             UO < 0.3 mL/kg/h for ≥ 24 h or anuria for ≥ 12 h.
+    Returns (stage 0–3, list of criteria met).
+    """
+    if baseline_cr <= 0 or current_cr <= 0:
+        raise ValueError("Creatinine values must be positive")
+    if uo_hours < 0 or (uo_ml_kg_h is not None and uo_ml_kg_h < 0):
+        raise ValueError("Urine output and duration must be non-negative")
+    ratio = current_cr / baseline_cr
+    hits = []
+    if rrt:
+        hits.append((3, "RRT initiated"))
+    if ratio >= 3:
+        hits.append((3, f"Cr {ratio:.1f}× baseline"))
+    elif ratio >= 2:
+        hits.append((2, f"Cr {ratio:.1f}× baseline"))
+    elif ratio >= 1.5:
+        hits.append((1, f"Cr {ratio:.1f}× baseline"))
+    if current_cr >= 4.0:
+        hits.append((3, "Cr ≥ 4.0 mg/dL"))
+    if current_cr - baseline_cr >= 0.3:
+        hits.append((1, "Cr rise ≥ 0.3 mg/dL"))
+    if uo_ml_kg_h is not None:
+        if uo_ml_kg_h == 0 and uo_hours >= 12:
+            hits.append((3, "anuria ≥ 12 h"))
+        elif uo_ml_kg_h < 0.3 and uo_hours >= 24:
+            hits.append((3, "UO < 0.3 mL/kg/h ≥ 24 h"))
+        elif uo_ml_kg_h < 0.5 and uo_hours >= 12:
+            hits.append((2, "UO < 0.5 mL/kg/h ≥ 12 h"))
+        elif uo_ml_kg_h < 0.5 and uo_hours >= 6:
+            hits.append((1, "UO < 0.5 mL/kg/h ≥ 6 h"))
+    stage = max((s for s, _ in hits), default=0)
+    return stage, [label for _, label in hits]

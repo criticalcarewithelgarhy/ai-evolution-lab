@@ -2261,3 +2261,31 @@ def test_aspen_targets_bad_input():
         aspen_nutrition_targets(70, 0, "male")
     with pytest.raises(ValueError):
         aspen_nutrition_targets(70, 170, "x")
+
+
+from calculator import kdigo_aki_stage
+
+
+def test_kdigo_no_aki():
+    assert kdigo_aki_stage(1.0, 1.1) == (0, [])
+
+
+def test_kdigo_stage1_absolute_rise():
+    stage, met = kdigo_aki_stage(1.0, 1.3)
+    assert stage == 1 and "Cr rise ≥ 0.3 mg/dL" in met
+
+
+def test_kdigo_stage_uses_worst_criterion():
+    # Cr 2.2× baseline = stage 2; UO < 0.3 for 24 h = stage 3
+    assert kdigo_aki_stage(1.0, 2.2)[0] == 2
+    assert kdigo_aki_stage(1.0, 2.2, 0.2, 24)[0] == 3
+    assert kdigo_aki_stage(2.0, 4.1)[0] == 3
+    assert kdigo_aki_stage(1.0, 1.0, rrt=True)[0] == 3
+    assert kdigo_aki_stage(1.0, 1.0, 0.4, 8)[0] == 1
+
+
+def test_kdigo_bad_input():
+    with pytest.raises(ValueError):
+        kdigo_aki_stage(0, 1.0)
+    with pytest.raises(ValueError):
+        kdigo_aki_stage(1.0, 1.0, -1, 6)

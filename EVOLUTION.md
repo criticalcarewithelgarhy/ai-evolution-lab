@@ -1021,3 +1021,12 @@ outcome: accepted
 metrics: lines=7279 dead=0
 note: Added ich_score() (Hemphill 2001 spontaneous intracerebral haemorrhage: GCS 13–15 0 / 5–12 1 / 3–4 2, volume ≥ 30 mL (ABC/2) 1, intraventricular extension 1, infratentorial origin 1, age ≥ 80 1; 0–6, GCS integer-validated 3–15) with a UI card after FOUR grading 30-day mortality 0%, 13%, 26%, 72%, 97%, 100% with a presentation-GCS / self-fulfilling-DNR caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0111 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0112
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: add wfns sah grade
+outcome: accepted
+metrics: lines=7338 dead=0
+note: Added wfns_grade() (Drake 1988 WFNS subarachnoid haemorrhage grade: GCS 15 → I, 13–14 without focal motor deficit → II / with deficit → III, 7–12 → IV, 3–6 → V; GCS integer-validated 3–15) with a UI card after ICH Score grading I–III good-grade and IV–V poor-grade SAH with a grade-after-resuscitation / aneurysmal-only caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0112 tag push hung up at the git proxy.
+---

@@ -1029,3 +1029,13 @@ outcome: accepted
 metrics: lines=718 dead=0
 note: Simplified first (lines were 720, at the threshold) by collapsing the header/h1, .field/label, .interp/.normal and .btn:hover CSS rules in app.py's template onto shared lines (720 → 716, styling unchanged), then made mean_arterial_pressure raise "Systolic above 300 mmHg is implausible — was an extra digit typed (e.g. 1200 for 120)?" for systolic 300–3000 whose tenth is ≥ 30 and above the diastolic (e.g. 1200/80, 1400/90), which previously got only the generic "Systolic outside 30–300", with cases added to the kPa test loop (400/80 and 3001/80 still get the generic message); valid outputs unchanged; lines now 718, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0108
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: explain-diastolic-extra-digit
+outcome: accepted
+metrics: lines=720 dead=0
+note: Lines were 718 (below the 720 threshold) so no deletion was needed; made mean_arterial_pressure raise "Diastolic above 200 mmHg is implausible — was an extra digit typed (e.g. 800 for 80)?" for diastolic 200–2000 that exceeds the systolic while its tenth is ≥ 10 and below the systolic (e.g. 120/800, 90/850), which previously got only the generic "Diastolic outside 10–200", mirroring gen 0107's systolic extra-digit check, with cases added to the kPa test loop (120/1300, 120/2001 and 290/250 still get the generic message); valid outputs unchanged; lines now 720, at the threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

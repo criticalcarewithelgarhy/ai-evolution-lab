@@ -1570,3 +1570,12 @@ def test_pf_interp_alveolar_ceiling_exact_tie_not_flagged(pao2, fio2, phrase):
     assert phrase in _pf_interp(pf_ratio(pao2 + 0.01, fio2), pao2 + 0.01, fio2)[0]
     html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
     assert str(v) in html and phrase not in html
+
+
+@pytest.mark.parametrize("w,h,sex,ibw", [(68.4, 165.1, "female", 57.0), (101.4, 190.5, "male", 84.5),
+                                         (115.2, 203.2, "male", 96.0), (142.8, 228.6, "male", 119.0)])
+def test_crcl_dosing_weight_120pct_ibw_tie_is_ideal(w, h, sex, ibw):
+    """Exactly 120% of IBW is not 'above 120%': ideal weight, not adjusted (float tie)."""
+    from calculator import crcl_dosing_weight
+    assert crcl_dosing_weight(w, h, sex) == (ibw, "ideal")
+    assert crcl_dosing_weight(w + 0.1, h, sex)[1] == "adjusted"

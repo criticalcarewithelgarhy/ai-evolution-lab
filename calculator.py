@@ -192,6 +192,9 @@ def crcl_dosing_weight(weight: float, height_cm: float, sex: str, ndigits=1) -> 
     if weight < ibw:
         return weight, "actual"
     rnd = (lambda x: x) if ndigits is None else (lambda x: round(x, ndigits))
-    if weight > 1.2 * ibw:
+    # Binary floats put exact 120%-of-IBW ties above the cut-off (1.2 × 57.0 = 68.39999…, so a 165.1 cm,
+    # 68.4 kg woman, exactly 120% of IBW, got "adjusted" 61.56 kg instead of "ideal" 57.0 kg, ~8% higher
+    # dosing CrCl; likewise 190.5 cm/101.4 kg male); compare the cut-off rounded to 6 dp
+    if weight > round(1.2 * ibw, 6):
         return rnd(ibw + 0.4 * (weight - ibw)), "adjusted"
     return rnd(ibw), "ideal"

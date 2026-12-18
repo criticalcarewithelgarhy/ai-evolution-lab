@@ -995,3 +995,13 @@ outcome: accepted
 metrics: lines=1376 dead=0
 note: The ROX card now takes an optional hours-on-HFNC field and applies the time-specific failure cut-offs from Roca 2019 (< 2.85 at 2 h, < 3.47 at 6 h, < 3.85 at 12 h; ≥ 4.88 success throughout) instead of 3.85 at every time point, so an early ROX of 3.6 reads as indeterminate rather than high-risk, changing only interpretation text with all 134 tests passing and adding 3 lines (1373 → 1376); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
 ---
+
+---
+gen: 0107
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: pco2 gap with scvo2
+outcome: accepted
+metrics: lines=1378 dead=0
+note: The venous–arterial CO₂ gap card now takes an optional ScvO₂ field passed as an extra to _pco2_interp, noting when a gap > 6 mmHg coexists with a normal ScvO₂ (≥ 70%, the case the gap exists to catch) and escalating to crit when ScvO₂ is also < 70%, changing only interpretation text with all 134 tests passing and adding 2 lines (1376 → 1378); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
+---

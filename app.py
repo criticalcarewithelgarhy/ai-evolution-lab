@@ -421,8 +421,8 @@ def _osm_interp(v, measured, eff=None):
     if v <= 320: return "Elevated (> 295 mOsm/kg)" + note, "crit" if eff and eff > 320 else "warn"
     return "Markedly elevated (> 320) — hyperosmolar state" + note, "crit"
 
-def _cca_interp(v):
-    mm = f" · {v / 4.008:.2f} mmol/L"
+def _cca_interp(v, alb=4):
+    mm = f" · {v / 4.008:.2f} mmol/L" + (f" · albumin {alb:g} < 3 g/dL — Payne correction unreliable in critical illness, measure ionised Ca" if alb < 3 else "")
     if v < 7.5:   return "Severe hypocalcaemia (< 7.5 mg/dL) — tetany/arrhythmia risk, check ionised Ca and ECG" + mm, "crit"
     if v < 8.5:   return "Hypocalcaemia (< 8.5 mg/dL) — check ionised Ca" + mm, "warn"
     if v <= 10.5: return "Normal (8.5–10.5 mg/dL)" + mm, "normal"
@@ -641,7 +641,7 @@ CALCS = {
     "aa": (lambda f: aa_gradient(_n(f, "aa_pao2"), _n(f, "aa_paco2"), _n(f, "aa_fio2"), _opt(f, "aa_patm") or 760), _aa_interp, lambda f: _opt(f, "aa_age"), lambda f: _n(f, "aa_pao2")),
     "osm": (lambda f: serum_osmolality(_n(f, "osm_na"), _n(f, "osm_glu"), _n(f, "osm_bun")), _osm_interp, lambda f: _opt(f, "osm_meas"),
             lambda f: 2 * _n(f, "osm_na") + _n(f, "osm_glu") / 18),
-    "cca": (lambda f: corrected_calcium(_n(f, "cca_ca"), _n(f, "cca_alb")), _cca_interp),
+    "cca": (lambda f: corrected_calcium(_n(f, "cca_ca"), _n(f, "cca_alb")), _cca_interp, lambda f: _n(f, "cca_alb")),
     "pbw": (lambda f: predicted_body_weight(_n(f, "pbw_ht"), f.get("pbw_sex", "male")), _pbw_interp),
     "si": (lambda f: shock_index(_n(f, "si_hr"), _n(f, "si_sbp")), _si_interp, lambda f: _n(f, "si_sbp")),
     "fwd": (lambda f: free_water_deficit(_n(f, "fwd_na"), _n(f, "fwd_wt"), f.get("fwd_sex", "male")), _fwd_interp, lambda f: _n(f, "fwd_na")),

@@ -1041,3 +1041,12 @@ outcome: accepted
 metrics: lines=1728 dead=0
 note: Binary float division put exact-tie BMIs across the CrCl body-size cut-offs (102.4 kg, 160 cm = BMI 40.0 computed 39.999… and lost the "BMI ≥ 40: CG imprecise in morbid obesity" caveat; 156.8 kg, 140 cm = BMI 80.0 computed 80.000…1 and was flagged crit "BMI > 80"), so the BMI is now rounded to 6 dp before comparison, the mirror of gen 107's pulse-pressure tie fix, with app tests on four tie cases, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0109
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: pf-validation-800-float-tie
+outcome: accepted
+metrics: lines=1735 dead=0
+note: Binary float multiplication put the P/F 800 validation cap below exact ties (800 × 0.29 = 231.99999…, so PaO2 232 on FiO2 0.29 — P/F exactly 800, accepted at FiO2 0.5 or 1.0 — was rejected "must not exceed 232 mmHg", likewise 456/0.57 and 464/0.58), so PaO2 is now compared against the cap rounded to 6 dp, the mirror of gens 107/108's tie fixes, with tests that ties are accepted and PaO2 0.1 above still rejected, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

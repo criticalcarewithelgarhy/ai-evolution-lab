@@ -1012,3 +1012,13 @@ outcome: accepted
 metrics: lines=7258 dead=0
 note: Added 24-hour nitrogen balance (protein g / 6.25 − (UUN g/24 h + insensible losses, default 4 g); positive anabolic, 0 to −5 mild, −5 to −10 moderate, < −10 severe catabolism, with an AKI/CRRT caveat) with 4 tests and a Flask card following mNUTRIC/Penn State in the nutrition set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0107 exists locally only.
 ---
+
+---
+gen: breadth-0108
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: add nice refeeding risk
+outcome: accepted
+metrics: lines=7338 dead=0
+note: Added NICE CG32 refeeding syndrome high-risk criteria (one of BMI < 16, weight loss > 15 % in 3–6 months, little/no intake > 10 days, low K/PO4/Mg; or two of BMI < 18.5, weight loss > 10 %, intake poor > 5 days, alcohol/insulin/chemo/antacid/diuretic history) returning risk flag plus criteria met, with 4 tests and a Flask card following N balance in the nutrition set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0108 exists locally only.
+---

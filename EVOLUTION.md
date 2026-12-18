@@ -900,3 +900,12 @@ idea: child-pugh-score
 outcome: accepted
 metrics: lines=1281 dead=-1 cap=1500 headroom=219
 note: Added childPughScore (Child-Pugh 5–15 from bilirubin <2/2–3/>3 mg/dL, albumin >3.5/2.8–3.5/<2.8 g/dL, INR <1.7/1.7–2.3/>2.3, ascites and encephalopathy grade 0/1/2, each scored 1–3, returns {score, class A 5–6 / B 7–9 / C 10–15}; throws if bilirubin or albumin < 0, INR <= 0, or grades not 0–2) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0102 created locally but git proxy rejected tag push).
+
+---
+gen: 0103
+date: 2026-12-18
+model: runtime-selected
+idea: ckd-epi-2021-egfr
+outcome: accepted
+metrics: lines=1287 dead=-1 cap=1500 headroom=213
+note: Added ckdEpi2021Egfr (race-free CKD-EPI 2021 eGFR = 142 × min(Scr/κ,1)^α × max(Scr/κ,1)^−1.200 × 0.9938^age × 1.012 if female, κ 0.7/0.9, α −0.241/−0.302, mL/min/1.73 m², rounded to 1 dp; throws if creatinine <= 0 or age < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0103 created locally but git proxy rejected tag push).

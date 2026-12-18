@@ -107,6 +107,7 @@ from calculator import (
     glasgow_coma_scale,
     four_score,
     ich_score,
+    wfns_grade,
     nutric_score,
     sofa_score,
     lights_criteria,
@@ -1907,3 +1908,21 @@ def test_ich_score_bad_input():
         ich_score(10.5, 10, False, False, 60)
     with pytest.raises(ValueError):
         ich_score(10, -1, False, False, 60)
+
+
+def test_wfns_grade_values():
+    assert wfns_grade(15, False) == 1
+    assert wfns_grade(15, True) == 1
+    assert wfns_grade(14, False) == 2
+    assert wfns_grade(13, True) == 3
+    assert wfns_grade(12, True) == 4
+    assert wfns_grade(7, False) == 4
+    assert wfns_grade(6, False) == 5
+    assert wfns_grade(3, True) == 5
+
+
+def test_wfns_grade_bad_input():
+    with pytest.raises(ValueError):
+        wfns_grade(2, False)
+    with pytest.raises(ValueError):
+        wfns_grade(13.5, False)

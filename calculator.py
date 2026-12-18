@@ -656,6 +656,21 @@ def ich_score(gcs: int, volume_ml: float, intraventricular: bool, infratentorial
             + (1 if age >= 80 else 0))
 
 
+def wfns_grade(gcs: int, motor_deficit: bool) -> int:
+    """
+    WFNS subarachnoid haemorrhage grade (Drake 1988): GCS 15 → I; GCS 13–14 without focal motor
+    deficit → II, with deficit → III; GCS 7–12 → IV; GCS 3–6 → V (motor deficit only matters at 13–14).
+    Returns 1–5; grades IV–V are "poor grade" SAH.
+    """
+    if int(gcs) != gcs or not 3 <= gcs <= 15:
+        raise ValueError("GCS must be an integer 3-15")
+    if gcs == 15:
+        return 1
+    if gcs >= 13:
+        return 3 if motor_deficit else 2
+    return 4 if gcs >= 7 else 5
+
+
 def sofa_score(
     pf: float, ventilated: bool, platelets: float, bilirubin: float, map_mmhg: float,
     vasopressor_level: int, gcs: int, creatinine: float, urine_output: float = None,

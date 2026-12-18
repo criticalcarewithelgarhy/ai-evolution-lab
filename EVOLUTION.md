@@ -1060,3 +1060,13 @@ outcome: accepted
 metrics: lines=1747 dead=0
 note: Binary float multiplication put the P/F interpretation's alveolar ceilings below exact ties (713 × 0.29 = 206.76999…, so PaO2 206.77 on FiO2 0.29 — exactly FiO2 × 713 — was flagged crit "above the sea-level alveolar maximum: air bubble?", and 713 × 0.21 − 25 = 124.72999… flagged PaO2 124.73 on room air warn), so both ceilings are now compared rounded to 6 dp, the mirror of gens 107–109's tie fixes, with tests that ties are not flagged and PaO2 0.01 above still is, leaving all P/F numerical output unchanged.
 ---
+
+---
+gen: accuracy-0111
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: crcl-dosing-weight-120pct-float-tie
+outcome: accepted
+metrics: lines=1754 dead=0
+note: Binary float multiplication put exact 120%-of-IBW ties above the dosing-weight cut-off (1.2 × 57.0 = 68.39999…, so a 165.1 cm, 68.4 kg woman — exactly 120% of Devine IBW — got "adjusted" 61.56 kg instead of "ideal" 57.0 kg, an ~8% higher dosing CrCl; likewise 101.4 kg/190.5 cm, 115.2/203.2, 142.8/228.6 males), so the cut-off is now compared rounded to 6 dp, the mirror of gens 107–110's tie fixes, with tests that ties give ideal weight and +0.1 kg still gives adjusted, leaving creatinine_clearance numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

@@ -108,6 +108,7 @@ from calculator import (
     four_score,
     ich_score,
     wfns_grade,
+    modified_fisher_grade,
     nutric_score,
     sofa_score,
     lights_criteria,
@@ -1926,3 +1927,14 @@ def test_wfns_grade_bad_input():
         wfns_grade(2, False)
     with pytest.raises(ValueError):
         wfns_grade(13.5, False)
+
+
+def test_modified_fisher_grade_values():
+    assert modified_fisher_grade(False, False, any_sah=False) == 0
+    assert modified_fisher_grade(False, True, any_sah=False) == 0
+    assert modified_fisher_grade(False, False) == 1
+    assert modified_fisher_grade(False, True) == 2
+    assert modified_fisher_grade(True, False) == 3
+    assert modified_fisher_grade(True, True) == 4
+    with pytest.raises(ValueError):
+        modified_fisher_grade(True, False, any_sah=False)

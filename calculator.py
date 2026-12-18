@@ -671,6 +671,20 @@ def wfns_grade(gcs: int, motor_deficit: bool) -> int:
     return 4 if gcs >= 7 else 5
 
 
+def modified_fisher_grade(thick_sah: bool, ivh: bool, any_sah: bool = True) -> int:
+    """
+    Modified Fisher scale (Frontera 2006): CT grade predicting symptomatic vasospasm after aneurysmal SAH.
+    0 no SAH or IVH; 1 focal/diffuse thin SAH, no IVH; 2 thin SAH with IVH;
+    3 thick SAH (fills >= 1 cistern or fissure), no IVH; 4 thick SAH with IVH.
+    Symptomatic vasospasm ~ 0 0%, 1 24%, 2 33%, 3 33%, 4 40%.
+    """
+    if not any_sah:
+        if thick_sah:
+            raise ValueError("Thick SAH requires SAH to be present")
+        return 0
+    return (3 if thick_sah else 1) + (1 if ivh else 0)
+
+
 def sofa_score(
     pf: float, ventilated: bool, platelets: float, bilirubin: float, map_mmhg: float,
     vasopressor_level: int, gcs: int, creatinine: float, urine_output: float = None,

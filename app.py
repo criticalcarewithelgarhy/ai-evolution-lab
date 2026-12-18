@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, four_score, ich_score, wfns_grade, sofa_score, nutric_score, rox_index, hacor_score, murray_lis, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, four_score, ich_score, wfns_grade, modified_fisher_grade, sofa_score, nutric_score, rox_index, hacor_score, murray_lis, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1326,6 +1326,31 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.wfns_error is defined %}
     <div class="error">{{ results.wfns_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Modified Fisher Scale</h2>
+    <div class="formula">0 no SAH · 1 thin SAH · 2 thin SAH + IVH · 3 thick SAH · 4 thick SAH + IVH</div>
+    <form method="POST" action="/#mfisher">
+      <input type="hidden" name="calc" value="mfisher">
+      <div class="field"><label>Subarachnoid blood on CT</label>
+        <select name="mfisher_sah">
+          <option value="none" {% if form.mfisher_sah == 'none' %}selected{% endif %}>None</option>
+          <option value="thin" {% if form.mfisher_sah == 'thin' or not form.mfisher_sah %}selected{% endif %}>Thin (focal or diffuse)</option>
+          <option value="thick" {% if form.mfisher_sah == 'thick' %}selected{% endif %}>Thick (fills ≥ 1 cistern / fissure)</option>
+        </select></div>
+      <div class="field"><label><input type="checkbox" name="mfisher_ivh" value="yes" {% if form.mfisher_ivh == 'yes' %}checked{% endif %}> Intraventricular haemorrhage</label></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.mfisher is defined %}
+    <div class="result" id="mfisher">
+      <span class="val">{{ results.mfisher }}</span><span class="unit">modified Fisher grade</span>
+      <div class="interp {{ results.mfisher_cls }}">{{ results.mfisher_interp }}</div>
+      <div class="interp">Grade the initial CT; pair with WFNS for clinical grade — vasospasm risk peaks day 3–14</div>
+    </div>
+    {% elif results.mfisher_error is defined %}
+    <div class="error">{{ results.mfisher_error }}</div>
     {% endif %}
   </div>
 
@@ -3134,7 +3159,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0112 · 2026-12-18 · Added: WFNS SAH Grade</span>
+  <span>gen-wild-0113 · 2026-12-18 · Added: Modified Fisher Scale</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3411,6 +3436,12 @@ def _wfns_interp(v):
     roman = "I II III IV V".split()[v - 1]
     if v <= 3: return f"Grade {roman} — good-grade SAH", "normal" if v == 1 else "warn"
     return f"Grade {roman} — poor-grade SAH (higher risk of death or dependency)", "crit"
+
+
+def _mfisher_interp(v):
+    risk = {0: "0%", 1: "24%", 2: "33%", 3: "33%", 4: "40%"}[v]
+    cls = "normal" if v == 0 else "warn" if v <= 2 else "crit"
+    return f"Grade {v} — symptomatic vasospasm risk ≈ {risk}", cls
 
 
 def _rox_interp(v):
@@ -4092,6 +4123,17 @@ def index():
             results.update(wfns=v, wfns_interp=interp, wfns_cls=cls)
         except Exception as e:
             results["wfns_error"] = str(e)
+
+    elif calc == "mfisher":
+        try:
+            sah = form.get("mfisher_sah", "thin")
+            if sah not in ("none", "thin", "thick"):
+                raise ValueError("Choose a subarachnoid blood category")
+            v = modified_fisher_grade(sah == "thick", form.get("mfisher_ivh") == "yes", sah != "none")
+            interp, cls = _mfisher_interp(v)
+            results.update(mfisher=v, mfisher_interp=interp, mfisher_cls=cls)
+        except Exception as e:
+            results["mfisher_error"] = str(e)
 
     elif calc == "nutric":
         try:

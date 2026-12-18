@@ -639,6 +639,23 @@ def four_score(eye: int, motor: int, brainstem: int, respiration: int) -> int:
     return int(sum(parts))
 
 
+def ich_score(gcs: int, volume_ml: float, intraventricular: bool, infratentorial: bool, age: float) -> int:
+    """
+    ICH score (Hemphill 2001): 30-day mortality in spontaneous intracerebral haemorrhage.
+    GCS 13-15 0 / 5-12 1 / 3-4 2; ICH volume >= 30 mL 1 (ABC/2); intraventricular extension 1;
+    infratentorial origin 1; age >= 80 1. Score 0-6; 30-day mortality 0 0%, 1 13%, 2 26%, 3 72%, 4 97%, 5-6 100%.
+    """
+    if int(gcs) != gcs or not 3 <= gcs <= 15:
+        raise ValueError("GCS must be an integer 3-15")
+    if volume_ml < 0 or age < 0:
+        raise ValueError("ICH volume and age must be non-negative")
+    return ((0 if gcs >= 13 else 1 if gcs >= 5 else 2)
+            + (1 if volume_ml >= 30 else 0)
+            + (1 if intraventricular else 0)
+            + (1 if infratentorial else 0)
+            + (1 if age >= 80 else 0))
+
+
 def sofa_score(
     pf: float, ventilated: bool, platelets: float, bilirubin: float, map_mmhg: float,
     vasopressor_level: int, gcs: int, creatinine: float, urine_output: float = None,

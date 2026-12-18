@@ -106,6 +106,7 @@ from calculator import (
     news2_score,
     glasgow_coma_scale,
     four_score,
+    ich_score,
     nutric_score,
     sofa_score,
     lights_criteria,
@@ -1889,3 +1890,20 @@ def test_nutric_score_bad_input():
         nutric_score(60, -1, 8, 1, 0)
     with pytest.raises(ValueError):
         nutric_score(60, 20, 25, 1, 0)
+
+
+def test_ich_score_values():
+    assert ich_score(15, 10, False, False, 60) == 0
+    assert ich_score(3, 30, True, True, 80) == 6
+    assert ich_score(12, 29.9, False, False, 79) == 1
+    assert ich_score(5, 40, True, False, 70) == 3
+    assert ich_score(4, 0, False, True, 85) == 4
+
+
+def test_ich_score_bad_input():
+    with pytest.raises(ValueError):
+        ich_score(2, 10, False, False, 60)
+    with pytest.raises(ValueError):
+        ich_score(10.5, 10, False, False, 60)
+    with pytest.raises(ValueError):
+        ich_score(10, -1, False, False, 60)

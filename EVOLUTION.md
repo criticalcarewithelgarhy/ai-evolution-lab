@@ -928,3 +928,12 @@ idea: apri-score
 outcome: accepted
 metrics: lines=1312 dead=-1 cap=1500 headroom=188
 note: Added apriScore (APRI = (AST / AST ULN) / platelets ×10^9/L × 100, ULN defaults to 40 U/L, rounded to 2 dp; throws if AST < 0 or platelets or ULN <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0105 created locally but git proxy rejected tag push).
+
+---
+gen: 0106
+date: 2026-12-18
+model: runtime-selected
+idea: glucose-infusion-rate
+outcome: accepted
+metrics: lines=1333 dead=-1 cap=1500 headroom=167
+note: Added glucoseInfusionRate (GIR mg/kg/min = dextrose % × rate mL/h × 10 / (weight kg × 60), rounded to 2 dp; throws if dextrose % or rate < 0 or weight <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0106 created locally but git proxy rejected tag push).

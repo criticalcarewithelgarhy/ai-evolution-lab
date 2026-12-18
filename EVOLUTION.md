@@ -1039,3 +1039,12 @@ outcome: accepted
 metrics: lines=7398 dead=0
 note: Added modified_fisher_grade() (Frontera 2006 CT grade for aneurysmal SAH: 0 no SAH/IVH, 1 thin SAH, 2 thin SAH + IVH, 3 thick SAH, 4 thick SAH + IVH; thick-without-SAH rejected) with a dropdown UI card after WFNS grading symptomatic vasospasm risk ≈ 0%, 24%, 33%, 33%, 40% with an initial-CT / day 3–14 caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0113 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0114
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: add hunt hess grade
+outcome: accepted
+metrics: lines=7460 dead=0
+note: Added hunt_hess_grade() (Hunt 1968 SAH clinical grade: minimal headache I, moderate–severe headache / nuchal rigidity II, drowsy / confused / mild focal deficit III, stupor / hemiparesis IV, deep coma / moribund V; serious systemic disease or severe angiographic vasospasm adds one grade, capped at V; unknown level rejected) with a descriptor-dropdown UI card between WFNS and modified Fisher grading historical mortality ≈ 11%, 26%, 37%, 71%, 100% with a subjective-descriptor / report-with-WFNS caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0114 tag push hung up at the git proxy.
+---

@@ -951,3 +951,12 @@ outcome: accepted
 metrics: gen=0101 lines=1347 dead=0 cap=1500 headroom=153
 note: Added expected_aa_gradient (age-adjusted upper normal room-air A-a gradient = (age + 10) / 4, validated) with two tests, so aa_gradient results can be judged against an age-appropriate threshold; tag gen-headless-0102 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
 ---
+---
+gen: 0103
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: add hodges qtc correction
+outcome: accepted
+metrics: gen=0102 lines=1358 dead=0 cap=1500 headroom=142
+note: Added corrected_qt_hodges (QTc = QT + 1.75 × (HR − 60), validated via _rr_interval) with two tests, completing the four standard QTc corrections alongside Bazett, Fridericia and Framingham; tag gen-headless-0103 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
+---

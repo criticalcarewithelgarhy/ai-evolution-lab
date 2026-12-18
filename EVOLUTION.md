@@ -1005,3 +1005,13 @@ outcome: accepted
 metrics: lines=1378 dead=0
 note: The venous–arterial CO₂ gap card now takes an optional ScvO₂ field passed as an extra to _pco2_interp, noting when a gap > 6 mmHg coexists with a normal ScvO₂ (≥ 70%, the case the gap exists to catch) and escalating to crit when ScvO₂ is also < 70%, changing only interpretation text with all 134 tests passing and adding 2 lines (1376 → 1378); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
 ---
+
+---
+gen: 0108
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: flag hypercapnia in vr
+outcome: accepted
+metrics: lines=1379 dead=0
+note: The ventilatory ratio card now passes the entered PaCO₂ as an extra to _vr_interp and appends a hypercapnia note (downgrading "near-normal" to warn) when PaCO₂ > 45 mmHg, since a raised dead-space burden matters most once minute ventilation no longer clears CO₂, changing only interpretation text with all 134 tests passing and adding 1 line (1378 → 1379); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date (ls-remote shows no gen-01xx tags on origin).
+---

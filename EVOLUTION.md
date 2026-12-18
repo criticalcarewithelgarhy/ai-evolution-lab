@@ -933,3 +933,12 @@ outcome: accepted
 metrics: gen=0099 lines=1336 dead=0 cap=1500 headroom=164
 note: Added dynamic_compliance (Cdyn = Vt / (PIP − PEEP), validated peak > PEEP) with two tests, pairing with static_compliance and airway_resistance so a falling Cdyn with stable Cstat flags a resistive rather than elastic problem; tag gen-headless-0100 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
 ---
+---
+gen: 0101
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: dedupe qtc rr validation
+outcome: accepted
+metrics: gen=0100 lines=1335 dead=0 cap=1500 headroom=165
+note: Extracted _rr_interval (validates QT and HR, returns RR = 60 / HR in s) and reused it in Bazett, Fridericia and Framingham QTc, removing three duplicated validation blocks with outputs unchanged; tag gen-headless-0101 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
+---

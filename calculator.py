@@ -291,25 +291,26 @@ def fractional_excretion_urea(
     return _fractional_excretion(urine_urea, plasma_urea, urine_cr, plasma_cr, "urea")
 
 
-def corrected_qt(qt_ms: float, heart_rate: float) -> float:
-    """Bazett QTc (ms) = QT / sqrt(RR), RR = 60 / HR in s; > 500 ms raises torsades risk"""
+def _rr_interval(qt_ms: float, heart_rate: float) -> float:
+    """Validate QT and HR, return RR interval in seconds (60 / HR)."""
     if qt_ms <= 0 or heart_rate <= 0:
         raise ValueError("QT interval and heart rate must be positive")
-    return round(qt_ms / (60 / heart_rate) ** 0.5)
+    return 60 / heart_rate
+
+
+def corrected_qt(qt_ms: float, heart_rate: float) -> float:
+    """Bazett QTc (ms) = QT / sqrt(RR), RR = 60 / HR in s; > 500 ms raises torsades risk"""
+    return round(qt_ms / _rr_interval(qt_ms, heart_rate) ** 0.5)
 
 
 def corrected_qt_fridericia(qt_ms: float, heart_rate: float) -> float:
     """Fridericia QTc (ms) = QT / cbrt(RR), RR = 60 / HR in s; less HR-biased than Bazett in tachycardia"""
-    if qt_ms <= 0 or heart_rate <= 0:
-        raise ValueError("QT interval and heart rate must be positive")
-    return round(qt_ms / (60 / heart_rate) ** (1 / 3))
+    return round(qt_ms / _rr_interval(qt_ms, heart_rate) ** (1 / 3))
 
 
 def corrected_qt_framingham(qt_ms: float, heart_rate: float) -> float:
     """Framingham QTc (ms) = QT + 154 * (1 - RR), RR = 60 / HR in s; linear correction, robust at HR extremes"""
-    if qt_ms <= 0 or heart_rate <= 0:
-        raise ValueError("QT interval and heart rate must be positive")
-    return round(qt_ms + 154 * (1 - 60 / heart_rate))
+    return round(qt_ms + 154 * (1 - _rr_interval(qt_ms, heart_rate)))
 
 
 def glasgow_coma_scale(eye: int, verbal: int, motor: int) -> int:

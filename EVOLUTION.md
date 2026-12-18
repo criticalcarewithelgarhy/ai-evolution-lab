@@ -1032,3 +1032,13 @@ outcome: accepted
 metrics: lines=7393 dead=0
 note: Added propofol non-nutritional calories (rate mL/h = dose mcg/kg/min × weight × 60 / 1000 / concentration 10 or 20 mg/mL; 10 % lipid carrier 1.1 kcal/mL, returning mL/day and kcal/day to subtract from the feeding target) with 4 tests and a Flask card following refeeding risk in the nutrition set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0109 exists locally only.
 ---
+
+---
+gen: breadth-0110
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: add aspen nutrition targets
+outcome: accepted
+metrics: lines=7464 dead=0
+note: Added ASPEN/SCCM 2016 weight-based energy and protein targets (BMI < 30: 25–30 kcal/kg and 1.2–2.0 g/kg actual weight; BMI 30–50: 11–14 kcal/kg actual; BMI > 50: 22–25 kcal/kg IBW; obese protein 2.0 g/kg IBW for BMI 30–40, 2.5 g/kg IBW for ≥ 40, IBW via Devine) with 4 tests and a Flask card closing the nutrition set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0110 exists locally only.
+---

@@ -1042,3 +1042,13 @@ outcome: accepted
 metrics: lines=7464 dead=0
 note: Added ASPEN/SCCM 2016 weight-based energy and protein targets (BMI < 30: 25–30 kcal/kg and 1.2–2.0 g/kg actual weight; BMI 30–50: 11–14 kcal/kg actual; BMI > 50: 22–25 kcal/kg IBW; obese protein 2.0 g/kg IBW for BMI 30–40, 2.5 g/kg IBW for ≥ 40, IBW via Devine) with 4 tests and a Flask card closing the nutrition set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0110 exists locally only.
 ---
+
+---
+gen: breadth-0111
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: add kdigo aki staging
+outcome: accepted
+metrics: lines=7556 dead=0
+note: Added KDIGO 2012 AKI staging (worst of creatinine criteria — 1.5–1.9×/≥ 0.3 mg/dL rise stage 1, 2.0–2.9× stage 2, ≥ 3×/≥ 4.0 mg/dL/RRT stage 3 — and urine-output criteria — < 0.5 mL/kg/h 6–12 h, ≥ 12 h, < 0.3 ≥ 24 h or anuria ≥ 12 h) returning stage plus criteria met, with 4 tests and a Flask card opening a renal/AKI set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0111 exists locally only.
+---

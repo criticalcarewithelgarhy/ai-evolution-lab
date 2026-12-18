@@ -1015,3 +1015,13 @@ outcome: accepted
 metrics: lines=1379 dead=0
 note: The ventilatory ratio card now passes the entered PaCO₂ as an extra to _vr_interp and appends a hypercapnia note (downgrading "near-normal" to warn) when PaCO₂ > 45 mmHg, since a raised dead-space burden matters most once minute ventilation no longer clears CO₂, changing only interpretation text with all 134 tests passing and adding 1 line (1378 → 1379); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date (ls-remote shows no gen-01xx tags on origin).
 ---
+
+---
+gen: 0109
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: flag initial lactate in lac
+outcome: accepted
+metrics: lines=1379 dead=0
+note: The lactate clearance card now passes the entered initial lactate as an extra to _lac_interp and appends a note when it is ≥ 4 mmol/L (Surviving Sepsis Campaign threshold for 30 mL/kg crystalloid in hypoperfusion), since a reassuring clearance percentage can hide a very high starting lactate, changing only interpretation text with all 134 tests passing and no net line change (1379); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
+---

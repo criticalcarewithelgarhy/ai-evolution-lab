@@ -1012,3 +1012,12 @@ outcome: accepted
 metrics: lines=7213 dead=0
 note: Added nutric_score() (Heyland 2011 / Rahman 2016 modified NUTRIC without IL-6: age < 50 0 / 50–74 1 / ≥ 75 2, APACHE II < 15 0 / 15–19 1 / 20–27 2 / ≥ 28 3, SOFA < 6 0 / 6–9 1 / ≥ 10 2, comorbidities ≥ 2 1, ≥ 1 hospital day before ICU 1; 0–9, comorbidities integer-validated) with a UI card after SOFA grading 5–9 high nutrition risk (benefits from adequate protein/energy) and 0–4 low with a ventilated-ICU / not-a-nutritional-assessment caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0110 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0111
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: add ich score
+outcome: accepted
+metrics: lines=7279 dead=0
+note: Added ich_score() (Hemphill 2001 spontaneous intracerebral haemorrhage: GCS 13–15 0 / 5–12 1 / 3–4 2, volume ≥ 30 mL (ABC/2) 1, intraventricular extension 1, infratentorial origin 1, age ≥ 80 1; 0–6, GCS integer-validated 3–15) with a UI card after FOUR grading 30-day mortality 0%, 13%, 26%, 72%, 97%, 100% with a presentation-GCS / self-fulfilling-DNR caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0111 tag push hung up at the git proxy.
+---

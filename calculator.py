@@ -685,6 +685,23 @@ def modified_fisher_grade(thick_sah: bool, ivh: bool, any_sah: bool = True) -> i
     return (3 if thick_sah else 1) + (1 if ivh else 0)
 
 
+HUNT_HESS_LEVELS = ("minimal", "headache", "drowsy", "stupor", "coma")
+
+
+def hunt_hess_grade(level: str, systemic_disease: bool = False) -> int:
+    """
+    Hunt and Hess SAH grade (Hunt 1968). level: "minimal" asymptomatic / mild headache, slight
+    nuchal rigidity → I; "headache" moderate–severe headache, nuchal rigidity, no deficit beyond
+    cranial nerve palsy → II; "drowsy" drowsiness, confusion or mild focal deficit → III;
+    "stupor" stupor, moderate–severe hemiparesis, possible early decerebrate rigidity → IV;
+    "coma" deep coma, decerebrate rigidity, moribund → V. Serious systemic disease (hypertension,
+    diabetes, severe atherosclerosis, COPD) or severe angiographic vasospasm adds one grade (max V).
+    """
+    if level not in HUNT_HESS_LEVELS:
+        raise ValueError("Unknown Hunt and Hess clinical level")
+    return min(5, HUNT_HESS_LEVELS.index(level) + 1 + (1 if systemic_disease else 0))
+
+
 def sofa_score(
     pf: float, ventilated: bool, platelets: float, bilirubin: float, map_mmhg: float,
     vasopressor_level: int, gcs: int, creatinine: float, urine_output: float = None,

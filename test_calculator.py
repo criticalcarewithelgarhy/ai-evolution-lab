@@ -108,6 +108,7 @@ from calculator import (
     four_score,
     ich_score,
     wfns_grade,
+    hunt_hess_grade,
     modified_fisher_grade,
     nutric_score,
     sofa_score,
@@ -1938,3 +1939,15 @@ def test_modified_fisher_grade_values():
     assert modified_fisher_grade(True, True) == 4
     with pytest.raises(ValueError):
         modified_fisher_grade(True, False, any_sah=False)
+
+
+def test_hunt_hess_grade_values():
+    assert hunt_hess_grade("minimal") == 1
+    assert hunt_hess_grade("headache") == 2
+    assert hunt_hess_grade("drowsy") == 3
+    assert hunt_hess_grade("stupor") == 4
+    assert hunt_hess_grade("coma") == 5
+    assert hunt_hess_grade("minimal", systemic_disease=True) == 2
+    assert hunt_hess_grade("coma", systemic_disease=True) == 5
+    with pytest.raises(ValueError):
+        hunt_hess_grade("alert")

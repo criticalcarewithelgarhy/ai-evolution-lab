@@ -942,3 +942,12 @@ outcome: accepted
 metrics: gen=0100 lines=1335 dead=0 cap=1500 headroom=165
 note: Extracted _rr_interval (validates QT and HR, returns RR = 60 / HR in s) and reused it in Bazett, Fridericia and Framingham QTc, removing three duplicated validation blocks with outputs unchanged; tag gen-headless-0101 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
 ---
+---
+gen: 0102
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: add expected aa gradient
+outcome: accepted
+metrics: gen=0101 lines=1347 dead=0 cap=1500 headroom=153
+note: Added expected_aa_gradient (age-adjusted upper normal room-air A-a gradient = (age + 10) / 4, validated) with two tests, so aa_gradient results can be judged against an age-appropriate threshold; tag gen-headless-0102 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
+---

@@ -1985,3 +1985,34 @@ def nitrogen_balance(protein_intake_g: float, uun_g_per_day: float, insensible_l
     if protein_intake_g < 0 or uun_g_per_day < 0 or insensible_losses_g < 0:
         raise ValueError("Protein intake, UUN and insensible losses must be non-negative")
     return round(protein_intake_g / 6.25 - (uun_g_per_day + insensible_losses_g), 1)
+
+
+def refeeding_risk_nice(bmi: float, weight_loss_pct: float, days_little_intake: float,
+                        low_electrolytes: bool = False, alcohol_or_drugs: bool = False) -> tuple:
+    """
+    NICE CG32 (2006) criteria for high risk of refeeding syndrome.
+    High risk if ONE of: BMI < 16; unintentional weight loss > 15 % in 3–6 months;
+    little or no nutritional intake > 10 days; low K/PO4/Mg before feeding.
+    Or TWO of: BMI < 18.5; weight loss > 10 % in 3–6 months; little/no intake > 5 days;
+    history of alcohol misuse or drugs (insulin, chemotherapy, antacids, diuretics).
+    Returns (high_risk: bool, list of criteria met).
+    """
+    if bmi <= 0:
+        raise ValueError("BMI must be positive")
+    if not 0 <= weight_loss_pct < 100:
+        raise ValueError("Weight loss must be between 0 and 100 %")
+    if days_little_intake < 0:
+        raise ValueError("Days of little or no intake must be non-negative")
+    major = [label for label, hit in (
+        ("BMI < 16", bmi < 16),
+        ("weight loss > 15 %", weight_loss_pct > 15),
+        ("little/no intake > 10 days", days_little_intake > 10),
+        ("low K/PO4/Mg before feeding", low_electrolytes),
+    ) if hit]
+    minor = [label for label, hit in (
+        ("BMI < 18.5", bmi < 18.5),
+        ("weight loss > 10 %", weight_loss_pct > 10),
+        ("little/no intake > 5 days", days_little_intake > 5),
+        ("alcohol misuse or relevant drugs", alcohol_or_drugs),
+    ) if hit]
+    return bool(major) or len(minor) >= 2, major + [m for m in minor if m not in major]

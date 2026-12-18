@@ -2178,3 +2178,30 @@ def test_nitrogen_balance_bad_input():
         nitrogen_balance(80, -2)
     with pytest.raises(ValueError):
         nitrogen_balance(80, 10, -1)
+
+
+from calculator import refeeding_risk_nice
+
+
+def test_refeeding_single_major_criterion():
+    high, met = refeeding_risk_nice(15.5, 0, 0)
+    assert high is True and "BMI < 16" in met
+
+
+def test_refeeding_two_minor_criteria():
+    # BMI 18 and 7 days poor intake → two minor criteria → high risk
+    assert refeeding_risk_nice(18, 5, 7)[0] is True
+
+
+def test_refeeding_one_minor_not_high():
+    assert refeeding_risk_nice(18, 5, 2) == (False, ["BMI < 18.5"])
+    assert refeeding_risk_nice(24, 0, 0) == (False, [])
+
+
+def test_refeeding_bad_input():
+    with pytest.raises(ValueError):
+        refeeding_risk_nice(0, 5, 2)
+    with pytest.raises(ValueError):
+        refeeding_risk_nice(20, 120, 2)
+    with pytest.raises(ValueError):
+        refeeding_risk_nice(20, 5, -1)

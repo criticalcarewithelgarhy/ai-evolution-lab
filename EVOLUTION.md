@@ -909,3 +909,13 @@ idea: ckd-epi-2021-egfr
 outcome: accepted
 metrics: lines=1287 dead=-1 cap=1500 headroom=213
 note: Added ckdEpi2021Egfr (race-free CKD-EPI 2021 eGFR = 142 × min(Scr/κ,1)^α × max(Scr/κ,1)^−1.200 × 0.9938^age × 1.012 if female, κ 0.7/0.9, α −0.241/−0.302, mL/min/1.73 m², rounded to 1 dp; throws if creatinine <= 0 or age < 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0103 created locally but git proxy rejected tag push).
+
+---
+gen: 0104
+date: 2026-12-18
+model: runtime-selected
+idea: fib4-index
+outcome: accepted
+metrics: lines=1299 dead=-1 cap=1500 headroom=201
+note: Added fib4Index (FIB-4 = age × AST / (platelets × √ALT), rounded to 2 dp; throws if age or AST < 0, ALT or platelets <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0104 created locally but git proxy rejected tag push).
+

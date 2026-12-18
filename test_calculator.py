@@ -1541,3 +1541,16 @@ def test_crcl_bmi_exact_tie_on_stated_side(wt, ht, flag, absent):
     if absent:
         assert absent not in html
     assert str(creatinine_clearance(50, float(wt), 1.0, "male")) in html  # numbers unchanged
+
+
+@pytest.mark.parametrize("pao2,fio2", [(232, 0.29), (456, 0.57), (464, 0.58), (224, 0.28)])
+def test_pf_ratio_exact_800_tie_accepted(pao2, fio2):
+    # 800 x FiO2 in binary floats can fall just below the true cap (231.99999... for 0.29);
+    # a P/F of exactly 800 must be accepted as it is for FiO2 0.5 or 1.0
+    assert pf_ratio(pao2, fio2) == 800.0
+
+
+@pytest.mark.parametrize("pao2,fio2", [(232.1, 0.29), (456.1, 0.57), (224.1, 0.28)])
+def test_pf_ratio_just_over_800_still_rejected(pao2, fio2):
+    with pytest.raises(ValueError, match="must not exceed"):
+        pf_ratio(pao2, fio2)

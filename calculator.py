@@ -56,7 +56,9 @@ def pf_ratio(pao2: float, fio2: float) -> float:
         # slip and lands here; the bare message gave no hint, so the P/F was lost, not corrected
         hint = " (kPa entered? multiply by 7.5)" if pao2 >= 2 else ""
         raise ValueError("PaO2 must be at least 15 mmHg" + hint)
-    if pao2 > 800 * fio2:
+    # Binary floats put exact P/F-800 ties over the cap (800 × 0.29 = 231.99999…, so PaO2 232 on FiO2
+    # 0.29, P/F exactly 800, was rejected while 400 on 0.5 was accepted); compare the cap rounded to 6 dp
+    if pao2 > round(800 * fio2, 6):
         # Alveolar gas equation caps PaO2 near 670 mmHg on 100% O2 at sea level and scales
         # with FiO2 (~100 on room air), so P/F can never exceed ~800. Above it is an extra-digit
         # typo (850 for 85) or a wrong FiO2 (PaO2 300 "on 0.21" reports an impossible P/F 1429)

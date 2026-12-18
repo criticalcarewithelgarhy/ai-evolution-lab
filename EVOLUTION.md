@@ -919,3 +919,12 @@ outcome: accepted
 metrics: lines=1299 dead=-1 cap=1500 headroom=201
 note: Added fib4Index (FIB-4 = age × AST / (platelets × √ALT), rounded to 2 dp; throws if age or AST < 0, ALT or platelets <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0104 created locally but git proxy rejected tag push).
 
+
+---
+gen: 0105
+date: 2026-12-18
+model: runtime-selected
+idea: apri-score
+outcome: accepted
+metrics: lines=1312 dead=-1 cap=1500 headroom=188
+note: Added apriScore (APRI = (AST / AST ULN) / platelets ×10^9/L × 100, ULN defaults to 40 U/L, rounded to 2 dp; throws if AST < 0 or platelets or ULN <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0105 created locally but git proxy rejected tag push).

@@ -24,6 +24,7 @@ from calculator import (
     wells_pe_score,
     corrected_qt_fridericia,
     corrected_qt_framingham,
+    corrected_qt_hodges,
     curb65_score,
     sirs_criteria,
     fick_cardiac_output,
@@ -1145,3 +1146,14 @@ def test_expected_aa_gradient():
 def test_expected_aa_gradient_bad_input():
     with pytest.raises(ValueError):
         expected_aa_gradient(0)
+
+
+def test_corrected_qt_hodges():
+    # HR 60 → QTc = QT; HR 100 → 400 + 1.75 × 40 = 470
+    assert corrected_qt_hodges(400, 60) == 400
+    assert corrected_qt_hodges(400, 100) == 470
+
+
+def test_corrected_qt_hodges_bad_input():
+    with pytest.raises(ValueError):
+        corrected_qt_hodges(400, 0)

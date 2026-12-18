@@ -320,6 +320,12 @@ def corrected_qt_framingham(qt_ms: float, heart_rate: float) -> float:
     return round(qt_ms + 154 * (1 - _rr_interval(qt_ms, heart_rate)))
 
 
+def corrected_qt_hodges(qt_ms: float, heart_rate: float) -> float:
+    """Hodges QTc (ms) = QT + 1.75 * (HR - 60); linear in HR, least rate-dependent of the common corrections"""
+    _rr_interval(qt_ms, heart_rate)  # validates QT and HR
+    return round(qt_ms + 1.75 * (heart_rate - 60))
+
+
 def glasgow_coma_scale(eye: int, verbal: int, motor: int) -> int:
     """GCS = E (1-4) + V (1-5) + M (1-6); <= 8 suggests need for airway protection"""
     if not (1 <= eye <= 4 and 1 <= verbal <= 5 and 1 <= motor <= 6):

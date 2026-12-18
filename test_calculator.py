@@ -7,6 +7,7 @@ A generation that breaks any test is rejected entirely.
 import pytest
 from calculator import (
     airway_resistance,
+    dynamic_compliance,
     measured_creatinine_clearance,
     sodium_deficit,
     mifflin_st_jeor,
@@ -1121,3 +1122,14 @@ def test_airway_resistance():
 def test_airway_resistance_bad_input():
     with pytest.raises(ValueError):
         airway_resistance(18, 20, 60)
+
+
+def test_dynamic_compliance():
+    # Vt 500, PIP 30, PEEP 5 → 500 / 25 = 20.0; Vt 420, PIP 25, PEEP 10 → 420 / 15 = 28.0
+    assert dynamic_compliance(500, 30, 5) == 20.0
+    assert dynamic_compliance(420, 25, 10) == 28.0
+
+
+def test_dynamic_compliance_bad_input():
+    with pytest.raises(ValueError):
+        dynamic_compliance(500, 10, 10)

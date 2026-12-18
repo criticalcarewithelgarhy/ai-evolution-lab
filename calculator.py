@@ -213,6 +213,13 @@ def static_compliance(tidal_volume_ml: float, plateau: float, peep: float) -> fl
     return round(tidal_volume_ml / dp, 1)
 
 
+def dynamic_compliance(tidal_volume_ml: float, peak: float, peep: float) -> float:
+    """Dynamic compliance (mL/cmH2O) = Vt / (PIP - PEEP); falls with both airway resistance and stiff lungs"""
+    if tidal_volume_ml <= 0 or peep < 0 or peak <= peep:
+        raise ValueError("Tidal volume must be positive, PEEP non-negative and peak > PEEP")
+    return round(tidal_volume_ml / (peak - peep), 1)
+
+
 def airway_resistance(peak: float, plateau: float, flow_lpm: float) -> float:
     """Raw (cmH2O/L/s) = (PIP - Pplat) / inspiratory flow (L/s); > 15 in intubated suggests obstruction"""
     if flow_lpm <= 0 or plateau <= 0:

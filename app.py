@@ -576,7 +576,10 @@ def index():
                 # At BMI ≥ 40 even adjusted-weight CG is imprecise (wide error vs measured CrCl in
                 # morbid obesity), yet age 60, 160 kg (BMI 55), 170 cm male, Cr 1.2 got a confident green
                 # "Normal" 95.9 mL/min dosing CrCl; keep the value but flag the estimate
-                bmi = float(form["weight"]) / (float(form["height"]) / 100) ** 2
+                # Binary floats put exact-tie BMIs across the cut-offs (102.4 kg, 160 cm = BMI 40.0 computed
+                # 39.999… and lost the BMI ≥ 40 caveat; 156.8 kg, 140 cm = 80.0 computed 80.000…1 and was
+                # flagged "> 80"); compare the BMI rounded to 6 dp so exact ties fall on the stated side
+                bmi = round(float(form["weight"]) / (float(form["height"]) / 100) ** 2, 6)
                 if bmi >= 40:
                     # Shown to 0 dp, BMI 80.0–80.49 (135.3 kg, 130 cm -> 80.06) printed "BMI 80 ≥ 40" beside
                     # "BMI > 80", a self-contradiction; above 80 show 1 dp clamped to ≥ 80.1 (mirror of gen 91)

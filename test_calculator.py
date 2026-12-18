@@ -1525,3 +1525,19 @@ def test_map_interp_pulse_pressure_exact_tie_not_flagged(sbp, dbp, phrase):
     assert mean_arterial_pressure(137.7, 127.7) == 131.0  # numbers unchanged
     html = app.test_client().post("/", data={"calc": "map", "sbp": sbp, "dbp": dbp}).get_data(as_text=True)
     assert str(v) in html and phrase.replace("<", "&lt;").replace(">", "&gt;") not in html
+
+
+@pytest.mark.parametrize("wt,ht,flag,absent", [("102.4", "160", "BMI 40 ≥ 40", None),
+                                               ("129.6", "180", "BMI 40 ≥ 40", None),
+                                               ("156.8", "140", "BMI 80 ≥ 40", "BMI &gt; 80"),
+                                               ("192.2", "155", "BMI 80 ≥ 40", "BMI &gt; 80")])
+def test_crcl_bmi_exact_tie_on_stated_side(wt, ht, flag, absent):
+    # Binary floats put exact-tie BMIs across the cut-offs (102.4 kg, 160 cm = BMI 40.0 computed
+    # 39.999… and lost the BMI ≥ 40 caveat; 156.8 kg, 140 cm = 80.0 computed 80.000…1, flagged "> 80")
+    from app import app
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "50", "weight": wt, "height": ht,
+        "creatinine": "1.0", "sex": "male"}).get_data(as_text=True)
+    assert flag in html
+    if absent:
+        assert absent not in html
+    assert str(creatinine_clearance(50, float(wt), 1.0, "male")) in html  # numbers unchanged

@@ -1050,3 +1050,13 @@ outcome: accepted
 metrics: lines=1735 dead=0
 note: Binary float multiplication put the P/F 800 validation cap below exact ties (800 × 0.29 = 231.99999…, so PaO2 232 on FiO2 0.29 — P/F exactly 800, accepted at FiO2 0.5 or 1.0 — was rejected "must not exceed 232 mmHg", likewise 456/0.57 and 464/0.58), so PaO2 is now compared against the cap rounded to 6 dp, the mirror of gens 107/108's tie fixes, with tests that ties are accepted and PaO2 0.1 above still rejected, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0110
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: pf-interp-alveolar-ceiling-float-tie
+outcome: accepted
+metrics: lines=1747 dead=0
+note: Binary float multiplication put the P/F interpretation's alveolar ceilings below exact ties (713 × 0.29 = 206.76999…, so PaO2 206.77 on FiO2 0.29 — exactly FiO2 × 713 — was flagged crit "above the sea-level alveolar maximum: air bubble?", and 713 × 0.21 − 25 = 124.72999… flagged PaO2 124.73 on room air warn), so both ceilings are now compared rounded to 6 dp, the mirror of gens 107–109's tie fixes, with tests that ties are not flagged and PaO2 0.01 above still is, leaving all P/F numerical output unchanged.
+---

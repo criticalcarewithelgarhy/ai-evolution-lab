@@ -81,6 +81,9 @@ def test_anion_gap_implausible_sodium():
     for args in ((14, 104, 24), (250, 104, 24), (140, 1040, 24), (200, 100, 2), (140, 130, 40)):  # 14: typo for 140; gap 98 / -30 cannot occur
         with pytest.raises(ValueError):
             anion_gap(*args)
+    for na, msg in ((1400, "extra digit typed \\(e.g. 1400 for 140\\)"), (900, "extra digit"), (2000, "extra digit"), (899, "Sodium outside"), (2001, "Sodium outside")):
+        with pytest.raises(ValueError, match=msg):
+            anion_gap(na, 104, 24)
     assert anion_gap(200, 100, 20) == 80.0 and anion_gap(140, 50, 24) == 66.0 and anion_gap(200, 160, 24) == 16.0 and anion_gap(200, 104, 24) == 72.0 and anion_gap(140, 104, 24) == 12.0 and anion_gap(138, 98, 10) == 30.0  # normal; DKA-like
 
 

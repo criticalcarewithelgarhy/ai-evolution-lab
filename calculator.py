@@ -82,6 +82,8 @@ def anion_gap(sodium: float, chloride: float, bicarbonate: float) -> float:
         raise ValueError(f"{zero} must be above 0 mEq/L — check for a missing or mistyped value")
     if sodium < 90 <= bicarbonate:  # e.g. Na 24, HCO₃⁻ 140: values typed in each other's box
         raise ValueError("Sodium below 90 with bicarbonate ≥ 90 — were the Na⁺ and HCO₃⁻ fields swapped?")
+    if 900 <= sodium <= 2000:  # e.g. 1400 (extra digit for 140) got only "Sodium outside 90–200"
+        raise ValueError(f"Sodium above 200 mEq/L is implausible — was an extra digit typed (e.g. {sodium:g} for {sodium / 10:g})?")
     if not (90 <= sodium <= 200):
         raise ValueError("Sodium outside 90–200 mEq/L is implausible — check for a typo")
     if chloride < 50 <= bicarbonate:  # e.g. Cl 24, HCO₃⁻ 104: values typed in each other's box

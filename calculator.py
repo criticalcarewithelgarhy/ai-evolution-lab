@@ -165,6 +165,13 @@ def aa_gradient(pao2: float, paco2: float, fio2: float) -> float:
     return round(alveolar_oxygen(paco2, fio2) - pao2, 1)
 
 
+def expected_aa_gradient(age: float) -> float:
+    """Age-adjusted upper normal A-a gradient (mmHg, room air) = (age + 10) / 4"""
+    if age <= 0:
+        raise ValueError("Age must be positive")
+    return round((age + 10) / 4, 1)
+
+
 def serum_osmolality(sodium: float, glucose: float, bun: float) -> float:
     """Calculated Osm = 2 * Na + glucose / 18 + BUN / 2.8; glucose, BUN in mg/dL"""
     if sodium <= 0 or glucose <= 0 or bun <= 0:

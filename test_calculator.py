@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    expected_aa_gradient,
     airway_resistance,
     dynamic_compliance,
     measured_creatinine_clearance,
@@ -1133,3 +1134,14 @@ def test_dynamic_compliance():
 def test_dynamic_compliance_bad_input():
     with pytest.raises(ValueError):
         dynamic_compliance(500, 10, 10)
+
+
+def test_expected_aa_gradient():
+    # age 30 → 40 / 4 = 10.0; age 70 → 80 / 4 = 20.0
+    assert expected_aa_gradient(30) == 10.0
+    assert expected_aa_gradient(70) == 20.0
+
+
+def test_expected_aa_gradient_bad_input():
+    with pytest.raises(ValueError):
+        expected_aa_gradient(0)

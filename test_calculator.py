@@ -2205,3 +2205,28 @@ def test_refeeding_bad_input():
         refeeding_risk_nice(20, 120, 2)
     with pytest.raises(ValueError):
         refeeding_risk_nice(20, 5, -1)
+
+
+from calculator import propofol_calories
+
+
+def test_propofol_calories_1pct():
+    # 50 mcg/kg/min × 70 kg = 210 mg/h = 21 mL/h → 504 mL/day → 554 kcal
+    assert propofol_calories(50, 70) == (504.0, 554)
+
+
+def test_propofol_calories_2pct_halves_volume():
+    assert propofol_calories(50, 70, 20) == (252.0, 277)
+
+
+def test_propofol_calories_zero_dose():
+    assert propofol_calories(0, 80) == (0.0, 0)
+
+
+def test_propofol_calories_bad_input():
+    with pytest.raises(ValueError):
+        propofol_calories(-5, 70)
+    with pytest.raises(ValueError):
+        propofol_calories(50, 0)
+    with pytest.raises(ValueError):
+        propofol_calories(50, 70, 5)

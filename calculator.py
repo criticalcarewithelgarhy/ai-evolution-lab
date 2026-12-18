@@ -2016,3 +2016,19 @@ def refeeding_risk_nice(bmi: float, weight_loss_pct: float, days_little_intake: 
         ("alcohol misuse or relevant drugs", alcohol_or_drugs),
     ) if hit]
     return bool(major) or len(minor) >= 2, major + [m for m in minor if m not in major]
+
+
+def propofol_calories(dose_mcg_kg_min: float, weight_kg: float, concentration_mg_ml: float = 10.0) -> tuple:
+    """
+    Non-nutritional calories from propofol (10 % lipid emulsion carrier, 1.1 kcal/mL for 1 % and 2 %).
+    Rate (mL/h) = dose (mcg/kg/min) × weight (kg) × 60 / 1000 / concentration (mg/mL).
+    Returns (mL/day, kcal/day) to subtract from the feeding target (ASPEN/SCCM 2016, ESPEN 2019).
+    """
+    if dose_mcg_kg_min < 0:
+        raise ValueError("Propofol dose must be non-negative")
+    if weight_kg <= 0:
+        raise ValueError("Weight must be positive")
+    if concentration_mg_ml not in (10, 20):
+        raise ValueError("Concentration must be 10 (1 %) or 20 (2 %) mg/mL")
+    ml_day = dose_mcg_kg_min * weight_kg * 60 / 1000 / concentration_mg_ml * 24
+    return round(ml_day, 1), round(ml_day * 1.1)

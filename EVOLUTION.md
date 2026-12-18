@@ -1025,3 +1025,13 @@ outcome: accepted
 metrics: lines=1379 dead=0
 note: The lactate clearance card now passes the entered initial lactate as an extra to _lac_interp and appends a note when it is ≥ 4 mmol/L (Surviving Sepsis Campaign threshold for 30 mL/kg crystalloid in hypoperfusion), since a reassuring clearance percentage can hide a very high starting lactate, changing only interpretation text with all 134 tests passing and no net line change (1379); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
 ---
+
+---
+gen: 0110
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: flag low albumin in cca
+outcome: accepted
+metrics: lines=1379 dead=0
+note: The corrected calcium card now passes the entered albumin as an extra to _cca_interp and appends a note when albumin < 3 g/dL that the Payne correction is unreliable in critical illness and ionised calcium should be measured, since albumin-corrected calcium poorly predicts ionised calcium in hypoalbuminaemic ICU patients, changing only interpretation text with all 134 tests passing and no net line change (1379); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
+---

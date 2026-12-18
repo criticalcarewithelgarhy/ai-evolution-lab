@@ -1030,3 +1030,12 @@ outcome: accepted
 metrics: lines=7338 dead=0
 note: Added wfns_grade() (Drake 1988 WFNS subarachnoid haemorrhage grade: GCS 15 → I, 13–14 without focal motor deficit → II / with deficit → III, 7–12 → IV, 3–6 → V; GCS integer-validated 3–15) with a UI card after ICH Score grading I–III good-grade and IV–V poor-grade SAH with a grade-after-resuscitation / aneurysmal-only caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0112 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0113
+date: 2026-12-18
+model: claude-sonnet-4-6
+idea: add modified fisher scale
+outcome: accepted
+metrics: lines=7398 dead=0
+note: Added modified_fisher_grade() (Frontera 2006 CT grade for aneurysmal SAH: 0 no SAH/IVH, 1 thin SAH, 2 thin SAH + IVH, 3 thick SAH, 4 thick SAH + IVH; thick-without-SAH rejected) with a dropdown UI card after WFNS grading symptomatic vasospasm risk ≈ 0%, 24%, 33%, 33%, 40% with an initial-CT / day 3–14 caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0113 tag push hung up at the git proxy.
+---

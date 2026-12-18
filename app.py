@@ -496,10 +496,11 @@ def _fe_interp(lo, hi, diuretics):
     return lambda v: (f"< {lo}% — suggests prerenal AKI ({diuretics} on diuretics)", "warn") if v < lo else \
         (f"{lo}–{hi}% — indeterminate", "warn") if v <= hi else (f"> {hi}% — suggests intrinsic renal injury (e.g. ATN)", "crit")
 
-def _vr_interp(v):
-    if v <= 1.5: return "≤ 1.5 — near-normal ventilatory efficiency", "normal"
-    if v <= 2:   return "1.5–2 — increased dead space", "warn"
-    return "> 2 — high dead space, associated with higher ARDS mortality", "crit"
+def _vr_interp(v, paco2=40):
+    note = f" · PaCO₂ {paco2:g} > 45 mmHg — hypercapnia despite VE; dead space not offset" if paco2 > 45 else ""
+    if v <= 1.5: return "≤ 1.5 — near-normal ventilatory efficiency" + note, "warn" if note else "normal"
+    if v <= 2:   return "1.5–2 — increased dead space" + note, "warn"
+    return "> 2 — high dead space, associated with higher ARDS mortality" + note, "crit"
 
 def _pkl_interp(v, tbsa=20):
     note = f" · TBSA {tbsa:g}% < 20% — formula-driven resuscitation usually not needed in adults; oral/maintenance fluids may suffice" if tbsa < 20 else ""
@@ -655,7 +656,7 @@ CALCS = {
     "qtc": (lambda f: qtc_bazett(_n(f, "qtc_qt"), _n(f, "qtc_hr")), _qtc_interp, lambda f: qtc_fridericia(_n(f, "qtc_qt"), _n(f, "qtc_hr")), lambda f: _n(f, "qtc_hr")),
     "fena": (lambda f: fractional_excretion_sodium(_n(f, "fena_una"), _n(f, "fena_pna"), _n(f, "fena_ucr"), _n(f, "fena_pcr")), _fe_interp(1, 2, "unreliable")),
     "feu": (lambda f: fractional_excretion_urea(_n(f, "feu_uu"), _n(f, "feu_pu"), _n(f, "feu_ucr"), _n(f, "feu_pcr")), _fe_interp(35, 50, "valid")),
-    "vr": (lambda f: ventilatory_ratio(_n(f, "vr_ve"), _n(f, "vr_paco2"), _n(f, "vr_pbw")), _vr_interp),
+    "vr": (lambda f: ventilatory_ratio(_n(f, "vr_ve"), _n(f, "vr_paco2"), _n(f, "vr_pbw")), _vr_interp, lambda f: _n(f, "vr_paco2")),
     "pkl": (lambda f: parkland_formula(_n(f, "pkl_wt"), _n(f, "pkl_tbsa")), _pkl_interp, lambda f: _n(f, "pkl_tbsa")),
     "bcd": (lambda f: bicarbonate_deficit(_n(f, "bcd_hco3"), _n(f, "bcd_wt")), _bcd_interp),
     "cpp": (lambda f: cerebral_perfusion_pressure(_n(f, "cpp_map"), _n(f, "cpp_icp")), _cpp_interp, lambda f: _n(f, "cpp_icp")),

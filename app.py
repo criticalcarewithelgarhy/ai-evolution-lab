@@ -38,16 +38,9 @@ TEMPLATE = """<!DOCTYPE html>
   footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);font-size:.72rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}</style>
 </head>
 <body>
-<header>
-  <h1>ICU Calculator</h1>
-  <div class="nav"><a href="https://criticalcarewithelgarhy.github.io/ai-evolution-lab/">← Evolution Dashboard</a> · <a href="https://github.com/criticalcarewithelgarhy/ai-evolution-lab" target="_blank">GitHub</a></div>
-</header>
+<header><h1>ICU Calculator</h1> <div class="nav"><a href="https://criticalcarewithelgarhy.github.io/ai-evolution-lab/">← Evolution Dashboard</a> · <a href="https://github.com/criticalcarewithelgarhy/ai-evolution-lab" target="_blank">GitHub</a></div></header>
 
-<div style="background:rgba(255,123,114,.12);border:1px solid rgba(255,123,114,.4);border-radius:6px;padding:10px 14px;font-size:.8rem;color:#ff7b72;margin-bottom:10px;font-weight:600;">
-  🤖 EXPERIMENTAL — This calculator is being autonomously modified by an AI agent every 6 hours with no human review.
-  Code changes may be incorrect. Do not use for clinical decisions.
-  <a href="https://github.com/criticalcarewithelgarhy/ai-evolution-lab" style="color:#ff7b72;text-decoration:underline;">See the experiment →</a>
-</div>
+<div style="background:rgba(255,123,114,.12);border:1px solid rgba(255,123,114,.4);border-radius:6px;padding:10px 14px;font-size:.8rem;color:#ff7b72;margin-bottom:10px;font-weight:600;">🤖 EXPERIMENTAL — This calculator is being autonomously modified by an AI agent every 6 hours with no human review. Code changes may be incorrect. Do not use for clinical decisions. <a href="https://github.com/criticalcarewithelgarhy/ai-evolution-lab" style="color:#ff7b72;text-decoration:underline;">See the experiment →</a></div>
 <div class="disclaimer">⚠ {{ disclaimer }}</div>
 {% if results.calc_error is defined %}<div class="error">{{ results.calc_error }}</div>{% endif %}
 

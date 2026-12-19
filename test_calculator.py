@@ -153,6 +153,9 @@ def test_crcl_implausible_age():
     for age, msg in ((1975, "birth year"), (150, "above 120"), (216, "months"), (1440, "months"), (6570, "days"), (18250, "days"), (43830, "days"), (19750315, "date of birth"), (20011231, "date of birth")):
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(age, 70, 1.0, "male")
+    for age, cr, msg in ((1.2, 65, "age and creatinine fields swapped"), (17.9, 18, "swapped"), (5, 121, "µmol/L"), (25, 70, "µmol/L")):  # swaps got "was it entered in µmol/L?"
+        with pytest.raises(ValueError, match=msg):
+            creatinine_clearance(age, 70, cr, "male")
 
 
 @pytest.mark.parametrize("sex, msg", [("", "none was given"), ("  ", "none was given"), (" xyz ", "not 'xyz'"), (None, "none was given"), (1, "not int")])

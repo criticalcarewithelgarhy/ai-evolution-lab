@@ -971,3 +971,13 @@ metrics: gen=0103 lines=1370 dead=0 cap=1500 headroom=130
 note: Added fluid_overload_percent (cumulative (intake − output) L / admission kg × 100, validated) with two tests, quantifying positive fluid balance where > 10% is associated with higher ICU mortality; tag gen-headless-0104 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
 
 ---
+
+---
+gen: 0105
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: add mean airway pressure
+outcome: accepted
+metrics: gen=0104 lines=1382 dead=0 cap=1500 headroom=118
+note: Added mean_airway_pressure (mPaw = (PIP − PEEP) × Ti / Ttot + PEEP, Ttot = 60 / RR, square-wave approximation, validated Ti < Ttot) with two tests, supplying the mPaw input needed by oxygenation_index; tag gen-headless-0105 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
+---

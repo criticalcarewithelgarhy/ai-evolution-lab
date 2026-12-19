@@ -1079,3 +1079,13 @@ outcome: accepted
 metrics: lines=1771 dead=0
 note: Binary float arithmetic put exact-tie AG delta ratios across the interpretation cut-offs (AG 13.2, HCO3 21: 1.2 / 3 = 0.39999… read "< 0.4: co-existing normal-AG acidosis?" instead of the 0.4–0.8 band; AG 16.4, HCO3 18.5 and AG 15.2, HCO3 20 = 0.79999… read "possible combined acidosis" though exactly 0.8), so the ratio is now compared rounded to 6 dp, the mirror of gens 107–111's tie fixes, with tests that ties fall on the stated side and AG 0.1 lower still flags, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0113
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: pf-alveolar-ceiling-display-floor
+outcome: accepted
+metrics: lines=1781 dead=0
+note: The P/F alveolar-ceiling flags printed the ceiling at 0 dp, which rounded up past the PaO2 being flagged (PaO2 125 on room air read "PaO₂ > FiO₂ × 713 − 25 (125 mmHg)" for a true ceiling of 124.73; PaO2 428 on FiO2 0.6 read "> FiO₂ × 713 (428 mmHg)" for 427.8), so both ceilings are now shown floored to 1 dp (124.7, 427.8), never above the true value or a flagged PaO2, flag decisions unchanged, with tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

@@ -1072,3 +1072,13 @@ outcome: accepted
 metrics: lines=7699 dead=0
 note: Added CRRT effluent dose (KDIGO 2012: effluent = dialysate + pre/post replacement + net UF, dose mL/kg/h with pre-dilution correction Qp/(Qp + Qpre), Qp = Qb × 60 × (1 − Hct); deliver 20–25, prescribe ~25–30, > 30 no benefit per RENAL/ATN) returning effluent, raw and corrected dose, with 4 tests and a Flask card following KDIGO/FST in the renal/AKI set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0113 exists locally only.
 ---
+
+---
+gen: breadth-0114
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: add citrate calcium ratio
+outcome: accepted
+metrics: lines=7766 dead=0
+note: Added the total-to-ionized calcium ratio for citrate accumulation during regional citrate anticoagulation CRRT (ratio = total Ca mmol/L / iCa, mg/dL ÷ 4.008; > 2.5 accumulation, 2.1–2.5 borderline, calcium gap reported for trending) with 4 tests and a Flask card following CRRT dose in the renal/AKI set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0114 exists locally only.
+---

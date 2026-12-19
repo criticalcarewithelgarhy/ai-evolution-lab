@@ -639,6 +639,19 @@ def four_score(eye: int, motor: int, brainstem: int, respiration: int) -> int:
     return int(sum(parts))
 
 
+def gcs_pupils_score(gcs: int, unreactive_pupils: int) -> int:
+    """
+    GCS-Pupils score (Brennan 2018, CRASH/IMPACT TBI data): GCS-P = GCS (3-15) - Pupil Reactivity
+    Score (0 both pupils react, 1 one pupil unreactive, 2 both unreactive). Range 1-15; extends the
+    lower end of GCS so that GCS-P 1-2 identifies the worst-prognosis patients after TBI.
+    """
+    if int(gcs) != gcs or not 3 <= gcs <= 15:
+        raise ValueError("GCS must be an integer 3-15")
+    if unreactive_pupils not in (0, 1, 2):
+        raise ValueError("Unreactive pupils must be 0, 1 or 2")
+    return int(gcs) - int(unreactive_pupils)
+
+
 def ich_score(gcs: int, volume_ml: float, intraventricular: bool, infratentorial: bool, age: float) -> int:
     """
     ICH score (Hemphill 2001): 30-day mortality in spontaneous intracerebral haemorrhage.

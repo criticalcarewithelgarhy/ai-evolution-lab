@@ -106,6 +106,7 @@ from calculator import (
     news2_score,
     glasgow_coma_scale,
     four_score,
+    gcs_pupils_score,
     ich_score,
     wfns_grade,
     hunt_hess_grade,
@@ -1951,3 +1952,19 @@ def test_hunt_hess_grade_values():
     assert hunt_hess_grade("coma", systemic_disease=True) == 5
     with pytest.raises(ValueError):
         hunt_hess_grade("alert")
+
+
+def test_gcs_pupils_score_values():
+    assert gcs_pupils_score(15, 0) == 15
+    assert gcs_pupils_score(7, 1) == 6
+    assert gcs_pupils_score(3, 2) == 1
+    assert gcs_pupils_score(4, 2) == 2
+
+
+def test_gcs_pupils_score_bad_input():
+    with pytest.raises(ValueError):
+        gcs_pupils_score(2, 0)
+    with pytest.raises(ValueError):
+        gcs_pupils_score(10, 3)
+    with pytest.raises(ValueError):
+        gcs_pupils_score(10.5, 0)

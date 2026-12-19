@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, four_score, ich_score, wfns_grade, hunt_hess_grade, modified_fisher_grade, sofa_score, nutric_score, rox_index, hacor_score, murray_lis, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, four_score, gcs_pupils_score, ich_score, wfns_grade, hunt_hess_grade, modified_fisher_grade, sofa_score, nutric_score, rox_index, hacor_score, murray_lis, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1279,6 +1279,33 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.four_error is defined %}
     <div class="error">{{ results.four_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>GCS-Pupils Score</h2>
+    <div class="formula">GCS-P = GCS − pupil reactivity score (0 both react / 1 one unreactive / 2 both unreactive) → 1–15</div>
+    <form method="POST" action="/#gcsp">
+      <input type="hidden" name="calc" value="gcsp">
+      <div class="field"><label>GCS (3–15)</label>
+        <input type="number" step="1" name="gcsp_gcs" value="{{ form.gcsp_gcs or '' }}" placeholder="7"></div>
+      <div class="field"><label>Pupils unreactive to light</label>
+        <select name="gcsp_pupils">
+          <option value="0" {% if form.gcsp_pupils == '0' %}selected{% endif %}>0 — Both pupils react</option>
+          <option value="1" {% if form.gcsp_pupils == '1' %}selected{% endif %}>1 — One pupil unreactive</option>
+          <option value="2" {% if form.gcsp_pupils == '2' %}selected{% endif %}>2 — Both pupils unreactive</option>
+        </select>
+      </div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.gcsp is defined %}
+    <div class="result" id="gcsp">
+      <span class="val">{{ results.gcsp }}</span><span class="unit">/ 15 GCS-P</span>
+      <div class="interp {{ results.gcsp_cls }}">{{ results.gcsp_interp }}</div>
+      <div class="interp">For TBI prognosis; exclude pupils fixed by drugs, ocular trauma or prior surgery</div>
+    </div>
+    {% elif results.gcsp_error is defined %}
+    <div class="error">{{ results.gcsp_error }}</div>
     {% endif %}
   </div>
 
@@ -3186,7 +3213,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0114 · 2026-12-18 · Added: Hunt and Hess SAH Grade</span>
+  <span>gen-wild-0115 · 2026-12-19 · Added: GCS-Pupils Score</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3451,6 +3478,13 @@ def _four_interp(v):
     if v <= 12: return "8–12 — moderate impairment", "warn"
     if v <= 15: return "13–15 — mild impairment", "warn"
     return "16 — fully responsive", "normal"
+
+
+def _gcsp_interp(v):
+    if v <= 2:  return f"{v} — extended low range (GCS 3–4 with unreactive pupils): very poor TBI prognosis", "crit"
+    if v <= 8:  return f"{v} — severe", "crit"
+    if v <= 12: return f"{v} — moderate", "warn"
+    return f"{v} — mild", "normal"
 
 
 def _ich_interp(v):
@@ -4140,6 +4174,14 @@ def index():
             results.update(four=v, four_parts="E{}M{}B{}R{}".format(*p), four_interp=interp, four_cls=cls)
         except Exception as ex:
             results["four_error"] = str(ex)
+
+    elif calc == "gcsp":
+        try:
+            v = gcs_pupils_score(float(form["gcsp_gcs"]), int(form.get("gcsp_pupils", 0)))
+            interp, cls = _gcsp_interp(v)
+            results.update(gcsp=v, gcsp_interp=interp, gcsp_cls=cls)
+        except Exception as e:
+            results["gcsp_error"] = str(e)
 
     elif calc == "ich":
         try:

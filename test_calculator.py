@@ -1601,3 +1601,15 @@ def test_ag_delta_ratio_exact_tie_on_stated_side(v, hco3, absent, present):
     html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": str(cl),
         "hco3": str(hco3)}).get_data(as_text=True)
     assert str(v) in html and absent not in html
+
+
+@pytest.mark.parametrize("pao2,fio2,shown", [(125, 0.21, "(124.7 mmHg)"), (428, 0.6, "(427.8 mmHg)"),
+                                             (642, 0.9, "(641.7 mmHg)"), (206.78, 0.29, "(206.7 mmHg)"),
+                                             (689, 1.0, "(688.0 mmHg)")])
+def test_pf_alveolar_ceiling_display_never_above_flagged_pao2(pao2, fio2, shown):
+    # Shown to 0 dp the ceilings rounded up past the flagged PaO2 (PaO2 125 on room air: "> FiO₂ × 713 − 25
+    # (125 mmHg)"; 428 on 0.6: "> FiO₂ × 713 (428 mmHg)"); now floored to 1 dp, never above the PaO2
+    from app import _pf_interp
+    text, cls = _pf_interp(round(pao2 / fio2, 1), pao2, fio2)
+    assert shown in text and cls in ("warn", "crit")
+    assert float(shown[1:].split()[0]) < pao2

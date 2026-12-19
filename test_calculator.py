@@ -20,6 +20,7 @@ from calculator import (
     sofa_score,
     alveolar_oxygen,
     neutrophil_lymphocyte_ratio,
+    absolute_neutrophil_count,
     corrected_reticulocyte_count,
     cha2ds2_vasc_score,
     has_bled_score,
@@ -1181,3 +1182,14 @@ def test_mean_airway_pressure():
 def test_mean_airway_pressure_bad_input():
     with pytest.raises(ValueError):
         mean_airway_pressure(30, 10, 3, 20)
+
+
+def test_absolute_neutrophil_count():
+    # WBC 10, segs 60 %, bands 10 % → 7.0; WBC 1.2, segs 30 % → 0.36
+    assert absolute_neutrophil_count(10, 60, 10) == 7.0
+    assert absolute_neutrophil_count(1.2, 30) == 0.36
+
+
+def test_absolute_neutrophil_count_bad_input():
+    with pytest.raises(ValueError):
+        absolute_neutrophil_count(5, 80, 30)

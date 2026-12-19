@@ -856,3 +856,10 @@ def mean_airway_pressure(peak: float, peep: float, insp_time_s: float, resp_rate
     if peep < 0 or peak < peep or insp_time_s <= 0 or resp_rate <= 0 or insp_time_s >= 60 / resp_rate:
         raise ValueError("Need PEEP >= 0, peak >= PEEP, and 0 < Ti < 60 / RR")
     return round((peak - peep) * insp_time_s * resp_rate / 60 + peep, 1)
+
+
+def absolute_neutrophil_count(wbc: float, segs_percent: float, bands_percent: float = 0) -> float:
+    """ANC (x10^9/L) = WBC * (segs % + bands %) / 100; < 0.5 defines severe neutropenia"""
+    if wbc < 0 or segs_percent < 0 or bands_percent < 0 or segs_percent + bands_percent > 100:
+        raise ValueError("WBC and percentages must be non-negative, with segs + bands <= 100")
+    return round(wbc * (segs_percent + bands_percent) / 100, 2)

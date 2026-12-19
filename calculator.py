@@ -92,6 +92,8 @@ def anion_gap(sodium: float, chloride: float, bicarbonate: float) -> float:
         raise ValueError(f"Chloride above 160 mEq/L is implausible — was an extra digit typed (e.g. {chloride:g} for {chloride / 10:g})?")
     if not (50 <= chloride <= 160):
         raise ValueError("Chloride outside 50–160 mEq/L is implausible — check for a typo")
+    if 100 <= bicarbonate <= 600:  # e.g. 240 (extra digit for 24) got only "Bicarbonate outside 2–60"
+        raise ValueError(f"Bicarbonate above 60 mEq/L is implausible — was an extra digit typed (e.g. {bicarbonate:g} for {bicarbonate / 10:g})?")
     if not (2 <= bicarbonate <= 60):
         raise ValueError("Bicarbonate outside 2–60 mEq/L is implausible — check for a typo")
     if chloride >= sodium:  # electroneutrality: Cl⁻ is always well below Na⁺

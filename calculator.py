@@ -349,9 +349,7 @@ def maintenance_fluid_rate(weight: float) -> float:
 
 def cerebral_perfusion_pressure(systolic: float, diastolic: float, icp: float) -> float:
     """CPP (mmHg) = MAP - ICP; target 60-70 mmHg in traumatic brain injury"""
-    if icp < 0:
-        raise ValueError("ICP must be non-negative")
-    return round(mean_arterial_pressure(systolic, diastolic) - icp, 1)
+    return mean_perfusion_pressure(systolic, diastolic, icp)
 
 
 def arterial_oxygen_content(hemoglobin: float, sao2: float, pao2: float) -> float:
@@ -484,7 +482,7 @@ def dead_space_fraction(paco2: float, peco2: float) -> float:
 def mean_perfusion_pressure(systolic: float, diastolic: float, cvp: float) -> float:
     """MPP (mmHg) = MAP - CVP; < 65 associated with AKI in septic shock"""
     if cvp < 0:
-        raise ValueError("CVP must be non-negative")
+        raise ValueError("CVP/ICP must be non-negative")
     return round(mean_arterial_pressure(systolic, diastolic) - cvp, 1)
 
 

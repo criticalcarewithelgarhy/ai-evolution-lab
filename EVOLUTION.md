@@ -1045,3 +1045,13 @@ outcome: accepted
 metrics: lines=1379 dead=0
 note: The Adrogué–Madias card now passes the entered serum Na⁺ as an extra to _am_interp and, when the chosen infusate would lower Na⁺ in a hyponatraemic patient (< 135) or raise it in a hypernatraemic one (> 145), appends a note that it moves Na⁺ further from normal and escalates to crit, changing only interpretation text with all 134 tests passing and no net line change (1379); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
 ---
+
+---
+gen: 0112
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: crcl steady state caveat
+outcome: accepted
+metrics: lines=1380 dead=0
+note: The creatinine clearance card now appends a caveat to every sub-normal band that Cockcroft–Gault assumes steady-state creatinine and overestimates clearance in evolving AKI, since a single ICU creatinine often lags a falling GFR and the "CKD stage" label can mislead drug dosing, changing only interpretation text with all 134 tests passing and adding 1 line (1379 → 1380); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
+---

@@ -1064,3 +1064,12 @@ outcome: accepted
 metrics: lines=1381 dead=0
 note: The PVR card now passes the entered PAWP as an extra to _pvr_interp and, when mPAP > 20 with PAWP > 15 mmHg, appends a post-capillary (left heart) note, labelled combined pre/post-capillary PH when PVR > 2 WU (160 dyn·s·cm⁻⁵), per ESC/ERS 2022, since the "pre-capillary" band text was misleading in left-heart disease, changing only interpretation text with all 134 tests passing and adding 1 line (1380 → 1381); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
 ---
+---
+gen: 0114
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: flag short height in pbw
+outcome: accepted
+metrics: lines=1382 dead=0
+note: The predicted body weight card now passes the entered height as an extra to _pbw_interp and, when height < 152.4 cm, notes that the Devine formula is being extrapolated below 5 ft so PBW (and the derived 6–8 mL/kg tidal volumes) is less reliable and VT should be checked against compliance, downgrading to warn, changing only interpretation text with all 134 tests passing and adding 1 line (1381 → 1382); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
+---

@@ -509,6 +509,11 @@ def index():
             # acidosis?"); flag it crit so the pH and bicarbonate therapy are checked
             if 5 <= float(form["hco3"]) < 10:
                 hco3_note = " — HCO₃ < 10 mEq/L: critical bicarbonate (severe metabolic acidaemia); check pH"
+            # HCO3 > 40 is the other critical value (severe metabolic alkalosis, pH often > 7.55: arrhythmia,
+            # hypokalaemia, hypoventilation), yet Na 140, Cl 90, HCO3 45 -> AG 5 read only warn "metabolic
+            # alkalosis?"; mirror of the < 10 flag, crit (> 50 keeps its transposed-digit note below)
+            if 40 < float(form["hco3"]) <= 50:
+                hco3_note = " — HCO₃ > 40 mEq/L: critical bicarbonate (severe metabolic alkalosis); check pH and K⁺"
             if float(form["hco3"]) > 50:
                 hco3_note = (" — HCO₃ > 50 mEq/L: above most labs' reportable range; verify "
                              "(transposed digits, e.g. 52 for 25?)")

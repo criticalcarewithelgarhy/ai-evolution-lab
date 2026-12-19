@@ -1622,3 +1622,19 @@ def test_pf_ratio_cap_message_never_below_rejected_pao2(pao2, fio2, cap):
     with pytest.raises(ValueError, match=f"must not exceed {cap} mmHg"):
         pf_ratio(pao2, fio2)
     assert float(cap) < pao2
+
+
+@pytest.mark.parametrize("cl,hco3,alb,flag", [("90", "45", "", True), ("95", "40.1", "", True),
+                                              ("85", "50", "2.5", True), ("95", "40", "", False),
+                                              ("80", "50.1", "", False), ("104", "24", "4.0", False)])
+def test_ag_interp_flags_critical_high_bicarbonate(cl, hco3, alb, flag):
+    # Na 140, Cl 90, HCO3 45 -> AG 5 read only warn "metabolic alkalosis?", hiding a critical
+    # bicarbonate; HCO3 40.1–50 now flags the raw AG line crit (> 50 keeps its transposed-digit note)
+    from app import app
+    v = anion_gap(140, float(cl), float(hco3))
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": cl, "hco3": hco3,
+        "albumin": alb}).get_data(as_text=True)
+    assert str(v) in html and ("HCO₃ &gt; 40 mEq/L: critical bicarbonate" in html) == flag
+    assert anion_gap(140, 90, 45) == 5.0 and anion_gap(140, 95, 40.1) == 4.9  # numbers unchanged
+    if flag:
+        assert 'interp crit">' in html.split('id="ag"')[1].split("critical bicarbonate")[0]

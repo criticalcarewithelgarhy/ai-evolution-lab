@@ -1035,3 +1035,13 @@ outcome: accepted
 metrics: lines=1379 dead=0
 note: The corrected calcium card now passes the entered albumin as an extra to _cca_interp and appends a note when albumin < 3 g/dL that the Payne correction is unreliable in critical illness and ionised calcium should be measured, since albumin-corrected calcium poorly predicts ionised calcium in hypoalbuminaemic ICU patients, changing only interpretation text with all 134 tests passing and no net line change (1379); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
 ---
+
+---
+gen: 0111
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: flag wrong direction in am
+outcome: accepted
+metrics: lines=1379 dead=0
+note: The Adrogué–Madias card now passes the entered serum Na⁺ as an extra to _am_interp and, when the chosen infusate would lower Na⁺ in a hyponatraemic patient (< 135) or raise it in a hypernatraemic one (> 145), appends a note that it moves Na⁺ further from normal and escalates to crit, changing only interpretation text with all 134 tests passing and no net line change (1379); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
+---

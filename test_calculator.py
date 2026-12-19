@@ -2313,3 +2313,32 @@ def test_fst_bad_input():
         furosemide_stress_test(0, True)
     with pytest.raises(ValueError):
         furosemide_stress_test(70, True, -5)
+
+
+from calculator import crrt_effluent_dose
+
+
+def test_crrt_dose_post_dilution():
+    # 1000 dialysate + 800 post + 200 UF = 2000 mL/h over 80 kg = 25 mL/kg/h
+    assert crrt_effluent_dose(80, 1000, 800, 0, 200) == (2000, 25.0, 25.0)
+
+
+def test_crrt_dose_pre_dilution_correction():
+    # Qp = 200 × 60 × 0.7 = 8400; factor = 8400 / 10400; 2000/80 = 25 → 20.2
+    eff, dose, corrected = crrt_effluent_dose(80, 0, 0, 2000, 0, 200, 0.30)
+    assert (eff, dose) == (2000, 25.0)
+    assert corrected == 20.2
+
+
+def test_crrt_pre_dilution_needs_blood_flow():
+    with pytest.raises(ValueError):
+        crrt_effluent_dose(80, 0, 0, 1500)
+
+
+def test_crrt_bad_input():
+    with pytest.raises(ValueError):
+        crrt_effluent_dose(0, 1000)
+    with pytest.raises(ValueError):
+        crrt_effluent_dose(70, -100, 500)
+    with pytest.raises(ValueError):
+        crrt_effluent_dose(70)

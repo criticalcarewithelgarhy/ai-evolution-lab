@@ -2117,3 +2117,31 @@ def furosemide_stress_test(weight_kg: float, loop_diuretic_naive: bool, uo_2h_ml
         raise ValueError("Urine output must be non-negative")
     dose = round(weight_kg * (1.0 if loop_diuretic_naive else 1.5), 1)
     return dose, (None if uo_2h_ml is None else uo_2h_ml < 200)
+
+
+def crrt_effluent_dose(weight_kg: float, dialysate_ml_h: float = 0, replacement_post_ml_h: float = 0,
+                       replacement_pre_ml_h: float = 0, net_uf_ml_h: float = 0,
+                       blood_flow_ml_min: float = 0, haematocrit: float = 0.30) -> tuple:
+    """
+    CRRT effluent dose (KDIGO 2012: deliver 20–25 mL/kg/h; prescribe ~25–30 to allow for downtime).
+    Effluent (mL/h) = dialysate + pre- and post-filter replacement + net ultrafiltration.
+    Pre-dilution correction factor = Qp / (Qp + Q_pre), Qp = Qb (mL/min) × 60 × (1 − Hct).
+    Returns (effluent mL/h, dose mL/kg/h, dilution-corrected dose mL/kg/h).
+    """
+    if weight_kg <= 0:
+        raise ValueError("Weight must be positive")
+    if min(dialysate_ml_h, replacement_post_ml_h, replacement_pre_ml_h, net_uf_ml_h, blood_flow_ml_min) < 0:
+        raise ValueError("Flow rates must be non-negative")
+    if not 0 <= haematocrit < 1:
+        raise ValueError("Haematocrit must be a fraction between 0 and 1")
+    effluent = dialysate_ml_h + replacement_post_ml_h + replacement_pre_ml_h + net_uf_ml_h
+    if effluent <= 0:
+        raise ValueError("Total effluent must be positive")
+    dose = effluent / weight_kg
+    factor = 1.0
+    if replacement_pre_ml_h > 0:
+        if blood_flow_ml_min <= 0:
+            raise ValueError("Blood flow is required to correct for pre-dilution")
+        qp = blood_flow_ml_min * 60 * (1 - haematocrit)
+        factor = qp / (qp + replacement_pre_ml_h)
+    return round(effluent, 1), round(dose, 1), round(dose * factor, 1)

@@ -1062,3 +1062,13 @@ outcome: accepted
 metrics: lines=7618 dead=0
 note: Added the furosemide stress test (Chawla 2013/Koyner 2015: 1.0 mg/kg IV furosemide if loop-naive, 1.5 mg/kg if previously exposed, in euvolaemic early AKI with mL-for-mL replacement; UO < 200 mL in 2 h predicts progression to KDIGO stage 3) returning dose and progression flag, with 4 tests and a Flask card following KDIGO in the renal/AKI set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0112 exists locally only.
 ---
+
+---
+gen: breadth-0113
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: add crrt effluent dose
+outcome: accepted
+metrics: lines=7699 dead=0
+note: Added CRRT effluent dose (KDIGO 2012: effluent = dialysate + pre/post replacement + net UF, dose mL/kg/h with pre-dilution correction Qp/(Qp + Qpre), Qp = Qb × 60 × (1 − Hct); deliver 20–25, prescribe ~25–30, > 30 no benefit per RENAL/ATN) returning effluent, raw and corrected dose, with 4 tests and a Flask card following KDIGO/FST in the renal/AKI set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0113 exists locally only.
+---

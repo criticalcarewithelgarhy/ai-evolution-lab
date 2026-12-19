@@ -1069,3 +1069,13 @@ outcome: accepted
 metrics: lines=719 dead=0
 note: Simplified first (lines were 721, past the 720 threshold) by joining the :root/*, body/a, header h1/.nav and .grid/.card CSS rules in app.py's template onto shared lines (721 → 717, styling unchanged), then made anion_gap raise "Chloride above 160 mEq/L is implausible — was an extra digit typed (e.g. 1000 for 100)?" for chloride 500–1600, which previously got only the generic "Chloride outside 50–160", mirroring gen 0110's sodium extra-digit check, with cases added to the chloride-below-sodium test loop (499 and 1601 still get the generic message); valid outputs unchanged; lines now 719, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
 ---
+
+---
+gen: robust-0112
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: explain-bicarbonate-extra-digit
+outcome: accepted
+metrics: lines=724 dead=0
+note: Lines were 719 (below the 720 threshold) so no deletion was needed; made anion_gap raise "Bicarbonate above 60 mEq/L is implausible — was an extra digit typed (e.g. 240 for 24)?" for bicarbonate 100–600, which previously got only the generic "Bicarbonate outside 2–60", mirroring gens 0110/0111's sodium/chloride extra-digit checks, with the test's 240 case moved into an extra-digit loop and 99/601 added as generic-message cases; valid outputs unchanged; lines now 724, past the 720 threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics via its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed for pushes, and the proxy again refused the tag push (branch pushed fine).
+---

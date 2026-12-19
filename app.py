@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, abc_score, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, four_score, gcs_pupils_score, cam_icu, ich_score, wfns_grade, hunt_hess_grade, modified_fisher_grade, sofa_score, nutric_score, rox_index, hacor_score, murray_lis, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, abc_score, revised_trauma_score, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, four_score, gcs_pupils_score, cam_icu, ich_score, wfns_grade, hunt_hess_grade, modified_fisher_grade, sofa_score, nutric_score, rox_index, hacor_score, murray_lis, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -546,6 +546,30 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.abc_error is defined %}
     <div class="error">{{ results.abc_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Revised Trauma Score</h2>
+    <div class="formula">RTS = 0.9368 × GCSc + 0.7326 × SBPc + 0.2908 × RRc (each coded 0–4) → 0–7.84</div>
+    <form method="POST" action="/#rts">
+      <input type="hidden" name="calc" value="rts">
+      <div class="field"><label>GCS (3–15)</label>
+        <input type="number" name="rts_gcs" min="3" max="15" step="1" value="{{ form.rts_gcs or '' }}" placeholder="12"></div>
+      <div class="field"><label>Systolic BP (mmHg)</label>
+        <input type="number" step="any" name="rts_sbp" value="{{ form.rts_sbp or '' }}" placeholder="85"></div>
+      <div class="field"><label>Respiratory rate (breaths/min)</label>
+        <input type="number" step="any" name="rts_rr" value="{{ form.rts_rr or '' }}" placeholder="32"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.rts is defined %}
+    <div class="result" id="rts">
+      <span class="val">{{ results.rts }}</span><span class="unit">/ 7.84</span>
+      <div class="interp {{ results.rts_cls }}">{{ results.rts_interp }}</div>
+      <div class="interp">Use first field/ED values; physiology only — does not capture anatomical injury (pair with ISS)</div>
+    </div>
+    {% elif results.rts_error is defined %}
+    <div class="error">{{ results.rts_error }}</div>
     {% endif %}
   </div>
 
@@ -3262,7 +3286,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0117 · 2026-12-19 · Added: ABC score</span>
+  <span>gen-wild-0118 · 2026-12-19 · Added: Revised Trauma Score</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3539,6 +3563,12 @@ def _gcsp_interp(v):
 def _abc_interp(v):
     if v >= 2: return f"{v} — massive transfusion likely; consider activating MTP", "crit"
     return f"{v} — massive transfusion unlikely", "normal" if v == 0 else "warn"
+
+
+def _rts_interp(v):
+    if v < 4: return f"{v} — severe physiological derangement; trauma-centre triage threshold (< 4)", "crit"
+    if v < 7.8408: return f"{v} — abnormal physiology; survival probability falls as RTS decreases", "warn"
+    return f"{v} — normal physiology (maximum score)", "normal"
 
 
 def _camicu_interp(positive):
@@ -4224,6 +4254,14 @@ def index():
             results.update(abc=v, abc_interp=interp, abc_cls=cls)
         except Exception as e:
             results["abc_error"] = str(e)
+
+    elif calc == "rts":
+        try:
+            v = revised_trauma_score(int(form["rts_gcs"]), float(form["rts_sbp"]), float(form["rts_rr"]))
+            interp, cls = _rts_interp(v)
+            results.update(rts=v, rts_interp=interp, rts_cls=cls)
+        except Exception as e:
+            results["rts_error"] = str(e)
 
     elif calc == "gcs":
         try:

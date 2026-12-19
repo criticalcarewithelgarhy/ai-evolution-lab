@@ -34,6 +34,7 @@ from calculator import (
     adjusted_body_weight,
     shock_index,
     abc_score,
+    revised_trauma_score,
     rox_index,
     sf_ratio,
     driving_pressure,
@@ -2003,3 +2004,19 @@ def test_abc_score_bad_input():
         abc_score(False, -1, 80, False)
     with pytest.raises(ValueError):
         abc_score(False, 100, -5, False)
+
+
+def test_revised_trauma_score_values():
+    assert revised_trauma_score(15, 120, 16) == 7.8408
+    assert revised_trauma_score(3, 0, 0) == 0
+    assert revised_trauma_score(10, 80, 32) == 5.8806
+    assert revised_trauma_score(5, 45, 5) == 1.9602
+
+
+def test_revised_trauma_score_bad_input():
+    with pytest.raises(ValueError):
+        revised_trauma_score(2, 120, 16)
+    with pytest.raises(ValueError):
+        revised_trauma_score(15, -1, 16)
+    with pytest.raises(ValueError):
+        revised_trauma_score(15, 120, -1)

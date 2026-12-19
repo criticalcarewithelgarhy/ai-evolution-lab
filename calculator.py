@@ -314,6 +314,32 @@ def abc_score(penetrating: bool, systolic: float, heart_rate: float, fast_positi
             + (1 if fast_positive else 0))
 
 
+def revised_trauma_score(gcs: int, systolic: float, respiratory_rate: float) -> float:
+    """
+    Revised Trauma Score (Champion 1989): RTS = 0.9368 GCSc + 0.7326 SBPc + 0.2908 RRc.
+    Coded values 0-4: GCS 13-15 4 / 9-12 3 / 6-8 2 / 4-5 1 / 3 0;
+    SBP > 89 4 / 76-89 3 / 50-75 2 / 1-49 1 / 0 0; RR 10-29 4 / > 29 3 / 6-9 2 / 1-5 1 / 0 0.
+    Range 0-7.8408; lower = more severe (< 4 often used as a trauma-centre triage threshold).
+    """
+    if gcs != int(gcs) or not 3 <= gcs <= 15:
+        raise ValueError("GCS must be an integer 3-15")
+    if systolic < 0:
+        raise ValueError("Systolic BP must be non-negative")
+    if respiratory_rate < 0:
+        raise ValueError("Respiratory rate must be non-negative")
+    g = 4 if gcs >= 13 else 3 if gcs >= 9 else 2 if gcs >= 6 else 1 if gcs >= 4 else 0
+    s = 4 if systolic > 89 else 3 if systolic >= 76 else 2 if systolic >= 50 else 1 if systolic > 0 else 0
+    if 10 <= respiratory_rate <= 29:
+        r = 4
+    elif respiratory_rate > 29:
+        r = 3
+    elif respiratory_rate >= 6:
+        r = 2
+    else:
+        r = 1 if respiratory_rate > 0 else 0
+    return round(0.9368 * g + 0.7326 * s + 0.2908 * r, 4)
+
+
 def qsofa_score(resp_rate: float, systolic: float, altered_mentation: bool) -> int:
     """
     Quick SOFA (qSOFA, Sepsis-3 2016) = 1 point each for respiratory rate ≥ 22/min,

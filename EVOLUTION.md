@@ -1057,3 +1057,12 @@ outcome: accepted
 metrics: lines=7522 dead=0
 note: Added gcs_pupils_score() (Brennan 2018 GCS-P = GCS 3–15 minus pupil reactivity score 0 both react / 1 one unreactive / 2 both unreactive; 1–15, GCS integer-validated) with a dropdown UI card after FOUR grading 1–2 extended low range (very poor TBI prognosis), 3–8 severe, 9–12 moderate, 13–15 mild with a drug/ocular-cause pupil caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0115 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0116
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: add cam-icu delirium
+outcome: accepted
+metrics: lines=7591 dead=0
+note: Added cam_icu() (Ely 2001 CAM-ICU: delirium if Feature 1 acute change/fluctuating course AND Feature 2 inattention > 2 errors on the 10-letter SAVEAHAART test AND either Feature 3 RASS ≠ 0 or Feature 4 > 1 error on 4 questions + command; errors and RASS integer-validated, RASS −4/−5 rejected as not assessable) with a UI card after GCS-Pupils reporting positive/negative with a look-for-causes / screen-every-shift caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0116 tag push hung up at the git proxy.
+---

@@ -955,3 +955,12 @@ idea: allowable-blood-loss
 outcome: accepted
 metrics: lines=1349 dead=-1 cap=1500 headroom=151
 note: Added allowableBloodLoss (maximum allowable blood loss mL = EBV × (Hct initial − Hct target) / Hct initial, EBV = weight × mL/kg default 70, rounded to integer; throws if weight, initial Hct or EBV <= 0, target Hct < 0 or target > initial) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0108 created locally but git proxy rejected tag push).
+
+---
+gen: 0109
+date: 2026-12-19
+model: runtime-selected
+idea: corrected-phenytoin
+outcome: accepted
+metrics: lines=1361 dead=-1 cap=1500 headroom=139
+note: Added correctedPhenytoin (Sheiner-Tozer corrected total phenytoin mg/L = measured / (0.2 × albumin g/dL + 0.1), or 0.1 × albumin + 0.1 with ESRD/CrCl < 10, rounded to 1 dp; throws if measured < 0 or albumin <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0109 created locally but git proxy rejected tag push).

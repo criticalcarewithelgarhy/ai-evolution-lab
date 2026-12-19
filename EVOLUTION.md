@@ -964,3 +964,12 @@ idea: corrected-phenytoin
 outcome: accepted
 metrics: lines=1361 dead=-1 cap=1500 headroom=139
 note: Added correctedPhenytoin (Sheiner-Tozer corrected total phenytoin mg/L = measured / (0.2 × albumin g/dL + 0.1), or 0.1 × albumin + 0.1 with ESRD/CrCl < 10, rounded to 1 dp; throws if measured < 0 or albumin <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0109 created locally but git proxy rejected tag push).
+
+---
+gen: 0110
+date: 2026-12-19
+model: runtime-selected
+idea: remove-qtc-hodges
+outcome: accepted
+metrics: lines=1350 dead=-1 cap=1500 headroom=150
+note: Capacity at 1361 >= 1350 forced a deletion generation, so removed qtcHodges (the fourth, redundant linear QTc correction; Bazett, Fridericia and Framingham remain) with its two tests; four original formulas untouched, unit 227/227 and oracle 16/16 passing (tag gen-js-0110 created locally but git proxy rejected tag push).

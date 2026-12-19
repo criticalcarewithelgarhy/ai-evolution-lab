@@ -1089,3 +1089,13 @@ outcome: accepted
 metrics: lines=1781 dead=0
 note: The P/F alveolar-ceiling flags printed the ceiling at 0 dp, which rounded up past the PaO2 being flagged (PaO2 125 on room air read "PaO₂ > FiO₂ × 713 − 25 (125 mmHg)" for a true ceiling of 124.73; PaO2 428 on FiO2 0.6 read "> FiO₂ × 713 (428 mmHg)" for 427.8), so both ceilings are now shown floored to 1 dp (124.7, 427.8), never above the true value or a flagged PaO2, flag decisions unchanged, with tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0114
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: pf-validation-cap-display-floor
+outcome: accepted
+metrics: lines=1788 dead=0
+note: The P/F validation error printed the 800 × FiO2 cap at 0 dp, which rounded up past the PaO2 it rejected (PaO2 204.9 on FiO2 0.256 read "must not exceed 205 mmHg" for a true cap of 204.8), so the cap is now shown floored to 1 dp (204.8; whole caps stay "232", "800"), never above the true cap or a rejected PaO2, accept/reject decisions unchanged, the mirror of gen 113's ceiling display fix, with tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

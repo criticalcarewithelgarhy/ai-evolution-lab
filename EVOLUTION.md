@@ -937,3 +937,12 @@ idea: glucose-infusion-rate
 outcome: accepted
 metrics: lines=1333 dead=-1 cap=1500 headroom=167
 note: Added glucoseInfusionRate (GIR mg/kg/min = dextrose % × rate mL/h × 10 / (weight kg × 60), rounded to 2 dp; throws if dextrose % or rate < 0 or weight <= 0) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0106 created locally but git proxy rejected tag push).
+
+---
+gen: 0107
+date: 2026-12-19
+model: runtime-selected
+idea: absolute-neutrophil-count
+outcome: accepted
+metrics: lines=1337 dead=-1 cap=1500 headroom=163
+note: Added absoluteNeutrophilCount (ANC cells/µL = WBC × (segs % + bands %) / 100, bands default 0, rounded to integer; throws if WBC or percentages < 0 or segs + bands > 100) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0107 created locally but git proxy rejected tag push).

@@ -1613,3 +1613,12 @@ def test_pf_alveolar_ceiling_display_never_above_flagged_pao2(pao2, fio2, shown)
     text, cls = _pf_interp(round(pao2 / fio2, 1), pao2, fio2)
     assert shown in text and cls in ("warn", "crit")
     assert float(shown[1:].split()[0]) < pao2
+
+
+@pytest.mark.parametrize("pao2,fio2,cap", [(204.9, 0.256, "204.8"), (232.1, 0.29, "232"),
+                                           (800.5, 1.0, "800"), (171.3, 0.214, "171.2")])
+def test_pf_ratio_cap_message_never_below_rejected_pao2(pao2, fio2, cap):
+    # The 0-dp cap rounded up past the rejected PaO2 ("204.9 … must not exceed 205"); floored to 1 dp
+    with pytest.raises(ValueError, match=f"must not exceed {cap} mmHg"):
+        pf_ratio(pao2, fio2)
+    assert float(cap) < pao2

@@ -62,7 +62,10 @@ def pf_ratio(pao2: float, fio2: float) -> float:
         # Alveolar gas equation caps PaO2 near 670 mmHg on 100% O2 at sea level and scales
         # with FiO2 (~100 on room air), so P/F can never exceed ~800. Above it is an extra-digit
         # typo (850 for 85) or a wrong FiO2 (PaO2 300 "on 0.21" reports an impossible P/F 1429)
-        raise ValueError(f"PaO2 must not exceed {800 * fio2:.0f} mmHg at FiO2 {fio2:g} (check FiO2)")
+        # Shown to 0 dp the cap rounded UP past the PaO2 it rejected (FiO2 0.256: cap 204.8 printed "PaO2
+        # 204.9 … must not exceed 205"); show it floored to 1 dp (204.8; whole caps stay "232")
+        cap = math.floor(round(800 * fio2 * 10, 6)) / 10
+        raise ValueError(f"PaO2 must not exceed {cap:g} mmHg at FiO2 {fio2:g} (check FiO2)")
     return round(pao2 / fio2, 1)
 
 

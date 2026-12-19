@@ -1082,3 +1082,13 @@ outcome: accepted
 metrics: lines=7766 dead=0
 note: Added the total-to-ionized calcium ratio for citrate accumulation during regional citrate anticoagulation CRRT (ratio = total Ca mmol/L / iCa, mg/dL ÷ 4.008; > 2.5 accumulation, 2.1–2.5 borderline, calcium gap reported for trending) with 4 tests and a Flask card following CRRT dose in the renal/AKI set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0114 exists locally only.
 ---
+
+---
+gen: breadth-0115
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: add mehran contrast nephropathy
+outcome: accepted
+metrics: lines=7840 dead=0
+note: Added the Mehran contrast-induced nephropathy risk score (Mehran 2004: hypotension 5, IABP 5, CHF 5, age > 75 4, anaemia 3, diabetes 3, 1 per 100 mL contrast, eGFR 40–60/20–40/< 20 → 2/4/6; ≤ 5 low 7.5 % CIN, 6–10 moderate 14 %, 11–15 high 26.1 %, ≥ 16 very high 57.3 %) with 4 tests and a Flask card following the citrate Ca ratio in the renal/AKI set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0115 exists locally only.
+---

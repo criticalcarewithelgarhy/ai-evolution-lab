@@ -652,6 +652,26 @@ def gcs_pupils_score(gcs: int, unreactive_pupils: int) -> int:
     return int(gcs) - int(unreactive_pupils)
 
 
+def cam_icu(acute_fluctuating: bool, inattention_errors: int, rass: int, disorganized_errors: int) -> bool:
+    """
+    CAM-ICU (Ely 2001): delirium present when Feature 1 (acute change or fluctuating mental status)
+    AND Feature 2 (inattention: > 2 errors on the 10-letter SAVEAHAART test) AND either Feature 3
+    (altered level of consciousness: RASS != 0) OR Feature 4 (disorganised thinking: > 1 error on
+    4 yes/no questions + 1 command). Not assessable when RASS is -4 or -5 (coma).
+    """
+    if any(int(x) != x for x in (inattention_errors, rass, disorganized_errors)):
+        raise ValueError("Errors and RASS must be integers")
+    if not 0 <= inattention_errors <= 10:
+        raise ValueError("Inattention errors must be 0-10")
+    if not 0 <= disorganized_errors <= 5:
+        raise ValueError("Disorganised-thinking errors must be 0-5")
+    if not -5 <= rass <= 4:
+        raise ValueError("RASS must be -5 to +4")
+    if rass <= -4:
+        raise ValueError("RASS -4/-5: comatose, CAM-ICU unable to assess; reassess later")
+    return bool(acute_fluctuating and inattention_errors > 2 and (rass != 0 or disorganized_errors > 1))
+
+
 def ich_score(gcs: int, volume_ml: float, intraventricular: bool, infratentorial: bool, age: float) -> int:
     """
     ICH score (Hemphill 2001): 30-day mortality in spontaneous intracerebral haemorrhage.

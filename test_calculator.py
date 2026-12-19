@@ -107,6 +107,7 @@ from calculator import (
     glasgow_coma_scale,
     four_score,
     gcs_pupils_score,
+    cam_icu,
     ich_score,
     wfns_grade,
     hunt_hess_grade,
@@ -1968,3 +1969,22 @@ def test_gcs_pupils_score_bad_input():
         gcs_pupils_score(10, 3)
     with pytest.raises(ValueError):
         gcs_pupils_score(10.5, 0)
+
+
+def test_cam_icu_values():
+    assert cam_icu(True, 3, 0, 2) is True
+    assert cam_icu(True, 3, -2, 0) is True
+    assert cam_icu(True, 3, 0, 1) is False
+    assert cam_icu(True, 2, 2, 3) is False
+    assert cam_icu(False, 8, -3, 5) is False
+
+
+def test_cam_icu_bad_input():
+    with pytest.raises(ValueError):
+        cam_icu(True, 3, -4, 0)
+    with pytest.raises(ValueError):
+        cam_icu(True, 11, 0, 0)
+    with pytest.raises(ValueError):
+        cam_icu(True, 3, 5, 0)
+    with pytest.raises(ValueError):
+        cam_icu(True, 3, 0, 1.5)

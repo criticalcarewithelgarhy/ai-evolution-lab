@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, four_score, gcs_pupils_score, ich_score, wfns_grade, hunt_hess_grade, modified_fisher_grade, sofa_score, nutric_score, rox_index, hacor_score, murray_lis, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, four_score, gcs_pupils_score, cam_icu, ich_score, wfns_grade, hunt_hess_grade, modified_fisher_grade, sofa_score, nutric_score, rox_index, hacor_score, murray_lis, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -1306,6 +1306,31 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.gcsp_error is defined %}
     <div class="error">{{ results.gcsp_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>CAM-ICU (Delirium)</h2>
+    <div class="formula">Delirium = F1 acute/fluctuating AND F2 inattention (&gt; 2 letter errors) AND (F3 RASS ≠ 0 OR F4 &gt; 1 thinking error)</div>
+    <form method="POST" action="/#camicu">
+      <input type="hidden" name="calc" value="camicu">
+      <div class="field"><label><input type="checkbox" name="cam_f1" value="yes" {% if form.cam_f1 == 'yes' %}checked{% endif %}> Feature 1: acute change or fluctuating mental status (past 24 h)</label></div>
+      <div class="field"><label>Feature 2: errors on SAVEAHAART letter test (0–10)</label>
+        <input type="number" step="1" name="cam_letters" value="{{ form.cam_letters or '' }}" placeholder="3"></div>
+      <div class="field"><label>Current RASS (−5 to +4)</label>
+        <input type="number" step="1" name="cam_rass" value="{{ form.cam_rass or '' }}" placeholder="0"></div>
+      <div class="field"><label>Feature 4: errors on 4 questions + command (0–5)</label>
+        <input type="number" step="1" name="cam_think" value="{{ form.cam_think or '' }}" placeholder="0"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.camicu is defined %}
+    <div class="result" id="camicu">
+      <span class="val">{{ results.camicu }}</span><span class="unit">CAM-ICU</span>
+      <div class="interp {{ results.camicu_cls }}">{{ results.camicu_interp }}</div>
+      <div class="interp">Screen once per shift and after sedation changes; RASS −4/−5 is not assessable</div>
+    </div>
+    {% elif results.camicu_error is defined %}
+    <div class="error">{{ results.camicu_error }}</div>
     {% endif %}
   </div>
 
@@ -3213,7 +3238,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0115 · 2026-12-19 · Added: GCS-Pupils Score</span>
+  <span>gen-wild-0116 · 2026-12-19 · Added: CAM-ICU</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3485,6 +3510,11 @@ def _gcsp_interp(v):
     if v <= 8:  return f"{v} — severe", "crit"
     if v <= 12: return f"{v} — moderate", "warn"
     return f"{v} — mild", "normal"
+
+
+def _camicu_interp(positive):
+    if positive: return "Positive — delirium present; look for causes (drugs, sepsis, hypoxia, metabolic), minimise benzodiazepines", "crit"
+    return "Negative — no delirium on this assessment", "normal"
 
 
 def _ich_interp(v):
@@ -4182,6 +4212,15 @@ def index():
             results.update(gcsp=v, gcsp_interp=interp, gcsp_cls=cls)
         except Exception as e:
             results["gcsp_error"] = str(e)
+
+    elif calc == "camicu":
+        try:
+            v = cam_icu(form.get("cam_f1") == "yes", float(form["cam_letters"]),
+                        float(form["cam_rass"]), float(form.get("cam_think") or 0))
+            interp, cls = _camicu_interp(v)
+            results.update(camicu="Positive" if v else "Negative", camicu_interp=interp, camicu_cls=cls)
+        except Exception as e:
+            results["camicu_error"] = str(e)
 
     elif calc == "ich":
         try:

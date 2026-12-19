@@ -298,6 +298,22 @@ def shock_index(heart_rate: float, systolic: float) -> float:
     return round(heart_rate / systolic, 2)
 
 
+def abc_score(penetrating: bool, systolic: float, heart_rate: float, fast_positive: bool) -> int:
+    """
+    ABC score (Assessment of Blood Consumption, Nunez 2009): predicts massive transfusion in trauma.
+    1 point each: penetrating mechanism, ED systolic BP <= 90 mmHg, ED heart rate >= 120 bpm,
+    positive FAST. Score 0-4; >= 2 predicts massive transfusion (sensitivity ~75%, specificity ~86%).
+    """
+    if heart_rate < 0:
+        raise ValueError("Heart rate must be non-negative")
+    if systolic < 0:
+        raise ValueError("Systolic BP must be non-negative")
+    return ((1 if penetrating else 0)
+            + (1 if systolic <= 90 else 0)
+            + (1 if heart_rate >= 120 else 0)
+            + (1 if fast_positive else 0))
+
+
 def qsofa_score(resp_rate: float, systolic: float, altered_mentation: bool) -> int:
     """
     Quick SOFA (qSOFA, Sepsis-3 2016) = 1 point each for respiratory rate ≥ 22/min,

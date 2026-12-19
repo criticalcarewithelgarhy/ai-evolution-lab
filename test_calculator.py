@@ -33,6 +33,7 @@ from calculator import (
     ideal_body_weight,
     adjusted_body_weight,
     shock_index,
+    abc_score,
     rox_index,
     sf_ratio,
     driving_pressure,
@@ -1988,3 +1989,17 @@ def test_cam_icu_bad_input():
         cam_icu(True, 3, 5, 0)
     with pytest.raises(ValueError):
         cam_icu(True, 3, 0, 1.5)
+
+
+def test_abc_score_values():
+    assert abc_score(False, 120, 80, False) == 0
+    assert abc_score(True, 90, 120, True) == 4
+    assert abc_score(False, 91, 119, True) == 1
+    assert abc_score(True, 85, 100, False) == 2
+
+
+def test_abc_score_bad_input():
+    with pytest.raises(ValueError):
+        abc_score(False, -1, 80, False)
+    with pytest.raises(ValueError):
+        abc_score(False, 100, -5, False)

@@ -2342,3 +2342,31 @@ def test_crrt_bad_input():
         crrt_effluent_dose(70, -100, 500)
     with pytest.raises(ValueError):
         crrt_effluent_dose(70)
+
+
+from calculator import citrate_calcium_ratio
+
+
+def test_citrate_ratio_normal():
+    # 2.3 / 1.15 = 2.0, gap 1.15
+    assert citrate_calcium_ratio(2.3, 1.15) == (2.0, 1.15)
+
+
+def test_citrate_ratio_accumulation():
+    ratio, gap = citrate_calcium_ratio(2.8, 0.9)
+    assert ratio == 3.11 and ratio > 2.5
+    assert gap == 1.9
+
+
+def test_citrate_ratio_mg_dl_conversion():
+    # 9.2 mg/dL / 4.008 = 2.295 mmol/L; / 1.15 = 2.0
+    assert citrate_calcium_ratio(9.2, 1.15, "mg/dL")[0] == 2.0
+
+
+def test_citrate_ratio_bad_input():
+    with pytest.raises(ValueError):
+        citrate_calcium_ratio(0, 1.1)
+    with pytest.raises(ValueError):
+        citrate_calcium_ratio(1.0, 1.2)
+    with pytest.raises(ValueError):
+        citrate_calcium_ratio(2.3, 1.1, "mEq/L")

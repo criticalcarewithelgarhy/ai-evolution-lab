@@ -2145,3 +2145,21 @@ def crrt_effluent_dose(weight_kg: float, dialysate_ml_h: float = 0, replacement_
         qp = blood_flow_ml_min * 60 * (1 - haematocrit)
         factor = qp / (qp + replacement_pre_ml_h)
     return round(effluent, 1), round(dose, 1), round(dose * factor, 1)
+
+
+def citrate_calcium_ratio(total_ca: float, ionized_ca_mmol: float, total_unit: str = "mmol/L") -> tuple:
+    """
+    Total-to-ionized calcium ratio for citrate accumulation during regional citrate anticoagulation (RCA-CRRT).
+    Ratio = total Ca (mmol/L) / ionized Ca (mmol/L); calcium gap = total − ionized (mmol/L).
+    Ratio > 2.5 suggests citrate accumulation; ratio 2.1–2.5 borderline (gap reported for trending)
+    (KDIGO 2012; Link 2012; Schneider 2017). Total Ca in mg/dL is converted by ÷ 4.008.
+    Returns (ratio, calcium gap mmol/L).
+    """
+    if total_unit not in ("mmol/L", "mg/dL"):
+        raise ValueError("Total calcium unit must be 'mmol/L' or 'mg/dL'")
+    if total_ca <= 0 or ionized_ca_mmol <= 0:
+        raise ValueError("Calcium values must be positive")
+    total = total_ca / 4.008 if total_unit == "mg/dL" else total_ca
+    if ionized_ca_mmol > total:
+        raise ValueError("Ionized calcium cannot exceed total calcium")
+    return round(total / ionized_ca_mmol, 2), round(total - ionized_ca_mmol, 2)

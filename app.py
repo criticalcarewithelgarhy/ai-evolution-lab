@@ -429,8 +429,9 @@ def _cca_interp(v, alb=4):
     if v <= 12:   return "Mild hypercalcaemia" + mm, "warn"
     return "Severe hypercalcaemia (> 12 mg/dL)" + mm, "crit"
 
-def _pbw_interp(v):
-    return f"Lung-protective VT: {6 * v:.0f} mL (6 mL/kg) – {8 * v:.0f} mL (8 mL/kg)", "normal"
+def _pbw_interp(v, ht=170):
+    note = f" · height {ht:g} < 152.4 cm — Devine formula extrapolated below 5 ft; PBW less reliable, check VT against compliance" if ht < 152.4 else ""
+    return f"Lung-protective VT: {6 * v:.0f} mL (6 mL/kg) – {8 * v:.0f} mL (8 mL/kg)" + note, "warn" if note else "normal"
 
 def _si_interp(v, sbp=120):
     note = f" · SBP {sbp:g} < 90 mmHg — overt hypotension regardless of SI" if sbp < 90 else ""
@@ -644,7 +645,7 @@ CALCS = {
     "osm": (lambda f: serum_osmolality(_n(f, "osm_na"), _n(f, "osm_glu"), _n(f, "osm_bun")), _osm_interp, lambda f: _opt(f, "osm_meas"),
             lambda f: 2 * _n(f, "osm_na") + _n(f, "osm_glu") / 18),
     "cca": (lambda f: corrected_calcium(_n(f, "cca_ca"), _n(f, "cca_alb")), _cca_interp, lambda f: _n(f, "cca_alb")),
-    "pbw": (lambda f: predicted_body_weight(_n(f, "pbw_ht"), f.get("pbw_sex", "male")), _pbw_interp),
+    "pbw": (lambda f: predicted_body_weight(_n(f, "pbw_ht"), f.get("pbw_sex", "male")), _pbw_interp, lambda f: _n(f, "pbw_ht")),
     "si": (lambda f: shock_index(_n(f, "si_hr"), _n(f, "si_sbp")), _si_interp, lambda f: _n(f, "si_sbp")),
     "fwd": (lambda f: free_water_deficit(_n(f, "fwd_na"), _n(f, "fwd_wt"), f.get("fwd_sex", "male")), _fwd_interp, lambda f: _n(f, "fwd_na")),
     "rox": (lambda f: rox_index(_n(f, "rox_spo2"), _n(f, "rox_fio2"), _n(f, "rox_rr")), _rox_interp, lambda f: _opt(f, "rox_h")),

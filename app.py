@@ -535,10 +535,10 @@ def _mp_interp(v, dp=0):
     if v <= 17: return "12–17 J/min — elevated; consider reducing RR, VT or pressures" + note, "crit" if dp > 15 else "warn"
     return "> 17 J/min — associated with higher mortality and VILI risk" + note, "crit"
 
-def _am_interp(v):
+def _am_interp(v, na=140):
     if abs(v) < 1e-9: return "No expected change in serum Na⁺", "normal"
-    litres = 10 / abs(v)
-    return f"{'Rise' if v > 0 else 'Fall'} of {abs(v):.1f} mEq/L per litre — ~{litres:.1f} L reaches the 10 mEq/L per 24 h limit; recheck Na⁺ often", "warn"
+    wrong = f" · Na {na:g} — this infusate moves Na⁺ further from normal" if (na < 135 and v < 0) or (na > 145 and v > 0) else ""
+    return f"{'Rise' if v > 0 else 'Fall'} of {abs(v):.1f} mEq/L per litre — ~{10 / abs(v):.1f} L reaches the 10 mEq/L per 24 h limit; recheck Na⁺ often" + wrong, "crit" if wrong else "warn"
 
 def _ci_interp(v, bsa=None):
     note = "" if bsa is None else f" · BSA {bsa:.2f} m² (Mosteller)"
@@ -664,7 +664,7 @@ CALCS = {
             lambda f: f"E{f.get('gcs_e', 4)} V{f.get('gcs_v', 5)} M{f.get('gcs_m', 6)}"),
     "do2": (lambda f: oxygen_delivery(_n(f, "do2_co"), _n(f, "do2_hb"), _n(f, "do2_sao2"), _n(f, "do2_pao2")), _do2_interp, lambda f: _n(f, "do2_co")),
     "mp": (lambda f: mechanical_power(_n(f, "mp_rr"), _n(f, "mp_vt"), _n(f, "mp_ppeak"), _n(f, "mp_pplat"), _n(f, "mp_peep")), _mp_interp, lambda f: driving_pressure(_n(f, "mp_pplat"), _n(f, "mp_peep"))),
-    "am": (lambda f: adrogue_madias(_n(f, "am_na"), _n(f, "am_inf"), _n(f, "am_wt"), f.get("am_sex", "male")), _am_interp),
+    "am": (lambda f: adrogue_madias(_n(f, "am_na"), _n(f, "am_inf"), _n(f, "am_wt"), f.get("am_sex", "male")), _am_interp, lambda f: _n(f, "am_na")),
     "ci": (lambda f: cardiac_index(_n(f, "ci_co"), _n(f, "ci_ht"), _n(f, "ci_wt")), _ci_interp, lambda f: (_n(f, "ci_ht") * _n(f, "ci_wt") / 3600) ** 0.5),
     "o2er": (lambda f: oxygen_extraction_ratio(_n(f, "o2er_sao2"), _n(f, "o2er_svo2")), _o2er_interp, lambda f: _n(f, "o2er_svo2")),
     "uo": (lambda f: urine_output_rate(_n(f, "uo_vol"), _n(f, "uo_wt"), _n(f, "uo_hr")), _uo_interp, lambda f: _n(f, "uo_hr")),

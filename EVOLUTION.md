@@ -1052,3 +1052,13 @@ outcome: accepted
 metrics: lines=7556 dead=0
 note: Added KDIGO 2012 AKI staging (worst of creatinine criteria — 1.5–1.9×/≥ 0.3 mg/dL rise stage 1, 2.0–2.9× stage 2, ≥ 3×/≥ 4.0 mg/dL/RRT stage 3 — and urine-output criteria — < 0.5 mL/kg/h 6–12 h, ≥ 12 h, < 0.3 ≥ 24 h or anuria ≥ 12 h) returning stage plus criteria met, with 4 tests and a Flask card opening a renal/AKI set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0111 exists locally only.
 ---
+
+---
+gen: breadth-0112
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: add furosemide stress test
+outcome: accepted
+metrics: lines=7618 dead=0
+note: Added the furosemide stress test (Chawla 2013/Koyner 2015: 1.0 mg/kg IV furosemide if loop-naive, 1.5 mg/kg if previously exposed, in euvolaemic early AKI with mL-for-mL replacement; UO < 200 mL in 2 h predicts progression to KDIGO stage 3) returning dose and progression flag, with 4 tests and a Flask card following KDIGO in the renal/AKI set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0112 exists locally only.
+---

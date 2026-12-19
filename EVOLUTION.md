@@ -1075,3 +1075,12 @@ outcome: accepted
 metrics: lines=7650 dead=0
 note: Added abc_score() (Nunez 2009 Assessment of Blood Consumption: 1 point each for penetrating mechanism, ED SBP ≤ 90 mmHg, ED HR ≥ 120 bpm, positive FAST; 0–4, negative vitals rejected) with a UI card after Shock Index grading ≥ 2 massive transfusion likely (consider MTP) and 0–1 unlikely with a first-ED-vitals / decision-aid caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0117 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0118
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: add revised trauma score
+outcome: accepted
+metrics: lines=7721 dead=0
+note: Added revised_trauma_score() (Champion 1989 RTS = 0.9368 GCSc + 0.7326 SBPc + 0.2908 RRc, each coded 0–4: GCS 13–15 4 / 9–12 3 / 6–8 2 / 4–5 1 / 3 0, SBP > 89 4 / 76–89 3 / 50–75 2 / 1–49 1 / 0 0, RR 10–29 4 / > 29 3 / 6–9 2 / 1–5 1 / 0 0; 0–7.8408, GCS integer-validated 3–15) with a UI card after the ABC score grading < 4 severe (trauma-centre triage threshold), < 7.84 abnormal and 7.84 normal with a physiology-only / pair-with-ISS caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0118 tag push hung up at the git proxy.
+---

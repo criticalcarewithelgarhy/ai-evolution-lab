@@ -946,3 +946,12 @@ idea: absolute-neutrophil-count
 outcome: accepted
 metrics: lines=1337 dead=-1 cap=1500 headroom=163
 note: Added absoluteNeutrophilCount (ANC cells/µL = WBC × (segs % + bands %) / 100, bands default 0, rounded to integer; throws if WBC or percentages < 0 or segs + bands > 100) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0107 created locally but git proxy rejected tag push).
+
+---
+gen: 0108
+date: 2026-12-19
+model: runtime-selected
+idea: allowable-blood-loss
+outcome: accepted
+metrics: lines=1349 dead=-1 cap=1500 headroom=151
+note: Added allowableBloodLoss (maximum allowable blood loss mL = EBV × (Hct initial − Hct target) / Hct initial, EBV = weight × mL/kg default 70, rounded to integer; throws if weight, initial Hct or EBV <= 0, target Hct < 0 or target > initial) with two tests; four original formulas untouched, oracle 16/16 passing (tag gen-js-0108 created locally but git proxy rejected tag push).

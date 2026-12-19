@@ -2289,3 +2289,27 @@ def test_kdigo_bad_input():
         kdigo_aki_stage(0, 1.0)
     with pytest.raises(ValueError):
         kdigo_aki_stage(1.0, 1.0, -1, 6)
+
+
+from calculator import furosemide_stress_test
+
+
+def test_fst_dose_naive_vs_exposed():
+    assert furosemide_stress_test(80, True)[0] == 80.0
+    assert furosemide_stress_test(80, False)[0] == 120.0
+
+
+def test_fst_no_uo_returns_none():
+    assert furosemide_stress_test(70, True) == (70.0, None)
+
+
+def test_fst_threshold_200ml():
+    assert furosemide_stress_test(70, True, 150)[1] is True
+    assert furosemide_stress_test(70, True, 200)[1] is False
+
+
+def test_fst_bad_input():
+    with pytest.raises(ValueError):
+        furosemide_stress_test(0, True)
+    with pytest.raises(ValueError):
+        furosemide_stress_test(70, True, -5)

@@ -2100,3 +2100,20 @@ def kdigo_aki_stage(baseline_cr: float, current_cr: float, uo_ml_kg_h: float = N
             hits.append((1, "UO < 0.5 mL/kg/h ≥ 6 h"))
     stage = max((s for s, _ in hits), default=0)
     return stage, [label for _, label in hits]
+
+
+def furosemide_stress_test(weight_kg: float, loop_diuretic_naive: bool, uo_2h_ml: float = None) -> tuple:
+    """
+    Furosemide stress test (Chawla 2013; Koyner 2015) in early AKI (KDIGO stage 1–2), euvolaemic.
+    Dose: 1.0 mg/kg IV furosemide if loop-diuretic naive, 1.5 mg/kg if previously exposed;
+    replace urine output mL-for-mL with crystalloid for 6 h.
+    Urine output < 200 mL in the first 2 h predicts progression to KDIGO stage 3
+    (sensitivity 87 %, specificity 84 %).
+    Returns (dose mg, progression predicted: True/False or None if UO not given).
+    """
+    if weight_kg <= 0:
+        raise ValueError("Weight must be positive")
+    if uo_2h_ml is not None and uo_2h_ml < 0:
+        raise ValueError("Urine output must be non-negative")
+    dose = round(weight_kg * (1.0 if loop_diuretic_naive else 1.5), 1)
+    return dose, (None if uo_2h_ml is None else uo_2h_ml < 200)

@@ -990,3 +990,12 @@ outcome: accepted
 metrics: gen=0105 lines=1394 dead=0 cap=1500 headroom=106
 note: Added absolute_neutrophil_count (ANC = WBC × (segs % + bands %) / 100, bands optional, validated) with two tests, flagging neutropenia (< 0.5 × 10^9/L severe) for neutropenic sepsis work-up alongside neutrophil_lymphocyte_ratio; tag gen-headless-0106 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; next generation is near the 1400-line threshold and should simplify.
 ---
+---
+gen: 0107
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: reuse mpp for cpp
+outcome: accepted
+metrics: gen=0106 lines=1392 dead=0 cap=1500 headroom=108
+note: Simplified cerebral_perfusion_pressure to delegate to mean_perfusion_pressure (both are MAP minus a non-negative downstream pressure; error message generalised to CVP/ICP), removing duplicated validation with outputs unchanged to keep below the 1400-line threshold; tag gen-headless-0107 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
+---

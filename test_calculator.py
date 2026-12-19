@@ -58,8 +58,8 @@ def test_map_implausibly_narrow_pulse_pressure():
 
 
 def test_pf_ratio_pao2_exceeds_inspired_oxygen():
-    for pao2, fio2 in ((600, 0.5), (500, 0.21)):  # P/F 1200 is physically unattainable
-        with pytest.raises(ValueError, match="implausibly high for this FiO2"):
+    for pao2, fio2, msg in ((600, 0.5, "implausibly high for this FiO2"), (500, 0.21, "implausibly high"), (1000, 0.21, r"extra digit typed \(e.g. 1000 for 100\)"), (4000, 0.5, "extra digit"), (999, 1.0, "implausibly high"), (3000, 0.21, "implausibly high"), (9000, 1.0, "implausibly high")):  # P/F 1200 is unattainable; extra digit got only "implausibly high"
+        with pytest.raises(ValueError, match=msg):
             pf_ratio(pao2, fio2)
     assert pf_ratio(400, 0.5) == 800.0 and pf_ratio(160, 0.21) == 761.9
 

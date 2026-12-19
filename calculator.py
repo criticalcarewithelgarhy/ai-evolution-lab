@@ -69,6 +69,8 @@ def pf_ratio(pao2: float, fio2: float) -> float:
         raise ValueError("FiO2 must be between 0 and 1 — values of 1–21 look like an O₂ flow in L/min, not FiO2")
     if fio2 < 0.21:  # only 0 < FiO2 < 0.21 remains out of range here; e.g. 0.05 got the generic "between 0 and 1, and at least 0.21"
         raise ValueError("FiO2 below 0.21 is less than room air — " + (f"check for a misplaced decimal (e.g. {fio2:g} for {fio2 * 10:g})" if 0.021 <= fio2 <= 0.1 else "check for a typo (room air is 0.21)"))
+    if pao2 >= 1000 and 20 <= pao2 / 10 <= 800 * fio2:  # e.g. 1000 (extra digit for 100) got only "implausibly high for this FiO2"
+        raise ValueError(f"PaO2 of 1000 mmHg or more is implausible — was an extra digit typed (e.g. {pao2:g} for {pao2 / 10:g})?")
     if pao2 > 800 * fio2:  # P/F above 800 exceeds inspired O2 at sea level
         raise ValueError("PaO2 is implausibly high for this FiO2 (P/F > 800) — check both values")
     return round(pao2 / fio2, 1)

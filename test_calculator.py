@@ -1579,3 +1579,25 @@ def test_crcl_dosing_weight_120pct_ibw_tie_is_ideal(w, h, sex, ibw):
     from calculator import crcl_dosing_weight
     assert crcl_dosing_weight(w, h, sex) == (ibw, "ideal")
     assert crcl_dosing_weight(w + 0.1, h, sex)[1] == "adjusted"
+
+
+@pytest.mark.parametrize("v,hco3,absent,present", [(13.2, 21, "&lt; 0.4", "0.4–0.8"),
+                                                   (14.4, 18, "&lt; 0.4", "0.4–0.8"),
+                                                   (16.4, 18.5, "0.4–0.8", None),
+                                                   (15.2, 20, "0.4–0.8", None)])
+def test_ag_delta_ratio_exact_tie_on_stated_side(v, hco3, absent, present):
+    # Binary floats put exact-tie delta ratios across the cut-offs (AG 13.2, HCO3 21: 1.2 / 3 computed
+    # 0.39999… and read "< 0.4"; AG 16.4, HCO3 18.5: 0.79999… read "0.4–0.8"); ties now fall on the stated side
+    from app import _ag_interp, app
+    from markupsafe import escape
+    text = str(escape(_ag_interp(v, hco3=hco3)[0]))
+    assert absent not in text
+    if present:
+        assert present in text
+    # just past each cut-off still flags
+    assert absent in str(escape(_ag_interp(round(v - 0.1, 1), hco3=hco3)[0]))
+    cl = round(140 - v - hco3, 1)
+    assert anion_gap(140, cl, hco3) == v  # numbers unchanged
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": str(cl),
+        "hco3": str(hco3)}).get_data(as_text=True)
+    assert str(v) in html and absent not in html

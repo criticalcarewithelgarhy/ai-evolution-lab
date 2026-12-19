@@ -407,7 +407,10 @@ def _delta_ratio_note(v, hco3, uncorrected=False):
     # normal-AG acidosis; AG 25, HCO3 18 (2.2) hides a co-existing metabolic alkalosis
     if hco3 is None or hco3 >= 22:
         return ""
-    r = (v - 12) / (24 - hco3)
+    # Binary floats put exact-tie ratios across the cut-offs (AG 13.2, HCO3 21: 1.2 / 3 = 0.39999… read
+    # "< 0.4: co-existing normal-AG acidosis?"; AG 16.4, HCO3 18.5: 0.79999… read "0.4–0.8 combined");
+    # compare the ratio rounded to 6 dp so exact ties fall on the stated side (mirror of gens 107–111)
+    r = round((v - 12) / (24 - hco3), 6)
     # Without albumin a low ratio may only reflect hypoalbuminaemia lowering the AG (Na 140, Cl 110,
     # HCO3 14 -> AG 16, ratio 0.40 "combined acidosis?", yet with albumin 2.0 the corrected AG 21 gives
     # 0.90, a simple high-AG acidosis); ask for albumin before a second (normal-AG) acidosis is worked up

@@ -597,8 +597,9 @@ def _svr_interp(v, mapv=65):
     if v <= 1600: return "1200–1600 — raised; vasoconstriction (e.g. hypovolaemia, low output)" + wu, "crit" if mapv < 65 else "warn"
     return "> 1600 — markedly raised; consider cardiogenic shock or excess vasopressor" + wu, "crit"
 
-def _pvr_interp(v, mpap=0):
+def _pvr_interp(v, mpap=0, pawp=0):
     wu = f" ({v / 80:.1f} Wood units)" + (f" · mPAP {mpap:g} > 20 mmHg — pulmonary hypertension (ESC/ERS 2022)" if mpap > 20 else "")
+    wu += f" · PAWP {pawp:g} > 15 mmHg — post-capillary (left heart) component" + (" — combined pre/post-capillary PH" if v > 160 else "") if mpap > 20 and pawp > 15 else ""
     if v <= 240: return "≤ 240 — normal" + wu, "normal"
     if v <= 400: return "240–400 — raised; pre-capillary pulmonary hypertension if mPAP > 20" + wu, "warn"
     return "> 400 — markedly raised; RV afterload risk, avoid hypoxia/hypercapnia/acidosis" + wu, "crit"
@@ -674,7 +675,7 @@ CALCS = {
     "hh": (lambda f: henderson_hasselbalch_ph(_n(f, "hh_hco3"), _n(f, "hh_paco2")), _hh_interp, lambda f: _opt(f, "hh_ph"), lambda f: _n(f, "hh_paco2")),
     "sid": (lambda f: strong_ion_difference(_n(f, "sid_na"), _n(f, "sid_k"), _n(f, "sid_cl"), _opt(f, "sid_lac") or 0), _sid_interp, lambda f: _n(f, "sid_k")),
     "svr": (lambda f: systemic_vascular_resistance(_n(f, "svr_map"), _n(f, "svr_cvp"), _n(f, "svr_co")), _svr_interp, lambda f: _n(f, "svr_map")),
-    "pvr": (lambda f: pulmonary_vascular_resistance(_n(f, "pvr_mpap"), _n(f, "pvr_pawp"), _n(f, "pvr_co")), _pvr_interp, lambda f: _n(f, "pvr_mpap")),
+    "pvr": (lambda f: pulmonary_vascular_resistance(_n(f, "pvr_mpap"), _n(f, "pvr_pawp"), _n(f, "pvr_co")), _pvr_interp, lambda f: _n(f, "pvr_mpap"), lambda f: _n(f, "pvr_pawp")),
     "pco2": (lambda f: co2_gap(_n(f, "pco2_v"), _n(f, "pco2_a")), _pco2_interp, lambda f: _opt(f, "pco2_scvo2")),
     "crcl": (lambda f: creatinine_clearance(_n(f, "age"), _n(f, "weight"), _n(f, "creatinine"), f.get("sex", "male")), _crcl_interp),
 }

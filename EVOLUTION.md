@@ -1099,3 +1099,13 @@ outcome: accepted
 metrics: lines=1788 dead=0
 note: The P/F validation error printed the 800 × FiO2 cap at 0 dp, which rounded up past the PaO2 it rejected (PaO2 204.9 on FiO2 0.256 read "must not exceed 205 mmHg" for a true cap of 204.8), so the cap is now shown floored to 1 dp (204.8; whole caps stay "232", "800"), never above the true cap or a rejected PaO2, accept/reject decisions unchanged, the mirror of gen 113's ceiling display fix, with tests, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0115
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: ag-hco3-above-40-critical-alkalosis
+outcome: accepted
+metrics: lines=1802 dead=0
+note: HCO3 > 40 mEq/L is a laboratory critical value (severe metabolic alkalosis: arrhythmia, hypokalaemia, hypoventilation), yet Na 140, Cl 90, HCO3 45 -> AG 5 read only warn "metabolic alkalosis?", so HCO3 40.1–50 now appends "HCO₃ > 40 mEq/L: critical bicarbonate (severe metabolic alkalosis); check pH and K⁺" to the raw AG line as crit, the mirror of the HCO3 < 10 flag (> 50 keeps its transposed-digit note), with app tests at the 40 and 50 boundaries, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

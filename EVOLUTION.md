@@ -981,3 +981,12 @@ outcome: accepted
 metrics: gen=0104 lines=1382 dead=0 cap=1500 headroom=118
 note: Added mean_airway_pressure (mPaw = (PIP − PEEP) × Ti / Ttot + PEEP, Ttot = 60 / RR, square-wave approximation, validated Ti < Ttot) with two tests, supplying the mPaw input needed by oxygenation_index; tag gen-headless-0105 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
 ---
+---
+gen: 0106
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: add absolute neutrophil count
+outcome: accepted
+metrics: gen=0105 lines=1394 dead=0 cap=1500 headroom=106
+note: Added absolute_neutrophil_count (ANC = WBC × (segs % + bands %) / 100, bands optional, validated) with two tests, flagging neutropenia (< 0.5 × 10^9/L severe) for neutropenic sepsis work-up alongside neutrophil_lymphocyte_ratio; tag gen-headless-0106 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; next generation is near the 1400-line threshold and should simplify.
+---

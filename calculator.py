@@ -842,3 +842,10 @@ def measured_creatinine_clearance(urine_cr: float, urine_volume_ml: float, plasm
     if min(urine_cr, urine_volume_ml, plasma_cr, hours) <= 0:
         raise ValueError("Urine and plasma creatinine, volume and hours must be positive")
     return round(urine_cr * urine_volume_ml / (plasma_cr * hours * 60), 1)
+
+
+def fluid_overload_percent(fluid_in_ml: float, fluid_out_ml: float, weight: float) -> float:
+    """Fluid overload (%) = (intake - output) L / admission kg * 100; > 10% associated with higher ICU mortality"""
+    if fluid_in_ml < 0 or fluid_out_ml < 0 or weight <= 0:
+        raise ValueError("Fluid volumes must be non-negative and weight positive")
+    return round((fluid_in_ml - fluid_out_ml) / 1000 / weight * 100, 1)

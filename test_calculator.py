@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    fluid_overload_percent,
     expected_aa_gradient,
     airway_resistance,
     dynamic_compliance,
@@ -1157,3 +1158,14 @@ def test_corrected_qt_hodges():
 def test_corrected_qt_hodges_bad_input():
     with pytest.raises(ValueError):
         corrected_qt_hodges(400, 0)
+
+
+def test_fluid_overload_percent():
+    # In 12000 mL, out 5000 mL, 70 kg → 7 L / 70 × 100 = 10.0 %; out > in → -2.5 %
+    assert fluid_overload_percent(12000, 5000, 70) == 10.0
+    assert fluid_overload_percent(3000, 5000, 80) == -2.5
+
+
+def test_fluid_overload_percent_bad_input():
+    with pytest.raises(ValueError):
+        fluid_overload_percent(3000, 1000, 0)

@@ -849,3 +849,10 @@ def fluid_overload_percent(fluid_in_ml: float, fluid_out_ml: float, weight: floa
     if fluid_in_ml < 0 or fluid_out_ml < 0 or weight <= 0:
         raise ValueError("Fluid volumes must be non-negative and weight positive")
     return round((fluid_in_ml - fluid_out_ml) / 1000 / weight * 100, 1)
+
+
+def mean_airway_pressure(peak: float, peep: float, insp_time_s: float, resp_rate: float) -> float:
+    """mPaw (cmH2O) = (PIP - PEEP) * Ti / Ttot + PEEP, Ttot = 60 / RR; square-wave (pressure control) approximation"""
+    if peep < 0 or peak < peep or insp_time_s <= 0 or resp_rate <= 0 or insp_time_s >= 60 / resp_rate:
+        raise ValueError("Need PEEP >= 0, peak >= PEEP, and 0 < Ti < 60 / RR")
+    return round((peak - peep) * insp_time_s * resp_rate / 60 + peep, 1)

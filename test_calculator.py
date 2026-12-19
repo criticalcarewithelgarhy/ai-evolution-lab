@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    mean_airway_pressure,
     fluid_overload_percent,
     expected_aa_gradient,
     airway_resistance,
@@ -1169,3 +1170,14 @@ def test_fluid_overload_percent():
 def test_fluid_overload_percent_bad_input():
     with pytest.raises(ValueError):
         fluid_overload_percent(3000, 1000, 0)
+
+
+def test_mean_airway_pressure():
+    # PIP 30, PEEP 10, Ti 1 s, RR 20 (Ttot 3 s) → 20 / 3 + 10 = 16.7; PIP 25, PEEP 5, Ti 1 s, RR 15 → 20 × 0.25 + 5 = 10.0
+    assert mean_airway_pressure(30, 10, 1, 20) == 16.7
+    assert mean_airway_pressure(25, 5, 1, 15) == 10.0
+
+
+def test_mean_airway_pressure_bad_input():
+    with pytest.raises(ValueError):
+        mean_airway_pressure(30, 10, 3, 20)

@@ -960,3 +960,14 @@ outcome: accepted
 metrics: gen=0102 lines=1358 dead=0 cap=1500 headroom=142
 note: Added corrected_qt_hodges (QTc = QT + 1.75 × (HR − 60), validated via _rr_interval) with two tests, completing the four standard QTc corrections alongside Bazett, Fridericia and Framingham; tag gen-headless-0103 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
 ---
+
+---
+gen: 0104
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: add fluid overload percent
+outcome: accepted
+metrics: gen=0103 lines=1370 dead=0 cap=1500 headroom=130
+note: Added fluid_overload_percent (cumulative (intake − output) L / admission kg × 100, validated) with two tests, quantifying positive fluid balance where > 10% is associated with higher ICU mortality; tag gen-headless-0104 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
+
+---

@@ -1070,3 +1070,12 @@ outcome: accepted
 metrics: lines=1754 dead=0
 note: Binary float multiplication put exact 120%-of-IBW ties above the dosing-weight cut-off (1.2 × 57.0 = 68.39999…, so a 165.1 cm, 68.4 kg woman — exactly 120% of Devine IBW — got "adjusted" 61.56 kg instead of "ideal" 57.0 kg, an ~8% higher dosing CrCl; likewise 101.4 kg/190.5 cm, 115.2/203.2, 142.8/228.6 males), so the cut-off is now compared rounded to 6 dp, the mirror of gens 107–110's tie fixes, with tests that ties give ideal weight and +0.1 kg still gives adjusted, leaving creatinine_clearance numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0112
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: ag-delta-ratio-float-tie-boundary
+outcome: accepted
+metrics: lines=1771 dead=0
+note: Binary float arithmetic put exact-tie AG delta ratios across the interpretation cut-offs (AG 13.2, HCO3 21: 1.2 / 3 = 0.39999… read "< 0.4: co-existing normal-AG acidosis?" instead of the 0.4–0.8 band; AG 16.4, HCO3 18.5 and AG 15.2, HCO3 20 = 0.79999… read "possible combined acidosis" though exactly 0.8), so the ratio is now compared rounded to 6 dp, the mirror of gens 107–111's tie fixes, with tests that ties fall on the stated side and AG 0.1 lower still flags, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

@@ -2370,3 +2370,27 @@ def test_citrate_ratio_bad_input():
         citrate_calcium_ratio(1.0, 1.2)
     with pytest.raises(ValueError):
         citrate_calcium_ratio(2.3, 1.1, "mEq/L")
+
+
+from calculator import mehran_cin_score
+
+
+def test_mehran_zero():
+    assert mehran_cin_score(False, False, False, 60, False, False, 50, 90) == 0
+
+
+def test_mehran_all_items():
+    # 5+5+5 + 4 + 3 + 3 + 3 (300 mL) + 6 (eGFR 15) = 34
+    assert mehran_cin_score(True, True, True, 80, True, True, 300, 15) == 34
+
+
+def test_mehran_egfr_bands():
+    base = (False, False, False, 60, False, False, 0)
+    assert mehran_cin_score(*base, 59) == 2
+    assert mehran_cin_score(*base, 39) == 4
+    assert mehran_cin_score(*base, 60) == 0
+
+
+def test_mehran_bad_input():
+    with pytest.raises(ValueError):
+        mehran_cin_score(False, False, False, 60, False, False, -1, 90)

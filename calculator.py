@@ -2163,3 +2163,26 @@ def citrate_calcium_ratio(total_ca: float, ionized_ca_mmol: float, total_unit: s
     if ionized_ca_mmol > total:
         raise ValueError("Ionized calcium cannot exceed total calcium")
     return round(total / ionized_ca_mmol, 2), round(total - ionized_ca_mmol, 2)
+
+
+def mehran_cin_score(hypotension: bool, iabp: bool, chf: bool, age: float, anaemia: bool,
+                     diabetes: bool, contrast_ml: float, egfr: float) -> int:
+    """
+    Mehran risk score for contrast-induced nephropathy after PCI (Mehran 2004, JACC).
+    Hypotension 5, IABP 5, CHF 5, age > 75 4, anaemia 3, diabetes 3, contrast 1 per 100 mL,
+    eGFR 40–60 → 2, 20–40 → 4, < 20 → 6 (mL/min/1.73 m²).
+    Risk of CIN / dialysis: ≤ 5 7.5 % / 0.04 %; 6–10 14.0 % / 0.12 %; 11–15 26.1 % / 1.09 %;
+    ≥ 16 57.3 % / 12.6 %.
+    """
+    if age < 0 or contrast_ml < 0 or egfr < 0:
+        raise ValueError("Age, contrast volume and eGFR must be non-negative")
+    score = 5 * (bool(hypotension) + bool(iabp) + bool(chf)) + 3 * bool(anaemia) + 3 * bool(diabetes)
+    score += 4 if age > 75 else 0
+    score += int(contrast_ml // 100)
+    if egfr < 20:
+        score += 6
+    elif egfr < 40:
+        score += 4
+    elif egfr < 60:
+        score += 2
+    return score

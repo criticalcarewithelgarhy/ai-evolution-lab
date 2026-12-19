@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva, bova_score, hestia_criteria, HESTIA_ITEMS, padua_score, PADUA_ITEMS, improve_vte_score, IMPROVE_VTE_ITEMS, improve_bleeding_score, IMPROVE_BLEED_ITEMS, wells_dvt, WELLS_DVT_ITEMS, caprini_score, CAPRINI_ITEMS, ciwa_ar, CIWA_AR_ITEMS, cows_score, COWS_ITEMS, rass, RASS_LEVELS, cpot, CPOT_ITEMS, behavioral_pain_scale, BPS_ITEMS, icdsc, ICDSC_ITEMS, cam_icu, murray_lung_injury_score, hacor_score, ventilatory_ratio, spo2_fio2_ratio, oxygenation_saturation_index, mnutric_score, penn_state_rmr, nitrogen_balance, refeeding_risk_nice, propofol_calories, aspen_nutrition_targets, kdigo_aki_stage, furosemide_stress_test, crrt_effluent_dose, citrate_calcium_ratio, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva, bova_score, hestia_criteria, HESTIA_ITEMS, padua_score, PADUA_ITEMS, improve_vte_score, IMPROVE_VTE_ITEMS, improve_bleeding_score, IMPROVE_BLEED_ITEMS, wells_dvt, WELLS_DVT_ITEMS, caprini_score, CAPRINI_ITEMS, ciwa_ar, CIWA_AR_ITEMS, cows_score, COWS_ITEMS, rass, RASS_LEVELS, cpot, CPOT_ITEMS, behavioral_pain_scale, BPS_ITEMS, icdsc, ICDSC_ITEMS, cam_icu, murray_lung_injury_score, hacor_score, ventilatory_ratio, spo2_fio2_ratio, oxygenation_saturation_index, mnutric_score, penn_state_rmr, nitrogen_balance, refeeding_risk_nice, propofol_calories, aspen_nutrition_targets, kdigo_aki_stage, furosemide_stress_test, crrt_effluent_dose, citrate_calcium_ratio, mehran_cin_score, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -3215,10 +3215,35 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Mehran contrast nephropathy score</h2>
+    <div class="formula">Mehran 2004: hypotension 5, IABP 5, CHF 5, age &gt; 75 4, anaemia 3, diabetes 3, contrast 1 per 100 mL, eGFR 40–60 2 / 20–40 4 / &lt; 20 6. ≤ 5 low, 6–10 moderate, 11–15 high, ≥ 16 very high</div>
+    <form method="POST" action="/#mehran">
+      <input type="hidden" name="calc" value="mehran">
+      <div class="field"><label><input type="checkbox" name="meh_hypo" {% if form.meh_hypo %}checked{% endif %}> Hypotension (SBP &lt; 80 for ≥ 1 h needing inotropes/IABP)</label></div>
+      <div class="field"><label><input type="checkbox" name="meh_iabp" {% if form.meh_iabp %}checked{% endif %}> Intra-aortic balloon pump</label></div>
+      <div class="field"><label><input type="checkbox" name="meh_chf" {% if form.meh_chf %}checked{% endif %}> CHF (NYHA III/IV or pulmonary oedema)</label></div>
+      <div class="field"><label><input type="checkbox" name="meh_anaemia" {% if form.meh_anaemia %}checked{% endif %}> Anaemia (Hct &lt; 39 % men, &lt; 36 % women)</label></div>
+      <div class="field"><label><input type="checkbox" name="meh_dm" {% if form.meh_dm %}checked{% endif %}> Diabetes</label></div>
+      <div class="field"><label>Age (years)</label><input type="number" name="meh_age" step="any" value="{{ form.meh_age or '' }}"></div>
+      <div class="field"><label>Contrast volume (mL)</label><input type="number" name="meh_contrast" step="any" value="{{ form.meh_contrast or '' }}"></div>
+      <div class="field"><label>eGFR (mL/min/1.73 m²)</label><input type="number" name="meh_egfr" step="any" value="{{ form.meh_egfr or '' }}"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.mehran is defined %}
+    <div class="result" id="mehran">
+      <span class="val">{{ results.mehran }}</span>
+      <div class="interp {{ results.mehran_cls }}">{{ results.mehran_interp }}</div>
+    </div>
+    {% elif results.mehran_error is defined %}
+    <div class="error">{{ results.mehran_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0114 · 2026-12-19 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete · sPESI · Revised Geneva · BOVA · Hestia · Padua · IMPROVE VTE · IMPROVE Bleeding · Wells DVT · Caprini · CIWA-Ar · COWS · RASS · CPOT · BPS · ICDSC · CAM-ICU · Murray LIS · HACOR · VR · S/F · OSI · mNUTRIC · Penn State · N Balance · Refeeding Risk · Propofol kcal · ASPEN Targets · KDIGO AKI · FST · CRRT Dose · Ca Ratio</span>
+  <span>gen-breadth-0115 · 2026-12-19 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete · sPESI · Revised Geneva · BOVA · Hestia · Padua · IMPROVE VTE · IMPROVE Bleeding · Wells DVT · Caprini · CIWA-Ar · COWS · RASS · CPOT · BPS · ICDSC · CAM-ICU · Murray LIS · HACOR · VR · S/F · OSI · mNUTRIC · Penn State · N Balance · Refeeding Risk · Propofol kcal · ASPEN Targets · KDIGO AKI · FST · CRRT Dose · Ca Ratio · Mehran CIN</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -5001,6 +5026,23 @@ def index():
             results.update(citca=f"ratio {ratio}", citca_cls=cls, citca_interp=f"calcium gap {gap} mmol/L — {txt}")
         except Exception as e:
             results["citca_error"] = str(e)
+
+    elif calc == "mehran":
+        try:
+            score = mehran_cin_score(bool(form.get("meh_hypo")), bool(form.get("meh_iabp")), bool(form.get("meh_chf")),
+                                     float(form["meh_age"]), bool(form.get("meh_anaemia")), bool(form.get("meh_dm")),
+                                     float(form["meh_contrast"]), float(form["meh_egfr"]))
+            if score <= 5:
+                cls, txt = "normal", "low risk — CIN 7.5 %, dialysis 0.04 %"
+            elif score <= 10:
+                cls, txt = "warn", "moderate risk — CIN 14.0 %, dialysis 0.12 %"
+            elif score <= 15:
+                cls, txt = "crit", "high risk — CIN 26.1 %, dialysis 1.09 %"
+            else:
+                cls, txt = "crit", "very high risk — CIN 57.3 %, dialysis 12.6 %"
+            results.update(mehran=f"score {score}", mehran_cls=cls, mehran_interp=txt)
+        except Exception as e:
+            results["mehran_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form,
                                   hestia_items=HESTIA_ITEMS, padua_items=PADUA_ITEMS,

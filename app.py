@@ -609,10 +609,11 @@ def _pco2_interp(v, scvo2=None):
     return "> 6 mmHg — inadequate cardiac output/tissue flow despite resuscitation; consider inotropes" + note, "crit" if scvo2 is not None and scvo2 < 70 else "warn"
 
 def _crcl_interp(v):
-    if v < 15:   return "Stage 5 CKD — dialysis range", "crit"
-    if v < 30:   return "Stage 4 CKD — severe", "crit"
-    if v < 60:   return "Stage 3 CKD — moderate", "warn"
-    if v < 90:   return "Stage 2 CKD — mild", "warn"
+    ss = " · Cockcroft–Gault assumes steady-state creatinine; overestimates clearance in evolving AKI"
+    if v < 15:   return "Stage 5 CKD — dialysis range" + ss, "crit"
+    if v < 30:   return "Stage 4 CKD — severe" + ss, "crit"
+    if v < 60:   return "Stage 3 CKD — moderate" + ss, "warn"
+    if v < 90:   return "Stage 2 CKD — mild" + ss, "warn"
     if v >= 130: return "Augmented renal clearance (≥ 130 mL/min) — risk of underdosing renally cleared drugs", "warn"
     return "Normal (≥ 90 mL/min)", "normal"
 

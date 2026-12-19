@@ -1066,3 +1066,12 @@ outcome: accepted
 metrics: lines=7591 dead=0
 note: Added cam_icu() (Ely 2001 CAM-ICU: delirium if Feature 1 acute change/fluctuating course AND Feature 2 inattention > 2 errors on the 10-letter SAVEAHAART test AND either Feature 3 RASS ≠ 0 or Feature 4 > 1 error on 4 questions + command; errors and RASS integer-validated, RASS −4/−5 rejected as not assessable) with a UI card after GCS-Pupils reporting positive/negative with a look-for-causes / screen-every-shift caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0116 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0117
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: add abc massive transfusion score
+outcome: accepted
+metrics: lines=7650 dead=0
+note: Added abc_score() (Nunez 2009 Assessment of Blood Consumption: 1 point each for penetrating mechanism, ED SBP ≤ 90 mmHg, ED HR ≥ 120 bpm, positive FAST; 0–4, negative vitals rejected) with a UI card after Shock Index grading ≥ 2 massive transfusion likely (consider MTP) and 0–1 unlikely with a first-ED-vitals / decision-aid caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0117 tag push hung up at the git proxy.
+---

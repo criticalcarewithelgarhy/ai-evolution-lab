@@ -1055,3 +1055,12 @@ outcome: accepted
 metrics: lines=1380 dead=0
 note: The creatinine clearance card now appends a caveat to every sub-normal band that Cockcroft–Gault assumes steady-state creatinine and overestimates clearance in evolving AKI, since a single ICU creatinine often lags a falling GFR and the "CKD stage" label can mislead drug dosing, changing only interpretation text with all 134 tests passing and adding 1 line (1379 → 1380); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
 ---
+---
+gen: 0113
+date: 2026-12-19
+model: claude-sonnet-4-6
+idea: flag post-capillary in pvr
+outcome: accepted
+metrics: lines=1381 dead=0
+note: The PVR card now passes the entered PAWP as an extra to _pvr_interp and, when mPAP > 20 with PAWP > 15 mmHg, appends a post-capillary (left heart) note, labelled combined pre/post-capillary PH when PVR > 2 WU (160 dyn·s·cm⁻⁵), per ESC/ERS 2022, since the "pre-capillary" band text was misleading in left-heart disease, changing only interpretation text with all 134 tests passing and adding 1 line (1380 → 1381); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
+---

@@ -1102,3 +1102,12 @@ outcome: accepted
 metrics: lines=7870 dead=0
 note: Added triss_probability() (Boyd 1987 TRISS with MTOS coefficients revised Champion 1995: Ps = 1/(1+e^-b), b = b0 + b1·RTS + b2·ISS + b3·AgeIndex (age ≥ 55); blunt −0.4499/0.8085/−0.0835/−1.7430, penetrating −2.5355/0.9934/−0.0651/−1.1360, age < 15 uses blunt; RTS 0–7.8408, ISS integer 0–75) with a UI card after ISS grading Ps < 50% unexpected survival, 50–89% intermediate, ≥ 90% expected with an audit-not-triage caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0120 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0121
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: add mgap trauma score
+outcome: accepted
+metrics: lines=7941 dead=0
+note: Added mgap_score() (Sartorius 2010 MGAP: GCS 3–15 points + blunt mechanism 4 / penetrating 0 + age < 60 5 + SBP > 120 5 / 60–120 3 / < 60 0; 3–29, GCS integer-validated) with a UI card after TRISS grading 3–17 high, 18–22 intermediate, 23–29 low risk of in-hospital death with a first-values / no-anatomical-scoring caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0121 tag push hung up at the git proxy.
+---

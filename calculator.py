@@ -66,16 +66,9 @@ def creatinine_clearance(
     Multiply by 0.85 for female.
     weight in kg, creatinine in mg/dL.
     """
-    if creatinine <= 0:
-        raise ValueError("Creatinine must be positive")
-    if age <= 0:
-        raise ValueError("Age must be positive")
-    if weight <= 0:
-        raise ValueError("Weight must be positive")
-    result = ((140 - age) * weight) / (72 * creatinine)
-    if _is_female(sex):
-        result *= 0.85
-    return round(result, 1)
+    if creatinine <= 0 or age <= 0 or weight <= 0:
+        raise ValueError("Creatinine, age and weight must be positive")
+    return round(((140 - age) * weight) / (72 * creatinine) * (0.85 if _is_female(sex) else 1), 1)
 
 
 def shock_index(heart_rate: float, systolic: float) -> float:

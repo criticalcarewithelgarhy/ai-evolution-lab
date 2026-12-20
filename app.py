@@ -61,9 +61,7 @@ TEMPLATE = """<!DOCTYPE html>
       <span class="val">{{ results.map }}</span><span class="unit">mmHg</span>
       <div class="interp {{ results.map_cls }}">{{ results.map_interp }}</div>
     </div>
-    {% elif results.map_error is defined %}
-    <div class="error">{{ results.map_error }}</div>
-    {% endif %}
+    {% elif results.map_error is defined %}<div class="error">{{ results.map_error }}</div>{% endif %}
   </div>
 
   <div class="card">
@@ -81,9 +79,7 @@ TEMPLATE = """<!DOCTYPE html>
       <span class="val">{{ results.pf }}</span><span class="unit">mmHg</span>
       <div class="interp {{ results.pf_cls }}">{{ results.pf_interp }}</div>
     </div>
-    {% elif results.pf_error is defined %}
-    <div class="error">{{ results.pf_error }}</div>
-    {% endif %}
+    {% elif results.pf_error is defined %}<div class="error">{{ results.pf_error }}</div>{% endif %}
   </div>
 
   <div class="card">
@@ -103,9 +99,7 @@ TEMPLATE = """<!DOCTYPE html>
       <span class="val">{{ results.ag }}</span><span class="unit">mEq/L</span>
       <div class="interp {{ results.ag_cls }}">{{ results.ag_interp }}</div>
     </div>
-    {% elif results.ag_error is defined %}
-    <div class="error">{{ results.ag_error }}</div>
-    {% endif %}
+    {% elif results.ag_error is defined %}<div class="error">{{ results.ag_error }}</div>{% endif %}
   </div>
 
   <div class="card">
@@ -131,9 +125,7 @@ TEMPLATE = """<!DOCTYPE html>
       <span class="val">{{ results.crcl }}</span><span class="unit">mL/min</span>
       <div class="interp {{ results.crcl_cls }}">{{ results.crcl_interp }}</div>
     </div>
-    {% elif results.crcl_error is defined %}
-    <div class="error">{{ results.crcl_error }}</div>
-    {% endif %}
+    {% elif results.crcl_error is defined %}<div class="error">{{ results.crcl_error }}</div>{% endif %}
   </div>
 
 </div>

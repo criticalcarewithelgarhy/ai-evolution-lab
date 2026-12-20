@@ -2394,3 +2394,27 @@ def test_mehran_egfr_bands():
 def test_mehran_bad_input():
     with pytest.raises(ValueError):
         mehran_cin_score(False, False, False, 60, False, False, -1, 90)
+
+
+from calculator import kinetic_egfr
+
+
+def test_kinetic_egfr_steady_state():
+    # Stable creatinine reduces to SSPCr × eGFR / Cr = 1.0 × 100 / 2.0
+    assert kinetic_egfr(1.0, 100, 2.0, 2.0, 24) == 50.0
+
+
+def test_kinetic_egfr_rising():
+    # mean 1.5; 100/1.5 × (1 − 24×1/(24×1.5)) = 66.67 × 0.3333 = 22.2
+    assert kinetic_egfr(1.0, 100, 1.0, 2.0, 24) == 22.2
+
+
+def test_kinetic_egfr_floor_and_recovery():
+    assert kinetic_egfr(1.0, 100, 1.0, 3.0, 24) == 0.0
+    # falling creatinine: 100/2.5 × (1 + 24×1/(24×1.5)) = 40 × 1.6667 = 66.7
+    assert kinetic_egfr(1.0, 100, 3.0, 2.0, 24) == 66.7
+
+
+def test_kinetic_egfr_bad_input():
+    with pytest.raises(ValueError):
+        kinetic_egfr(1.0, 100, 1.0, 2.0, 0)

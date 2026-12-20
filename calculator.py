@@ -2186,3 +2186,19 @@ def mehran_cin_score(hypotension: bool, iabp: bool, chf: bool, age: float, anaem
     elif egfr < 60:
         score += 2
     return score
+
+
+def kinetic_egfr(baseline_cr: float, baseline_egfr: float, cr1: float, cr2: float,
+                 hours: float, max_rise_per_day: float = 1.5) -> float:
+    """
+    Kinetic eGFR for non-steady-state creatinine in AKI (Chen 2013, JASN).
+    KeGFR = (SSPCr × eGFR / MeanPCr) × (1 − 24 × ΔPCr / (Δt h × MaxΔPCr/day)),
+    SSPCr = baseline steady-state creatinine, eGFR = baseline eGFR, MeanPCr = (Cr1 + Cr2) / 2,
+    ΔPCr = Cr2 − Cr1, MaxΔPCr/day = maximal daily rise if GFR were zero (default 1.5 mg/dL/day).
+    Units: creatinine mg/dL. Result floored at 0 (rise at or above the anuric maximum).
+    """
+    if min(baseline_cr, baseline_egfr, cr1, cr2, hours, max_rise_per_day) <= 0:
+        raise ValueError("All inputs must be positive")
+    mean_cr = (cr1 + cr2) / 2
+    kegfr = baseline_cr * baseline_egfr / mean_cr * (1 - 24 * (cr2 - cr1) / (hours * max_rise_per_day))
+    return round(max(kegfr, 0.0), 1)

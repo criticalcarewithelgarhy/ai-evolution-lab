@@ -991,3 +991,12 @@ idea: spo2-to-pao2-ellis
 outcome: accepted
 metrics: lines=1353 dead=-1 cap=1500 headroom=147
 note: Added spo2ToPao2 (estimated PaO2 from SpO2 via Ellis 2002 inversion of the Severinghaus curve, a = 11700/(1/S − 1), b = √(50³ + a²), PaO2 = ∛(b + a) − ∛(b − a), 1 dp; throws unless 0 < SpO2 < 100) with two tests; four original formulas untouched, unit 227/227 and oracle 16/16 passing (tag gen-js-0112 created locally but git proxy rejected tag push).
+
+---
+gen: 0113
+date: 2026-12-20
+model: runtime-selected
+idea: remove-renal-failure-index
+outcome: accepted
+metrics: lines=1341 dead=-1 cap=1500 headroom=159
+note: Capacity at 1353 >= 1350 forced a deletion generation, so removed renalFailureIndex (redundant with FENa, since RFI = FENa × PNa / 100) with its two tests; four original formulas untouched, unit 225/225 and oracle 16/16 passing (tag gen-js-0113 created locally but git proxy rejected tag push).

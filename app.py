@@ -511,8 +511,8 @@ def _bcd_interp(v):
     if v <= 0: return "No bicarbonate deficit (HCO₃⁻ ≥ 24)", "normal"
     return f"Replace ~half ({v / 2:.0f} mEq ≈ {v / 2:.0f} mL 8.4% NaHCO₃, 1 mEq/mL) over first hours, recheck ABG — benefit mainly if pH < 7.1 or AKI", "warn"
 
-def _cpp_interp(v, icp=0):
-    note = f" · ICP {icp:g} > 22 mmHg — intracranial hypertension, treat (BTF)" if icp > 22 else ""
+def _cpp_interp(v, icp=0, mapv=85):
+    note = (f" · ICP {icp:g} > 22 mmHg — intracranial hypertension, treat (BTF)" if icp > 22 else "") + (f" · MAP {mapv:g} < 65 mmHg — systemic hypotension driving CPP, restore MAP first" if mapv < 65 else "")
     if v < 50:  return "< 50 mmHg — cerebral ischaemia risk" + note, "crit"
     if v < 60:  return "50–60 mmHg — below TBI target" + note, "warn"
     if v <= 70: return "60–70 mmHg — within TBI target" + note, "crit" if note else "normal"
@@ -662,7 +662,7 @@ CALCS = {
     "vr": (lambda f: ventilatory_ratio(_n(f, "vr_ve"), _n(f, "vr_paco2"), _n(f, "vr_pbw")), _vr_interp, lambda f: _n(f, "vr_paco2")),
     "pkl": (lambda f: parkland_formula(_n(f, "pkl_wt"), _n(f, "pkl_tbsa")), _pkl_interp, lambda f: _n(f, "pkl_tbsa")),
     "bcd": (lambda f: bicarbonate_deficit(_n(f, "bcd_hco3"), _n(f, "bcd_wt")), _bcd_interp),
-    "cpp": (lambda f: cerebral_perfusion_pressure(_n(f, "cpp_map"), _n(f, "cpp_icp")), _cpp_interp, lambda f: _n(f, "cpp_icp")),
+    "cpp": (lambda f: cerebral_perfusion_pressure(_n(f, "cpp_map"), _n(f, "cpp_icp")), _cpp_interp, lambda f: _n(f, "cpp_icp"), lambda f: _n(f, "cpp_map")),
     "gcs": (lambda f: glasgow_coma_scale(int(f.get("gcs_e", 4)), int(f.get("gcs_v", 5)), int(f.get("gcs_m", 6))), _gcs_interp,
             lambda f: f"E{f.get('gcs_e', 4)} V{f.get('gcs_v', 5)} M{f.get('gcs_m', 6)}"),
     "do2": (lambda f: oxygen_delivery(_n(f, "do2_co"), _n(f, "do2_hb"), _n(f, "do2_sao2"), _n(f, "do2_pao2")), _do2_interp, lambda f: _n(f, "do2_co"), lambda f: _n(f, "do2_hb")),

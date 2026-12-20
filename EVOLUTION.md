@@ -1082,3 +1082,12 @@ outcome: accepted
 metrics: lines=1382 dead=0
 note: The oxygen delivery card now passes the entered Hb as an extra to _do2_interp and appends an anaemia note when Hb < 7 g/dL (restrictive transfusion threshold), so a low DO₂ driven by haemoglobin rather than cardiac output or saturation is visible, changing only interpretation text with all 134 tests passing and no net line change (1382); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
 ---
+---
+gen: 0116
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: flag hypotension in cpp
+outcome: accepted
+metrics: lines=1382 dead=0
+note: The cerebral perfusion pressure card now passes the entered MAP as an extra to _cpp_interp and appends a note when MAP < 65 mmHg that systemic hypotension is driving the CPP and should be restored first, escalating an in-target CPP to crit, since a "60–70 within target" CPP at MAP 62 hides a low-pressure state, changing only interpretation text with all 134 tests passing and no net line change (1382); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
+---

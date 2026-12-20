@@ -1686,3 +1686,16 @@ def test_ag_interp_nagma_offers_compensated_respiratory_alkalosis(v, hco3, corre
         "hco3": "20"}).get_data(as_text=True)
     assert "12.0" in html and "compensated respiratory alkalosis — check pH/PaCO₂" in html
     assert anion_gap(140, 108, 20) == 12.0
+
+
+@pytest.mark.parametrize("pao2,fio2,rf", [(25, 0.21, True), (15, 1.0, True), (29.9, 0.5, True),
+                                          (30, 0.21, True), (59.9, 0.3, True), (60, 0.3, False)])
+def test_pf_low_pao2_keeps_respiratory_failure_flag(pao2, fio2, rf):
+    # The PaO2 < 30 branch re-called itself without PaO2, so PaO2 25 dropped the PaO2 < 60
+    # "hypoxaemic respiratory failure" flag that PaO2 30-59 receives
+    from app import _pf_interp
+    text, cls = _pf_interp(pf_ratio(pao2, fio2), pao2, fio2)
+    assert ("PaO₂ < 60 mmHg: hypoxaemic respiratory failure" in text) == rf
+    assert ("kPa entered (× 7.5) or venous sample?" in text) == (pao2 < 30)
+    assert cls == ("crit" if rf else "warn")
+    assert pf_ratio(25, 0.21) == 119.0 and pf_ratio(15, 1.0) == 15.0  # numbers unchanged

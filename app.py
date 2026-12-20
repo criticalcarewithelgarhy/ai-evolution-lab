@@ -296,8 +296,11 @@ def _pf_interp(v, pao2=None, fio2=None):
     # ARDS instead of 270) or a venous sample; keep the band but flag the reading
     # Pass FiO2 on: the recursive call dropped it, so PaO2 25 on room air (P/F 119) read "Berlin ARDS range
     # if PEEP ≥ 5" although the room-air logic says Berlin is not applicable without PEEP/CPAP
+    # The recursion also drops PaO2, so PaO2 25 lost the "PaO₂ < 60: hypoxaemic respiratory failure" flag that
+    # PaO2 30–59 gets: a genuine value read only as a probable entry error; keep it (if genuine)
     if pao2 is not None and pao2 < 30:
-        return _pf_interp(v, fio2=fio2)[0] + " — PaO₂ < 30 mmHg: kPa entered (× 7.5) or venous sample?", "crit"
+        return _pf_interp(v, fio2=fio2)[0] + (" — PaO₂ < 60 mmHg: hypoxaemic respiratory failure (SpO₂ < ~90%) "
+                                              "if genuine — PaO₂ < 30 mmHg: kPa entered (× 7.5) or venous sample?"), "crit"
     # Berlin bands, upper bounds inclusive (≤100 severe, ≤200 moderate, ≤300 mild). Not an
     # ARDS diagnosis: Berlin also needs PEEP ≥ 5, bilateral opacities and onset ≤ 1 week
     c = " — Berlin ARDS range if PEEP ≥ 5 cmH₂O + bilateral opacities"

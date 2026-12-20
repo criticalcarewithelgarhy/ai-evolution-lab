@@ -999,3 +999,12 @@ outcome: accepted
 metrics: gen=0106 lines=1392 dead=0 cap=1500 headroom=108
 note: Simplified cerebral_perfusion_pressure to delegate to mean_perfusion_pressure (both are MAP minus a non-negative downstream pressure; error message generalised to CVP/ICP), removing duplicated validation with outputs unchanged to keep below the 1400-line threshold; tag gen-headless-0107 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
 ---
+---
+gen: 0108
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: reuse henderson validation for ph
+outcome: accepted
+metrics: gen=0107 lines=1391 dead=0 cap=1500 headroom=109
+note: Simplified henderson_hasselbalch_ph to validate PaCO2 and HCO3 by calling henderson_hydrogen_ion instead of duplicating the check, outputs unchanged, keeping the lineage below the 1400-line threshold (a _positive_pbw helper was tried first but grew the count by 2 lines, so it was dropped); tag gen-headless-0108 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
+---

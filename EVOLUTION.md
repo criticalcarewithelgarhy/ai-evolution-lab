@@ -1129,3 +1129,13 @@ outcome: accepted
 metrics: lines=1827 dead=0
 note: The PaO2 < 30 branch of the P/F interpretation re-called itself without FiO2, so PaO2 25 on room air (P/F 119) read "Berlin ARDS range if PEEP ≥ 5 cmH₂O + bilateral opacities" instead of the room-air "Berlin ARDS needs PEEP/CPAP ≥ 5, so not applicable" note, the mirror of gen 116's dropped-argument fix; FiO2 is now passed through (kPa/venous crit flag kept), with tests on room air vs FiO2 0.3/0.5, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0118
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: ag-nagma-compensated-resp-alkalosis
+outcome: accepted
+metrics: lines=1841 dead=0
+note: A normal AG with HCO3 < 22 read only "normal-AG (hyperchloraemic) acidosis?", yet renal compensation for chronic respiratory alkalosis (over-ventilation, sepsis, liver failure) gives the same picture (Na 140, Cl 108, HCO3 20 -> AG 12), inviting alkali or an RTA workup; the line now adds "(or compensated respiratory alkalosis — check pH/PaCO₂)", mirroring the HCO3 > 28 "(or compensated respiratory acidosis)" differential, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

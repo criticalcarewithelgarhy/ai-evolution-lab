@@ -704,8 +704,7 @@ def gcs_pupils_score(eye: int, verbal: int, motor: int, unreactive_pupils: int) 
 
 def henderson_hasselbalch_ph(paco2: float, bicarbonate: float) -> float:
     """pH = 6.1 + log10(HCO3 / (0.03 * PaCO2)); ~7.40 at PaCO2 40, HCO3 24"""
-    if paco2 <= 0 or bicarbonate <= 0:
-        raise ValueError("PaCO2 and bicarbonate must be positive")
+    henderson_hydrogen_ion(paco2, bicarbonate)  # validates PaCO2 and HCO3
     from math import log10
     return round(6.1 + log10(bicarbonate / (0.03 * paco2)), 2)
 

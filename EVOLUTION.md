@@ -1111,3 +1111,12 @@ outcome: accepted
 metrics: lines=7941 dead=0
 note: Added mgap_score() (Sartorius 2010 MGAP: GCS 3–15 points + blunt mechanism 4 / penetrating 0 + age < 60 5 + SBP > 120 5 / 60–120 3 / < 60 0; 3–29, GCS integer-validated) with a UI card after TRISS grading 3–17 high, 18–22 intermediate, 23–29 low risk of in-hospital death with a first-values / no-anatomical-scoring caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0121 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0122
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: add gap trauma score
+outcome: accepted
+metrics: lines=8005 dead=0
+note: Added gap_score() (Kondo 2011 GAP = GCS 3–15 points + age < 60 3 + SBP > 120 6 / 60–120 4 / < 60 0; 3–24, GCS integer-validated) with a UI card after MGAP grading 3–10 severe (high risk of in-hospital death), 11–18 moderate and 19–24 low with a mechanism-free / mainly-blunt-registry caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0122 tag push hung up at the git proxy.
+---

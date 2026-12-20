@@ -2418,3 +2418,29 @@ def test_kinetic_egfr_floor_and_recovery():
 def test_kinetic_egfr_bad_input():
     with pytest.raises(ValueError):
         kinetic_egfr(1.0, 100, 1.0, 2.0, 0)
+
+
+from calculator import dialysis_kt_v
+
+
+def test_ktv_with_uf():
+    # R 0.3; −ln(0.268) = 1.3168 + (4 − 1.05) × 3 / 70 = 0.1264 → 1.44; URR 70 %
+    assert dialysis_kt_v(70, 21, 4, 3, 70) == (1.44, 70.0)
+
+
+def test_ktv_no_uf():
+    # R 0.5; −ln(0.468) = 0.759 → 0.76; URR 50 %
+    assert dialysis_kt_v(60, 30, 4, 0, 70) == (0.76, 50.0)
+
+
+def test_ktv_urr_only_depends_on_ratio():
+    assert dialysis_kt_v(100, 35, 3.5, 2, 80)[1] == 65.0
+
+
+def test_ktv_bad_input():
+    with pytest.raises(ValueError):
+        dialysis_kt_v(60, 60, 4, 0, 70)
+    with pytest.raises(ValueError):
+        dialysis_kt_v(60, 30, 4, -1, 70)
+    with pytest.raises(ValueError):
+        dialysis_kt_v(60, 30, 0, 0, 70)

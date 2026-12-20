@@ -2202,3 +2202,25 @@ def kinetic_egfr(baseline_cr: float, baseline_egfr: float, cr1: float, cr2: floa
     mean_cr = (cr1 + cr2) / 2
     kegfr = baseline_cr * baseline_egfr / mean_cr * (1 - 24 * (cr2 - cr1) / (hours * max_rise_per_day))
     return round(max(kegfr, 0.0), 1)
+
+
+def dialysis_kt_v(pre_bun: float, post_bun: float, session_hours: float, uf_litres: float,
+                  post_weight_kg: float) -> tuple:
+    """
+    Single-pool Kt/V by the Daugirdas second-generation formula (Daugirdas 1993, JASN) and
+    urea reduction ratio for intermittent haemodialysis adequacy.
+    spKt/V = −ln(R − 0.008 × t) + (4 − 3.5 × R) × UF / W, R = post-BUN / pre-BUN,
+    t = session length (h), UF = ultrafiltration volume (L), W = post-dialysis weight (kg).
+    URR = (1 − R) × 100 %. KDOQI 2015: target spKt/V 1.4, minimum 1.2; URR ≥ 65 %.
+    Returns (spKt/V, URR %).
+    """
+    if min(pre_bun, post_bun, session_hours, post_weight_kg) <= 0 or uf_litres < 0:
+        raise ValueError("BUN, session time and weight must be positive; UF non-negative")
+    if post_bun >= pre_bun:
+        raise ValueError("Post-dialysis BUN must be lower than pre-dialysis BUN")
+    r = post_bun / pre_bun
+    inner = r - 0.008 * session_hours
+    if inner <= 0:
+        raise ValueError("Implausible BUN ratio for session length")
+    ktv = -math.log(inner) + (4 - 3.5 * r) * uf_litres / post_weight_kg
+    return round(ktv, 2), round((1 - r) * 100, 1)

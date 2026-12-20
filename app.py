@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, abc_score, revised_trauma_score, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, four_score, gcs_pupils_score, cam_icu, ich_score, wfns_grade, hunt_hess_grade, modified_fisher_grade, sofa_score, nutric_score, rox_index, hacor_score, murray_lis, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, abc_score, revised_trauma_score, injury_severity_score, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, four_score, gcs_pupils_score, cam_icu, ich_score, wfns_grade, hunt_hess_grade, modified_fisher_grade, sofa_score, nutric_score, rox_index, hacor_score, murray_lis, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -570,6 +570,36 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.rts_error is defined %}
     <div class="error">{{ results.rts_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Injury Severity Score</h2>
+    <div class="formula">ISS = sum of squares of the 3 highest region AIS (any AIS 6 → 75) → 0–75</div>
+    <form method="POST" action="/#iss">
+      <input type="hidden" name="calc" value="iss">
+      <div class="field"><label>Head / neck — max AIS (0–6)</label>
+        <input type="number" name="iss_head" min="0" max="6" step="1" value="{{ form.iss_head or '' }}" placeholder="4"></div>
+      <div class="field"><label>Face — max AIS (0–6)</label>
+        <input type="number" name="iss_face" min="0" max="6" step="1" value="{{ form.iss_face or '' }}" placeholder="1"></div>
+      <div class="field"><label>Chest — max AIS (0–6)</label>
+        <input type="number" name="iss_chest" min="0" max="6" step="1" value="{{ form.iss_chest or '' }}" placeholder="3"></div>
+      <div class="field"><label>Abdomen / pelvic contents — max AIS (0–6)</label>
+        <input type="number" name="iss_abd" min="0" max="6" step="1" value="{{ form.iss_abd or '' }}" placeholder="2"></div>
+      <div class="field"><label>Extremities / pelvic girdle — max AIS (0–6)</label>
+        <input type="number" name="iss_ext" min="0" max="6" step="1" value="{{ form.iss_ext or '' }}" placeholder="3"></div>
+      <div class="field"><label>External (skin) — max AIS (0–6)</label>
+        <input type="number" name="iss_skin" min="0" max="6" step="1" value="{{ form.iss_skin or '' }}" placeholder="1"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.iss is defined %}
+    <div class="result" id="iss">
+      <span class="val">{{ results.iss }}</span><span class="unit">/ 75</span>
+      <div class="interp {{ results.iss_cls }}">{{ results.iss_interp }}</div>
+      <div class="interp">Anatomical only, one injury per region counted — multiple severe injuries in one region are underweighted; pair with RTS</div>
+    </div>
+    {% elif results.iss_error is defined %}
+    <div class="error">{{ results.iss_error }}</div>
     {% endif %}
   </div>
 
@@ -3286,7 +3316,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0118 · 2026-12-19 · Added: Revised Trauma Score</span>
+  <span>gen-wild-0119 · 2026-12-20 · Added: Injury Severity Score</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3569,6 +3599,14 @@ def _rts_interp(v):
     if v < 4: return f"{v} — severe physiological derangement; trauma-centre triage threshold (< 4)", "crit"
     if v < 7.8408: return f"{v} — abnormal physiology; survival probability falls as RTS decreases", "warn"
     return f"{v} — normal physiology (maximum score)", "normal"
+
+
+def _iss_interp(v):
+    if v == 75: return f"{v} — maximal (unsurvivable AIS 6 injury)", "crit"
+    if v > 24: return f"{v} — very severe trauma (ISS > 24)", "crit"
+    if v > 15: return f"{v} — major trauma (ISS > 15)", "warn"
+    if v > 8: return f"{v} — moderate injury (ISS 9–15)", "warn"
+    return f"{v} — minor injury (ISS 0–8)", "normal"
 
 
 def _camicu_interp(positive):
@@ -4262,6 +4300,15 @@ def index():
             results.update(rts=v, rts_interp=interp, rts_cls=cls)
         except Exception as e:
             results["rts_error"] = str(e)
+
+    elif calc == "iss":
+        try:
+            v = injury_severity_score(*(int(form[k]) for k in
+                                        ("iss_head", "iss_face", "iss_chest", "iss_abd", "iss_ext", "iss_skin")))
+            interp, cls = _iss_interp(v)
+            results.update(iss=v, iss_interp=interp, iss_cls=cls)
+        except Exception as e:
+            results["iss_error"] = str(e)
 
     elif calc == "gcs":
         try:

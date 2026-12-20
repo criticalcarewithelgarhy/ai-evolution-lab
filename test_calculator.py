@@ -35,6 +35,7 @@ from calculator import (
     shock_index,
     abc_score,
     revised_trauma_score,
+    injury_severity_score,
     rox_index,
     sf_ratio,
     driving_pressure,
@@ -2020,3 +2021,20 @@ def test_revised_trauma_score_bad_input():
         revised_trauma_score(15, -1, 16)
     with pytest.raises(ValueError):
         revised_trauma_score(15, 120, -1)
+
+
+def test_injury_severity_score_values():
+    assert injury_severity_score(4, 1, 3, 2, 3, 1) == 34
+    assert injury_severity_score(0, 0, 0, 0, 0, 0) == 0
+    assert injury_severity_score(2, 0, 0, 0, 0, 1) == 5
+    assert injury_severity_score(6, 0, 0, 0, 0, 0) == 75
+    assert injury_severity_score(5, 5, 5, 5, 5, 5) == 75
+
+
+def test_injury_severity_score_bad_input():
+    with pytest.raises(ValueError):
+        injury_severity_score(7, 0, 0, 0, 0, 0)
+    with pytest.raises(ValueError):
+        injury_severity_score(0, -1, 0, 0, 0, 0)
+    with pytest.raises(ValueError):
+        injury_severity_score(0, 0, 2.5, 0, 0, 0)

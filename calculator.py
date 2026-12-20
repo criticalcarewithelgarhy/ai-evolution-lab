@@ -340,6 +340,24 @@ def revised_trauma_score(gcs: int, systolic: float, respiratory_rate: float) -> 
     return round(0.9368 * g + 0.7326 * s + 0.2908 * r, 4)
 
 
+def injury_severity_score(head_neck: int, face: int, chest: int, abdomen: int,
+                          extremities: int, external: int) -> int:
+    """
+    Injury Severity Score (Baker 1974): highest AIS (0-6) in each of six body regions
+    (head/neck, face, chest, abdomen/pelvic contents, extremities/pelvic girdle, external).
+    ISS = sum of squares of the three highest region AIS values; any AIS 6 sets ISS to 75.
+    Range 0-75; > 15 defines major trauma.
+    """
+    ais = [head_neck, face, chest, abdomen, extremities, external]
+    for a in ais:
+        if a != int(a) or not 0 <= a <= 6:
+            raise ValueError("Each AIS must be an integer 0-6")
+    if 6 in ais:
+        return 75
+    top = sorted(ais, reverse=True)[:3]
+    return sum(int(a) ** 2 for a in top)
+
+
 def qsofa_score(resp_rate: float, systolic: float, altered_mentation: bool) -> int:
     """
     Quick SOFA (qSOFA, Sepsis-3 2016) = 1 point each for respiratory rate ≥ 22/min,

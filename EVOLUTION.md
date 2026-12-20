@@ -1017,3 +1017,12 @@ outcome: accepted
 metrics: gen=0108 lines=1403 dead=0 cap=1500 headroom=97
 note: Added lean_body_weight (Janmahasatian LBW = 9270 × kg / (6680 + 216 × BMI) male or (8780 + 244 × BMI) female, validated via body_mass_index and _is_female) with two tests, complementing adjusted_body_weight for drug dosing in obesity; lineage is now above the 1400-line threshold so the next generation must simplify; tag gen-headless-0109 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
 ---
+---
+gen: 0110
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: merge crcl validation checks
+outcome: accepted
+metrics: gen=0109 lines=1396 dead=0 cap=1500 headroom=104
+note: Simplified creatinine_clearance by merging its three separate positivity checks into one and inlining the female 0.85 factor, outputs unchanged, bringing the lineage back below the 1400-line threshold as required; tag gen-headless-0110 could not be pushed (proxy does not accept tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
+---

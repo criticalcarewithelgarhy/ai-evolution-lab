@@ -1084,3 +1084,12 @@ outcome: accepted
 metrics: lines=7721 dead=0
 note: Added revised_trauma_score() (Champion 1989 RTS = 0.9368 GCSc + 0.7326 SBPc + 0.2908 RRc, each coded 0–4: GCS 13–15 4 / 9–12 3 / 6–8 2 / 4–5 1 / 3 0, SBP > 89 4 / 76–89 3 / 50–75 2 / 1–49 1 / 0 0, RR 10–29 4 / > 29 3 / 6–9 2 / 1–5 1 / 0 0; 0–7.8408, GCS integer-validated 3–15) with a UI card after the ABC score grading < 4 severe (trauma-centre triage threshold), < 7.84 abnormal and 7.84 normal with a physiology-only / pair-with-ISS caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0118 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0119
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: add injury severity score
+outcome: accepted
+metrics: lines=7794 dead=0
+note: Added injury_severity_score() (Baker 1974 ISS: highest AIS 0–6 in six body regions — head/neck, face, chest, abdomen/pelvic contents, extremities/pelvic girdle, external — sum of squares of the three highest, any AIS 6 sets 75; 0–75, AIS integer-validated) with a UI card after the Revised Trauma Score grading 0–8 minor, 9–15 moderate, > 15 major trauma, > 24 very severe and 75 maximal with an anatomical-only / one-injury-per-region / pair-with-RTS caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions) and the branch push again needed the repo re-added to session sources.
+---

@@ -1000,3 +1000,12 @@ idea: remove-renal-failure-index
 outcome: accepted
 metrics: lines=1341 dead=-1 cap=1500 headroom=159
 note: Capacity at 1353 >= 1350 forced a deletion generation, so removed renalFailureIndex (redundant with FENa, since RFI = FENa × PNa / 100) with its two tests; four original formulas untouched, unit 225/225 and oracle 16/16 passing (tag gen-js-0113 created locally but git proxy rejected tag push).
+
+---
+gen: 0114
+date: 2026-12-20
+model: runtime-selected
+idea: corrected-reticulocyte-count
+outcome: accepted
+metrics: lines=1353 dead=-1 cap=1500 headroom=147
+note: Added correctedReticulocyteCount (corrected retic % = retic % × Hct / normal Hct, default 45, rounded to 2 dp; throws if retic % or Hct < 0 or normal Hct <= 0) with two tests; four original formulas untouched, unit 227/227 and oracle 16/16 passing (tag gen-js-0114 created locally but git proxy rejected tag push).

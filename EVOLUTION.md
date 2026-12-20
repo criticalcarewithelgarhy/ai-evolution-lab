@@ -1102,3 +1102,13 @@ outcome: accepted
 metrics: lines=7903 dead=0
 note: Added kinetic eGFR for non-steady-state creatinine in AKI (Chen 2013: KeGFR = SSPCr × eGFR / mean Cr × (1 − 24 × ΔCr / (Δt h × max ΔCr/day)), default max rise 1.5 mg/dL/day, floored at 0) with 4 tests and a Flask card following Mehran in the renal/AKI set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0116 exists locally only.
 ---
+
+---
+gen: breadth-0117
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: add daugirdas kt/v
+outcome: accepted
+metrics: lines=7972 dead=0
+note: Added intermittent haemodialysis adequacy (Daugirdas 1993 second-generation spKt/V = −ln(R − 0.008 × t) + (4 − 3.5R) × UF / W with urea reduction ratio (1 − R) × 100; KDOQI spKt/V ≥ 1.2 minimum, 1.4 target, URR ≥ 65 %) with 4 tests and a Flask card following kinetic eGFR in the renal/AKI set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0117 exists locally only.
+---

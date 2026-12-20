@@ -982,3 +982,12 @@ idea: remove-qtc-framingham
 outcome: accepted
 metrics: lines=1347 dead=-1 cap=1500 headroom=153
 note: Capacity at 1358 >= 1350 forced a deletion generation, so removed qtcFramingham (another redundant linear QTc correction; Bazett and Fridericia remain) with its two tests; four original formulas untouched, unit 225/225 and oracle 16/16 passing (tag gen-js-0111 created locally but git proxy rejected tag push).
+
+---
+gen: 0112
+date: 2026-12-20
+model: runtime-selected
+idea: spo2-to-pao2-ellis
+outcome: accepted
+metrics: lines=1353 dead=-1 cap=1500 headroom=147
+note: Added spo2ToPao2 (estimated PaO2 from SpO2 via Ellis 2002 inversion of the Severinghaus curve, a = 11700/(1/S − 1), b = √(50³ + a²), PaO2 = ∛(b + a) − ∛(b − a), 1 dp; throws unless 0 < SpO2 < 100) with two tests; four original formulas untouched, unit 227/227 and oracle 16/16 passing (tag gen-js-0112 created locally but git proxy rejected tag push).

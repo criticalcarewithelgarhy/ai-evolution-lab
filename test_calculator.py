@@ -37,6 +37,7 @@ from calculator import (
     revised_trauma_score,
     injury_severity_score,
     triss_probability,
+    mgap_score,
     rox_index,
     sf_ratio,
     driving_pressure,
@@ -2061,3 +2062,22 @@ def test_triss_probability_bad_input():
         triss_probability(7, 9.5, 30, False)
     with pytest.raises(ValueError):
         triss_probability(7, 9, -1, False)
+
+
+def test_mgap_score_values():
+    assert mgap_score(15, 30, 130, False) == 29
+    assert mgap_score(3, 70, 50, True) == 3
+    assert mgap_score(12, 45, 100, False) == 24
+    assert mgap_score(10, 65, 120, True) == 13
+    assert mgap_score(14, 59, 60, True) == 22
+
+
+def test_mgap_score_bad_input():
+    with pytest.raises(ValueError):
+        mgap_score(2, 30, 120, False)
+    with pytest.raises(ValueError):
+        mgap_score(12.5, 30, 120, False)
+    with pytest.raises(ValueError):
+        mgap_score(15, -1, 120, False)
+    with pytest.raises(ValueError):
+        mgap_score(15, 30, -1, False)

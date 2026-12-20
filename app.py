@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, abc_score, revised_trauma_score, injury_severity_score, triss_probability, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, four_score, gcs_pupils_score, cam_icu, ich_score, wfns_grade, hunt_hess_grade, modified_fisher_grade, sofa_score, nutric_score, rox_index, hacor_score, murray_lis, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, abc_score, revised_trauma_score, injury_severity_score, triss_probability, mgap_score, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, four_score, gcs_pupils_score, cam_icu, ich_score, wfns_grade, hunt_hess_grade, modified_fisher_grade, sofa_score, nutric_score, rox_index, hacor_score, murray_lis, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -629,6 +629,35 @@ TEMPLATE = """<!DOCTYPE html>
     </div>
     {% elif results.triss_error is defined %}
     <div class="error">{{ results.triss_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>MGAP Trauma Score</h2>
+    <div class="formula">GCS (3–15) + blunt 4 / penetrating 0 + age &lt; 60 → 5 + SBP &gt; 120 → 5 / 60–120 → 3 / &lt; 60 → 0 → 3–29</div>
+    <form method="POST" action="/#mgap">
+      <input type="hidden" name="calc" value="mgap">
+      <div class="field"><label>GCS (3–15)</label>
+        <input type="number" step="1" min="3" max="15" name="mgap_gcs" value="{{ form.mgap_gcs or '' }}" placeholder="12"></div>
+      <div class="field"><label>Age (years)</label>
+        <input type="number" step="any" name="mgap_age" value="{{ form.mgap_age or '' }}" placeholder="45"></div>
+      <div class="field"><label>Systolic BP (mmHg)</label>
+        <input type="number" step="any" name="mgap_sbp" value="{{ form.mgap_sbp or '' }}" placeholder="100"></div>
+      <div class="field"><label>Mechanism</label>
+        <select name="mgap_mech">
+          <option value="blunt" {% if form.mgap_mech != 'pen' %}selected{% endif %}>Blunt</option>
+          <option value="pen" {% if form.mgap_mech == 'pen' %}selected{% endif %}>Penetrating</option>
+        </select></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.mgap is defined %}
+    <div class="result" id="mgap">
+      <span class="val">{{ results.mgap }}</span><span class="unit">/ 29</span>
+      <div class="interp {{ results.mgap_cls }}">{{ results.mgap_interp }}</div>
+      <div class="interp">Prehospital / ED triage aid using first recorded values; needs no anatomical scoring (unlike TRISS)</div>
+    </div>
+    {% elif results.mgap_error is defined %}
+    <div class="error">{{ results.mgap_error }}</div>
     {% endif %}
   </div>
 
@@ -3345,7 +3374,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0120 · 2026-12-20 · Added: TRISS survival probability</span>
+  <span>gen-wild-0121 · 2026-12-20 · Added: MGAP trauma score</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3643,6 +3672,12 @@ def _triss_interp(ps):
     if ps < 0.5: return f"Ps {pct}% — survival unexpected (Ps < 50%)", "crit"
     if ps < 0.9: return f"Ps {pct}% — intermediate probability of survival", "warn"
     return f"Ps {pct}% — survival expected", "normal"
+
+
+def _mgap_interp(v):
+    if v <= 17: return f"{v} — high risk of in-hospital death (MGAP 3–17)", "crit"
+    if v <= 22: return f"{v} — intermediate risk (MGAP 18–22)", "warn"
+    return f"{v} — low risk (MGAP 23–29)", "normal"
 
 
 def _camicu_interp(positive):
@@ -4354,6 +4389,15 @@ def index():
             results.update(triss=round(ps * 100, 1), triss_interp=interp, triss_cls=cls)
         except Exception as e:
             results["triss_error"] = str(e)
+
+    elif calc == "mgap":
+        try:
+            v = mgap_score(int(form["mgap_gcs"]), float(form["mgap_age"]),
+                           float(form["mgap_sbp"]), form.get("mgap_mech") == "pen")
+            interp, cls = _mgap_interp(v)
+            results.update(mgap=v, mgap_interp=interp, mgap_cls=cls)
+        except Exception as e:
+            results["mgap_error"] = str(e)
 
     elif calc == "gcs":
         try:

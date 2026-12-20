@@ -380,6 +380,23 @@ def triss_probability(rts: float, iss: int, age: float, penetrating: bool) -> fl
     return round(1 / (1 + math.exp(-b)), 4)
 
 
+def mgap_score(gcs: int, age: float, systolic: float, penetrating: bool) -> int:
+    """
+    MGAP trauma score (Sartorius 2010): Mechanism + GCS + Age + arterial Pressure.
+    GCS 3-15 (points = GCS value); blunt mechanism 4 / penetrating 0; age < 60 5 / >= 60 0;
+    SBP > 120 5 / 60-120 3 / < 60 0. Range 3-29; 23-29 low, 18-22 intermediate, 3-17 high risk
+    of in-hospital death.
+    """
+    if gcs != int(gcs) or not 3 <= gcs <= 15:
+        raise ValueError("GCS must be an integer 3-15")
+    if age < 0:
+        raise ValueError("Age must be non-negative")
+    if systolic < 0:
+        raise ValueError("Systolic BP must be non-negative")
+    s = 5 if systolic > 120 else 3 if systolic >= 60 else 0
+    return int(gcs) + (0 if penetrating else 4) + (5 if age < 60 else 0) + s
+
+
 def qsofa_score(resp_rate: float, systolic: float, altered_mentation: bool) -> int:
     """
     Quick SOFA (qSOFA, Sepsis-3 2016) = 1 point each for respiratory rate ≥ 22/min,

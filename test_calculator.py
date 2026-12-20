@@ -900,7 +900,7 @@ def test_pf_interp_pao2_near_alveolar_maximum(pao2, fio2, flag):
     v = pf_ratio(pao2, fio2)
     text, cls = _pf_interp(v, pao2, fio2)
     assert ("no A–a gradient" in text) == flag
-    assert text.startswith(_pf_interp(v, pao2)[0])
+    assert text.startswith(_pf_interp(v, pao2)[0]) or not flag  # PaO2 < 30 now keeps the room-air note
     if flag:
         assert cls == "warn" and "above the sea-level alveolar maximum" not in text
     assert pf_ratio(130, 0.21) == 619.0  # numbers unchanged
@@ -1655,3 +1655,17 @@ def test_crcl_low_creatinine_keeps_elderly_arc_caveat(age, cr, flag):
     assert ("ARC uncommon in older adults" in text) == flag
     assert ("creatinine < 0.6" in text) == (cr < 0.6)
     assert cls == "warn"
+
+
+@pytest.mark.parametrize("pao2,fio2,room_air", [(25, 0.21, True), (29.9, 0.21, True), (18, 0.21, True),
+                                                (25, 0.3, False), (18, 0.5, False)])
+def test_pf_low_pao2_keeps_room_air_berlin_note(pao2, fio2, room_air):
+    # The PaO2 < 30 branch re-called itself without FiO2, so PaO2 25 on room air (P/F 119) read
+    # "Berlin ARDS range if PEEP ≥ 5" instead of the room-air "not applicable" note
+    from app import _pf_interp
+    v = pf_ratio(pao2, fio2)
+    text, cls = _pf_interp(v, pao2, fio2)
+    assert ("on room air: Berlin ARDS needs PEEP/CPAP" in text) == room_air
+    assert ("Berlin ARDS range if PEEP" in text) == (not room_air) or v > 300
+    assert "kPa entered (× 7.5) or venous sample?" in text and cls == "crit"
+    assert pf_ratio(25, 0.21) == 119.0  # numbers unchanged

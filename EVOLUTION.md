@@ -1122,3 +1122,13 @@ outcome: accepted
 metrics: lines=8044 dead=0
 note: Added electrolyte-free water clearance (Rose 1986: EFWC = V × (1 − (UNa + UK) / PNa), positive = free-water loss/Na rising, negative = retention/Na falling, with optional osmolar CH2O = V × (1 − Uosm / Posm)) with 4 tests and a Flask card following Kt/V in the renal set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0118 exists locally only.
 ---
+
+---
+gen: breadth-0119
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: add urine protein creatinine ratio
+outcome: accepted
+metrics: lines=8103 dead=0
+note: Added the spot urine protein:creatinine ratio (UPCR mg/g = urine protein mg/dL / urine creatinine mg/dL × 1000 ≈ 24-h protein g/day; < 150 normal, 150–499 mild, 500–3499 sub-nephrotic, ≥ 3500 nephrotic range) with 4 tests and a Flask card following EFWC in the renal set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0119 exists locally only.
+---

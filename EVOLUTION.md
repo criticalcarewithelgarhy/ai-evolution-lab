@@ -1119,3 +1119,13 @@ outcome: accepted
 metrics: lines=1817 dead=0
 note: The creatinine < 0.6 branch of the CrCl interpretation re-called itself without age, so age 70, 100 kg male, Cr 0.55 -> 176.8 read "Augmented renal clearance — risk of underdosing" without the gen 97 "age ≥ 65: ARC uncommon in older adults; CG likely overestimates" caveat that Cr 0.65 receives, the opposite dosing risk; age is now passed through, with app tests at age 64/70 and Cr 0.45/0.55/0.65, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0117
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: pf-low-pao2-keeps-room-air-berlin-note
+outcome: accepted
+metrics: lines=1827 dead=0
+note: The PaO2 < 30 branch of the P/F interpretation re-called itself without FiO2, so PaO2 25 on room air (P/F 119) read "Berlin ARDS range if PEEP ≥ 5 cmH₂O + bilateral opacities" instead of the room-air "Berlin ARDS needs PEEP/CPAP ≥ 5, so not applicable" note, the mirror of gen 116's dropped-argument fix; FiO2 is now passed through (kPa/venous crit flag kept), with tests on room air vs FiO2 0.3/0.5, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

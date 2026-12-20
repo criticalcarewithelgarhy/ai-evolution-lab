@@ -358,6 +358,28 @@ def injury_severity_score(head_neck: int, face: int, chest: int, abdomen: int,
     return sum(int(a) ** 2 for a in top)
 
 
+def triss_probability(rts: float, iss: int, age: float, penetrating: bool) -> float:
+    """
+    TRISS probability of survival (Boyd 1987, MTOS coefficients revised Champion 1995):
+    Ps = 1 / (1 + e^-b), b = b0 + b1 RTS + b2 ISS + b3 AgeIndex (AgeIndex 0 if age < 55, 1 if >= 55).
+    Blunt: b0 -0.4499, b1 0.8085, b2 -0.0835, b3 -1.7430.
+    Penetrating: b0 -2.5355, b1 0.9934, b2 -0.0651, b3 -1.1360.
+    Patients < 15 years use blunt coefficients regardless of mechanism. Returns Ps 0-1 (4 dp).
+    """
+    if not 0 <= rts <= 7.8408:
+        raise ValueError("RTS must be 0-7.8408")
+    if iss != int(iss) or not 0 <= iss <= 75:
+        raise ValueError("ISS must be an integer 0-75")
+    if age < 0:
+        raise ValueError("Age must be non-negative")
+    if penetrating and age >= 15:
+        b0, b1, b2, b3 = -2.5355, 0.9934, -0.0651, -1.1360
+    else:
+        b0, b1, b2, b3 = -0.4499, 0.8085, -0.0835, -1.7430
+    b = b0 + b1 * rts + b2 * iss + b3 * (1 if age >= 55 else 0)
+    return round(1 / (1 + math.exp(-b)), 4)
+
+
 def qsofa_score(resp_rate: float, systolic: float, altered_mentation: bool) -> int:
     """
     Quick SOFA (qSOFA, Sepsis-3 2016) = 1 point each for respiratory rate ≥ 22/min,

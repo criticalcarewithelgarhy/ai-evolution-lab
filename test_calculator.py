@@ -36,6 +36,7 @@ from calculator import (
     abc_score,
     revised_trauma_score,
     injury_severity_score,
+    triss_probability,
     rox_index,
     sf_ratio,
     driving_pressure,
@@ -2038,3 +2039,25 @@ def test_injury_severity_score_bad_input():
         injury_severity_score(0, -1, 0, 0, 0, 0)
     with pytest.raises(ValueError):
         injury_severity_score(0, 0, 2.5, 0, 0, 0)
+
+
+def test_triss_probability_values():
+    # blunt, age < 55: b = -0.4499 + 0.8085*7.8408 - 0.0835*9 = 5.1379
+    assert triss_probability(7.8408, 9, 30, False) == pytest.approx(0.9942, abs=1e-4)
+    # blunt, age >= 55: b = -0.4499 + 0.8085*5.9672 - 0.0835*25 - 1.7430 = 0.5441
+    assert triss_probability(5.9672, 25, 70, False) == pytest.approx(0.6328, abs=1e-4)
+    # penetrating, age < 55: b = -2.5355 + 0.9934*4.0936 - 0.0651*34 = -0.6823
+    assert triss_probability(4.0936, 34, 40, True) == pytest.approx(0.3357, abs=1e-4)
+    # child penetrating uses blunt coefficients
+    assert triss_probability(7.8408, 9, 10, True) == triss_probability(7.8408, 9, 10, False)
+
+
+def test_triss_probability_bad_input():
+    with pytest.raises(ValueError):
+        triss_probability(8, 9, 30, False)
+    with pytest.raises(ValueError):
+        triss_probability(7, 76, 30, False)
+    with pytest.raises(ValueError):
+        triss_probability(7, 9.5, 30, False)
+    with pytest.raises(ValueError):
+        triss_probability(7, 9, -1, False)

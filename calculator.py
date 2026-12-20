@@ -860,3 +860,10 @@ def absolute_neutrophil_count(wbc: float, segs_percent: float, bands_percent: fl
     if wbc < 0 or segs_percent < 0 or bands_percent < 0 or segs_percent + bands_percent > 100:
         raise ValueError("WBC and percentages must be non-negative, with segs + bands <= 100")
     return round(wbc * (segs_percent + bands_percent) / 100, 2)
+
+
+def lean_body_weight(weight: float, height_cm: float, sex: str) -> float:
+    """Janmahasatian LBW (kg) = 9270 * kg / (6680 + 216 * BMI) male or (8780 + 244 * BMI) female; drug dosing"""
+    body_mass_index(weight, height_cm)  # validates weight and height
+    a, b = (8780, 244) if _is_female(sex) else (6680, 216)
+    return round(9270 * weight / (a + b * weight / (height_cm / 100) ** 2), 1)

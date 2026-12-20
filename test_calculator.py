@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    lean_body_weight,
     mean_airway_pressure,
     fluid_overload_percent,
     expected_aa_gradient,
@@ -1193,3 +1194,14 @@ def test_absolute_neutrophil_count():
 def test_absolute_neutrophil_count_bad_input():
     with pytest.raises(ValueError):
         absolute_neutrophil_count(5, 80, 30)
+
+
+def test_lean_body_weight():
+    # 70 kg, 175 cm male (BMI 22.9) → 648900 / 11617 = 55.9; 60 kg, 165 cm female (BMI 22.0) → 39.3
+    assert lean_body_weight(70, 175, "m") == 55.9
+    assert lean_body_weight(60, 165, "f") == 39.3
+
+
+def test_lean_body_weight_bad_input():
+    with pytest.raises(ValueError):
+        lean_body_weight(70, 0, "m")

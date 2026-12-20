@@ -1100,3 +1100,12 @@ outcome: accepted
 metrics: lines=1383 dead=0
 note: The bicarbonate deficit card now passes the entered HCO₃⁻ as an extra to _bcd_interp and, when HCO₃⁻ < 10 mEq/L, appends a severe metabolic acidosis note (check pH and AG) and escalates from warn to crit, since the deficit text treated every low bicarbonate alike, changing only interpretation text with all 134 tests passing and adding 1 line (1382 → 1383); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
 ---
+---
+gen: 0118
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: flag hypoxaemia in o2er
+outcome: accepted
+metrics: lines=1383 dead=0
+note: The O₂ extraction ratio card now passes the entered SaO₂ as an extra to _o2er_interp and appends an arterial hypoxaemia note when SaO₂ < 90% (downgrading "normal extraction" to warn), since a normal-looking ratio computed on a low SaO₂ understates the oxygen supply problem, changing only interpretation text with all 134 tests passing and no net line change (1383); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
+---

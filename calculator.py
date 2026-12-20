@@ -397,6 +397,22 @@ def mgap_score(gcs: int, age: float, systolic: float, penetrating: bool) -> int:
     return int(gcs) + (0 if penetrating else 4) + (5 if age < 60 else 0) + s
 
 
+def gap_score(gcs: int, age: float, systolic: float) -> int:
+    """
+    GAP trauma score (Kondo 2011): GCS + Age + arterial Pressure (MGAP without mechanism).
+    GCS 3-15 (points = GCS value); age < 60 3 / >= 60 0; SBP > 120 6 / 60-120 4 / < 60 0.
+    Range 3-24; 19-24 low, 11-18 moderate, 3-10 severe risk of in-hospital death.
+    """
+    if gcs != int(gcs) or not 3 <= gcs <= 15:
+        raise ValueError("GCS must be an integer 3-15")
+    if age < 0:
+        raise ValueError("Age must be non-negative")
+    if systolic < 0:
+        raise ValueError("Systolic BP must be non-negative")
+    s = 6 if systolic > 120 else 4 if systolic >= 60 else 0
+    return int(gcs) + (3 if age < 60 else 0) + s
+
+
 def qsofa_score(resp_rate: float, systolic: float, altered_mentation: bool) -> int:
     """
     Quick SOFA (qSOFA, Sepsis-3 2016) = 1 point each for respiratory rate ≥ 22/min,

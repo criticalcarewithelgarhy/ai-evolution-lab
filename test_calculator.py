@@ -38,6 +38,7 @@ from calculator import (
     injury_severity_score,
     triss_probability,
     mgap_score,
+    gap_score,
     rox_index,
     sf_ratio,
     driving_pressure,
@@ -2081,3 +2082,22 @@ def test_mgap_score_bad_input():
         mgap_score(15, -1, 120, False)
     with pytest.raises(ValueError):
         mgap_score(15, 30, -1, False)
+
+
+def test_gap_score_values():
+    assert gap_score(15, 30, 130) == 24
+    assert gap_score(3, 70, 50) == 3
+    assert gap_score(12, 45, 100) == 19
+    assert gap_score(10, 65, 120) == 14
+    assert gap_score(7, 59, 59) == 10
+
+
+def test_gap_score_bad_input():
+    with pytest.raises(ValueError):
+        gap_score(16, 30, 120)
+    with pytest.raises(ValueError):
+        gap_score(12.5, 30, 120)
+    with pytest.raises(ValueError):
+        gap_score(15, -1, 120)
+    with pytest.raises(ValueError):
+        gap_score(15, 30, -1)

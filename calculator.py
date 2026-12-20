@@ -2247,3 +2247,19 @@ def electrolyte_free_water_clearance(urine_ml_per_day: float, urine_na: float, u
             raise ValueError("Osmolalities must be positive")
         ch2o = round(urine_ml_per_day * (1 - urine_osm / plasma_osm))
     return round(efwc), ch2o
+
+
+def urine_protein_creatinine_ratio(urine_protein_mg_dl: float, urine_creatinine_mg_dl: float) -> tuple:
+    """
+    Spot urine protein-to-creatinine ratio (UPCR; Ginsberg 1983, KDIGO 2012 CKD).
+    UPCR (mg/g) = urine protein (mg/dL) / urine creatinine (mg/dL) × 1000; the mg/mg ratio
+    approximates 24-h protein excretion in g/day. Categories: < 150 mg/g normal,
+    150–499 mild, 500–3499 moderate/heavy (sub-nephrotic), ≥ 3500 nephrotic range.
+    Returns (UPCR mg/g, estimated protein g/day).
+    """
+    if urine_protein_mg_dl < 0:
+        raise ValueError("Urine protein must be non-negative")
+    if urine_creatinine_mg_dl <= 0:
+        raise ValueError("Urine creatinine must be positive")
+    ratio = urine_protein_mg_dl / urine_creatinine_mg_dl
+    return round(ratio * 1000), round(ratio, 2)

@@ -2469,3 +2469,27 @@ def test_efwc_bad_input():
         electrolyte_free_water_clearance(2000, 70, 0, 0)
     with pytest.raises(ValueError):
         electrolyte_free_water_clearance(-1, 70, 0, 140)
+
+
+from calculator import urine_protein_creatinine_ratio
+
+
+def test_upcr_normal():
+    # 10 mg/dL protein / 100 mg/dL creatinine = 100 mg/g, 0.1 g/day
+    assert urine_protein_creatinine_ratio(10, 100) == (100, 0.1)
+
+
+def test_upcr_nephrotic():
+    # 400 / 100 = 4000 mg/g ≈ 4 g/day
+    assert urine_protein_creatinine_ratio(400, 100) == (4000, 4.0)
+
+
+def test_upcr_zero_protein():
+    assert urine_protein_creatinine_ratio(0, 80) == (0, 0.0)
+
+
+def test_upcr_bad_input():
+    with pytest.raises(ValueError):
+        urine_protein_creatinine_ratio(30, 0)
+    with pytest.raises(ValueError):
+        urine_protein_creatinine_ratio(-1, 100)

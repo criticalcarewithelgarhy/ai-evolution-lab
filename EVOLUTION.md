@@ -1008,3 +1008,12 @@ outcome: accepted
 metrics: gen=0107 lines=1391 dead=0 cap=1500 headroom=109
 note: Simplified henderson_hasselbalch_ph to validate PaCO2 and HCO3 by calling henderson_hydrogen_ion instead of duplicating the check, outputs unchanged, keeping the lineage below the 1400-line threshold (a _positive_pbw helper was tried first but grew the count by 2 lines, so it was dropped); tag gen-headless-0108 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
 ---
+---
+gen: 0109
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: add lean body weight
+outcome: accepted
+metrics: gen=0108 lines=1403 dead=0 cap=1500 headroom=97
+note: Added lean_body_weight (Janmahasatian LBW = 9270 × kg / (6680 + 216 × BMI) male or (8780 + 244 × BMI) female, validated via body_mass_index and _is_female) with two tests, complementing adjusted_body_weight for drug dosing in obesity; lineage is now above the 1400-line threshold so the next generation must simplify; tag gen-headless-0109 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
+---

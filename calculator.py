@@ -2224,3 +2224,26 @@ def dialysis_kt_v(pre_bun: float, post_bun: float, session_hours: float, uf_litr
         raise ValueError("Implausible BUN ratio for session length")
     ktv = -math.log(inner) + (4 - 3.5 * r) * uf_litres / post_weight_kg
     return round(ktv, 2), round((1 - r) * 100, 1)
+
+
+def electrolyte_free_water_clearance(urine_ml_per_day: float, urine_na: float, urine_k: float,
+                                     plasma_na: float, urine_osm: float = None,
+                                     plasma_osm: float = None) -> tuple:
+    """
+    Electrolyte-free water clearance (Rose 1986; Goldberg 1981) for dysnatraemia.
+    EFWC = V × (1 − (UNa + UK) / PNa); positive = net free-water loss (Na tends to rise),
+    negative = free-water retention (Na tends to fall). Optional classic osmolar free water
+    clearance CH2O = V × (1 − Uosm / Posm). Units: V mL/day, electrolytes mmol/L, osm mOsm/kg.
+    Returns (EFWC mL/day, CH2O mL/day or None).
+    """
+    if urine_ml_per_day < 0 or urine_na < 0 or urine_k < 0:
+        raise ValueError("Urine volume and electrolytes must be non-negative")
+    if plasma_na <= 0:
+        raise ValueError("Plasma sodium must be positive")
+    efwc = urine_ml_per_day * (1 - (urine_na + urine_k) / plasma_na)
+    ch2o = None
+    if urine_osm is not None and plasma_osm is not None:
+        if urine_osm < 0 or plasma_osm <= 0:
+            raise ValueError("Osmolalities must be positive")
+        ch2o = round(urine_ml_per_day * (1 - urine_osm / plasma_osm))
+    return round(efwc), ch2o

@@ -2444,3 +2444,28 @@ def test_ktv_bad_input():
         dialysis_kt_v(60, 30, 4, -1, 70)
     with pytest.raises(ValueError):
         dialysis_kt_v(60, 30, 0, 0, 70)
+
+
+from calculator import electrolyte_free_water_clearance
+
+
+def test_efwc_positive_loss():
+    # 3000 × (1 − (40 + 30) / 140) = 1500 mL/day free-water loss
+    assert electrolyte_free_water_clearance(3000, 40, 30, 140) == (1500, None)
+
+
+def test_efwc_negative_retention():
+    # SIADH-like urine: 1000 × (1 − (120 + 60) / 120) = −500
+    assert electrolyte_free_water_clearance(1000, 120, 60, 120) == (-500, None)
+
+
+def test_efwc_with_osmolar_clearance():
+    # CH2O = 2000 × (1 − 600 / 300) = −2000
+    assert electrolyte_free_water_clearance(2000, 70, 0, 140, 600, 300) == (1000, -2000)
+
+
+def test_efwc_bad_input():
+    with pytest.raises(ValueError):
+        electrolyte_free_water_clearance(2000, 70, 0, 0)
+    with pytest.raises(ValueError):
+        electrolyte_free_water_clearance(-1, 70, 0, 140)

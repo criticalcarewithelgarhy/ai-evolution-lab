@@ -47,8 +47,7 @@ TEMPLATE = """<!DOCTYPE html>
 <div class="grid">
 
   <div class="card">
-    <h2>Mean Arterial Pressure</h2>
-    <div class="formula">MAP = DBP + (SBP − DBP) / 3</div>
+    <h2>Mean Arterial Pressure</h2> <div class="formula">MAP = DBP + (SBP − DBP) / 3</div>
     <form method="POST" action="/#map">
       <input type="hidden" name="calc" value="map">
       <div class="field"><label>Systolic BP (mmHg)</label>
@@ -68,8 +67,7 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
-    <h2>P/F Ratio</h2>
-    <div class="formula">P/F = PaO₂ / FiO₂</div>
+    <h2>P/F Ratio</h2> <div class="formula">P/F = PaO₂ / FiO₂</div>
     <form method="POST" action="/#pf">
       <input type="hidden" name="calc" value="pf">
       <div class="field"><label>PaO₂ (mmHg)</label>
@@ -89,8 +87,7 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
-    <h2>Anion Gap</h2>
-    <div class="formula">AG = Na⁺ − (Cl⁻ + HCO₃⁻)</div>
+    <h2>Anion Gap</h2> <div class="formula">AG = Na⁺ − (Cl⁻ + HCO₃⁻)</div>
     <form method="POST" action="/#ag">
       <input type="hidden" name="calc" value="ag">
       <div class="field"><label>Sodium Na⁺ (mEq/L)</label>
@@ -112,8 +109,7 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
-    <h2>Creatinine Clearance</h2>
-    <div class="formula">Cockcroft-Gault</div>
+    <h2>Creatinine Clearance</h2> <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
       <input type="hidden" name="calc" value="crcl">
       <div class="field"><label>Age (years)</label>

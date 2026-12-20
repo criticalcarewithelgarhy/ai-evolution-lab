@@ -1093,3 +1093,12 @@ outcome: accepted
 metrics: lines=7794 dead=0
 note: Added injury_severity_score() (Baker 1974 ISS: highest AIS 0–6 in six body regions — head/neck, face, chest, abdomen/pelvic contents, extremities/pelvic girdle, external — sum of squares of the three highest, any AIS 6 sets 75; 0–75, AIS integer-validated) with a UI card after the Revised Trauma Score grading 0–8 minor, 9–15 moderate, > 15 major trauma, > 24 very severe and 75 maximal with an anatomical-only / one-injury-per-region / pair-with-RTS caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions) and the branch push again needed the repo re-added to session sources.
 ---
+---
+gen: wild-0120
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: add triss survival probability
+outcome: accepted
+metrics: lines=7870 dead=0
+note: Added triss_probability() (Boyd 1987 TRISS with MTOS coefficients revised Champion 1995: Ps = 1/(1+e^-b), b = b0 + b1·RTS + b2·ISS + b3·AgeIndex (age ≥ 55); blunt −0.4499/0.8085/−0.0835/−1.7430, penetrating −2.5355/0.9934/−0.0651/−1.1360, age < 15 uses blunt; RTS 0–7.8408, ISS integer 0–75) with a UI card after ISS grading Ps < 50% unexpected survival, 50–89% intermediate, ≥ 90% expected with an audit-not-triage caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0120 tag push hung up at the git proxy.
+---

@@ -435,7 +435,9 @@ def _crcl_interp(v, creatinine=None, age=None):
     # not supranormal filtration, so CG overstates clearance (age 80, 50 kg, Cr 0.4 -> CrCl 104
     # shown green "Normal") and renally cleared drugs get overdosed; keep the band but flag it
     if creatinine is not None and creatinine < 0.6:
-        text, cls = _crcl_interp(v)
+        # Pass age on: the recursive call dropped it, so age 70, 100 kg male, Cr 0.55 -> 176.8 read
+        # "Augmented … risk of underdosing" without the gen 97 age ≥ 65 overestimate caveat that Cr 0.65 gets
+        text, cls = _crcl_interp(v, age=age)
         text += (" — creatinine < 0.6 mg/dL: CG may overestimate (low muscle mass?); "
                  "consider measured urine CrCl")
         # Creatinine < 0.3 mg/dL is below almost any adult value even in cachexia, and is where a

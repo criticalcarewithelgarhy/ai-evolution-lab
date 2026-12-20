@@ -1638,3 +1638,20 @@ def test_ag_interp_flags_critical_high_bicarbonate(cl, hco3, alb, flag):
     assert anion_gap(140, 90, 45) == 5.0 and anion_gap(140, 95, 40.1) == 4.9  # numbers unchanged
     if flag:
         assert 'interp crit">' in html.split('id="ag"')[1].split("critical bicarbonate")[0]
+
+
+@pytest.mark.parametrize("age, cr, flag", [
+    (70, 0.55, True),    # Cr < 0.6 branch used to drop age -> lost the elderly ARC caveat
+    (70, 0.45, True),
+    (64, 0.55, False),   # below 65: no elderly caveat
+    (70, 0.65, True),    # Cr >= 0.6 path unchanged
+])
+def test_crcl_low_creatinine_keeps_elderly_arc_caveat(age, cr, flag):
+    from app import _crcl_interp
+    from calculator import creatinine_clearance
+    v = creatinine_clearance(age, 100, cr, "male")
+    assert v >= 130
+    text, cls = _crcl_interp(v, cr, age)
+    assert ("ARC uncommon in older adults" in text) == flag
+    assert ("creatinine < 0.6" in text) == (cr < 0.6)
+    assert cls == "warn"

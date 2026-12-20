@@ -1099,3 +1099,13 @@ outcome: accepted
 metrics: lines=718 dead=0
 note: Simplified first (lines were 720, at the threshold) by putting the header/h1/nav and the experimental-banner text on single template lines (720 → 714, rendering unchanged), then made creatinine_clearance raise "Age below 18 with creatinine ≥ 18 — were the age and creatinine fields swapped?" for entries like age 1.2 / Cr 65, which previously got the misleading "Creatinine above 30 mg/dL — was it entered in µmol/L?", matching the weight/creatinine, SBP/DBP, PaO2/FiO2 and Na/Cl/HCO₃⁻ swap checks, with a loop of cases added to the implausible-age test (age 5 / Cr 121 and age 25 / Cr 70 still get the µmol/L hint); valid outputs unchanged; lines now 718, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed before pushing, and the proxy again refused the tag push (the branch pushed fine).
 ---
+
+---
+gen: robust-0115
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: explain-sodium-dropped-digit
+outcome: accepted
+metrics: lines=720 dead=0
+note: Lines were 718 (below the 720 threshold) so no deletion was needed; made anion_gap raise "Sodium below 90 mEq/L is implausible — was a digit dropped (e.g. 14 for 140)?" for sodium 9–20, which previously got only the generic "Sodium outside 90–200", the low-side counterpart of gen 0110's sodium extra-digit check, with cases added to the implausible-sodium loop (8.9 and 20 still get the generic message); valid outputs unchanged; lines now 720, at the threshold so the next generation must simplify first; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed before pushing, and the proxy again refused the tag push (the branch pushed fine).
+---

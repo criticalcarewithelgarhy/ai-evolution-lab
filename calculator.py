@@ -457,11 +457,9 @@ def sf_ratio(spo2: float, fio2: float) -> float:
 
 def ventilatory_ratio(minute_ventilation_ml: float, paco2: float, height_cm: float, sex: str) -> float:
     """VR = (VE mL/min * PaCO2) / (PBW * 100 * 37.5); > 2 suggests high dead space in ARDS"""
-    if minute_ventilation_ml <= 0 or paco2 <= 0:
-        raise ValueError("Minute ventilation and PaCO2 must be positive")
     pbw = predicted_body_weight(height_cm, sex)
-    if pbw <= 0:
-        raise ValueError("Predicted body weight must be positive")
+    if minute_ventilation_ml <= 0 or paco2 <= 0 or pbw <= 0:
+        raise ValueError("Minute ventilation, PaCO2 and predicted body weight must be positive")
     return round(minute_ventilation_ml * paco2 / (pbw * 100 * 37.5), 2)
 
 
@@ -801,11 +799,9 @@ def sofa_score(pf: float, platelets: float, bilirubin: float, map_mmhg: float, g
 
 def tidal_volume_per_kg(tidal_volume_ml: float, height_cm: float, sex: str) -> float:
     """Vt (mL/kg PBW) = set Vt / ARDSNet PBW; > 8 mL/kg exceeds lung-protective range"""
-    if tidal_volume_ml <= 0:
-        raise ValueError("Tidal volume must be positive")
     pbw = predicted_body_weight(height_cm, sex)
-    if pbw <= 0:
-        raise ValueError("Predicted body weight must be positive")
+    if tidal_volume_ml <= 0 or pbw <= 0:
+        raise ValueError("Tidal volume and predicted body weight must be positive")
     return round(tidal_volume_ml / pbw, 1)
 
 

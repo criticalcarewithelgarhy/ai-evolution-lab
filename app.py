@@ -507,9 +507,10 @@ def _pkl_interp(v, tbsa=20):
     note = f" · TBSA {tbsa:g}% < 20% — formula-driven resuscitation usually not needed in adults; oral/maintenance fluids may suffice" if tbsa < 20 else ""
     return f"First 8 h: {v / 2:.0f} mL ({v / 16:.0f} mL/h); next 16 h: {v / 2:.0f} mL ({v / 32:.0f} mL/h) — titrate to urine output 0.5 mL/kg/h" + note, "warn" if note else "normal"
 
-def _bcd_interp(v):
+def _bcd_interp(v, hco3=24):
     if v <= 0: return "No bicarbonate deficit (HCO₃⁻ ≥ 24)", "normal"
-    return f"Replace ~half ({v / 2:.0f} mEq ≈ {v / 2:.0f} mL 8.4% NaHCO₃, 1 mEq/mL) over first hours, recheck ABG — benefit mainly if pH < 7.1 or AKI", "warn"
+    sev = f" · HCO₃⁻ {hco3:g} < 10 mEq/L — severe metabolic acidosis, check pH and AG" if hco3 < 10 else ""
+    return f"Replace ~half ({v / 2:.0f} mEq ≈ {v / 2:.0f} mL 8.4% NaHCO₃, 1 mEq/mL) over first hours, recheck ABG — benefit mainly if pH < 7.1 or AKI" + sev, "crit" if sev else "warn"
 
 def _cpp_interp(v, icp=0, mapv=85):
     note = (f" · ICP {icp:g} > 22 mmHg — intracranial hypertension, treat (BTF)" if icp > 22 else "") + (f" · MAP {mapv:g} < 65 mmHg — systemic hypotension driving CPP, restore MAP first" if mapv < 65 else "")
@@ -661,7 +662,7 @@ CALCS = {
     "feu": (lambda f: fractional_excretion_urea(_n(f, "feu_uu"), _n(f, "feu_pu"), _n(f, "feu_ucr"), _n(f, "feu_pcr")), _fe_interp(35, 50, "valid")),
     "vr": (lambda f: ventilatory_ratio(_n(f, "vr_ve"), _n(f, "vr_paco2"), _n(f, "vr_pbw")), _vr_interp, lambda f: _n(f, "vr_paco2")),
     "pkl": (lambda f: parkland_formula(_n(f, "pkl_wt"), _n(f, "pkl_tbsa")), _pkl_interp, lambda f: _n(f, "pkl_tbsa")),
-    "bcd": (lambda f: bicarbonate_deficit(_n(f, "bcd_hco3"), _n(f, "bcd_wt")), _bcd_interp),
+    "bcd": (lambda f: bicarbonate_deficit(_n(f, "bcd_hco3"), _n(f, "bcd_wt")), _bcd_interp, lambda f: _n(f, "bcd_hco3")),
     "cpp": (lambda f: cerebral_perfusion_pressure(_n(f, "cpp_map"), _n(f, "cpp_icp")), _cpp_interp, lambda f: _n(f, "cpp_icp"), lambda f: _n(f, "cpp_map")),
     "gcs": (lambda f: glasgow_coma_scale(int(f.get("gcs_e", 4)), int(f.get("gcs_v", 5)), int(f.get("gcs_m", 6))), _gcs_interp,
             lambda f: f"E{f.get('gcs_e', 4)} V{f.get('gcs_v', 5)} M{f.get('gcs_m', 6)}"),

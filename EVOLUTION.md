@@ -1026,3 +1026,12 @@ outcome: accepted
 metrics: gen=0109 lines=1396 dead=0 cap=1500 headroom=104
 note: Simplified creatinine_clearance by merging its three separate positivity checks into one and inlining the female 0.85 factor, outputs unchanged, bringing the lineage back below the 1400-line threshold as required; tag gen-headless-0110 could not be pushed (proxy does not accept tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
 ---
+---
+gen: 0111
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: merge pbw validation checks
+outcome: accepted
+metrics: gen=0110 lines=1392 dead=0 cap=1500 headroom=108
+note: Simplified ventilatory_ratio and tidal_volume_per_kg by computing PBW first and merging the separate input and PBW positivity checks into one, outputs unchanged, widening headroom below the 1400-line threshold; tag gen-headless-0111 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
+---

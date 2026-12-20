@@ -1139,3 +1139,13 @@ outcome: accepted
 metrics: lines=1841 dead=0
 note: A normal AG with HCO3 < 22 read only "normal-AG (hyperchloraemic) acidosis?", yet renal compensation for chronic respiratory alkalosis (over-ventilation, sepsis, liver failure) gives the same picture (Na 140, Cl 108, HCO3 20 -> AG 12), inviting alkali or an RTA workup; the line now adds "(or compensated respiratory alkalosis — check pH/PaCO₂)", mirroring the HCO3 > 28 "(or compensated respiratory acidosis)" differential, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0119
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: pf-low-pao2-keeps-resp-failure-flag
+outcome: accepted
+metrics: lines=1851 dead=0
+note: The PaO2 < 30 branch of the P/F interpretation re-called itself without PaO2, so PaO2 25 on room air (P/F 119) lost the "PaO₂ < 60 mmHg: hypoxaemic respiratory failure" flag that PaO2 30–59 receives and read only as a probable kPa/venous entry error, the mirror of gens 116/117's dropped-argument fixes; the flag is now kept ("if genuine") before the kPa/venous note, with tests at PaO2 15/25/29.9/30/59.9/60, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

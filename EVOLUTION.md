@@ -1112,3 +1112,13 @@ outcome: accepted
 metrics: lines=7972 dead=0
 note: Added intermittent haemodialysis adequacy (Daugirdas 1993 second-generation spKt/V = −ln(R − 0.008 × t) + (4 − 3.5R) × UF / W with urea reduction ratio (1 − R) × 100; KDOQI spKt/V ≥ 1.2 minimum, 1.4 target, URR ≥ 65 %) with 4 tests and a Flask card following kinetic eGFR in the renal/AKI set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0117 exists locally only.
 ---
+
+---
+gen: breadth-0118
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: add electrolyte free water clearance
+outcome: accepted
+metrics: lines=8044 dead=0
+note: Added electrolyte-free water clearance (Rose 1986: EFWC = V × (1 − (UNa + UK) / PNa), positive = free-water loss/Na rising, negative = retention/Na falling, with optional osmolar CH2O = V × (1 − Uosm / Posm)) with 4 tests and a Flask card following Kt/V in the renal set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0118 exists locally only.
+---

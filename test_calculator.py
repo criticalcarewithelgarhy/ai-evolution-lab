@@ -1669,3 +1669,20 @@ def test_pf_low_pao2_keeps_room_air_berlin_note(pao2, fio2, room_air):
     assert ("Berlin ARDS range if PEEP" in text) == (not room_air) or v > 300
     assert "kPa entered (× 7.5) or venous sample?" in text and cls == "crit"
     assert pf_ratio(25, 0.21) == 119.0  # numbers unchanged
+
+
+@pytest.mark.parametrize("v,hco3,corrected,resp", [(12.0, 20, False, True), (10.0, 15, True, True),
+                                                   (8.0, 21.9, False, True), (12.0, 22, False, False),
+                                                   (10.0, 30, False, False), (16.0, 18, False, False)])
+def test_ag_interp_nagma_offers_compensated_respiratory_alkalosis(v, hco3, corrected, resp):
+    # Normal AG + HCO3 < 22 read only "normal-AG acidosis?", but chronic respiratory alkalosis
+    # (over-ventilation, sepsis, liver failure) gives the same picture; offer it and ask for pH/PaCO2
+    from app import _ag_interp, app
+    text, c = _ag_interp(v, corrected=corrected, hco3=hco3)
+    assert ("compensated respiratory alkalosis" in text) is resp
+    if resp:
+        assert "hyperchloraemic" in text and c == "warn"
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": "108",
+        "hco3": "20"}).get_data(as_text=True)
+    assert "12.0" in html and "compensated respiratory alkalosis — check pH/PaCO₂" in html
+    assert anion_gap(140, 108, 20) == 12.0

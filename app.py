@@ -371,8 +371,13 @@ def _ag_interp(v, corrected=False, hco3=None, albumin_known=False, corr=None):
     # Uncorrected, it may not be normal-AG at all: Na 140, Cl 112, HCO3 18 -> AG 10 read only
     # "normal-AG acidosis?" (opposite workup), yet with albumin 2.0 the corrected AG is 15, a high-AG
     # acidosis; ask for albumin as the low-AG branch does (the corrected line itself needs no hint)
+    # A low HCO3 with a normal AG is not always an acidosis: renal compensation for chronic respiratory
+    # alkalosis (over-ventilation, sepsis, liver failure, pregnancy) also gives HCO3 < 22 with a raised Cl
+    # and normal AG (Na 140, Cl 108, HCO3 20 -> AG 12), yet it read only "acidosis?", inviting alkali
+    # or a RTA workup; mirror of the HCO3 > 28 "(or compensated respiratory acidosis)" differential
     if v <= 12 and hco3 is not None and hco3 < 22:
-        return "Normal AG but HCO₃ < 22 — normal-AG (hyperchloraemic) acidosis?" + ("" if corrected else
+        return ("Normal AG but HCO₃ < 22 — normal-AG (hyperchloraemic) acidosis (or compensated respiratory "
+                "alkalosis — check pH/PaCO₂)?") + ("" if corrected else
                 " Hypoalbuminaemia may mask a high AG — check albumin"), "warn"
     # A normal AG with HCO3 > 28 is not "normal" either: Na 140, Cl 90, HCO3 40 -> AG 10 was shown
     # green, hiding a metabolic alkalosis (vomiting, NG suction, diuretics) or renal compensation

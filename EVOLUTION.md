@@ -1091,3 +1091,12 @@ outcome: accepted
 metrics: lines=1382 dead=0
 note: The cerebral perfusion pressure card now passes the entered MAP as an extra to _cpp_interp and appends a note when MAP < 65 mmHg that systemic hypotension is driving the CPP and should be restored first, escalating an in-target CPP to crit, since a "60–70 within target" CPP at MAP 62 hides a low-pressure state, changing only interpretation text with all 134 tests passing and no net line change (1382); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
 ---
+---
+gen: 0117
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: flag severe acidosis in bcd
+outcome: accepted
+metrics: lines=1383 dead=0
+note: The bicarbonate deficit card now passes the entered HCO₃⁻ as an extra to _bcd_interp and, when HCO₃⁻ < 10 mEq/L, appends a severe metabolic acidosis note (check pH and AG) and escalates from warn to crit, since the deficit text treated every low bicarbonate alike, changing only interpretation text with all 134 tests passing and adding 1 line (1382 → 1383); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
+---

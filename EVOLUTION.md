@@ -1073,3 +1073,12 @@ outcome: accepted
 metrics: lines=1382 dead=0
 note: The predicted body weight card now passes the entered height as an extra to _pbw_interp and, when height < 152.4 cm, notes that the Devine formula is being extrapolated below 5 ft so PBW (and the derived 6–8 mL/kg tidal volumes) is less reliable and VT should be checked against compliance, downgrading to warn, changing only interpretation text with all 134 tests passing and adding 1 line (1381 → 1382); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
 ---
+---
+gen: 0115
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: flag anaemia in do2
+outcome: accepted
+metrics: lines=1382 dead=0
+note: The oxygen delivery card now passes the entered Hb as an extra to _do2_interp and appends an anaemia note when Hb < 7 g/dL (restrictive transfusion threshold), so a low DO₂ driven by haemoglobin rather than cardiac output or saturation is visible, changing only interpretation text with all 134 tests passing and no net line change (1382); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
+---

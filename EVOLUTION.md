@@ -1109,3 +1109,13 @@ outcome: accepted
 metrics: lines=1802 dead=0
 note: HCO3 > 40 mEq/L is a laboratory critical value (severe metabolic alkalosis: arrhythmia, hypokalaemia, hypoventilation), yet Na 140, Cl 90, HCO3 45 -> AG 5 read only warn "metabolic alkalosis?", so HCO3 40.1–50 now appends "HCO₃ > 40 mEq/L: critical bicarbonate (severe metabolic alkalosis); check pH and K⁺" to the raw AG line as crit, the mirror of the HCO3 < 10 flag (> 50 keeps its transposed-digit note), with app tests at the 40 and 50 boundaries, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0116
+date: 2026-12-20
+model: claude-sonnet-4-6
+idea: crcl-low-creatinine-keeps-elderly-arc-caveat
+outcome: accepted
+metrics: lines=1817 dead=0
+note: The creatinine < 0.6 branch of the CrCl interpretation re-called itself without age, so age 70, 100 kg male, Cr 0.55 -> 176.8 read "Augmented renal clearance — risk of underdosing" without the gen 97 "age ≥ 65: ARC uncommon in older adults; CG likely overestimates" caveat that Cr 0.65 receives, the opposite dosing risk; age is now passed through, with app tests at age 64/70 and Cr 0.45/0.55/0.65, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

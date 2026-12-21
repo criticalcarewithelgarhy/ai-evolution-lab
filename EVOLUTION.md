@@ -1177,3 +1177,13 @@ outcome: accepted
 metrics: lines=1899 dead=0
 note: The PaO2 < 30 branch of the P/F interpretation always suggested "kPa entered (× 7.5)", yet PaO2 25 on room air × 7.5 = 187.5 mmHg exceeds the room-air alveolar maximum (FiO2 × 713 = 149.7), so the kPa hint is now offered only when PaO2 × 7.5 ≤ FiO2 × 713 (the gen 121 rule) and otherwise reads "venous sample or entry error? (not kPa: × 7.5 = N mmHg exceeds FiO₂ F × 713)", crit flag and respiratory-failure note kept, with boundary tests (19.96/19.97 on air, 28.5/28.6 on 0.3), leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0123
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: ag-raw-albumin-known-keeps-high-hco3-warn
+outcome: accepted
+metrics: lines=1916 dead=0
+note: Without albumin Na 140, Cl 98, HCO3 32 -> AG 10 reads warn "metabolic alkalosis (or compensated respiratory acidosis)?", but entering albumin 3.5 made the raw deferral line green "Uncorrected 8–12 — see albumin-corrected AG" (likewise Cl 95, HCO3 30, albumin 5.5 -> raw 15 green) beside a warn corrected line, so the raw deferral now keeps "HCO₃ > 28, metabolic alkalosis (or compensated respiratory acidosis)?" as warn, the mirror of its HCO3 < 22 "acidosis present" flag, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

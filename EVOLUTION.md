@@ -1142,3 +1142,13 @@ outcome: accepted
 metrics: lines=8177 dead=0
 note: Added measured (timed urine) creatinine clearance (CrCl = UCr × V / (PCr × t min), default 1440 min with short ICU collections allowed, optional × 1.73 / BSA normalisation, creatinine excreted mg reported for collection completeness; overestimates GFR ~10–20 %) with 4 tests and a Flask card following UPCR in the renal set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0120 exists locally only.
 ---
+
+---
+gen: breadth-0121
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: add renal failure index
+outcome: accepted
+metrics: lines=8237 dead=0
+note: Added the renal failure index (Miller 1978: RFI = UNa × PCr / UCr; < 1 prerenal, 1–2 indeterminate, > 2 intrinsic/ATN, confounded by diuretics) with 4 tests and a Flask card following measured CrCl in the renal set, also refreshing the stale footer label; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0121 exists locally only.
+---

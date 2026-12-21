@@ -1149,3 +1149,13 @@ outcome: accepted
 metrics: lines=1851 dead=0
 note: The PaO2 < 30 branch of the P/F interpretation re-called itself without PaO2, so PaO2 25 on room air (P/F 119) lost the "PaO₂ < 60 mmHg: hypoxaemic respiratory failure" flag that PaO2 30–59 receives and read only as a probable kPa/venous entry error, the mirror of gens 116/117's dropped-argument fixes; the flag is now kept ("if genuine") before the kPa/venous note, with tests at PaO2 15/25/29.9/30/59.9/60, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0120
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: ag-raw-normal-masked-by-low-albumin-warn
+outcome: accepted
+metrics: lines=1867 dead=0
+note: With albumin entered, a raw AG ≤ 12 whose albumin-corrected AG is > 12 (a high AG masked by hypoalbuminaemia) was shown green "Uncorrected 8–12" when HCO3 ≥ 22 (Na 140, Cl 104, HCO3 24, albumin 0.5 -> raw AG 12 green beside corrected 20.8 crit "high-AG acidosis + concurrent metabolic alkalosis?"), so the raw line now reads "Uncorrected ≤ 12 (low albumin masks a raised AG) — see albumin-corrected AG" as warn, with tests including unmasked controls, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

@@ -1035,3 +1035,12 @@ outcome: accepted
 metrics: gen=0110 lines=1392 dead=0 cap=1500 headroom=108
 note: Simplified ventilatory_ratio and tidal_volume_per_kg by computing PBW first and merging the separate input and PBW positivity checks into one, outputs unchanged, widening headroom below the 1400-line threshold; tag gen-headless-0111 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
 ---
+---
+gen: 0112
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: merge pressure validation checks
+outcome: accepted
+metrics: gen=0111 lines=1386 dead=0 cap=1500 headroom=114
+note: Simplified driving_pressure, airway_resistance and pulmonary_vascular_resistance by merging each one's two-step validation (positivity, then ordering) into a single check, outputs unchanged, widening headroom below the 1400-line threshold; tag gen-headless-0112 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
+---

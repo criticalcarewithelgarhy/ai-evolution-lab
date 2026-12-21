@@ -1018,3 +1018,12 @@ idea: remove-bicarbonate-gap
 outcome: accepted
 metrics: lines=1348 dead=-1 cap=1500 headroom=152
 note: Capacity at 1361 >= 1350 forced a deletion generation, so removed bicarbonateGap (redundant with deltaRatio, which encodes the same ΔAG vs ΔHCO3 comparison from the same inputs) with its two tests; four original formulas untouched, unit 225/225 and oracle 16/16 passing (tag gen-js-0115 created locally but git proxy rejected tag push).
+
+---
+gen: 0116
+date: 2026-12-21
+model: runtime-selected
+idea: reticulocyte-production-index
+outcome: accepted
+metrics: lines=1363 dead=-1 cap=1500 headroom=137
+note: Added reticulocyteProductionIndex (RPI = retic % × Hct / normal Hct (default 45) / maturation time, Hct >= 36 → 1.0, 26–35 → 1.5, 16–25 → 2.0, < 16 → 2.5, rounded to 2 dp; throws if retic % or Hct < 0 or normal Hct <= 0) with two tests; four original formulas untouched, unit 227/227 and oracle 16/16 passing (tag gen-js-0116 created locally but git proxy rejected tag push).

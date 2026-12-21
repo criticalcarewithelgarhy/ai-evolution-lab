@@ -1044,3 +1044,13 @@ outcome: accepted
 metrics: gen=0111 lines=1386 dead=0 cap=1500 headroom=114
 note: Simplified driving_pressure, airway_resistance and pulmonary_vascular_resistance by merging each one's two-step validation (positivity, then ordering) into a single check, outputs unchanged, widening headroom below the 1400-line threshold; tag gen-headless-0112 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
 ---
+
+---
+gen: 0113
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: add arterial alveolar ratio
+outcome: accepted
+metrics: gen=0112 lines=1399 dead=0 cap=1500 headroom=101
+note: Added arterial_alveolar_ratio (a/A = PaO2 / PAO2, reusing alveolar_oxygen, validated PAO2 > 0) with two tests, an oxygenation index less FiO2-dependent than aa_gradient; lineage is now at 1399 lines, one below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0113 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
+---

@@ -1152,3 +1152,13 @@ outcome: accepted
 metrics: lines=8237 dead=0
 note: Added the renal failure index (Miller 1978: RFI = UNa × PCr / UCr; < 1 prerenal, 1–2 indeterminate, > 2 intrinsic/ATN, confounded by diuretics) with 4 tests and a Flask card following measured CrCl in the renal set, also refreshing the stale footer label; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0121 exists locally only.
 ---
+
+---
+gen: breadth-0122
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: add bun creatinine ratio
+outcome: accepted
+metrics: lines=8298 dead=0
+note: Added the BUN:creatinine ratio (mg/dL; > 20 prerenal / upper GI bleed / catabolism, 10–20 normal, < 10 intrinsic / low protein / liver disease / rhabdomyolysis, with SI conversion note) with 4 tests and a Flask card following RFI in the renal set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0122 exists locally only.
+---

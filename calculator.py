@@ -2332,3 +2332,21 @@ def bun_creatinine_ratio(bun_mg_dl: float, creatinine_mg_dl: float) -> tuple:
     else:
         category = "high"
     return round(ratio, 1), category
+
+
+def fractional_excretion_magnesium(urine_mg: float, plasma_mg: float, urine_cr: float, plasma_cr: float) -> tuple:
+    """
+    Fractional excretion of magnesium (Elisaf 1997) in hypomagnesaemia:
+    FEMg % = (UMg × PCr) / (0.7 × PMg × UCr) × 100 — 0.7 corrects for the ~70 % of
+    plasma Mg that is filterable (non-protein-bound). Mg and creatinine each in matching units.
+    In hypomagnesaemia, FEMg > 2 % suggests renal wasting (loop/thiazide diuretics, aminoglycosides,
+    cisplatin, amphotericin, calcineurin inhibitors); < 2 % suggests extrarenal (GI) loss.
+    Returns (FEMg %, category string: 'extrarenal' | 'renal').
+    """
+    if urine_mg < 0:
+        raise ValueError("Urine magnesium must be non-negative")
+    if plasma_mg <= 0 or urine_cr <= 0 or plasma_cr <= 0:
+        raise ValueError("Plasma magnesium and creatinine values must be positive")
+    femg = urine_mg * plasma_cr / (0.7 * plasma_mg * urine_cr) * 100
+    category = "renal" if femg > 2 else "extrarenal"
+    return round(femg, 2), category

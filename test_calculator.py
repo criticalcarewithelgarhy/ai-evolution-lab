@@ -2568,3 +2568,28 @@ def test_bun_cr_bad_input():
         bun_creatinine_ratio(20, 0)
     with pytest.raises(ValueError):
         bun_creatinine_ratio(-1, 1.0)
+
+
+from calculator import fractional_excretion_magnesium
+
+
+def test_femg_renal_wasting():
+    # UMg 3.5, PMg 1.0, UCr 50, PCr 1.0 → 3.5 / (0.7 × 50) × 100 = 10 % → renal
+    assert fractional_excretion_magnesium(3.5, 1.0, 50, 1.0) == (10.0, "renal")
+
+
+def test_femg_extrarenal():
+    # UMg 0.7, PMg 1.0, UCr 100, PCr 1.0 → 0.7 / 70 × 100 = 1 % → extrarenal
+    assert fractional_excretion_magnesium(0.7, 1.0, 100, 1.0) == (1.0, "extrarenal")
+
+
+def test_femg_boundary():
+    # exactly 2 % → extrarenal (> 2 required for renal)
+    assert fractional_excretion_magnesium(1.4, 1.0, 100, 1.0) == (2.0, "extrarenal")
+
+
+def test_femg_bad_input():
+    with pytest.raises(ValueError):
+        fractional_excretion_magnesium(1.0, 0, 100, 1.0)
+    with pytest.raises(ValueError):
+        fractional_excretion_magnesium(-1, 1.0, 100, 1.0)

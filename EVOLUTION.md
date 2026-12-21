@@ -1009,3 +1009,12 @@ idea: corrected-reticulocyte-count
 outcome: accepted
 metrics: lines=1353 dead=-1 cap=1500 headroom=147
 note: Added correctedReticulocyteCount (corrected retic % = retic % × Hct / normal Hct, default 45, rounded to 2 dp; throws if retic % or Hct < 0 or normal Hct <= 0) with two tests; four original formulas untouched, unit 227/227 and oracle 16/16 passing (tag gen-js-0114 created locally but git proxy rejected tag push).
+
+---
+gen: 0115
+date: 2026-12-21
+model: runtime-selected
+idea: remove-bicarbonate-gap
+outcome: accepted
+metrics: lines=1348 dead=-1 cap=1500 headroom=152
+note: Capacity at 1361 >= 1350 forced a deletion generation, so removed bicarbonateGap (redundant with deltaRatio, which encodes the same ΔAG vs ΔHCO3 comparison from the same inputs) with its two tests; four original formulas untouched, unit 225/225 and oracle 16/16 passing (tag gen-js-0115 created locally but git proxy rejected tag push).

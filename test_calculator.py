@@ -1717,3 +1717,21 @@ def test_raw_normal_ag_masked_by_low_albumin_not_green(cl, hco3, alb, masked):
     html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": str(cl), "hco3": str(hco3),
         "albumin": str(alb)}).get_data(as_text=True)
     assert str(v) in html and str(c) in html and ("masks a raised AG" in html) is masked
+
+
+@pytest.mark.parametrize("pao2,fio2,hint", [(45, 1.0, True), (30, 0.4, True), (59.9, 0.64, True),
+                                            (30, 0.3, False), (55, 0.21, False), (59.9, 0.6, False),
+                                            (60, 1.0, False), (25, 1.0, False)])
+def test_pf_interp_mid_low_pao2_kpa_hint_when_possible(pao2, fio2, hint):
+    # PaO2 in kPa on O2 (45 kPa = 337.5 mmHg on FiO2 1.0) landed in 30–59.9 and read "Severe" with no unit
+    # hint; the hint appears only when × 7.5 does not exceed the alveolar maximum FiO2 × 713
+    from app import _pf_interp, app
+    v = pf_ratio(pao2, fio2)
+    text, cls = _pf_interp(v, pao2, fio2)
+    assert ("kPa entered? (× 7.5 =" in text) is hint
+    assert text.split(" ")[0] == _pf_interp(v)[0].split(" ")[0]  # same Berlin band
+    if pao2 < 60:
+        assert cls == "crit"
+    assert pf_ratio(45, 1.0) == 45.0  # numbers unchanged
+    html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
+    assert str(v) in html and ("kPa entered? (× 7.5 =" in html) is hint

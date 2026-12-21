@@ -317,6 +317,10 @@ def _pf_interp(v, pao2=None, fio2=None):
     # oxyhaemoglobin curve (SpO2 < ~90%); keep the band but flag it crit
     rf = (" — PaO₂ < 60 mmHg: hypoxaemic respiratory failure (SpO₂ < ~90%)"
           if pao2 is not None and pao2 < 60 else "")
+    # PaO2 in kPa on supplemental O2 lands in 30–59.9 (45 kPa = 337.5 mmHg on FiO2 1.0 -> P/F 45 "Severe"),
+    # past the < 30 kPa note; ask to verify only when the kPa reading is physically possible (× 7.5 ≤ FiO2 × 713)
+    if rf and fio2 is not None and pao2 >= 30 and round(pao2 * 7.5, 6) <= round(713 * fio2, 6):
+        rf += f" — kPa entered? (× 7.5 = {round(pao2 * 7.5, 1):g} mmHg is possible at FiO₂ {fio2:g})"
     if v <= 100: return f"Severe {h} (≤ 100)" + c + rf, "crit"
     if v <= 200: return f"Moderate {h} (100–200)" + c + rf, "crit" if rf else "warn"
     if v <= 300: return f"Mild {h} (200–300)" + c + rf, "crit" if rf else "warn"

@@ -1129,3 +1129,12 @@ outcome: accepted
 metrics: lines=8078 dead=0
 note: Added glasgow_imrie_score() (Blamey 1984 modified Glasgow/Imrie acute pancreatitis, worst 48 h values, 1 point each: PaO2 < 60 mmHg, age > 55, WBC > 15, Ca < 8 mg/dL, BUN > 45 mg/dL, LDH > 600, albumin < 3.2 g/dL, glucose > 180 mg/dL; 0–8, negatives rejected) with a UI card after Ranson grading ≥ 3 severe and 0–2 mild with a gallstone/alcoholic-validated / pair-with-BISAP caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions) and the branch push again needed the repo re-added to session sources.
 ---
+---
+gen: wild-0124
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: add balthazar ct severity index
+outcome: accepted
+metrics: lines=8156 dead=0
+note: Added balthazar_ctsi() (Balthazar 1990 CT severity index for acute pancreatitis: CT grade A 0 / B 1 / C 2 / D 3 / E 4 plus necrosis none 0 / ≤ 30% 2 / > 30–50% 4 / > 50% 6; 0–10, grade and necrosis 0–100% validated) with a dropdown UI card after Glasgow-Imrie grading 0–3 mild, 4–6 moderate, 7–10 severe with mortality/complication rates and a CT-at-72–96 h / Atlanta-organ-failure caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0124 tag push hung up at the git proxy.
+---

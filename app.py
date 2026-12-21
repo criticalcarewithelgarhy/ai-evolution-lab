@@ -611,14 +611,15 @@ def _pco2_interp(v, scvo2=None):
     if v <= 6: return "≤ 6 mmHg — cardiac output adequate for CO₂ clearance" + note, "warn" if scvo2 is not None and scvo2 < 70 else "normal"
     return "> 6 mmHg — inadequate cardiac output/tissue flow despite resuscitation; consider inotropes" + note, "crit" if scvo2 is not None and scvo2 < 70 else "warn"
 
-def _crcl_interp(v):
-    ss = " · Cockcroft–Gault assumes steady-state creatinine; overestimates clearance in evolving AKI"
+def _crcl_interp(v, wt=70):
+    ss, ob = " · Cockcroft–Gault assumes steady-state creatinine; overestimates clearance in evolving AKI", f" · weight {wt:g} > 100 kg — actual body weight overestimates CrCl in obesity; consider adjusted body weight" if wt > 100 else ""
+    ss += ob
     if v < 15:   return "Stage 5 CKD — dialysis range" + ss, "crit"
     if v < 30:   return "Stage 4 CKD — severe" + ss, "crit"
     if v < 60:   return "Stage 3 CKD — moderate" + ss, "warn"
     if v < 90:   return "Stage 2 CKD — mild" + ss, "warn"
-    if v >= 130: return "Augmented renal clearance (≥ 130 mL/min) — risk of underdosing renally cleared drugs", "warn"
-    return "Normal (≥ 90 mL/min)", "normal"
+    if v >= 130: return "Augmented renal clearance (≥ 130 mL/min) — risk of underdosing renally cleared drugs" + ob, "warn"
+    return "Normal (≥ 90 mL/min)" + ob, "warn" if ob else "normal"
 
 
 def _n(f, k):
@@ -679,7 +680,7 @@ CALCS = {
     "svr": (lambda f: systemic_vascular_resistance(_n(f, "svr_map"), _n(f, "svr_cvp"), _n(f, "svr_co")), _svr_interp, lambda f: _n(f, "svr_map")),
     "pvr": (lambda f: pulmonary_vascular_resistance(_n(f, "pvr_mpap"), _n(f, "pvr_pawp"), _n(f, "pvr_co")), _pvr_interp, lambda f: _n(f, "pvr_mpap"), lambda f: _n(f, "pvr_pawp")),
     "pco2": (lambda f: co2_gap(_n(f, "pco2_v"), _n(f, "pco2_a")), _pco2_interp, lambda f: _opt(f, "pco2_scvo2")),
-    "crcl": (lambda f: creatinine_clearance(_n(f, "age"), _n(f, "weight"), _n(f, "creatinine"), f.get("sex", "male")), _crcl_interp),
+    "crcl": (lambda f: creatinine_clearance(_n(f, "age"), _n(f, "weight"), _n(f, "creatinine"), f.get("sex", "male")), _crcl_interp, lambda f: _n(f, "weight")),
 }
 
 

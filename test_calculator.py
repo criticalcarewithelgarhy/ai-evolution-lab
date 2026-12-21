@@ -2543,3 +2543,28 @@ def test_rfi_bad_input():
         renal_failure_index(10, 0, 1.0)
     with pytest.raises(ValueError):
         renal_failure_index(-1, 100, 1.0)
+
+
+from calculator import bun_creatinine_ratio
+
+
+def test_bun_cr_high():
+    # 60 / 2.0 = 30 → high (prerenal / GI bleed)
+    assert bun_creatinine_ratio(60, 2.0) == (30.0, "high")
+
+
+def test_bun_cr_normal_boundary():
+    # 20 / 1.0 = 20 → normal (≤ 20)
+    assert bun_creatinine_ratio(20, 1.0) == (20.0, "normal")
+
+
+def test_bun_cr_low():
+    # 24 / 4.0 = 6 → low
+    assert bun_creatinine_ratio(24, 4.0) == (6.0, "low")
+
+
+def test_bun_cr_bad_input():
+    with pytest.raises(ValueError):
+        bun_creatinine_ratio(20, 0)
+    with pytest.raises(ValueError):
+        bun_creatinine_ratio(-1, 1.0)

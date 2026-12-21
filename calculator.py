@@ -2309,3 +2309,26 @@ def renal_failure_index(urine_na: float, urine_cr_mg_dl: float, plasma_cr_mg_dl:
     else:
         category = "intrinsic"
     return round(rfi, 2), category
+
+
+def bun_creatinine_ratio(bun_mg_dl: float, creatinine_mg_dl: float) -> tuple:
+    """
+    BUN-to-creatinine ratio (both mg/dL) for azotaemia differentiation.
+    > 20 suggests prerenal azotaemia, upper GI bleeding, catabolism or steroids;
+    10–20 normal / intrinsic renal; < 10 suggests intrinsic renal injury, low protein
+    intake, liver disease or rhabdomyolysis. SI: urea mmol/L ÷ creatinine µmol/L × 1000
+    (> 100 ≈ BUN:Cr > 20) — convert to mg/dL first (urea mmol/L × 2.8 = BUN mg/dL).
+    Returns (ratio, category string: 'low' | 'normal' | 'high').
+    """
+    if bun_mg_dl < 0:
+        raise ValueError("BUN must be non-negative")
+    if creatinine_mg_dl <= 0:
+        raise ValueError("Creatinine must be positive")
+    ratio = bun_mg_dl / creatinine_mg_dl
+    if ratio < 10:
+        category = "low"
+    elif ratio <= 20:
+        category = "normal"
+    else:
+        category = "high"
+    return round(ratio, 1), category

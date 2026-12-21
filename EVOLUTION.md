@@ -1168,3 +1168,12 @@ outcome: accepted
 metrics: lines=1883 dead=0
 note: PaO2 entered in kPa on supplemental O2 lands in 30–59.9 (45 kPa = 337.5 mmHg on FiO2 1.0 -> P/F 45 crit "Severe … respiratory failure"), past the gen-era < 30 kPa/venous note, so with PaO2 30–59.9 the P/F interpretation now appends "kPa entered? (× 7.5 = N mmHg is possible at FiO₂ F)" only when PaO2 × 7.5 ≤ FiO2 × 713 (physically possible; never on room air), band and class unchanged, with tests on possible/impossible cases, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0122
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: pf-low-pao2-kpa-note-only-when-possible
+outcome: accepted
+metrics: lines=1899 dead=0
+note: The PaO2 < 30 branch of the P/F interpretation always suggested "kPa entered (× 7.5)", yet PaO2 25 on room air × 7.5 = 187.5 mmHg exceeds the room-air alveolar maximum (FiO2 × 713 = 149.7), so the kPa hint is now offered only when PaO2 × 7.5 ≤ FiO2 × 713 (the gen 121 rule) and otherwise reads "venous sample or entry error? (not kPa: × 7.5 = N mmHg exceeds FiO₂ F × 713)", crit flag and respiratory-failure note kept, with boundary tests (19.96/19.97 on air, 28.5/28.6 on 0.3), leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

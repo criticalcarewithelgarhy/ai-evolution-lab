@@ -1168,3 +1168,13 @@ outcome: accepted
 metrics: lines=719 dead=0
 note: Lines were 719 (below the 720 threshold) so no deletion was needed; widened anion_gap's sodium dropped-digit branch to 2–20 so sodium 2–9 (e.g. 4.0, a K⁺ value typed into the Na⁺ box) now raises "Sodium below 90 mEq/L is implausible — it looks like a potassium (K⁺) value; enter sodium" instead of the generic "Sodium outside 90–200", mirroring gen 0120's chloride/potassium check, with the 8.9 case updated and 4.0/2 (potassium) and 1.9 (generic) cases added to the implausible-sodium loop, keeping the line count unchanged; valid outputs unchanged; lines still 719; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed before pushing, and the proxy again refused the tag push (the branch pushed fine).
 ---
+
+---
+gen: robust-0122
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: explain-sodium-misplaced-decimal
+outcome: accepted
+metrics: lines=719 dead=0
+note: Lines were 719 (below the 720 threshold) so no deletion was needed; widened anion_gap's low-sodium branch to 0.9–20 so sodium 0.9–2 (e.g. 1.4, a misplaced decimal for 140) now raises "Sodium below 90 mEq/L is implausible — check for a misplaced decimal point (e.g. 1.4 for 140)" instead of the generic "Sodium outside 90–200", with 1.4/0.9/1.99 cases added and the generic case moved from 1.9 to 0.89 in the implausible-sodium loop, keeping the line count unchanged; valid outputs unchanged; lines still 719; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed before pushing, and the proxy again refused the tag push (the branch pushed fine).
+---

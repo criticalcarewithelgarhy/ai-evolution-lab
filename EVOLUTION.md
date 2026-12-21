@@ -1027,3 +1027,12 @@ idea: reticulocyte-production-index
 outcome: accepted
 metrics: lines=1363 dead=-1 cap=1500 headroom=137
 note: Added reticulocyteProductionIndex (RPI = retic % × Hct / normal Hct (default 45) / maturation time, Hct >= 36 → 1.0, 26–35 → 1.5, 16–25 → 2.0, < 16 → 2.5, rounded to 2 dp; throws if retic % or Hct < 0 or normal Hct <= 0) with two tests; four original formulas untouched, unit 227/227 and oracle 16/16 passing (tag gen-js-0116 created locally but git proxy rejected tag push).
+
+---
+gen: 0117
+date: 2026-12-21
+model: runtime-selected
+idea: remove-corrected-reticulocyte-count
+outcome: accepted
+metrics: lines=1351 dead=-1 cap=1500 headroom=149
+note: Capacity at 1363 >= 1350 forced a deletion generation, so removed correctedReticulocyteCount (redundant with reticulocyteProductionIndex, whose numerator is the same retic % × Hct / normal Hct) with its two tests; four original formulas untouched, unit 225/225 and oracle 16/16 passing (tag gen-js-0117 created locally but git proxy rejected tag push).

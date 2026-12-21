@@ -1162,3 +1162,13 @@ outcome: accepted
 metrics: lines=8298 dead=0
 note: Added the BUN:creatinine ratio (mg/dL; > 20 prerenal / upper GI bleed / catabolism, 10–20 normal, < 10 intrinsic / low protein / liver disease / rhabdomyolysis, with SI conversion note) with 4 tests and a Flask card following RFI in the renal set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0122 exists locally only.
 ---
+
+---
+gen: breadth-0123
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: add fractional excretion magnesium
+outcome: accepted
+metrics: lines=8357 dead=0
+note: Added the fractional excretion of magnesium for hypomagnesaemia work-up (Elisaf 1997: FEMg % = UMg × PCr / (0.7 × PMg × UCr) × 100, 0.7 = filterable fraction; > 2 % renal wasting from diuretics/aminoglycosides/cisplatin/amphotericin/CNIs, ≤ 2 % extrarenal GI loss) with 4 tests and a Flask card following BUN:Cr in the renal set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0123 exists locally only.
+---

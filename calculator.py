@@ -2263,3 +2263,28 @@ def urine_protein_creatinine_ratio(urine_protein_mg_dl: float, urine_creatinine_
         raise ValueError("Urine creatinine must be positive")
     ratio = urine_protein_mg_dl / urine_creatinine_mg_dl
     return round(ratio * 1000), round(ratio, 2)
+
+
+def measured_creatinine_clearance(urine_cr_mg_dl: float, urine_volume_ml: float, plasma_cr_mg_dl: float,
+                                  collection_minutes: float = 1440, bsa_m2: float = None) -> tuple:
+    """
+    Measured (timed urine) creatinine clearance (KDIGO 2012; Sunder 2014 ICU 2–24 h collections).
+    CrCl (mL/min) = UCr × V / (PCr × t); BSA-normalised = CrCl × 1.73 / BSA.
+    Overestimates GFR by ~10–20 % from tubular secretion; collection completeness
+    expected ≈ 20–25 mg/kg/day creatinine (men) or 15–20 (women).
+    Returns (CrCl mL/min, CrCl mL/min/1.73 m² or None, creatinine excretion mg per collection).
+    """
+    if urine_cr_mg_dl < 0 or urine_volume_ml < 0:
+        raise ValueError("Urine creatinine and volume must be non-negative")
+    if plasma_cr_mg_dl <= 0:
+        raise ValueError("Plasma creatinine must be positive")
+    if collection_minutes <= 0:
+        raise ValueError("Collection time must be positive")
+    crcl = urine_cr_mg_dl * urine_volume_ml / (plasma_cr_mg_dl * collection_minutes)
+    normalised = None
+    if bsa_m2 is not None:
+        if bsa_m2 <= 0:
+            raise ValueError("BSA must be positive")
+        normalised = round(crcl * 1.73 / bsa_m2, 1)
+    excreted_mg = round(urine_cr_mg_dl * urine_volume_ml / 100)
+    return round(crcl, 1), normalised, excreted_mg

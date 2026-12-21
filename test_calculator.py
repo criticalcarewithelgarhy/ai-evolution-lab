@@ -2493,3 +2493,28 @@ def test_upcr_bad_input():
         urine_protein_creatinine_ratio(30, 0)
     with pytest.raises(ValueError):
         urine_protein_creatinine_ratio(-1, 100)
+
+
+from calculator import measured_creatinine_clearance
+
+
+def test_measured_crcl_24h():
+    # 100 mg/dL × 1440 mL / (1.0 × 1440 min) = 100 mL/min; excretion 1440 mg
+    assert measured_creatinine_clearance(100, 1440, 1.0) == (100.0, None, 1440)
+
+
+def test_measured_crcl_bsa_normalised():
+    # 100 mL/min × 1.73 / 2.0 = 86.5
+    assert measured_creatinine_clearance(100, 1440, 1.0, bsa_m2=2.0) == (100.0, 86.5, 1440)
+
+
+def test_measured_crcl_short_collection():
+    # 2-h ICU collection: 80 × 240 / (2.0 × 120) = 80 mL/min
+    assert measured_creatinine_clearance(80, 240, 2.0, collection_minutes=120)[0] == 80.0
+
+
+def test_measured_crcl_bad_input():
+    with pytest.raises(ValueError):
+        measured_creatinine_clearance(100, 1440, 0)
+    with pytest.raises(ValueError):
+        measured_creatinine_clearance(100, 1440, 1.0, collection_minutes=0)

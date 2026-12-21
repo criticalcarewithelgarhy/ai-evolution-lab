@@ -377,10 +377,10 @@ def _pf_interp(v, peep=None):
     if v < 300:  return "Mild ARDS (200–300)" + note, "warn"
     return "Normal (≥ 300)", "normal"
 
-def _ag_interp(v, raw=None):
+def _ag_interp(v, raw=None, hco3=24):
     note = "" if raw is None else f" · uncorrected AG {raw:.1f}"
     if v < 8:    return "Low (< 8) — check albumin" + note, "warn"
-    if v <= 12:  return "Normal (8–12 mEq/L)" + note, "normal"
+    if v <= 12:  return ("Normal (8–12 mEq/L)" + note, "normal") if hco3 >= 22 else (f"Normal AG with HCO₃⁻ {hco3:g} < 22 — normal-AG (hyperchloraemic) metabolic acidosis: GI loss, RTA, saline" + note, "warn")
     if v <= 20:  return "Elevated — high AG acidosis" + note, "warn"
     return "Markedly elevated" + note, "crit"
 
@@ -634,9 +634,9 @@ def _opt(f, k):
 CALCS = {
     "map": (lambda f: mean_arterial_pressure(_n(f, "sbp"), _n(f, "dbp")), _map_interp, lambda f: _n(f, "sbp") - _n(f, "dbp")),
     "pf": (lambda f: pf_ratio(_n(f, "pao2"), _n(f, "fio2")), _pf_interp, lambda f: _opt(f, "pf_peep")),
-    "ag": (lambda f: anion_gap(_n(f, "na"), _n(f, "cl"), _n(f, "hco3")), _ag_interp),
+    "ag": (lambda f: anion_gap(_n(f, "na"), _n(f, "cl"), _n(f, "hco3")), _ag_interp, lambda f: None, lambda f: _n(f, "hco3")),
     "cag": (lambda f: corrected_anion_gap(_n(f, "cag_na"), _n(f, "cag_cl"), _n(f, "cag_hco3"), _n(f, "albumin")), _ag_interp,
-            lambda f: anion_gap(_n(f, "cag_na"), _n(f, "cag_cl"), _n(f, "cag_hco3"))),
+            lambda f: anion_gap(_n(f, "cag_na"), _n(f, "cag_cl"), _n(f, "cag_hco3")), lambda f: _n(f, "cag_hco3")),
     "cna": (lambda f: corrected_sodium(_n(f, "cna_na"), _n(f, "glucose")), _cna_interp,
             lambda f: corrected_sodium(_n(f, "cna_na"), _n(f, "glucose"), 2.4), lambda f: _n(f, "glucose")),
     "win": (lambda f: winters_formula(_n(f, "win_hco3")), _win_interp, lambda f: _opt(f, "win_paco2")),

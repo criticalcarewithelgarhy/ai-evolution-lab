@@ -1870,6 +1870,20 @@ def ranson_score(
     return sum(admission) + sum(at_48h)
 
 
+def glasgow_imrie_score(
+    pao2: float, age: float, wbc: float, calcium: float, bun: float, ldh: float, albumin: float, glucose: float,
+) -> int:
+    """
+    Modified Glasgow (Imrie) severity score for acute pancreatitis (Blamey 1984), worst values within 48 h,
+    1 point each (PANCREAS mnemonic): PaO2 < 60 mmHg, age > 55 years, WBC > 15 x10^9/L,
+    calcium < 8 mg/dL, BUN > 45 mg/dL (urea > 16 mmol/L), LDH > 600 IU/L, albumin < 3.2 g/dL,
+    glucose > 180 mg/dL. Score 0-8; >= 3 predicts severe pancreatitis.
+    """
+    if min(pao2, age, wbc, calcium, bun, ldh, albumin, glucose) < 0:
+        raise ValueError("All Glasgow-Imrie inputs must be non-negative")
+    return sum((pao2 < 60, age > 55, wbc > 15, calcium < 8, bun > 45, ldh > 600, albumin < 3.2, glucose > 180))
+
+
 def glasgow_blatchford_score(
     bun: float, hemoglobin: float, sex: str, systolic: float, heart_rate: float,
     melena: bool, syncope: bool, hepatic_disease: bool, cardiac_failure: bool,

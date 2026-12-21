@@ -104,6 +104,7 @@ from calculator import (
     murray_lis,
     bisap_score,
     ranson_score,
+    glasgow_imrie_score,
     hacor_score,
     glasgow_blatchford_score,
     aims65_score,
@@ -1777,6 +1778,18 @@ def test_ranson_score_values():
 def test_ranson_score_bad_input():
     with pytest.raises(ValueError):
         ranson_score(-1, 10, 120, 200, 40, 5, 2, 9, 90, 0, 2)
+
+
+def test_glasgow_imrie_score_values():
+    assert glasgow_imrie_score(90, 40, 10, 9, 20, 300, 4.0, 120) == 0
+    assert glasgow_imrie_score(60, 55, 15, 8, 45, 600, 3.2, 180) == 0
+    assert glasgow_imrie_score(59, 56, 16, 7.9, 46, 601, 3.1, 181) == 8
+    assert glasgow_imrie_score(58, 62, 17, 9, 30, 650, 3.5, 160) == 4
+
+
+def test_glasgow_imrie_score_bad_input():
+    with pytest.raises(ValueError):
+        glasgow_imrie_score(90, -1, 10, 9, 20, 300, 4.0, 120)
 
 
 def test_hacor_score_values():

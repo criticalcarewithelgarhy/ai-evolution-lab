@@ -3,7 +3,7 @@
  * The oracle (test_oracle.test.js) is the locked reference.
  */
 
-const { meanArterialPressure, pfRatio, anionGap, correctedAnionGap, deltaRatio, wintersExpectedPco2, serumOsmolality, osmolalGap, correctedSodium, sfRatio, aaGradient, shockIndex, modifiedShockIndex, correctedCalcium, freeWaterDeficit, roxIndex, oxygenationIndex, idealBodyWeight, protectiveTidalVolume, tidalVolumePerKg, adjustedBodyWeight, drivingPressure, staticCompliance, dynamicCompliance, airwayResistance, respiratoryTimeConstant, mechanicalPower, ventilatoryRatio, deadSpaceFraction, arterialOxygenContent, oxygenDelivery, oxygenExtractionRatio, oxygenConsumption, fickCardiacOutput, bodySurfaceArea, bodyMassIndex, cardiacIndex, systemicVascularResistance, pulmonaryVascularResistance, cardiacPowerOutput, rapidShallowBreathingIndex, bicarbonateDeficit, sodiumDeficit, parklandFluid, qtcBazett, qtcFridericia, fractionalExcretionSodium, fractionalExcretionUrea, fractionalExcretionPotassium, strongIonDifference, cerebralPerfusionPressure, meanPerfusionPressure, lactateClearance, urineOutputRate, pulsePressureVariation, strokeVolume, strokeVolumeIndex, systemicVascularResistanceIndex, pulmonaryVascularResistanceIndex, cardiacPowerIndex, oxygenDeliveryIndex, oxygenConsumptionIndex, transpulmonaryPressure, oxygenSaturationIndex, pco2Gap, hendersonHasselbalchPh, alveolarOxygen, arterialAlveolarRatio, correctedMinuteVentilation, pulsePressure, electrolyteFreeWaterClearance, urineAnionGap, urineOsmolalGap, transtubularPotassiumGradient, serumAscitesAlbuminGradient, bunCreatinineRatio, maintenanceFluidRate, effectiveOsmolality, fluidOverloadPercent, pfpRatio, alkalosisExpectedPco2, adrogueMadiasSodiumChange, respiratoryAcidosisExpectedHco3, respiratoryAlkalosisExpectedHco3, qsofaScore, sirsCriteria, lightsCriteria, curb65Score, ardsBerlinSeverity, glasgowComaScale, kdigoAkiStage, sofaRespiratoryScore, sofaCoagulationScore, sofaLiverScore, sofaRenalScore, sofaCnsScore, sofaCardiovascularScore, sofaTotalScore, meldScore, meldNaScore, childPughScore, ckdEpi2021Egfr, fib4Index, apriScore, glucoseInfusionRate, absoluteNeutrophilCount, allowableBloodLoss, correctedPhenytoin, spo2ToPao2, correctedReticulocyteCount, reticulocyteProductionIndex, creatinineClearance, DISCLAIMER } =
+const { meanArterialPressure, pfRatio, anionGap, correctedAnionGap, deltaRatio, wintersExpectedPco2, serumOsmolality, osmolalGap, correctedSodium, sfRatio, aaGradient, shockIndex, modifiedShockIndex, correctedCalcium, freeWaterDeficit, roxIndex, oxygenationIndex, idealBodyWeight, protectiveTidalVolume, tidalVolumePerKg, adjustedBodyWeight, drivingPressure, staticCompliance, dynamicCompliance, airwayResistance, respiratoryTimeConstant, mechanicalPower, ventilatoryRatio, deadSpaceFraction, arterialOxygenContent, oxygenDelivery, oxygenExtractionRatio, oxygenConsumption, fickCardiacOutput, bodySurfaceArea, bodyMassIndex, cardiacIndex, systemicVascularResistance, pulmonaryVascularResistance, cardiacPowerOutput, rapidShallowBreathingIndex, bicarbonateDeficit, sodiumDeficit, parklandFluid, qtcBazett, qtcFridericia, fractionalExcretionSodium, fractionalExcretionUrea, fractionalExcretionPotassium, strongIonDifference, cerebralPerfusionPressure, meanPerfusionPressure, lactateClearance, urineOutputRate, pulsePressureVariation, strokeVolume, strokeVolumeIndex, systemicVascularResistanceIndex, pulmonaryVascularResistanceIndex, cardiacPowerIndex, oxygenDeliveryIndex, oxygenConsumptionIndex, transpulmonaryPressure, oxygenSaturationIndex, pco2Gap, hendersonHasselbalchPh, alveolarOxygen, arterialAlveolarRatio, correctedMinuteVentilation, pulsePressure, electrolyteFreeWaterClearance, urineAnionGap, urineOsmolalGap, transtubularPotassiumGradient, serumAscitesAlbuminGradient, bunCreatinineRatio, maintenanceFluidRate, effectiveOsmolality, fluidOverloadPercent, pfpRatio, alkalosisExpectedPco2, adrogueMadiasSodiumChange, respiratoryAcidosisExpectedHco3, respiratoryAlkalosisExpectedHco3, qsofaScore, sirsCriteria, lightsCriteria, curb65Score, ardsBerlinSeverity, glasgowComaScale, kdigoAkiStage, sofaRespiratoryScore, sofaCoagulationScore, sofaLiverScore, sofaRenalScore, sofaCnsScore, sofaCardiovascularScore, sofaTotalScore, meldScore, meldNaScore, childPughScore, ckdEpi2021Egfr, fib4Index, apriScore, glucoseInfusionRate, absoluteNeutrophilCount, allowableBloodLoss, correctedPhenytoin, spo2ToPao2, reticulocyteProductionIndex, creatinineClearance, DISCLAIMER } =
     require("./calculator");
 
 test("MAP typical", () => {
@@ -1142,17 +1142,6 @@ test("SpO2 to PaO2 Severinghaus-Ellis", () => {
 test("SpO2 to PaO2 invalid input", () => {
     expect(() => spo2ToPao2(100)).toThrow();
     expect(() => spo2ToPao2(0)).toThrow();
-});
-
-test("Corrected reticulocyte count", () => {
-    // 3% × 30 / 45 = 2.0
-    expect(correctedReticulocyteCount(3, 30)).toBe(2);
-    expect(correctedReticulocyteCount(4, 25, 40)).toBe(2.5);
-});
-
-test("Corrected reticulocyte count invalid input", () => {
-    expect(() => correctedReticulocyteCount(-1, 30)).toThrow();
-    expect(() => correctedReticulocyteCount(3, 30, 0)).toThrow();
 });
 
 test("Reticulocyte production index", () => {

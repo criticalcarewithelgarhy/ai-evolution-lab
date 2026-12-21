@@ -1064,3 +1064,12 @@ outcome: accepted
 metrics: gen=0113 lines=1395 dead=0 cap=1500 headroom=105
 note: Simplified sodium_deficit and bicarbonate_deficit by merging each one's two-step validation (positivity, then below-target) into a single check, outputs unchanged, moving the lineage further below the 1400-line threshold after gen 0113 reached 1399; tag gen-headless-0114 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
 ---
+---
+gen: 0115
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: merge static compliance validation
+outcome: accepted
+metrics: gen=0114 lines=1393 dead=0 cap=1500 headroom=107
+note: Simplified static_compliance by computing driving pressure first and merging the separate tidal-volume and zero-driving-pressure checks into one, outputs unchanged, keeping the lineage below the 1400-line threshold; tag gen-headless-0115 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — clone output showed the last 3 commit subjects, no history used in the decision.
+---

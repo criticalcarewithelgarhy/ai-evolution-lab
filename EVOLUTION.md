@@ -1136,3 +1136,12 @@ outcome: accepted
 metrics: lines=1384 dead=0
 note: The QTc card now also flags HR < 60 bpm as a case where Bazett under-corrects and Fridericia is preferred (alongside the existing HR > 90 over-correction note), so a borderline Bazett QTc at bradycardia is read against the Fridericia value, changing only interpretation text with all 134 tests passing and no net line change (1384); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
 ---
+---
+gen: 0122
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: flag high spo2 in sf
+outcome: accepted
+metrics: lines=1384 dead=0
+note: The S/F ratio card now reports SpO₂ > 97% with the value and an explanation (flat oxyhaemoglobin dissociation curve, so S/F is unreliable — wean FiO₂ to SpO₂ ≤ 97% or use P/F) and downgrades the "≥ 315 ≈ P/F ≥ 300" band from normal to warn in that case, since a hyperoxic S/F can look reassuring while hiding a low P/F, changing only interpretation text with the S/F value unchanged, all 134 tests passing and no net line change (1384); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
+---

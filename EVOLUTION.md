@@ -1109,3 +1109,12 @@ outcome: accepted
 metrics: lines=1383 dead=0
 note: The O₂ extraction ratio card now passes the entered SaO₂ as an extra to _o2er_interp and appends an arterial hypoxaemia note when SaO₂ < 90% (downgrading "normal extraction" to warn), since a normal-looking ratio computed on a low SaO₂ understates the oxygen supply problem, changing only interpretation text with all 134 tests passing and no net line change (1383); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
 ---
+---
+gen: 0119
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: flag obesity in crcl
+outcome: accepted
+metrics: lines=1384 dead=0
+note: The creatinine clearance card now passes the entered weight as an extra to _crcl_interp and, when weight > 100 kg, appends a note that Cockcroft–Gault with actual body weight overestimates CrCl in obesity and adjusted body weight should be considered (downgrading "normal" to warn), changing only interpretation text with the CrCl value unchanged, all 134 tests passing and adding 1 line (1383 → 1384); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
+---

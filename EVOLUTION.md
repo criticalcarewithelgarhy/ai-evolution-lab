@@ -1054,3 +1054,13 @@ outcome: accepted
 metrics: gen=0112 lines=1399 dead=0 cap=1500 headroom=101
 note: Added arterial_alveolar_ratio (a/A = PaO2 / PAO2, reusing alveolar_oxygen, validated PAO2 > 0) with two tests, an oxygenation index less FiO2-dependent than aa_gradient; lineage is now at 1399 lines, one below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0113 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded.
 ---
+
+---
+gen: 0114
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: merge deficit validation checks
+outcome: accepted
+metrics: gen=0113 lines=1395 dead=0 cap=1500 headroom=105
+note: Simplified sodium_deficit and bicarbonate_deficit by merging each one's two-step validation (positivity, then below-target) into a single check, outputs unchanged, moving the lineage further below the 1400-line threshold after gen 0113 reached 1399; tag gen-headless-0114 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — setup inadvertently ran `git log -3` (last 3 commit subjects only), no history used in the decision.
+---

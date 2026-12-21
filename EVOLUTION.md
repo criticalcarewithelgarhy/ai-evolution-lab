@@ -1118,3 +1118,12 @@ outcome: accepted
 metrics: lines=1384 dead=0
 note: The creatinine clearance card now passes the entered weight as an extra to _crcl_interp and, when weight > 100 kg, appends a note that Cockcroft–Gault with actual body weight overestimates CrCl in obesity and adjusted body weight should be considered (downgrading "normal" to warn), changing only interpretation text with the CrCl value unchanged, all 134 tests passing and adding 1 line (1383 → 1384); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
 ---
+---
+gen: 0120
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: flag nagma in ag
+outcome: accepted
+metrics: lines=1384 dead=0
+note: The anion gap and corrected anion gap cards now pass the entered HCO₃⁻ as an extra to _ag_interp and, when the gap is normal (8–12) but HCO₃⁻ < 22 mEq/L, report a normal-AG (hyperchloraemic) metabolic acidosis (GI loss, RTA, saline) at warn instead of a reassuring "Normal", changing only interpretation text with the AG value unchanged, all 134 tests passing and no net line change (1384); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
+---

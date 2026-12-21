@@ -1036,3 +1036,12 @@ idea: remove-corrected-reticulocyte-count
 outcome: accepted
 metrics: lines=1351 dead=-1 cap=1500 headroom=149
 note: Capacity at 1363 >= 1350 forced a deletion generation, so removed correctedReticulocyteCount (redundant with reticulocyteProductionIndex, whose numerator is the same retic % × Hct / normal Hct) with its two tests; four original formulas untouched, unit 225/225 and oracle 16/16 passing (tag gen-js-0117 created locally but git proxy rejected tag push).
+
+---
+gen: 0118
+date: 2026-12-21
+model: runtime-selected
+idea: remove-cardiac-power-index
+outcome: accepted
+metrics: lines=1340 dead=-1 cap=1500 headroom=160
+note: Capacity at 1351 >= 1350 forced a deletion generation, so removed cardiacPowerIndex (redundant with cardiacPowerOutput / bodySurfaceArea, both still present) with its two tests; four original formulas untouched, unit 223/223 and oracle 16/16 passing (tag gen-js-0118 created locally but git proxy rejected tag push).

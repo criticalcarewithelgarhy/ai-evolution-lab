@@ -106,6 +106,7 @@ from calculator import (
     ranson_score,
     glasgow_imrie_score,
     balthazar_ctsi,
+    modified_ctsi,
     hacor_score,
     glasgow_blatchford_score,
     aims65_score,
@@ -2133,3 +2134,20 @@ def test_gap_score_bad_input():
         gap_score(15, -1, 120)
     with pytest.raises(ValueError):
         gap_score(15, 30, -1)
+
+
+def test_modified_ctsi_values():
+    assert modified_ctsi(0, 0, False) == 0
+    assert modified_ctsi(2, 0, False) == 2
+    assert modified_ctsi(4, 30, False) == 6
+    assert modified_ctsi(4, 31, True) == 10
+    assert modified_ctsi(2, 0, True) == 4
+
+
+def test_modified_ctsi_bad_input():
+    with pytest.raises(ValueError):
+        modified_ctsi(1, 0, False)
+    with pytest.raises(ValueError):
+        modified_ctsi(2, -1, False)
+    with pytest.raises(ValueError):
+        modified_ctsi(2, 101, False)

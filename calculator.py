@@ -1909,6 +1909,22 @@ def balthazar_ctsi(grade: str, necrosis_percent: float) -> int:
     return grades[g] + necrosis
 
 
+def modified_ctsi(inflammation: int, necrosis_percent: float, extrapancreatic: bool) -> int:
+    """
+    Modified CT severity index for acute pancreatitis (Mortele 2004).
+    Pancreatic inflammation: 0 normal pancreas, 2 intrinsic pancreatic abnormality with or without
+    peripancreatic fat stranding, 4 pancreatic/peripancreatic fluid collection or peripancreatic fat necrosis.
+    Necrosis: none 0, <= 30% 2, > 30% 4. Extrapancreatic complications (pleural effusion, ascites,
+    vascular, parenchymal or GI tract involvement) 2. Index 0-10; 0-2 mild, 4-6 moderate, 8-10 severe.
+    """
+    if inflammation not in (0, 2, 4):
+        raise ValueError("Inflammation points must be 0, 2 or 4")
+    if not (0 <= necrosis_percent <= 100):
+        raise ValueError("Necrosis must be between 0 and 100%")
+    necrosis = 0 if necrosis_percent == 0 else 2 if necrosis_percent <= 30 else 4
+    return inflammation + necrosis + 2 * int(bool(extrapancreatic))
+
+
 def glasgow_blatchford_score(
     bun: float, hemoglobin: float, sex: str, systolic: float, heart_rate: float,
     melena: bool, syncope: bool, hepatic_disease: bool, cardiac_failure: bool,

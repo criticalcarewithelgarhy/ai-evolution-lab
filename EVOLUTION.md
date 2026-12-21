@@ -1159,3 +1159,12 @@ outcome: accepted
 metrics: lines=1867 dead=0
 note: With albumin entered, a raw AG ≤ 12 whose albumin-corrected AG is > 12 (a high AG masked by hypoalbuminaemia) was shown green "Uncorrected 8–12" when HCO3 ≥ 22 (Na 140, Cl 104, HCO3 24, albumin 0.5 -> raw AG 12 green beside corrected 20.8 crit "high-AG acidosis + concurrent metabolic alkalosis?"), so the raw line now reads "Uncorrected ≤ 12 (low albumin masks a raised AG) — see albumin-corrected AG" as warn, with tests including unmasked controls, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+---
+gen: accuracy-0121
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: pf-mid-low-pao2-kpa-hint-when-possible
+outcome: accepted
+metrics: lines=1883 dead=0
+note: PaO2 entered in kPa on supplemental O2 lands in 30–59.9 (45 kPa = 337.5 mmHg on FiO2 1.0 -> P/F 45 crit "Severe … respiratory failure"), past the gen-era < 30 kPa/venous note, so with PaO2 30–59.9 the P/F interpretation now appends "kPa entered? (× 7.5 = N mmHg is possible at FiO₂ F)" only when PaO2 × 7.5 ≤ FiO2 × 713 (physically possible; never on room air), band and class unchanged, with tests on possible/impossible cases, leaving all P/F numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

@@ -1148,3 +1148,13 @@ outcome: accepted
 metrics: lines=719 dead=0
 note: Lines were 718 (below the 720 threshold) so no deletion was needed; made mean_arterial_pressure raise "Systolic and diastolic are identical — was the same value entered in both fields?" when SBP equals DBP (e.g. 120/120), which previously got only the generic "Pulse pressure below 5 mmHg is implausible — check for a typo", with the narrow-pulse-pressure test turned into a (sbp, dbp, message) loop (120/118 and 120/119.9 still get the generic message); valid outputs unchanged; lines now 719, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed before pushing, and the proxy again refused the tag push (the branch pushed fine).
 ---
+
+---
+gen: robust-0120
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: explain-chloride-looks-like-potassium
+outcome: accepted
+metrics: lines=719 dead=0
+note: Lines were 719 (below the 720 threshold) so no deletion was needed; widened anion_gap's chloride dropped-digit branch to 2–16 so chloride 2–5 (e.g. 4.2, a K⁺ value typed into the Cl⁻ box) now raises "Chloride below 50 mEq/L is implausible — it looks like a potassium (K⁺) value; enter chloride" instead of the generic "Chloride outside 50–160", with the 4.9 case updated and 2 (potassium) / 1.9 (generic) cases added to the chloride test loop, keeping the line count unchanged; valid outputs unchanged; lines now 719, below the 720 threshold; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed before pushing, and the proxy again refused the tag push (the branch pushed fine).
+---

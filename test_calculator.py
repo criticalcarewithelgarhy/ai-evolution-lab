@@ -1752,3 +1752,22 @@ def test_pf_low_pao2_kpa_note_only_when_possible(pao2, fio2, kpa):
     html = flask_app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
     assert str(v) in html and ("not kPa: × 7.5 = " in html) is (not kpa)
     assert pf_ratio(25, 0.21) == 119.0 and pf_ratio(29.9, 0.5) == 59.8  # numbers unchanged
+
+
+@pytest.mark.parametrize("cl,hco3,alb,high", [(98, 32, 3.5, True), (95, 30, 5.5, True), (100, 28, 3.5, False),
+                                              (100, 28.1, 3.5, True), (104, 24, 3.5, False), (98, 36, 1.0, True)])
+def test_raw_ag_with_albumin_keeps_high_bicarbonate_flag(cl, hco3, alb, high):
+    # Without albumin Na 140, Cl 98, HCO3 32 -> AG 10 reads warn "metabolic alkalosis?", but entering albumin
+    # 3.5 turned the raw line green "Uncorrected 8–12"; the raw line now keeps the HCO3 > 28 flag as warn
+    from app import _ag_interp, app
+    from calculator import corrected_anion_gap
+    v, c = anion_gap(140, cl, hco3), corrected_anion_gap(140, cl, hco3, alb)
+    text, k = _ag_interp(v, hco3=hco3, albumin_known=True, corr=c)
+    assert "see albumin-corrected AG" in text and ("HCO₃ > 28, metabolic alkalosis" in text) is high
+    if high:
+        assert k == "warn"
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": str(cl), "hco3": str(hco3),
+        "albumin": str(alb)}).get_data(as_text=True)
+    assert str(v) in html and ("HCO₃ &gt; 28, metabolic alkalosis" in html or "HCO₃ > 28, metabolic alkalosis"
+                               in html) is high
+    assert anion_gap(140, 98, 32) == 10.0 and corrected_anion_gap(140, 98, 32, 3.5) == 11.3  # numbers unchanged

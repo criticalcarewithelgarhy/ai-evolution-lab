@@ -1884,6 +1884,31 @@ def glasgow_imrie_score(
     return sum((pao2 < 60, age > 55, wbc > 15, calcium < 8, bun > 45, ldh > 600, albumin < 3.2, glucose > 180))
 
 
+def balthazar_ctsi(grade: str, necrosis_percent: float) -> int:
+    """
+    Balthazar CT severity index for acute pancreatitis (Balthazar 1990).
+    CT grade: A normal pancreas 0, B focal/diffuse enlargement 1, C pancreatic + peripancreatic
+    inflammation 2, D single peripancreatic fluid collection 3, E >= 2 collections and/or gas 4.
+    Necrosis: none 0, <= 30% 2, > 30-50% 4, > 50% 6. Index 0-10;
+    0-3 mild, 4-6 moderate, 7-10 severe (mortality ~3%, ~6%, ~17%; complications ~8%, ~35%, ~92%).
+    """
+    grades = {"A": 0, "B": 1, "C": 2, "D": 3, "E": 4}
+    g = str(grade).strip().upper()
+    if g not in grades:
+        raise ValueError("CT grade must be A, B, C, D or E")
+    if not (0 <= necrosis_percent <= 100):
+        raise ValueError("Necrosis must be between 0 and 100%")
+    if necrosis_percent == 0:
+        necrosis = 0
+    elif necrosis_percent <= 30:
+        necrosis = 2
+    elif necrosis_percent <= 50:
+        necrosis = 4
+    else:
+        necrosis = 6
+    return grades[g] + necrosis
+
+
 def glasgow_blatchford_score(
     bun: float, hemoglobin: float, sex: str, systolic: float, heart_rate: float,
     melena: bool, syncope: bool, hepatic_disease: bool, cardiac_failure: bool,

@@ -105,6 +105,7 @@ from calculator import (
     bisap_score,
     ranson_score,
     glasgow_imrie_score,
+    balthazar_ctsi,
     hacor_score,
     glasgow_blatchford_score,
     aims65_score,
@@ -1790,6 +1791,24 @@ def test_glasgow_imrie_score_values():
 def test_glasgow_imrie_score_bad_input():
     with pytest.raises(ValueError):
         glasgow_imrie_score(90, -1, 10, 9, 20, 300, 4.0, 120)
+
+
+def test_balthazar_ctsi_values():
+    assert balthazar_ctsi("A", 0) == 0
+    assert balthazar_ctsi("c", 0) == 2
+    assert balthazar_ctsi("D", 30) == 5
+    assert balthazar_ctsi("D", 31) == 7
+    assert balthazar_ctsi("B", 50) == 5
+    assert balthazar_ctsi("E", 51) == 10
+
+
+def test_balthazar_ctsi_bad_input():
+    with pytest.raises(ValueError):
+        balthazar_ctsi("F", 0)
+    with pytest.raises(ValueError):
+        balthazar_ctsi("A", -1)
+    with pytest.raises(ValueError):
+        balthazar_ctsi("A", 101)
 
 
 def test_hacor_score_values():

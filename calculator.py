@@ -1925,6 +1925,23 @@ def modified_ctsi(inflammation: int, necrosis_percent: float, extrapancreatic: b
     return inflammation + necrosis + 2 * int(bool(extrapancreatic))
 
 
+def haps_score(peritonism: bool, hematocrit: float, sex: str, creatinine: float) -> bool:
+    """
+    Harmless Acute Pancreatitis Score (Lankisch 2009), assessed within 30 min of admission.
+    Harmless course predicted only if ALL: no rebound tenderness or guarding, normal haematocrit
+    (< 43% men, < 39.6% women) and normal creatinine (< 2 mg/dL). Returns True when harmless.
+    """
+    sex = str(sex).lower()
+    if sex not in ("male", "female"):
+        raise ValueError("Sex must be 'male' or 'female'")
+    if not (0 < hematocrit <= 100):
+        raise ValueError("Haematocrit must be between 0 and 100%")
+    if creatinine <= 0:
+        raise ValueError("Creatinine must be positive")
+    hct_limit = 43.0 if sex == "male" else 39.6
+    return (not peritonism) and hematocrit < hct_limit and creatinine < 2.0
+
+
 def glasgow_blatchford_score(
     bun: float, hemoglobin: float, sex: str, systolic: float, heart_rate: float,
     melena: bool, syncope: bool, hepatic_disease: bool, cardiac_failure: bool,

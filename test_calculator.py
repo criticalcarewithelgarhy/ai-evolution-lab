@@ -107,6 +107,7 @@ from calculator import (
     glasgow_imrie_score,
     balthazar_ctsi,
     modified_ctsi,
+    haps_score,
     hacor_score,
     glasgow_blatchford_score,
     aims65_score,
@@ -2151,3 +2152,21 @@ def test_modified_ctsi_bad_input():
         modified_ctsi(2, -1, False)
     with pytest.raises(ValueError):
         modified_ctsi(2, 101, False)
+
+
+def test_haps_score_values():
+    assert haps_score(False, 40, "male", 1.0) is True
+    assert haps_score(True, 40, "male", 1.0) is False
+    assert haps_score(False, 43, "male", 1.0) is False
+    assert haps_score(False, 40, "female", 1.0) is False
+    assert haps_score(False, 39.5, "Female", 1.9) is True
+    assert haps_score(False, 40, "male", 2.0) is False
+
+
+def test_haps_score_bad_input():
+    with pytest.raises(ValueError):
+        haps_score(False, 40, "other", 1.0)
+    with pytest.raises(ValueError):
+        haps_score(False, 0, "male", 1.0)
+    with pytest.raises(ValueError):
+        haps_score(False, 40, "male", 0)

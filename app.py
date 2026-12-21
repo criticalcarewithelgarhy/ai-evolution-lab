@@ -12,7 +12,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     albumin_corrected_anion_gap, osmolar_gap, effective_osmolality, urine_anion_gap, urine_osmolal_gap, corrected_calcium, winters_formula, expected_paco2_alkalosis, respiratory_acidosis_compensation, respiratory_alkalosis_compensation,
-    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, abc_score, revised_trauma_score, injury_severity_score, triss_probability, mgap_score, gap_score, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, four_score, gcs_pupils_score, cam_icu, ich_score, wfns_grade, hunt_hess_grade, modified_fisher_grade, sofa_score, nutric_score, rox_index, hacor_score, murray_lis, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_imrie_score, balthazar_ctsi, modified_ctsi, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
+    delta_ratio, aa_gradient, arterial_alveolar_ratio, corrected_sodium, free_water_deficit, sodium_deficit, adrogue_madias, ideal_body_weight, adjusted_body_weight, body_surface_area, shock_index, abc_score, revised_trauma_score, injury_severity_score, triss_probability, mgap_score, gap_score, qsofa_score, sirs_criteria, cpis_score, news2_score, curb65_score, wells_pe_score, wells_dvt_score, perc_rule, geneva_score, spesi_score, four_ts_score, isth_dic_score, sic_score, cha2ds2_vasc, has_bled, padua_score, glasgow_coma_scale, four_score, gcs_pupils_score, cam_icu, ich_score, wfns_grade, hunt_hess_grade, modified_fisher_grade, sofa_score, nutric_score, rox_index, hacor_score, murray_lis, sf_ratio, driving_pressure, static_compliance, oxygenation_index, oxygen_saturation_index, mechanical_power, fractional_excretion_sodium, fractional_excretion_urea, qtc_bazett, qtc_fridericia, qtc_framingham, rapid_shallow_breathing_index, target_respiratory_rate, ventilatory_ratio, dead_space_fraction, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, venous_arterial_co2_gap, oxygen_consumption, fick_cardiac_output, shunt_fraction, cardiac_index, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, stroke_volume, pulse_pressure_variation, lactate_clearance, bicarbonate_deficit, urine_output_rate, strong_ion_difference, strong_ion_gap, transtubular_potassium_gradient, electrolyte_free_water_clearance, parkland_formula, maintenance_fluid_rate, nitrogen_balance, serum_ascites_albumin_gradient, lights_criteria, serum_effusion_albumin_gradient, henderson_hydrogen, allowable_blood_loss, cerebral_perfusion_pressure, mean_perfusion_pressure, corrected_phenytoin, vasoactive_inotropic_score, ckd_epi_egfr, crrt_effluent_dose, fluid_overload_percent, aki_creatinine_ratio, sodium_correction_rate, urea_reduction_ratio, daugirdas_kt_v, meld_na, child_pugh, albi_score, maddrey_discriminant_function, lille_score, bisap_score, ranson_score, glasgow_imrie_score, balthazar_ctsi, modified_ctsi, haps_score, glasgow_blatchford_score, aims65_score, clinical_rockall_score, full_rockall_score, creatinine_clearance, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -3120,6 +3120,37 @@ TEMPLATE = """<!DOCTYPE html>
   </div>
 
   <div class="card">
+    <h2>Harmless Acute Pancreatitis Score (HAPS)</h2>
+    <div class="formula">Harmless if ALL on admission: no rebound tenderness / guarding + haematocrit &lt; 43% (men) / &lt; 39.6% (women) + creatinine &lt; 2 mg/dL</div>
+    <form method="POST" action="/#haps">
+      <input type="hidden" name="calc" value="haps">
+      <div class="field"><label><input type="checkbox" name="haps_peritonism" value="yes" {% if form.haps_peritonism == 'yes' %}checked{% endif %}> Rebound tenderness or guarding</label></div>
+      <div class="field"><label>Haematocrit (%)</label>
+        <input type="number" step="any" name="haps_hct" value="{{ form.haps_hct or '' }}" placeholder="40">
+      </div>
+      <div class="field"><label>Sex</label>
+        <select name="haps_sex">
+          <option value="male" {% if form.haps_sex != 'female' %}selected{% endif %}>Male</option>
+          <option value="female" {% if form.haps_sex == 'female' %}selected{% endif %}>Female</option>
+        </select>
+      </div>
+      <div class="field"><label>Creatinine (mg/dL)</label>
+        <input type="number" step="any" name="haps_cr" value="{{ form.haps_cr or '' }}" placeholder="1.0">
+      </div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.haps is defined %}
+    <div class="result" id="haps">
+      <span class="val">{{ results.haps }}</span>
+      <div class="interp {{ results.haps_cls }}">{{ results.haps_interp }}</div>
+      <div class="interp">Rule-out tool only: a non-harmless result does not predict severe disease — assess within 30 min of admission and reassess with BISAP / organ-failure criteria</div>
+    </div>
+    {% elif results.haps_error is defined %}
+    <div class="error">{{ results.haps_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
     <h2>Glasgow-Blatchford Score</h2>
     <div class="formula">BUN (2–6) + Hb by sex (1–6) + SBP (1–3) + HR ≥ 100 1 + Melaena 1 + Syncope 2 + Hepatic disease 2 + Cardiac failure 2 → 0–23</div>
     <form method="POST" action="/#gbs">
@@ -3499,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0125 · 2026-12-21 · Added: modified CT severity index</span>
+  <span>gen-wild-0126 · 2026-12-21 · Added: Harmless Acute Pancreatitis Score</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3707,6 +3738,11 @@ def _mctsi_interp(v):
     if v >= 8: return f"{v} — severe (8–10); high risk of organ failure, intervention and death — consider ICU", "crit"
     if v >= 4: return f"{v} — moderate (4–6)", "warn"
     return f"{v} — mild (0–2)", "normal"
+
+
+def _haps_interp(harmless):
+    if harmless: return "Harmless course predicted (≈ 98% specificity) — unlikely to need ICU, dialysis or ventilation, or to die", "normal"
+    return "Not harmless — cannot exclude a severe course; monitor closely", "warn"
 
 
 def _gbs_interp(v):
@@ -5376,6 +5412,15 @@ def index():
             results.update(mctsi=v, mctsi_interp=interp, mctsi_cls=cls)
         except Exception as e:
             results["mctsi_error"] = str(e)
+
+    elif calc == "haps":
+        try:
+            harmless = haps_score(form.get("haps_peritonism") == "yes", float(form["haps_hct"]),
+                                  form.get("haps_sex", "male"), float(form["haps_cr"]))
+            interp, cls = _haps_interp(harmless)
+            results.update(haps="Harmless" if harmless else "Not harmless", haps_interp=interp, haps_cls=cls)
+        except Exception as e:
+            results["haps_error"] = str(e)
 
     elif calc == "gbs":
         try:

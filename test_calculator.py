@@ -50,8 +50,9 @@ def test_map_implausible_diastolic(sbp, dbp):
 
 
 def test_map_implausibly_narrow_pulse_pressure():
-    with pytest.raises(ValueError):
-        mean_arterial_pressure(120, 118)  # e.g. typo for 120/18 or 128/118
+    for sbp, dbp, msg in ((120, 118, "below 5"), (120, 120, "identical — was the same value entered in both"), (90.0, 90, "identical"), (120, 119.9, "below 5")):  # 120/118: typo for 120/18 or 128/118
+        with pytest.raises(ValueError, match=msg):
+            mean_arterial_pressure(sbp, dbp)
     with pytest.raises(ValueError, match="above 200"):
         mean_arterial_pressure(280, 20)  # e.g. typo for 180/20 or 280/120
     assert mean_arterial_pressure(85, 80) == 81.7 and mean_arterial_pressure(250, 50) == 116.7

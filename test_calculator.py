@@ -2518,3 +2518,28 @@ def test_measured_crcl_bad_input():
         measured_creatinine_clearance(100, 1440, 0)
     with pytest.raises(ValueError):
         measured_creatinine_clearance(100, 1440, 1.0, collection_minutes=0)
+
+
+from calculator import renal_failure_index
+
+
+def test_rfi_prerenal():
+    # 10 × 2.0 / 100 = 0.2
+    assert renal_failure_index(10, 100, 2.0) == (0.2, "prerenal")
+
+
+def test_rfi_intrinsic():
+    # 60 × 3.0 / 30 = 6.0
+    assert renal_failure_index(60, 30, 3.0) == (6.0, "intrinsic")
+
+
+def test_rfi_indeterminate_boundary():
+    # 20 × 1.0 / 10 = 2.0 → indeterminate (≤ 2)
+    assert renal_failure_index(20, 10, 1.0) == (2.0, "indeterminate")
+
+
+def test_rfi_bad_input():
+    with pytest.raises(ValueError):
+        renal_failure_index(10, 0, 1.0)
+    with pytest.raises(ValueError):
+        renal_failure_index(-1, 100, 1.0)

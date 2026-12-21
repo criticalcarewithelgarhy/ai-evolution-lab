@@ -2288,3 +2288,24 @@ def measured_creatinine_clearance(urine_cr_mg_dl: float, urine_volume_ml: float,
         normalised = round(crcl * 1.73 / bsa_m2, 1)
     excreted_mg = round(urine_cr_mg_dl * urine_volume_ml / 100)
     return round(crcl, 1), normalised, excreted_mg
+
+
+def renal_failure_index(urine_na: float, urine_cr_mg_dl: float, plasma_cr_mg_dl: float) -> tuple:
+    """
+    Renal failure index (Miller 1978) for oliguric AKI: RFI = UNa / (UCr / PCr).
+    RFI < 1 suggests prerenal azotaemia, > 1 (classically > 2) intrinsic/ATN.
+    Units: UNa mmol/L, creatinine mg/dL (same units for both). Diuretics raise UNa and confound.
+    Returns (RFI, category string: 'prerenal' | 'indeterminate' | 'intrinsic').
+    """
+    if urine_na < 0:
+        raise ValueError("Urine sodium must be non-negative")
+    if urine_cr_mg_dl <= 0 or plasma_cr_mg_dl <= 0:
+        raise ValueError("Creatinine values must be positive")
+    rfi = urine_na * plasma_cr_mg_dl / urine_cr_mg_dl
+    if rfi < 1:
+        category = "prerenal"
+    elif rfi <= 2:
+        category = "indeterminate"
+    else:
+        category = "intrinsic"
+    return round(rfi, 2), category

@@ -1138,3 +1138,12 @@ outcome: accepted
 metrics: lines=8156 dead=0
 note: Added balthazar_ctsi() (Balthazar 1990 CT severity index for acute pancreatitis: CT grade A 0 / B 1 / C 2 / D 3 / E 4 plus necrosis none 0 / ≤ 30% 2 / > 30–50% 4 / > 50% 6; 0–10, grade and necrosis 0–100% validated) with a dropdown UI card after Glasgow-Imrie grading 0–3 mild, 4–6 moderate, 7–10 severe with mortality/complication rates and a CT-at-72–96 h / Atlanta-organ-failure caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0124 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0125
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: add modified ctsi
+outcome: accepted
+metrics: lines=8224 dead=0
+note: Added modified_ctsi() (Mortele 2004 modified CT severity index for acute pancreatitis: inflammation normal 0 / intrinsic pancreatic abnormality ± peripancreatic stranding 2 / fluid collection or fat necrosis 4, necrosis none 0 / ≤ 30% 2 / > 30% 4, extrapancreatic complication 2; 0–10, inflammation points and necrosis 0–100% validated) with a dropdown UI card after Balthazar grading 0–2 mild, 4–6 moderate, 8–10 severe with an Atlanta-organ-failure caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0125 tag push hung up at the git proxy.
+---

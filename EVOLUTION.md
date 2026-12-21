@@ -1147,3 +1147,12 @@ outcome: accepted
 metrics: lines=8224 dead=0
 note: Added modified_ctsi() (Mortele 2004 modified CT severity index for acute pancreatitis: inflammation normal 0 / intrinsic pancreatic abnormality ± peripancreatic stranding 2 / fluid collection or fat necrosis 4, necrosis none 0 / ≤ 30% 2 / > 30% 4, extrapancreatic complication 2; 0–10, inflammation points and necrosis 0–100% validated) with a dropdown UI card after Balthazar grading 0–2 mild, 4–6 moderate, 8–10 severe with an Atlanta-organ-failure caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0125 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0126
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: add harmless acute pancreatitis score
+outcome: accepted
+metrics: lines=8295 dead=0
+note: Added haps_score() (Lankisch 2009 Harmless Acute Pancreatitis Score: harmless course predicted only if no rebound tenderness/guarding AND haematocrit < 43% men / < 39.6% women AND creatinine < 2 mg/dL; sex, haematocrit 0–100% and positive creatinine validated) with a UI card after modified CTSI reporting harmless (≈ 98% specificity) vs not harmless, with a rule-out-only / reassess-with-BISAP caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0126 tag push hung up at the git proxy.
+---

@@ -196,10 +196,8 @@ def tidal_volume(height_cm: float, sex: str, ml_per_kg: float = 6.0) -> float:
 
 def driving_pressure(plateau: float, peep: float) -> float:
     """Driving pressure (cmH2O) = Pplat - PEEP; target < 15 in ARDS"""
-    if plateau <= 0 or peep < 0:
-        raise ValueError("Plateau must be positive and PEEP non-negative")
-    if plateau < peep:
-        raise ValueError("Plateau must be >= PEEP")
+    if peep < 0 or plateau <= 0 or plateau < peep:
+        raise ValueError("Need PEEP >= 0, plateau positive and plateau >= PEEP")
     return round(plateau - peep, 1)
 
 
@@ -222,10 +220,8 @@ def dynamic_compliance(tidal_volume_ml: float, peak: float, peep: float) -> floa
 
 def airway_resistance(peak: float, plateau: float, flow_lpm: float) -> float:
     """Raw (cmH2O/L/s) = (PIP - Pplat) / inspiratory flow (L/s); > 15 in intubated suggests obstruction"""
-    if flow_lpm <= 0 or plateau <= 0:
-        raise ValueError("Flow and plateau must be positive")
-    if peak < plateau:
-        raise ValueError("Peak pressure must be >= plateau")
+    if flow_lpm <= 0 or plateau <= 0 or peak < plateau:
+        raise ValueError("Flow and plateau must be positive and peak >= plateau")
     return round((peak - plateau) / (flow_lpm / 60), 1)
 
 
@@ -405,10 +401,8 @@ def systemic_vascular_resistance(
 
 def pulmonary_vascular_resistance(mpap: float, pcwp: float, cardiac_output: float) -> float:
     """PVR (dyn·s/cm^5) = 80 * (mPAP - PCWP) / CO; normal < 250, raised in pulmonary hypertension"""
-    if mpap <= 0 or pcwp < 0 or cardiac_output <= 0:
-        raise ValueError("mPAP and cardiac output must be positive and PCWP non-negative")
-    if mpap < pcwp:
-        raise ValueError("mPAP must be >= PCWP")
+    if mpap <= 0 or pcwp < 0 or cardiac_output <= 0 or mpap < pcwp:
+        raise ValueError("mPAP and CO must be positive, PCWP non-negative and mPAP >= PCWP")
     return round(80 * (mpap - pcwp) / cardiac_output)
 
 

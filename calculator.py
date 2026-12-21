@@ -850,3 +850,11 @@ def lean_body_weight(weight: float, height_cm: float, sex: str) -> float:
     body_mass_index(weight, height_cm)  # validates weight and height
     a, b = (8780, 244) if _is_female(sex) else (6680, 216)
     return round(9270 * weight / (a + b * weight / (height_cm / 100) ** 2), 1)
+
+
+def arterial_alveolar_ratio(pao2: float, paco2: float, fio2: float) -> float:
+    """a/A ratio = PaO2 / PAO2 (sea level); normal > 0.75, less FiO2-dependent than the A-a gradient"""
+    alveolar = alveolar_oxygen(paco2, fio2)
+    if pao2 <= 0 or alveolar <= 0:
+        raise ValueError("PaO2 and alveolar PO2 must be positive")
+    return round(pao2 / alveolar, 2)

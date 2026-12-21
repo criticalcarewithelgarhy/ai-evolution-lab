@@ -6,6 +6,7 @@ A generation that breaks any test is rejected entirely.
 
 import pytest
 from calculator import (
+    arterial_alveolar_ratio,
     lean_body_weight,
     mean_airway_pressure,
     fluid_overload_percent,
@@ -1205,3 +1206,14 @@ def test_lean_body_weight():
 def test_lean_body_weight_bad_input():
     with pytest.raises(ValueError):
         lean_body_weight(70, 0, "m")
+
+
+def test_arterial_alveolar_ratio():
+    # PaO2 90, PaCO2 40, FiO2 0.21 → PAO2 99.7 → 0.9; PaO2 60, PaCO2 40, FiO2 0.5 → PAO2 306.5 → 0.2
+    assert arterial_alveolar_ratio(90, 40, 0.21) == 0.9
+    assert arterial_alveolar_ratio(60, 40, 0.5) == 0.2
+
+
+def test_arterial_alveolar_ratio_bad_input():
+    with pytest.raises(ValueError):
+        arterial_alveolar_ratio(90, 200, 0.21)

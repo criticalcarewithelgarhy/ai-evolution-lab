@@ -1127,3 +1127,12 @@ outcome: accepted
 metrics: lines=1384 dead=0
 note: The anion gap and corrected anion gap cards now pass the entered HCO₃⁻ as an extra to _ag_interp and, when the gap is normal (8–12) but HCO₃⁻ < 22 mEq/L, report a normal-AG (hyperchloraemic) metabolic acidosis (GI loss, RTA, saline) at warn instead of a reassuring "Normal", changing only interpretation text with the AG value unchanged, all 134 tests passing and no net line change (1384); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
 ---
+---
+gen: 0121
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: flag bradycardia in qtc
+outcome: accepted
+metrics: lines=1384 dead=0
+note: The QTc card now also flags HR < 60 bpm as a case where Bazett under-corrects and Fridericia is preferred (alongside the existing HR > 90 over-correction note), so a borderline Bazett QTc at bradycardia is read against the Fridericia value, changing only interpretation text with all 134 tests passing and no net line change (1384); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
+---

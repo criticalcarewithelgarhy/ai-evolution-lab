@@ -471,10 +471,10 @@ def _oi_interp(v, pf=None):
     return "> 40 — very severe, consider ECMO referral" + note, "crit"
 
 def _sf_interp(v, spo2):
-    note = " (SpO₂ > 97% — unreliable)" if spo2 > 97 else ""
+    note = f" · SpO₂ {spo2:g}% > 97% — flat dissociation curve, S/F unreliable; wean FiO₂ to SpO₂ ≤ 97% or use P/F" if spo2 > 97 else ""
     if v < 235: return "< 235 — ≈ P/F < 200, moderate–severe hypoxaemia" + note, "crit"
     if v < 315: return "235–315 — ≈ P/F 200–300, mild hypoxaemia" + note, "warn"
-    return "≥ 315 — ≈ P/F ≥ 300" + note, "normal"
+    return "≥ 315 — ≈ P/F ≥ 300" + note, "warn" if note else "normal"
 
 def _cst_interp(v, dp=0):
     note = f" · ΔP {dp:g} cmH₂O" + (" (> 15 — above lung-protective target)" if dp > 15 else "")

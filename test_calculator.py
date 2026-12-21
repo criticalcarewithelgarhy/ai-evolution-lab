@@ -1699,3 +1699,21 @@ def test_pf_low_pao2_keeps_respiratory_failure_flag(pao2, fio2, rf):
     assert ("kPa entered (× 7.5) or venous sample?" in text) == (pao2 < 30)
     assert cls == ("crit" if rf else "warn")
     assert pf_ratio(25, 0.21) == 119.0 and pf_ratio(15, 1.0) == 15.0  # numbers unchanged
+
+
+@pytest.mark.parametrize("cl,hco3,alb,masked", [(104, 24, 0.5, True), (106, 24, 2.0, True),
+                                                (112, 24, 3.2, False), (108, 24, 4.0, False),
+                                                (120, 10, 1.0, True)])
+def test_raw_normal_ag_masked_by_low_albumin_not_green(cl, hco3, alb, masked):
+    # Na 140, Cl 104, HCO3 24, albumin 0.5: raw AG 12 was shown green "Uncorrected 8–12" beside the
+    # corrected AG 20.8 crit; a raw AG ≤ 12 with corrected AG > 12 now says the high AG is masked (warn)
+    from app import _ag_interp, app
+    from calculator import corrected_anion_gap
+    v, c = anion_gap(140, cl, hco3), corrected_anion_gap(140, cl, hco3, alb)
+    assert v <= 12 and (c > 12) is masked
+    text, k = _ag_interp(v, hco3=hco3, albumin_known=True, corr=c)
+    assert "see albumin-corrected AG" in text and ("masks a raised AG" in text) is masked
+    assert k == ("warn" if masked or hco3 < 22 or v < 8 else "normal")
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": str(cl), "hco3": str(hco3),
+        "albumin": str(alb)}).get_data(as_text=True)
+    assert str(v) in html and str(c) in html and ("masks a raised AG" in html) is masked

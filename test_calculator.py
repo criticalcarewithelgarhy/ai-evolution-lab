@@ -1667,7 +1667,7 @@ def test_pf_low_pao2_keeps_room_air_berlin_note(pao2, fio2, room_air):
     text, cls = _pf_interp(v, pao2, fio2)
     assert ("on room air: Berlin ARDS needs PEEP/CPAP" in text) == room_air
     assert ("Berlin ARDS range if PEEP" in text) == (not room_air) or v > 300
-    assert "kPa entered (× 7.5) or venous sample?" in text and cls == "crit"
+    assert "PaO₂ < 30 mmHg:" in text and "venous sample" in text and cls == "crit"
     assert pf_ratio(25, 0.21) == 119.0  # numbers unchanged
 
 
@@ -1696,7 +1696,7 @@ def test_pf_low_pao2_keeps_respiratory_failure_flag(pao2, fio2, rf):
     from app import _pf_interp
     text, cls = _pf_interp(pf_ratio(pao2, fio2), pao2, fio2)
     assert ("PaO₂ < 60 mmHg: hypoxaemic respiratory failure" in text) == rf
-    assert ("kPa entered (× 7.5) or venous sample?" in text) == (pao2 < 30)
+    assert ("PaO₂ < 30 mmHg:" in text and "venous sample" in text) == (pao2 < 30)
     assert cls == ("crit" if rf else "warn")
     assert pf_ratio(25, 0.21) == 119.0 and pf_ratio(15, 1.0) == 15.0  # numbers unchanged
 
@@ -1735,3 +1735,20 @@ def test_pf_interp_mid_low_pao2_kpa_hint_when_possible(pao2, fio2, hint):
     assert pf_ratio(45, 1.0) == 45.0  # numbers unchanged
     html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
     assert str(v) in html and ("kPa entered? (× 7.5 =" in html) is hint
+
+
+@pytest.mark.parametrize("pao2,fio2,kpa", [(25, 0.21, False), (29.9, 0.21, False), (18, 0.21, True),
+                                           (19.96, 0.21, True), (19.97, 0.21, False), (28.5, 0.3, True),
+                                           (28.6, 0.3, False), (29.9, 0.5, True), (15, 1.0, True)])
+def test_pf_low_pao2_kpa_note_only_when_possible(pao2, fio2, kpa):
+    # PaO2 25 on room air read "kPa entered (× 7.5)?", yet 187.5 mmHg exceeds the room-air alveolar
+    # maximum (FiO2 × 713 = 149.7); the kPa hint is now offered only when the converted value is possible
+    from app import _pf_interp, app as flask_app
+    v = pf_ratio(pao2, fio2)
+    text, cls = _pf_interp(v, pao2, fio2)
+    assert ("kPa entered (× 7.5) or venous sample?" in text) is kpa
+    assert ("venous sample or entry error? (not kPa" in text) is (not kpa)
+    assert cls == "crit" and "hypoxaemic respiratory failure" in text
+    html = flask_app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
+    assert str(v) in html and ("not kPa: × 7.5 = " in html) is (not kpa)
+    assert pf_ratio(25, 0.21) == 119.0 and pf_ratio(29.9, 0.5) == 59.8  # numbers unchanged

@@ -1120,3 +1120,12 @@ outcome: accepted
 metrics: lines=8005 dead=0
 note: Added gap_score() (Kondo 2011 GAP = GCS 3–15 points + age < 60 3 + SBP > 120 6 / 60–120 4 / < 60 0; 3–24, GCS integer-validated) with a UI card after MGAP grading 3–10 severe (high risk of in-hospital death), 11–18 moderate and 19–24 low with a mechanism-free / mainly-blunt-registry caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0122 tag push hung up at the git proxy.
 ---
+---
+gen: wild-0123
+date: 2026-12-21
+model: claude-sonnet-4-6
+idea: add glasgow imrie score
+outcome: accepted
+metrics: lines=8078 dead=0
+note: Added glasgow_imrie_score() (Blamey 1984 modified Glasgow/Imrie acute pancreatitis, worst 48 h values, 1 point each: PaO2 < 60 mmHg, age > 55, WBC > 15, Ca < 8 mg/dL, BUN > 45 mg/dL, LDH > 600, albumin < 3.2 g/dL, glucose > 180 mg/dL; 0–8, negatives rejected) with a UI card after Ranson grading ≥ 3 severe and 0–2 mild with a gallstone/alcoholic-validated / pair-with-BISAP caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions) and the branch push again needed the repo re-added to session sources.
+---

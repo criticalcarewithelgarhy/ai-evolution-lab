@@ -129,10 +129,8 @@ def free_water_deficit(sodium: float, weight: float, sex: str) -> float:
 
 def sodium_deficit(sodium: float, weight: float, sex: str, target: float = 135.0) -> float:
     """Na deficit (mEq) = TBW * (target Na - Na); TBW = 0.6 * kg (male) or 0.5 * kg (female)"""
-    if sodium <= 0 or weight <= 0:
-        raise ValueError("Sodium and weight must be positive")
-    if sodium >= target:
-        raise ValueError("Sodium must be below target")
+    if sodium <= 0 or weight <= 0 or sodium >= target:
+        raise ValueError("Sodium and weight must be positive and sodium below target")
     return round(_total_body_water(weight, sex) * (target - sodium), 1)
 
 
@@ -257,10 +255,8 @@ def rsbi(respiratory_rate: float, tidal_volume_ml: float) -> float:
 
 def bicarbonate_deficit(bicarbonate: float, weight: float, target: float = 24.0) -> float:
     """HCO3 deficit (mEq) = 0.5 * kg * (target - HCO3); target default 24 mEq/L"""
-    if bicarbonate <= 0 or weight <= 0:
-        raise ValueError("Bicarbonate and weight must be positive")
-    if bicarbonate >= target:
-        raise ValueError("Bicarbonate must be below target")
+    if bicarbonate <= 0 or weight <= 0 or bicarbonate >= target:
+        raise ValueError("Bicarbonate and weight must be positive and bicarbonate below target")
     return round(0.5 * weight * (target - bicarbonate), 1)
 
 

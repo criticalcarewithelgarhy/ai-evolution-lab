@@ -2189,3 +2189,15 @@ def test_error_messages_carry_form_anchor():
     anchors = re.findall(r'action="/#(\w+)"', html)
     assert anchors
     assert [a for a in anchors if f'<div class="error" id="{a}">' not in html] == []
+
+
+def test_only_integer_inputs_restrict_step():
+    # A step such as 0.1 makes browsers reject valid values (e.g. creatinine 1.25 mg/dL)
+    html = Path(__file__).with_name("app.py").read_text(encoding="utf-8")
+    inputs = re.findall(r'<input type="number"[^\n]*', html)
+    restricted = {re.search(r'name="(\w+)"', i)[1] for i in inputs if 'step="any"' not in i}
+    assert restricted == {
+        "rts_gcs", "iss_head", "iss_face", "iss_chest", "iss_abd", "iss_ext", "iss_skin", "triss_iss",
+        "mgap_gcs", "gap_gcs", "sic_sofa", "sofa_gcs", "nutric_comorb", "gcsp_gcs", "cam_letters",
+        "cam_rass", "cam_think", "ich_gcs", "wfns_gcs", "hacor_gcs", "lis_cxr",
+    }

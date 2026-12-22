@@ -113,7 +113,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="field"><label>PaO₂ (mmHg)</label>
         <input type="number" step="any" name="pao2" value="{{ form.pao2 or '' }}" placeholder="100"></div>
       <div class="field"><label>FiO₂ (0.21 – 1.0)</label>
-        <input type="number" name="fio2" step="0.01" value="{{ form.fio2 or '' }}" placeholder="0.21"></div>
+        <input type="number" name="fio2" step="any" value="{{ form.fio2 or '' }}" placeholder="0.21"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.pf is defined %}
@@ -138,7 +138,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="field"><label>Bicarbonate HCO₃⁻ (mEq/L)</label>
         <input type="number" step="any" name="hco3" value="{{ form.hco3 or '' }}" placeholder="24"></div>
       <div class="field"><label>Albumin (g/dL, optional — for correction)</label>
-        <input type="number" name="albumin" step="0.1" value="{{ form.albumin or '' }}" placeholder="4.0"></div>
+        <input type="number" name="albumin" step="any" value="{{ form.albumin or '' }}" placeholder="4.0"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.ag is defined %}
@@ -188,9 +188,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#ca">
       <input type="hidden" name="calc" value="ca">
       <div class="field"><label>Measured Calcium (mg/dL)</label>
-        <input type="number" name="calcium" step="0.1" value="{{ form.calcium or '' }}" placeholder="8.5"></div>
+        <input type="number" name="calcium" step="any" value="{{ form.calcium or '' }}" placeholder="8.5"></div>
       <div class="field"><label>Albumin (g/dL)</label>
-        <input type="number" name="ca_albumin" step="0.1" value="{{ form.ca_albumin or '' }}" placeholder="4.0"></div>
+        <input type="number" name="ca_albumin" step="any" value="{{ form.ca_albumin or '' }}" placeholder="4.0"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.ca is defined %}
@@ -209,9 +209,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#wf">
       <input type="hidden" name="calc" value="wf">
       <div class="field"><label>Bicarbonate HCO₃⁻ (mEq/L)</label>
-        <input type="number" name="wf_hco3" step="0.1" value="{{ form.wf_hco3 or '' }}" placeholder="12"></div>
+        <input type="number" name="wf_hco3" step="any" value="{{ form.wf_hco3 or '' }}" placeholder="12"></div>
       <div class="field"><label>Measured PaCO₂ (mmHg, optional)</label>
-        <input type="number" name="wf_paco2" step="0.1" value="{{ form.wf_paco2 or '' }}" placeholder="26"></div>
+        <input type="number" name="wf_paco2" step="any" value="{{ form.wf_paco2 or '' }}" placeholder="26"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.wf is defined %}
@@ -232,9 +232,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#mac">
       <input type="hidden" name="calc" value="mac">
       <div class="field"><label>Bicarbonate HCO₃⁻ (mEq/L)</label>
-        <input type="number" name="mac_hco3" step="0.1" value="{{ form.mac_hco3 or '' }}" placeholder="36"></div>
+        <input type="number" name="mac_hco3" step="any" value="{{ form.mac_hco3 or '' }}" placeholder="36"></div>
       <div class="field"><label>Measured PaCO₂ (mmHg, optional)</label>
-        <input type="number" name="mac_paco2" step="0.1" value="{{ form.mac_paco2 or '' }}" placeholder="46"></div>
+        <input type="number" name="mac_paco2" step="any" value="{{ form.mac_paco2 or '' }}" placeholder="46"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.mac is defined %}
@@ -255,9 +255,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#rac">
       <input type="hidden" name="calc" value="rac">
       <div class="field"><label>PaCO₂ (mmHg, &gt; 40)</label>
-        <input type="number" name="rac_paco2" step="0.1" value="{{ form.rac_paco2 or '' }}" placeholder="60"></div>
+        <input type="number" name="rac_paco2" step="any" value="{{ form.rac_paco2 or '' }}" placeholder="60"></div>
       <div class="field"><label>Measured HCO₃⁻ (mEq/L, optional)</label>
-        <input type="number" name="rac_hco3" step="0.1" value="{{ form.rac_hco3 or '' }}" placeholder="28"></div>
+        <input type="number" name="rac_hco3" step="any" value="{{ form.rac_hco3 or '' }}" placeholder="28"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.rac is defined %}
@@ -278,9 +278,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#ralk">
       <input type="hidden" name="calc" value="ralk">
       <div class="field"><label>PaCO₂ (mmHg, &lt; 40)</label>
-        <input type="number" name="ralk_paco2" step="0.1" value="{{ form.ralk_paco2 or '' }}" placeholder="25"></div>
+        <input type="number" name="ralk_paco2" step="any" value="{{ form.ralk_paco2 or '' }}" placeholder="25"></div>
       <div class="field"><label>Measured HCO₃⁻ (mEq/L, optional)</label>
-        <input type="number" name="ralk_hco3" step="0.1" value="{{ form.ralk_hco3 or '' }}" placeholder="20"></div>
+        <input type="number" name="ralk_hco3" step="any" value="{{ form.ralk_hco3 or '' }}" placeholder="20"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.ralk is defined %}
@@ -305,7 +305,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="field"><label>Chloride Cl⁻ (mEq/L)</label>
         <input type="number" step="any" name="dr_cl" value="{{ form.dr_cl or '' }}" placeholder="98"></div>
       <div class="field"><label>Bicarbonate HCO₃⁻ (mEq/L, &lt; 24)</label>
-        <input type="number" name="dr_hco3" step="0.1" value="{{ form.dr_hco3 or '' }}" placeholder="10"></div>
+        <input type="number" name="dr_hco3" step="any" value="{{ form.dr_hco3 or '' }}" placeholder="10"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.dr is defined %}
@@ -328,7 +328,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="field"><label>PaCO₂ (mmHg)</label>
         <input type="number" step="any" name="aa_paco2" value="{{ form.aa_paco2 or '' }}" placeholder="40"></div>
       <div class="field"><label>FiO₂ (0.21 – 1.0)</label>
-        <input type="number" name="aa_fio2" step="0.01" value="{{ form.aa_fio2 or '' }}" placeholder="0.21"></div>
+        <input type="number" name="aa_fio2" step="any" value="{{ form.aa_fio2 or '' }}" placeholder="0.21"></div>
       <div class="field"><label>Age (years, optional — for expected normal)</label>
         <input type="number" step="any" name="aa_age" value="{{ form.aa_age or '' }}" placeholder="40"></div>
       <button class="btn" type="submit">Calculate</button>
@@ -398,9 +398,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#nad">
       <input type="hidden" name="calc" value="nad">
       <div class="field"><label>Sodium Na⁺ (mEq/L)</label>
-        <input type="number" name="nad_na" step="0.1" value="{{ form.nad_na or '' }}" placeholder="120"></div>
+        <input type="number" name="nad_na" step="any" value="{{ form.nad_na or '' }}" placeholder="120"></div>
       <div class="field"><label>Weight (kg)</label>
-        <input type="number" name="nad_weight" step="0.1" value="{{ form.nad_weight or '' }}" placeholder="70"></div>
+        <input type="number" name="nad_weight" step="any" value="{{ form.nad_weight or '' }}" placeholder="70"></div>
       <div class="field"><label>Sex</label>
         <select name="nad_sex">
           <option value="male" {% if form.nad_sex == 'male' %}selected{% endif %}>Male</option>
@@ -408,7 +408,7 @@ TEMPLATE = """<!DOCTYPE html>
         </select>
       </div>
       <div class="field"><label>Target Na⁺ (mEq/L, optional — default 135)</label>
-        <input type="number" name="nad_target" step="0.1" value="{{ form.nad_target or '' }}" placeholder="135"></div>
+        <input type="number" name="nad_target" step="any" value="{{ form.nad_target or '' }}" placeholder="135"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.nad is defined %}
@@ -458,7 +458,7 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#ibw">
       <input type="hidden" name="calc" value="ibw">
       <div class="field"><label>Height (cm)</label>
-        <input type="number" name="ibw_height" step="0.1" value="{{ form.ibw_height or '' }}" placeholder="175"></div>
+        <input type="number" name="ibw_height" step="any" value="{{ form.ibw_height or '' }}" placeholder="175"></div>
       <div class="field"><label>Sex</label>
         <select name="ibw_sex">
           <option value="male" {% if form.ibw_sex == 'male' %}selected{% endif %}>Male</option>
@@ -483,9 +483,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#adjbw">
       <input type="hidden" name="calc" value="adjbw">
       <div class="field"><label>Height (cm)</label>
-        <input type="number" name="adjbw_height" step="0.1" value="{{ form.adjbw_height or '' }}" placeholder="175"></div>
+        <input type="number" name="adjbw_height" step="any" value="{{ form.adjbw_height or '' }}" placeholder="175"></div>
       <div class="field"><label>Actual Weight (kg)</label>
-        <input type="number" name="adjbw_weight" step="0.1" value="{{ form.adjbw_weight or '' }}" placeholder="110"></div>
+        <input type="number" name="adjbw_weight" step="any" value="{{ form.adjbw_weight or '' }}" placeholder="110"></div>
       <div class="field"><label>Sex</label>
         <select name="adjbw_sex">
           <option value="male" {% if form.adjbw_sex == 'male' %}selected{% endif %}>Male</option>
@@ -1601,7 +1601,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="field"><label>SpO₂ (%)</label>
         <input type="number" step="any" name="rox_spo2" value="{{ form.rox_spo2 or '' }}" placeholder="92"></div>
       <div class="field"><label>FiO₂ (0.21 – 1.0)</label>
-        <input type="number" name="rox_fio2" step="0.01" value="{{ form.rox_fio2 or '' }}" placeholder="0.5"></div>
+        <input type="number" name="rox_fio2" step="any" value="{{ form.rox_fio2 or '' }}" placeholder="0.5"></div>
       <div class="field"><label>Respiratory Rate (breaths/min)</label>
         <input type="number" step="any" name="rox_rr" value="{{ form.rox_rr or '' }}" placeholder="24"></div>
       <button class="btn" type="submit">Calculate</button>
@@ -1624,13 +1624,13 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="field"><label>Heart Rate (bpm)</label>
         <input type="number" step="any" name="hacor_hr" value="{{ form.hacor_hr or '' }}" placeholder="118"></div>
       <div class="field"><label>Arterial pH</label>
-        <input type="number" step="0.01" name="hacor_ph" value="{{ form.hacor_ph or '' }}" placeholder="7.31"></div>
+        <input type="number" step="any" name="hacor_ph" value="{{ form.hacor_ph or '' }}" placeholder="7.31"></div>
       <div class="field"><label>GCS (3 – 15)</label>
         <input type="number" step="1" name="hacor_gcs" value="{{ form.hacor_gcs or '' }}" placeholder="15"></div>
       <div class="field"><label>PaO₂ (mmHg)</label>
         <input type="number" step="any" name="hacor_pao2" value="{{ form.hacor_pao2 or '' }}" placeholder="80"></div>
       <div class="field"><label>FiO₂ (0.21 – 1.0)</label>
-        <input type="number" step="0.01" name="hacor_fio2" value="{{ form.hacor_fio2 or '' }}" placeholder="0.5"></div>
+        <input type="number" step="any" name="hacor_fio2" value="{{ form.hacor_fio2 or '' }}" placeholder="0.5"></div>
       <div class="field"><label>Respiratory Rate (breaths/min)</label>
         <input type="number" step="any" name="hacor_rr" value="{{ form.hacor_rr or '' }}" placeholder="34"></div>
       <button class="btn" type="submit">Calculate</button>
@@ -1656,7 +1656,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="field"><label>PaO₂ (mmHg)</label>
         <input type="number" step="any" name="lis_pao2" value="{{ form.lis_pao2 or '' }}" placeholder="90"></div>
       <div class="field"><label>FiO₂ (0.21 – 1.0)</label>
-        <input type="number" step="0.01" name="lis_fio2" value="{{ form.lis_fio2 or '' }}" placeholder="0.6"></div>
+        <input type="number" step="any" name="lis_fio2" value="{{ form.lis_fio2 or '' }}" placeholder="0.6"></div>
       <div class="field"><label>PEEP (cmH₂O)</label>
         <input type="number" step="any" name="lis_peep" value="{{ form.lis_peep or '' }}" placeholder="10"></div>
       <div class="field"><label>Static compliance (mL/cmH₂O, optional)</label>
@@ -1680,9 +1680,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#dp">
       <input type="hidden" name="calc" value="dp">
       <div class="field"><label>Plateau Pressure (cmH₂O)</label>
-        <input type="number" name="dp_pplat" step="0.5" value="{{ form.dp_pplat or '' }}" placeholder="25"></div>
+        <input type="number" name="dp_pplat" step="any" value="{{ form.dp_pplat or '' }}" placeholder="25"></div>
       <div class="field"><label>PEEP (cmH₂O)</label>
-        <input type="number" name="dp_peep" step="0.5" value="{{ form.dp_peep or '' }}" placeholder="10"></div>
+        <input type="number" name="dp_peep" step="any" value="{{ form.dp_peep or '' }}" placeholder="10"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.dp is defined %}
@@ -1703,9 +1703,9 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="field"><label>Tidal Volume (mL)</label>
         <input type="number" step="any" name="cs_vt" value="{{ form.cs_vt or '' }}" placeholder="450"></div>
       <div class="field"><label>Plateau Pressure (cmH₂O)</label>
-        <input type="number" name="cs_pplat" step="0.5" value="{{ form.cs_pplat or '' }}" placeholder="22"></div>
+        <input type="number" name="cs_pplat" step="any" value="{{ form.cs_pplat or '' }}" placeholder="22"></div>
       <div class="field"><label>PEEP (cmH₂O)</label>
-        <input type="number" name="cs_peep" step="0.5" value="{{ form.cs_peep or '' }}" placeholder="10"></div>
+        <input type="number" name="cs_peep" step="any" value="{{ form.cs_peep or '' }}" placeholder="10"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.cs is defined %}
@@ -1724,9 +1724,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#oi">
       <input type="hidden" name="calc" value="oi">
       <div class="field"><label>FiO₂ (0.21 – 1.0)</label>
-        <input type="number" name="oi_fio2" step="0.01" value="{{ form.oi_fio2 or '' }}" placeholder="0.6"></div>
+        <input type="number" name="oi_fio2" step="any" value="{{ form.oi_fio2 or '' }}" placeholder="0.6"></div>
       <div class="field"><label>Mean Airway Pressure (cmH₂O)</label>
-        <input type="number" name="oi_mawp" step="0.5" value="{{ form.oi_mawp or '' }}" placeholder="15"></div>
+        <input type="number" name="oi_mawp" step="any" value="{{ form.oi_mawp or '' }}" placeholder="15"></div>
       <div class="field"><label>PaO₂ (mmHg)</label>
         <input type="number" step="any" name="oi_pao2" value="{{ form.oi_pao2 or '' }}" placeholder="80"></div>
       <button class="btn" type="submit">Calculate</button>
@@ -1747,9 +1747,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#osi">
       <input type="hidden" name="calc" value="osi">
       <div class="field"><label>FiO₂ (0.21 – 1.0)</label>
-        <input type="number" name="osi_fio2" step="0.01" value="{{ form.osi_fio2 or '' }}" placeholder="0.6"></div>
+        <input type="number" name="osi_fio2" step="any" value="{{ form.osi_fio2 or '' }}" placeholder="0.6"></div>
       <div class="field"><label>Mean Airway Pressure (cmH₂O)</label>
-        <input type="number" name="osi_mawp" step="0.5" value="{{ form.osi_mawp or '' }}" placeholder="15"></div>
+        <input type="number" name="osi_mawp" step="any" value="{{ form.osi_mawp or '' }}" placeholder="15"></div>
       <div class="field"><label>SpO₂ (%, ≤ 97 for validity)</label>
         <input type="number" step="any" name="osi_spo2" value="{{ form.osi_spo2 or '' }}" placeholder="92"></div>
       <button class="btn" type="submit">Calculate</button>
@@ -1772,7 +1772,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="field"><label>SpO₂ (%)</label>
         <input type="number" step="any" name="sf_spo2" value="{{ form.sf_spo2 or '' }}" placeholder="92"></div>
       <div class="field"><label>FiO₂ (0.21 – 1.0)</label>
-        <input type="number" name="sf_fio2" step="0.01" value="{{ form.sf_fio2 or '' }}" placeholder="0.5"></div>
+        <input type="number" name="sf_fio2" step="any" value="{{ form.sf_fio2 or '' }}" placeholder="0.5"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.sf is defined %}
@@ -1795,11 +1795,11 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="field"><label>Tidal Volume (mL)</label>
         <input type="number" step="any" name="mp_vt" value="{{ form.mp_vt or '' }}" placeholder="450"></div>
       <div class="field"><label>Peak Pressure (cmH₂O)</label>
-        <input type="number" name="mp_ppeak" step="0.5" value="{{ form.mp_ppeak or '' }}" placeholder="28"></div>
+        <input type="number" name="mp_ppeak" step="any" value="{{ form.mp_ppeak or '' }}" placeholder="28"></div>
       <div class="field"><label>Plateau Pressure (cmH₂O)</label>
-        <input type="number" name="mp_pplat" step="0.5" value="{{ form.mp_pplat or '' }}" placeholder="22"></div>
+        <input type="number" name="mp_pplat" step="any" value="{{ form.mp_pplat or '' }}" placeholder="22"></div>
       <div class="field"><label>PEEP (cmH₂O)</label>
-        <input type="number" name="mp_peep" step="0.5" value="{{ form.mp_peep or '' }}" placeholder="10"></div>
+        <input type="number" name="mp_peep" step="any" value="{{ form.mp_peep or '' }}" placeholder="10"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.mp is defined %}
@@ -1822,9 +1822,9 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="field"><label>Plasma Sodium (mEq/L)</label>
         <input type="number" step="any" name="fena_pna" value="{{ form.fena_pna or '' }}" placeholder="140"></div>
       <div class="field"><label>Urine Creatinine (mg/dL)</label>
-        <input type="number" name="fena_ucr" step="0.1" value="{{ form.fena_ucr or '' }}" placeholder="100"></div>
+        <input type="number" name="fena_ucr" step="any" value="{{ form.fena_ucr or '' }}" placeholder="100"></div>
       <div class="field"><label>Plasma Creatinine (mg/dL)</label>
-        <input type="number" name="fena_pcr" step="0.1" value="{{ form.fena_pcr or '' }}" placeholder="2.0"></div>
+        <input type="number" name="fena_pcr" step="any" value="{{ form.fena_pcr or '' }}" placeholder="2.0"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.fena is defined %}
@@ -1847,9 +1847,9 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="field"><label>Plasma BUN (mg/dL)</label>
         <input type="number" step="any" name="feu_purea" value="{{ form.feu_purea or '' }}" placeholder="40"></div>
       <div class="field"><label>Urine Creatinine (mg/dL)</label>
-        <input type="number" name="feu_ucr" step="0.1" value="{{ form.feu_ucr or '' }}" placeholder="100"></div>
+        <input type="number" name="feu_ucr" step="any" value="{{ form.feu_ucr or '' }}" placeholder="100"></div>
       <div class="field"><label>Plasma Creatinine (mg/dL)</label>
-        <input type="number" name="feu_pcr" step="0.1" value="{{ form.feu_pcr or '' }}" placeholder="2.0"></div>
+        <input type="number" name="feu_pcr" step="any" value="{{ form.feu_pcr or '' }}" placeholder="2.0"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.feu is defined %}
@@ -1940,11 +1940,11 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#vr">
       <input type="hidden" name="calc" value="vr">
       <div class="field"><label>Minute Ventilation (L/min)</label>
-        <input type="number" name="vr_ve" step="0.1" value="{{ form.vr_ve or '' }}" placeholder="9"></div>
+        <input type="number" name="vr_ve" step="any" value="{{ form.vr_ve or '' }}" placeholder="9"></div>
       <div class="field"><label>PaCO₂ (mmHg)</label>
         <input type="number" step="any" name="vr_paco2" value="{{ form.vr_paco2 or '' }}" placeholder="45"></div>
       <div class="field"><label>Predicted Body Weight (kg)</label>
-        <input type="number" name="vr_pbw" step="0.1" value="{{ form.vr_pbw or '' }}" placeholder="70"></div>
+        <input type="number" name="vr_pbw" step="any" value="{{ form.vr_pbw or '' }}" placeholder="70"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.vr is defined %}
@@ -1963,9 +1963,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#vd">
       <input type="hidden" name="calc" value="vd">
       <div class="field"><label>PaCO₂ (mmHg)</label>
-        <input type="number" name="vd_paco2" step="0.1" value="{{ form.vd_paco2 or '' }}" placeholder="45"></div>
+        <input type="number" name="vd_paco2" step="any" value="{{ form.vd_paco2 or '' }}" placeholder="45"></div>
       <div class="field"><label>Mixed Expired CO₂ PECO₂ (mmHg)</label>
-        <input type="number" name="vd_peco2" step="0.1" value="{{ form.vd_peco2 or '' }}" placeholder="25"></div>
+        <input type="number" name="vd_peco2" step="any" value="{{ form.vd_peco2 or '' }}" placeholder="25"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.vd is defined %}
@@ -1984,9 +1984,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#cao2">
       <input type="hidden" name="calc" value="cao2">
       <div class="field"><label>Haemoglobin (g/dL)</label>
-        <input type="number" name="cao2_hb" step="0.1" value="{{ form.cao2_hb or '' }}" placeholder="12"></div>
+        <input type="number" name="cao2_hb" step="any" value="{{ form.cao2_hb or '' }}" placeholder="12"></div>
       <div class="field"><label>SaO₂ (%)</label>
-        <input type="number" name="cao2_sao2" step="0.1" value="{{ form.cao2_sao2 or '' }}" placeholder="97"></div>
+        <input type="number" name="cao2_sao2" step="any" value="{{ form.cao2_sao2 or '' }}" placeholder="97"></div>
       <div class="field"><label>PaO₂ (mmHg)</label>
         <input type="number" step="any" name="cao2_pao2" value="{{ form.cao2_pao2 or '' }}" placeholder="90"></div>
       <button class="btn" type="submit">Calculate</button>
@@ -2007,11 +2007,11 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#do2">
       <input type="hidden" name="calc" value="do2">
       <div class="field"><label>Cardiac Output (L/min)</label>
-        <input type="number" name="do2_co" step="0.1" value="{{ form.do2_co or '' }}" placeholder="5"></div>
+        <input type="number" name="do2_co" step="any" value="{{ form.do2_co or '' }}" placeholder="5"></div>
       <div class="field"><label>Haemoglobin (g/dL)</label>
-        <input type="number" name="do2_hb" step="0.1" value="{{ form.do2_hb or '' }}" placeholder="12"></div>
+        <input type="number" name="do2_hb" step="any" value="{{ form.do2_hb or '' }}" placeholder="12"></div>
       <div class="field"><label>SaO₂ (%)</label>
-        <input type="number" name="do2_sao2" step="0.1" value="{{ form.do2_sao2 or '' }}" placeholder="97"></div>
+        <input type="number" name="do2_sao2" step="any" value="{{ form.do2_sao2 or '' }}" placeholder="97"></div>
       <div class="field"><label>PaO₂ (mmHg)</label>
         <input type="number" step="any" name="do2_pao2" value="{{ form.do2_pao2 or '' }}" placeholder="90"></div>
       <button class="btn" type="submit">Calculate</button>
@@ -2054,9 +2054,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#o2er">
       <input type="hidden" name="calc" value="o2er">
       <div class="field"><label>SaO₂ (%)</label>
-        <input type="number" name="o2er_sao2" step="0.1" value="{{ form.o2er_sao2 or '' }}" placeholder="98"></div>
+        <input type="number" name="o2er_sao2" step="any" value="{{ form.o2er_sao2 or '' }}" placeholder="98"></div>
       <div class="field"><label>SvO₂ / ScvO₂ (%)</label>
-        <input type="number" name="o2er_svo2" step="0.1" value="{{ form.o2er_svo2 or '' }}" placeholder="73"></div>
+        <input type="number" name="o2er_svo2" step="any" value="{{ form.o2er_svo2 or '' }}" placeholder="73"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.o2er is defined %}
@@ -2075,17 +2075,17 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#vo2">
       <input type="hidden" name="calc" value="vo2">
       <div class="field"><label>Cardiac output (L/min)</label>
-        <input type="number" name="vo2_co" step="0.1" value="{{ form.vo2_co or '' }}" placeholder="5.0"></div>
+        <input type="number" name="vo2_co" step="any" value="{{ form.vo2_co or '' }}" placeholder="5.0"></div>
       <div class="field"><label>Haemoglobin (g/dL)</label>
-        <input type="number" name="vo2_hb" step="0.1" value="{{ form.vo2_hb or '' }}" placeholder="15"></div>
+        <input type="number" name="vo2_hb" step="any" value="{{ form.vo2_hb or '' }}" placeholder="15"></div>
       <div class="field"><label>SaO₂ (%)</label>
-        <input type="number" name="vo2_sao2" step="0.1" value="{{ form.vo2_sao2 or '' }}" placeholder="98"></div>
+        <input type="number" name="vo2_sao2" step="any" value="{{ form.vo2_sao2 or '' }}" placeholder="98"></div>
       <div class="field"><label>PaO₂ (mmHg)</label>
-        <input type="number" name="vo2_pao2" step="0.1" value="{{ form.vo2_pao2 or '' }}" placeholder="100"></div>
+        <input type="number" name="vo2_pao2" step="any" value="{{ form.vo2_pao2 or '' }}" placeholder="100"></div>
       <div class="field"><label>SvO₂ (%)</label>
-        <input type="number" name="vo2_svo2" step="0.1" value="{{ form.vo2_svo2 or '' }}" placeholder="75"></div>
+        <input type="number" name="vo2_svo2" step="any" value="{{ form.vo2_svo2 or '' }}" placeholder="75"></div>
       <div class="field"><label>PvO₂ (mmHg)</label>
-        <input type="number" name="vo2_pvo2" step="0.1" value="{{ form.vo2_pvo2 or '' }}" placeholder="40"></div>
+        <input type="number" name="vo2_pvo2" step="any" value="{{ form.vo2_pvo2 or '' }}" placeholder="40"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.vo2 is defined %}
@@ -2105,19 +2105,19 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#shunt">
       <input type="hidden" name="calc" value="shunt">
       <div class="field"><label>Haemoglobin (g/dL)</label>
-        <input type="number" name="sh_hb" step="0.1" value="{{ form.sh_hb or '' }}" placeholder="12"></div>
+        <input type="number" name="sh_hb" step="any" value="{{ form.sh_hb or '' }}" placeholder="12"></div>
       <div class="field"><label>FiO₂ (0–1)</label>
-        <input type="number" name="sh_fio2" step="0.01" value="{{ form.sh_fio2 or '' }}" placeholder="1.0"></div>
+        <input type="number" name="sh_fio2" step="any" value="{{ form.sh_fio2 or '' }}" placeholder="1.0"></div>
       <div class="field"><label>PaO₂ (mmHg)</label>
-        <input type="number" name="sh_pao2" step="1" value="{{ form.sh_pao2 or '' }}" placeholder="150"></div>
+        <input type="number" name="sh_pao2" step="any" value="{{ form.sh_pao2 or '' }}" placeholder="150"></div>
       <div class="field"><label>PaCO₂ (mmHg)</label>
-        <input type="number" name="sh_paco2" step="1" value="{{ form.sh_paco2 or '' }}" placeholder="40"></div>
+        <input type="number" name="sh_paco2" step="any" value="{{ form.sh_paco2 or '' }}" placeholder="40"></div>
       <div class="field"><label>SaO₂ (%)</label>
-        <input type="number" name="sh_sao2" step="0.1" value="{{ form.sh_sao2 or '' }}" placeholder="99"></div>
+        <input type="number" name="sh_sao2" step="any" value="{{ form.sh_sao2 or '' }}" placeholder="99"></div>
       <div class="field"><label>SvO₂ (%)</label>
-        <input type="number" name="sh_svo2" step="0.1" value="{{ form.sh_svo2 or '' }}" placeholder="70"></div>
+        <input type="number" name="sh_svo2" step="any" value="{{ form.sh_svo2 or '' }}" placeholder="70"></div>
       <div class="field"><label>PvO₂ (mmHg)</label>
-        <input type="number" name="sh_pvo2" step="1" value="{{ form.sh_pvo2 or '' }}" placeholder="40"></div>
+        <input type="number" name="sh_pvo2" step="any" value="{{ form.sh_pvo2 or '' }}" placeholder="40"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.shunt is defined %}
@@ -2137,17 +2137,17 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#fick">
       <input type="hidden" name="calc" value="fick">
       <div class="field"><label>VO₂ (mL/min) — blank: assume 125 × BSA</label>
-        <input type="number" name="fick_vo2" step="1" value="{{ form.fick_vo2 or '' }}" placeholder="250"></div>
+        <input type="number" name="fick_vo2" step="any" value="{{ form.fick_vo2 or '' }}" placeholder="250"></div>
       <div class="field"><label>Height (cm, for assumed VO₂)</label>
-        <input type="number" name="fick_height" step="0.1" value="{{ form.fick_height or '' }}" placeholder="175"></div>
+        <input type="number" name="fick_height" step="any" value="{{ form.fick_height or '' }}" placeholder="175"></div>
       <div class="field"><label>Weight (kg, for assumed VO₂)</label>
-        <input type="number" name="fick_weight" step="0.1" value="{{ form.fick_weight or '' }}" placeholder="75"></div>
+        <input type="number" name="fick_weight" step="any" value="{{ form.fick_weight or '' }}" placeholder="75"></div>
       <div class="field"><label>Haemoglobin (g/dL)</label>
-        <input type="number" name="fick_hb" step="0.1" value="{{ form.fick_hb or '' }}" placeholder="15"></div>
+        <input type="number" name="fick_hb" step="any" value="{{ form.fick_hb or '' }}" placeholder="15"></div>
       <div class="field"><label>SaO₂ (%)</label>
-        <input type="number" name="fick_sao2" step="0.1" value="{{ form.fick_sao2 or '' }}" placeholder="98"></div>
+        <input type="number" name="fick_sao2" step="any" value="{{ form.fick_sao2 or '' }}" placeholder="98"></div>
       <div class="field"><label>SvO₂ (%)</label>
-        <input type="number" name="fick_svo2" step="0.1" value="{{ form.fick_svo2 or '' }}" placeholder="75"></div>
+        <input type="number" name="fick_svo2" step="any" value="{{ form.fick_svo2 or '' }}" placeholder="75"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.fick is defined %}
@@ -2167,11 +2167,11 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#ci">
       <input type="hidden" name="calc" value="ci">
       <div class="field"><label>Cardiac Output (L/min)</label>
-        <input type="number" name="ci_co" step="0.1" value="{{ form.ci_co or '' }}" placeholder="5.0"></div>
+        <input type="number" name="ci_co" step="any" value="{{ form.ci_co or '' }}" placeholder="5.0"></div>
       <div class="field"><label>Height (cm)</label>
-        <input type="number" name="ci_height" step="0.1" value="{{ form.ci_height or '' }}" placeholder="175"></div>
+        <input type="number" name="ci_height" step="any" value="{{ form.ci_height or '' }}" placeholder="175"></div>
       <div class="field"><label>Weight (kg)</label>
-        <input type="number" name="ci_weight" step="0.1" value="{{ form.ci_weight or '' }}" placeholder="75"></div>
+        <input type="number" name="ci_weight" step="any" value="{{ form.ci_weight or '' }}" placeholder="75"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.ci is defined %}
@@ -2190,11 +2190,11 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#svr">
       <input type="hidden" name="calc" value="svr">
       <div class="field"><label>Mean Arterial Pressure (mmHg)</label>
-        <input type="number" name="svr_map" step="0.1" value="{{ form.svr_map or '' }}" placeholder="85"></div>
+        <input type="number" name="svr_map" step="any" value="{{ form.svr_map or '' }}" placeholder="85"></div>
       <div class="field"><label>Central Venous Pressure (mmHg)</label>
-        <input type="number" name="svr_cvp" step="0.1" value="{{ form.svr_cvp or '' }}" placeholder="8"></div>
+        <input type="number" name="svr_cvp" step="any" value="{{ form.svr_cvp or '' }}" placeholder="8"></div>
       <div class="field"><label>Cardiac Output (L/min)</label>
-        <input type="number" name="svr_co" step="0.1" value="{{ form.svr_co or '' }}" placeholder="5.0"></div>
+        <input type="number" name="svr_co" step="any" value="{{ form.svr_co or '' }}" placeholder="5.0"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.svr is defined %}
@@ -2213,11 +2213,11 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#pvr">
       <input type="hidden" name="calc" value="pvr">
       <div class="field"><label>Mean PA Pressure (mmHg)</label>
-        <input type="number" name="pvr_mpap" step="0.1" value="{{ form.pvr_mpap or '' }}" placeholder="18"></div>
+        <input type="number" name="pvr_mpap" step="any" value="{{ form.pvr_mpap or '' }}" placeholder="18"></div>
       <div class="field"><label>PA Wedge Pressure (mmHg)</label>
-        <input type="number" name="pvr_pawp" step="0.1" value="{{ form.pvr_pawp or '' }}" placeholder="10"></div>
+        <input type="number" name="pvr_pawp" step="any" value="{{ form.pvr_pawp or '' }}" placeholder="10"></div>
       <div class="field"><label>Cardiac Output (L/min)</label>
-        <input type="number" name="pvr_co" step="0.1" value="{{ form.pvr_co or '' }}" placeholder="5.0"></div>
+        <input type="number" name="pvr_co" step="any" value="{{ form.pvr_co or '' }}" placeholder="5.0"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.pvr is defined %}
@@ -2236,9 +2236,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#cpo">
       <input type="hidden" name="calc" value="cpo">
       <div class="field"><label>Mean Arterial Pressure (mmHg)</label>
-        <input type="number" name="cpo_map" step="0.1" value="{{ form.cpo_map or '' }}" placeholder="75"></div>
+        <input type="number" name="cpo_map" step="any" value="{{ form.cpo_map or '' }}" placeholder="75"></div>
       <div class="field"><label>Cardiac Output (L/min)</label>
-        <input type="number" name="cpo_co" step="0.1" value="{{ form.cpo_co or '' }}" placeholder="5.0"></div>
+        <input type="number" name="cpo_co" step="any" value="{{ form.cpo_co or '' }}" placeholder="5.0"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.cpo is defined %}
@@ -2257,7 +2257,7 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#sv">
       <input type="hidden" name="calc" value="sv">
       <div class="field"><label>Cardiac Output (L/min)</label>
-        <input type="number" name="sv_co" step="0.1" value="{{ form.sv_co or '' }}" placeholder="5.0"></div>
+        <input type="number" name="sv_co" step="any" value="{{ form.sv_co or '' }}" placeholder="5.0"></div>
       <div class="field"><label>Heart Rate (bpm)</label>
         <input type="number" step="any" name="sv_hr" value="{{ form.sv_hr or '' }}" placeholder="70"></div>
       <button class="btn" type="submit">Calculate</button>
@@ -2278,9 +2278,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#ppv">
       <input type="hidden" name="calc" value="ppv">
       <div class="field"><label>Maximum Pulse Pressure (mmHg, over one breath)</label>
-        <input type="number" name="ppv_max" step="0.1" value="{{ form.ppv_max or '' }}" placeholder="50"></div>
+        <input type="number" name="ppv_max" step="any" value="{{ form.ppv_max or '' }}" placeholder="50"></div>
       <div class="field"><label>Minimum Pulse Pressure (mmHg, over one breath)</label>
-        <input type="number" name="ppv_min" step="0.1" value="{{ form.ppv_min or '' }}" placeholder="40"></div>
+        <input type="number" name="ppv_min" step="any" value="{{ form.ppv_min or '' }}" placeholder="40"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.ppv is defined %}
@@ -2300,9 +2300,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#lc">
       <input type="hidden" name="calc" value="lc">
       <div class="field"><label>Initial Lactate (mmol/L)</label>
-        <input type="number" name="lc_initial" step="0.1" value="{{ form.lc_initial or '' }}" placeholder="4.0"></div>
+        <input type="number" name="lc_initial" step="any" value="{{ form.lc_initial or '' }}" placeholder="4.0"></div>
       <div class="field"><label>Repeat Lactate (mmol/L, 2–6 h later)</label>
-        <input type="number" name="lc_repeat" step="0.1" value="{{ form.lc_repeat or '' }}" placeholder="3.0"></div>
+        <input type="number" name="lc_repeat" step="any" value="{{ form.lc_repeat or '' }}" placeholder="3.0"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.lc is defined %}
@@ -2321,11 +2321,11 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#bd">
       <input type="hidden" name="calc" value="bd">
       <div class="field"><label>Measured HCO₃⁻ (mEq/L)</label>
-        <input type="number" name="bd_hco3" step="0.1" value="{{ form.bd_hco3 or '' }}" placeholder="10"></div>
+        <input type="number" name="bd_hco3" step="any" value="{{ form.bd_hco3 or '' }}" placeholder="10"></div>
       <div class="field"><label>Weight (kg)</label>
         <input type="number" step="any" name="bd_weight" value="{{ form.bd_weight or '' }}" placeholder="70"></div>
       <div class="field"><label>Target HCO₃⁻ (mEq/L, optional — default 24)</label>
-        <input type="number" name="bd_target" step="0.1" value="{{ form.bd_target or '' }}" placeholder="24"></div>
+        <input type="number" name="bd_target" step="any" value="{{ form.bd_target or '' }}" placeholder="24"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.bd is defined %}
@@ -2346,9 +2346,9 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="field"><label>Urine Volume (mL)</label>
         <input type="number" step="any" name="uo_vol" value="{{ form.uo_vol or '' }}" placeholder="180"></div>
       <div class="field"><label>Weight (kg)</label>
-        <input type="number" name="uo_weight" step="0.1" value="{{ form.uo_weight or '' }}" placeholder="70"></div>
+        <input type="number" name="uo_weight" step="any" value="{{ form.uo_weight or '' }}" placeholder="70"></div>
       <div class="field"><label>Collection Period (h)</label>
-        <input type="number" name="uo_hours" step="0.5" value="{{ form.uo_hours or '' }}" placeholder="6"></div>
+        <input type="number" name="uo_hours" step="any" value="{{ form.uo_hours or '' }}" placeholder="6"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.uo is defined %}
@@ -2367,17 +2367,17 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#sid">
       <input type="hidden" name="calc" value="sid">
       <div class="field"><label>Sodium (mEq/L)</label>
-        <input type="number" name="sid_na" step="0.1" value="{{ form.sid_na or '' }}" placeholder="140"></div>
+        <input type="number" name="sid_na" step="any" value="{{ form.sid_na or '' }}" placeholder="140"></div>
       <div class="field"><label>Potassium (mEq/L)</label>
-        <input type="number" name="sid_k" step="0.1" value="{{ form.sid_k or '' }}" placeholder="4"></div>
+        <input type="number" name="sid_k" step="any" value="{{ form.sid_k or '' }}" placeholder="4"></div>
       <div class="field"><label>Chloride (mEq/L)</label>
-        <input type="number" name="sid_cl" step="0.1" value="{{ form.sid_cl or '' }}" placeholder="104"></div>
+        <input type="number" name="sid_cl" step="any" value="{{ form.sid_cl or '' }}" placeholder="104"></div>
       <div class="field"><label>Ionised Calcium (mmol/L, optional)</label>
-        <input type="number" name="sid_ca" step="0.01" value="{{ form.sid_ca or '' }}" placeholder="1.2"></div>
+        <input type="number" name="sid_ca" step="any" value="{{ form.sid_ca or '' }}" placeholder="1.2"></div>
       <div class="field"><label>Magnesium (mmol/L, optional)</label>
-        <input type="number" name="sid_mg" step="0.01" value="{{ form.sid_mg or '' }}" placeholder="0.9"></div>
+        <input type="number" name="sid_mg" step="any" value="{{ form.sid_mg or '' }}" placeholder="0.9"></div>
       <div class="field"><label>Lactate (mmol/L, optional)</label>
-        <input type="number" name="sid_lac" step="0.1" value="{{ form.sid_lac or '' }}" placeholder="1"></div>
+        <input type="number" name="sid_lac" step="any" value="{{ form.sid_lac or '' }}" placeholder="1"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.sid is defined %}
@@ -2396,15 +2396,15 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#sig">
       <input type="hidden" name="calc" value="sig">
       <div class="field"><label>SIDa (mEq/L)</label>
-        <input type="number" name="sig_sida" step="0.1" value="{{ form.sig_sida or '' }}" placeholder="42"></div>
+        <input type="number" name="sig_sida" step="any" value="{{ form.sig_sida or '' }}" placeholder="42"></div>
       <div class="field"><label>Bicarbonate (mEq/L)</label>
-        <input type="number" name="sig_hco3" step="0.1" value="{{ form.sig_hco3 or '' }}" placeholder="24"></div>
+        <input type="number" name="sig_hco3" step="any" value="{{ form.sig_hco3 or '' }}" placeholder="24"></div>
       <div class="field"><label>Albumin (g/dL)</label>
-        <input type="number" name="sig_alb" step="0.1" value="{{ form.sig_alb or '' }}" placeholder="4.0"></div>
+        <input type="number" name="sig_alb" step="any" value="{{ form.sig_alb or '' }}" placeholder="4.0"></div>
       <div class="field"><label>Phosphate (mmol/L)</label>
-        <input type="number" name="sig_phos" step="0.01" value="{{ form.sig_phos or '' }}" placeholder="1.0"></div>
+        <input type="number" name="sig_phos" step="any" value="{{ form.sig_phos or '' }}" placeholder="1.0"></div>
       <div class="field"><label>pH</label>
-        <input type="number" name="sig_ph" step="0.01" value="{{ form.sig_ph or '' }}" placeholder="7.40"></div>
+        <input type="number" name="sig_ph" step="any" value="{{ form.sig_ph or '' }}" placeholder="7.40"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.sig is defined %}
@@ -2423,9 +2423,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#eosm">
       <input type="hidden" name="calc" value="eosm">
       <div class="field"><label>Sodium (mEq/L)</label>
-        <input type="number" name="eosm_na" step="0.1" value="{{ form.eosm_na or '' }}" placeholder="140"></div>
+        <input type="number" name="eosm_na" step="any" value="{{ form.eosm_na or '' }}" placeholder="140"></div>
       <div class="field"><label>Glucose (mg/dL)</label>
-        <input type="number" name="eosm_glucose" step="1" value="{{ form.eosm_glucose or '' }}" placeholder="90"></div>
+        <input type="number" name="eosm_glucose" step="any" value="{{ form.eosm_glucose or '' }}" placeholder="90"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.eosm is defined %}
@@ -2444,11 +2444,11 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#uag">
       <input type="hidden" name="calc" value="uag">
       <div class="field"><label>Urine Sodium (mEq/L)</label>
-        <input type="number" name="uag_na" step="0.1" value="{{ form.uag_na or '' }}" placeholder="40"></div>
+        <input type="number" name="uag_na" step="any" value="{{ form.uag_na or '' }}" placeholder="40"></div>
       <div class="field"><label>Urine Potassium (mEq/L)</label>
-        <input type="number" name="uag_k" step="0.1" value="{{ form.uag_k or '' }}" placeholder="20"></div>
+        <input type="number" name="uag_k" step="any" value="{{ form.uag_k or '' }}" placeholder="20"></div>
       <div class="field"><label>Urine Chloride (mEq/L)</label>
-        <input type="number" name="uag_cl" step="0.1" value="{{ form.uag_cl or '' }}" placeholder="90"></div>
+        <input type="number" name="uag_cl" step="any" value="{{ form.uag_cl or '' }}" placeholder="90"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.uag is defined %}
@@ -2469,9 +2469,9 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="field"><label>Urine Osmolality (mOsm/kg)</label>
         <input type="number" step="any" name="uog_osm" value="{{ form.uog_osm or '' }}" placeholder="600"></div>
       <div class="field"><label>Urine Sodium (mEq/L)</label>
-        <input type="number" name="uog_na" step="0.1" value="{{ form.uog_na or '' }}" placeholder="40"></div>
+        <input type="number" name="uog_na" step="any" value="{{ form.uog_na or '' }}" placeholder="40"></div>
       <div class="field"><label>Urine Potassium (mEq/L)</label>
-        <input type="number" name="uog_k" step="0.1" value="{{ form.uog_k or '' }}" placeholder="30"></div>
+        <input type="number" name="uog_k" step="any" value="{{ form.uog_k or '' }}" placeholder="30"></div>
       <div class="field"><label>Urine Urea Nitrogen (mg/dL)</label>
         <input type="number" step="any" name="uog_urea" value="{{ form.uog_urea or '' }}" placeholder="560"></div>
       <div class="field"><label>Urine Glucose (mg/dL, optional)</label>
@@ -2495,9 +2495,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#ttkg">
       <input type="hidden" name="calc" value="ttkg">
       <div class="field"><label>Urine Potassium (mEq/L)</label>
-        <input type="number" name="ttkg_uk" step="0.1" value="{{ form.ttkg_uk or '' }}" placeholder="40"></div>
+        <input type="number" name="ttkg_uk" step="any" value="{{ form.ttkg_uk or '' }}" placeholder="40"></div>
       <div class="field"><label>Plasma Potassium (mEq/L)</label>
-        <input type="number" name="ttkg_pk" step="0.1" value="{{ form.ttkg_pk or '' }}" placeholder="3.0"></div>
+        <input type="number" name="ttkg_pk" step="any" value="{{ form.ttkg_pk or '' }}" placeholder="3.0"></div>
       <div class="field"><label>Urine Osmolality (mOsm/kg)</label>
         <input type="number" step="any" name="ttkg_uosm" value="{{ form.ttkg_uosm or '' }}" placeholder="600"></div>
       <div class="field"><label>Plasma Osmolality (mOsm/kg)</label>
@@ -2521,13 +2521,13 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#efwc">
       <input type="hidden" name="calc" value="efwc">
       <div class="field"><label>Urine Volume (L, e.g. per 24 h)</label>
-        <input type="number" name="efwc_v" step="0.01" value="{{ form.efwc_v or '' }}" placeholder="2.0"></div>
+        <input type="number" name="efwc_v" step="any" value="{{ form.efwc_v or '' }}" placeholder="2.0"></div>
       <div class="field"><label>Urine Sodium (mEq/L)</label>
-        <input type="number" name="efwc_una" step="0.1" value="{{ form.efwc_una or '' }}" placeholder="50"></div>
+        <input type="number" name="efwc_una" step="any" value="{{ form.efwc_una or '' }}" placeholder="50"></div>
       <div class="field"><label>Urine Potassium (mEq/L)</label>
-        <input type="number" name="efwc_uk" step="0.1" value="{{ form.efwc_uk or '' }}" placeholder="30"></div>
+        <input type="number" name="efwc_uk" step="any" value="{{ form.efwc_uk or '' }}" placeholder="30"></div>
       <div class="field"><label>Plasma Sodium (mEq/L)</label>
-        <input type="number" name="efwc_pna" step="0.1" value="{{ form.efwc_pna or '' }}" placeholder="140"></div>
+        <input type="number" name="efwc_pna" step="any" value="{{ form.efwc_pna or '' }}" placeholder="140"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.efwc is defined %}
@@ -2547,11 +2547,11 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#pk">
       <input type="hidden" name="calc" value="pk">
       <div class="field"><label>Weight (kg)</label>
-        <input type="number" name="pk_weight" step="0.1" value="{{ form.pk_weight or '' }}" placeholder="70"></div>
+        <input type="number" name="pk_weight" step="any" value="{{ form.pk_weight or '' }}" placeholder="70"></div>
       <div class="field"><label>Burned TBSA (%, partial + full thickness)</label>
-        <input type="number" name="pk_tbsa" step="0.5" value="{{ form.pk_tbsa or '' }}" placeholder="30"></div>
+        <input type="number" name="pk_tbsa" step="any" value="{{ form.pk_tbsa or '' }}" placeholder="30"></div>
       <div class="field"><label>Hours since burn (optional)</label>
-        <input type="number" name="pk_hours" step="0.5" value="{{ form.pk_hours or '' }}" placeholder="0"></div>
+        <input type="number" name="pk_hours" step="any" value="{{ form.pk_hours or '' }}" placeholder="0"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.pk is defined %}
@@ -2571,7 +2571,7 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#mf">
       <input type="hidden" name="calc" value="mf">
       <div class="field"><label>Weight (kg)</label>
-        <input type="number" name="mf_weight" step="0.1" value="{{ form.mf_weight or '' }}" placeholder="70"></div>
+        <input type="number" name="mf_weight" step="any" value="{{ form.mf_weight or '' }}" placeholder="70"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.mf is defined %}
@@ -2591,9 +2591,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#nb">
       <input type="hidden" name="calc" value="nb">
       <div class="field"><label>Protein intake (g/24 h)</label>
-        <input type="number" name="nb_protein" step="0.1" value="{{ form.nb_protein or '' }}" placeholder="90"></div>
+        <input type="number" name="nb_protein" step="any" value="{{ form.nb_protein or '' }}" placeholder="90"></div>
       <div class="field"><label>24-h urine urea nitrogen (g)</label>
-        <input type="number" name="nb_uun" step="0.1" value="{{ form.nb_uun or '' }}" placeholder="12"></div>
+        <input type="number" name="nb_uun" step="any" value="{{ form.nb_uun or '' }}" placeholder="12"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.nb is defined %}
@@ -2613,11 +2613,11 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#hh">
       <input type="hidden" name="calc" value="hh">
       <div class="field"><label>PaCO₂ (mmHg)</label>
-        <input type="number" name="hh_paco2" step="0.1" value="{{ form.hh_paco2 or '' }}" placeholder="40"></div>
+        <input type="number" name="hh_paco2" step="any" value="{{ form.hh_paco2 or '' }}" placeholder="40"></div>
       <div class="field"><label>HCO₃⁻ (mEq/L)</label>
-        <input type="number" name="hh_hco3" step="0.1" value="{{ form.hh_hco3 or '' }}" placeholder="24"></div>
+        <input type="number" name="hh_hco3" step="any" value="{{ form.hh_hco3 or '' }}" placeholder="24"></div>
       <div class="field"><label>Measured pH (optional — for consistency check)</label>
-        <input type="number" name="hh_ph" step="0.01" value="{{ form.hh_ph or '' }}" placeholder="7.40"></div>
+        <input type="number" name="hh_ph" step="any" value="{{ form.hh_ph or '' }}" placeholder="7.40"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.hh is defined %}
@@ -2636,7 +2636,7 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#abl">
       <input type="hidden" name="calc" value="abl">
       <div class="field"><label>Weight (kg)</label>
-        <input type="number" name="abl_weight" step="0.1" value="{{ form.abl_weight or '' }}" placeholder="70"></div>
+        <input type="number" name="abl_weight" step="any" value="{{ form.abl_weight or '' }}" placeholder="70"></div>
       <div class="field"><label>Sex</label>
         <select name="abl_sex">
           <option value="male" {% if form.abl_sex == 'male' %}selected{% endif %}>Male</option>
@@ -2644,9 +2644,9 @@ TEMPLATE = """<!DOCTYPE html>
         </select>
       </div>
       <div class="field"><label>Initial Haematocrit (%)</label>
-        <input type="number" name="abl_hct_i" step="0.1" value="{{ form.abl_hct_i or '' }}" placeholder="40"></div>
+        <input type="number" name="abl_hct_i" step="any" value="{{ form.abl_hct_i or '' }}" placeholder="40"></div>
       <div class="field"><label>Target (lowest acceptable) Haematocrit (%)</label>
-        <input type="number" name="abl_hct_t" step="0.1" value="{{ form.abl_hct_t or '' }}" placeholder="21"></div>
+        <input type="number" name="abl_hct_t" step="any" value="{{ form.abl_hct_t or '' }}" placeholder="21"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.abl is defined %}
@@ -2665,9 +2665,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#cpp">
       <input type="hidden" name="calc" value="cpp">
       <div class="field"><label>Mean Arterial Pressure (mmHg)</label>
-        <input type="number" name="cpp_map" step="0.1" value="{{ form.cpp_map or '' }}" placeholder="85"></div>
+        <input type="number" name="cpp_map" step="any" value="{{ form.cpp_map or '' }}" placeholder="85"></div>
       <div class="field"><label>Intracranial Pressure (mmHg)</label>
-        <input type="number" name="cpp_icp" step="0.1" value="{{ form.cpp_icp or '' }}" placeholder="15"></div>
+        <input type="number" name="cpp_icp" step="any" value="{{ form.cpp_icp or '' }}" placeholder="15"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.cpp is defined %}
@@ -2686,9 +2686,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#mpp">
       <input type="hidden" name="calc" value="mpp">
       <div class="field"><label>Mean Arterial Pressure (mmHg)</label>
-        <input type="number" name="mpp_map" step="0.1" value="{{ form.mpp_map or '' }}" placeholder="75"></div>
+        <input type="number" name="mpp_map" step="any" value="{{ form.mpp_map or '' }}" placeholder="75"></div>
       <div class="field"><label>Central Venous Pressure (mmHg)</label>
-        <input type="number" name="mpp_cvp" step="0.1" value="{{ form.mpp_cvp or '' }}" placeholder="8"></div>
+        <input type="number" name="mpp_cvp" step="any" value="{{ form.mpp_cvp or '' }}" placeholder="8"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.mpp is defined %}
@@ -2707,9 +2707,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#pht">
       <input type="hidden" name="calc" value="pht">
       <div class="field"><label>Measured Total Phenytoin (mg/L)</label>
-        <input type="number" name="pht_level" step="0.1" value="{{ form.pht_level or '' }}" placeholder="8"></div>
+        <input type="number" name="pht_level" step="any" value="{{ form.pht_level or '' }}" placeholder="8"></div>
       <div class="field"><label>Albumin (g/dL)</label>
-        <input type="number" name="pht_alb" step="0.1" value="{{ form.pht_alb or '' }}" placeholder="2.5"></div>
+        <input type="number" name="pht_alb" step="any" value="{{ form.pht_alb or '' }}" placeholder="2.5"></div>
       <div class="field"><label>Renal Function</label>
         <select name="pht_renal">
           <option value="no" {% if form.pht_renal != 'yes' %}selected{% endif %}>CrCl ≥ 20 mL/min</option>
@@ -2735,9 +2735,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#bsa">
       <input type="hidden" name="calc" value="bsa">
       <div class="field"><label>Height (cm)</label>
-        <input type="number" name="bsa_height" step="0.1" value="{{ form.bsa_height or '' }}" placeholder="175"></div>
+        <input type="number" name="bsa_height" step="any" value="{{ form.bsa_height or '' }}" placeholder="175"></div>
       <div class="field"><label>Weight (kg)</label>
-        <input type="number" name="bsa_weight" step="0.1" value="{{ form.bsa_weight or '' }}" placeholder="70"></div>
+        <input type="number" name="bsa_weight" step="any" value="{{ form.bsa_weight or '' }}" placeholder="70"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.bsa is defined %}
@@ -2779,7 +2779,7 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#egfr">
       <input type="hidden" name="calc" value="egfr">
       <div class="field"><label>Serum Creatinine (mg/dL)</label>
-        <input type="number" name="egfr_cr" step="0.01" value="{{ form.egfr_cr or '' }}" placeholder="1.0"></div>
+        <input type="number" name="egfr_cr" step="any" value="{{ form.egfr_cr or '' }}" placeholder="1.0"></div>
       <div class="field"><label>Age (years, ≥ 18)</label>
         <input type="number" step="any" name="egfr_age" value="{{ form.egfr_age or '' }}" placeholder="50"></div>
       <div class="field"><label>Sex</label>
@@ -3308,11 +3308,11 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#saag">
       <input type="hidden" name="calc" value="saag">
       <div class="field"><label>Serum albumin (g/dL)</label>
-        <input type="number" name="saag_serum" step="0.1" value="{{ form.saag_serum or '' }}" placeholder="3.0"></div>
+        <input type="number" name="saag_serum" step="any" value="{{ form.saag_serum or '' }}" placeholder="3.0"></div>
       <div class="field"><label>Ascitic fluid albumin (g/dL)</label>
-        <input type="number" name="saag_ascites" step="0.1" value="{{ form.saag_ascites or '' }}" placeholder="1.0"></div>
+        <input type="number" name="saag_ascites" step="any" value="{{ form.saag_ascites or '' }}" placeholder="1.0"></div>
       <div class="field"><label>Ascitic fluid total protein (g/dL, optional)</label>
-        <input type="number" name="saag_protein" step="0.1" value="{{ form.saag_protein or '' }}" placeholder="2.0"></div>
+        <input type="number" name="saag_protein" step="any" value="{{ form.saag_protein or '' }}" placeholder="2.0"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.saag is defined %}
@@ -3332,19 +3332,19 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#lights">
       <input type="hidden" name="calc" value="lights">
       <div class="field"><label>Pleural fluid protein (g/dL)</label>
-        <input type="number" name="lights_fp" step="0.1" value="{{ form.lights_fp or '' }}" placeholder="3.5"></div>
+        <input type="number" name="lights_fp" step="any" value="{{ form.lights_fp or '' }}" placeholder="3.5"></div>
       <div class="field"><label>Serum protein (g/dL)</label>
-        <input type="number" name="lights_sp" step="0.1" value="{{ form.lights_sp or '' }}" placeholder="6.5"></div>
+        <input type="number" name="lights_sp" step="any" value="{{ form.lights_sp or '' }}" placeholder="6.5"></div>
       <div class="field"><label>Pleural fluid LDH (U/L)</label>
-        <input type="number" name="lights_fl" step="1" value="{{ form.lights_fl or '' }}" placeholder="250"></div>
+        <input type="number" name="lights_fl" step="any" value="{{ form.lights_fl or '' }}" placeholder="250"></div>
       <div class="field"><label>Serum LDH (U/L)</label>
-        <input type="number" name="lights_sl" step="1" value="{{ form.lights_sl or '' }}" placeholder="200"></div>
+        <input type="number" name="lights_sl" step="any" value="{{ form.lights_sl or '' }}" placeholder="200"></div>
       <div class="field"><label>Serum LDH upper limit of normal (U/L)</label>
-        <input type="number" name="lights_uln" step="1" value="{{ form.lights_uln or '' }}" placeholder="222"></div>
+        <input type="number" name="lights_uln" step="any" value="{{ form.lights_uln or '' }}" placeholder="222"></div>
       <div class="field"><label>Serum albumin (g/dL, optional — for albumin gradient)</label>
-        <input type="number" name="lights_sa" step="0.1" value="{{ form.lights_sa or '' }}" placeholder="3.2"></div>
+        <input type="number" name="lights_sa" step="any" value="{{ form.lights_sa or '' }}" placeholder="3.2"></div>
       <div class="field"><label>Pleural fluid albumin (g/dL, optional)</label>
-        <input type="number" name="lights_pa" step="0.1" value="{{ form.lights_pa or '' }}" placeholder="1.5"></div>
+        <input type="number" name="lights_pa" step="any" value="{{ form.lights_pa or '' }}" placeholder="1.5"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.lights is defined %}
@@ -3367,15 +3367,15 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#crrt">
       <input type="hidden" name="calc" value="crrt">
       <div class="field"><label>Effluent rate (mL/h)</label>
-        <input type="number" name="crrt_eff" step="10" value="{{ form.crrt_eff or '' }}" placeholder="2000"></div>
+        <input type="number" name="crrt_eff" step="any" value="{{ form.crrt_eff or '' }}" placeholder="2000"></div>
       <div class="field"><label>Weight (kg)</label>
-        <input type="number" name="crrt_wt" step="0.1" value="{{ form.crrt_wt or '' }}" placeholder="80"></div>
+        <input type="number" name="crrt_wt" step="any" value="{{ form.crrt_wt or '' }}" placeholder="80"></div>
       <div class="field"><label>Pre-filter replacement / PBP (mL/h, optional)</label>
-        <input type="number" name="crrt_pre" step="10" value="{{ form.crrt_pre or '' }}" placeholder="0"></div>
+        <input type="number" name="crrt_pre" step="any" value="{{ form.crrt_pre or '' }}" placeholder="0"></div>
       <div class="field"><label>Blood flow Qb (mL/min, default 150)</label>
-        <input type="number" name="crrt_qb" step="10" value="{{ form.crrt_qb or '' }}" placeholder="150"></div>
+        <input type="number" name="crrt_qb" step="any" value="{{ form.crrt_qb or '' }}" placeholder="150"></div>
       <div class="field"><label>Haematocrit (%, default 30)</label>
-        <input type="number" name="crrt_hct" step="1" value="{{ form.crrt_hct or '' }}" placeholder="30"></div>
+        <input type="number" name="crrt_hct" step="any" value="{{ form.crrt_hct or '' }}" placeholder="30"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.crrt is defined %}
@@ -3395,11 +3395,11 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#fo">
       <input type="hidden" name="calc" value="fo">
       <div class="field"><label>Cumulative fluid in (L)</label>
-        <input type="number" name="fo_in" step="0.1" value="{{ form.fo_in or '' }}" placeholder="12"></div>
+        <input type="number" name="fo_in" step="any" value="{{ form.fo_in or '' }}" placeholder="12"></div>
       <div class="field"><label>Cumulative fluid out (L)</label>
-        <input type="number" name="fo_out" step="0.1" value="{{ form.fo_out or '' }}" placeholder="4"></div>
+        <input type="number" name="fo_out" step="any" value="{{ form.fo_out or '' }}" placeholder="4"></div>
       <div class="field"><label>Admission weight (kg)</label>
-        <input type="number" name="fo_wt" step="0.1" value="{{ form.fo_wt or '' }}" placeholder="80"></div>
+        <input type="number" name="fo_wt" step="any" value="{{ form.fo_wt or '' }}" placeholder="80"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.fo is defined %}
@@ -3419,9 +3419,9 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#aki">
       <input type="hidden" name="calc" value="aki">
       <div class="field"><label>Baseline creatinine (mg/dL)</label>
-        <input type="number" name="aki_base" step="0.01" value="{{ form.aki_base or '' }}" placeholder="1.0"></div>
+        <input type="number" name="aki_base" step="any" value="{{ form.aki_base or '' }}" placeholder="1.0"></div>
       <div class="field"><label>Current creatinine (mg/dL)</label>
-        <input type="number" name="aki_cur" step="0.01" value="{{ form.aki_cur or '' }}" placeholder="2.4"></div>
+        <input type="number" name="aki_cur" step="any" value="{{ form.aki_cur or '' }}" placeholder="2.4"></div>
       <div class="field"><label>On renal replacement therapy?</label>
         <select name="aki_rrt">
           <option value="no" {% if form.aki_rrt != 'yes' %}selected{% endif %}>No</option>
@@ -3447,11 +3447,11 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#nar">
       <input type="hidden" name="calc" value="nar">
       <div class="field"><label>Initial sodium (mmol/L)</label>
-        <input type="number" name="nar_init" step="0.1" value="{{ form.nar_init or '' }}" placeholder="118"></div>
+        <input type="number" name="nar_init" step="any" value="{{ form.nar_init or '' }}" placeholder="118"></div>
       <div class="field"><label>Current sodium (mmol/L)</label>
-        <input type="number" name="nar_cur" step="0.1" value="{{ form.nar_cur or '' }}" placeholder="124"></div>
+        <input type="number" name="nar_cur" step="any" value="{{ form.nar_cur or '' }}" placeholder="124"></div>
       <div class="field"><label>Hours elapsed</label>
-        <input type="number" name="nar_hours" step="0.5" value="{{ form.nar_hours or '' }}" placeholder="12"></div>
+        <input type="number" name="nar_hours" step="any" value="{{ form.nar_hours or '' }}" placeholder="12"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.nar is defined %}
@@ -3471,15 +3471,15 @@ TEMPLATE = """<!DOCTYPE html>
     <form method="POST" action="/#urr">
       <input type="hidden" name="calc" value="urr">
       <div class="field"><label>Pre-dialysis BUN (mg/dL)</label>
-        <input type="number" name="urr_pre" step="0.1" value="{{ form.urr_pre or '' }}" placeholder="80"></div>
+        <input type="number" name="urr_pre" step="any" value="{{ form.urr_pre or '' }}" placeholder="80"></div>
       <div class="field"><label>Post-dialysis BUN (mg/dL)</label>
-        <input type="number" name="urr_post" step="0.1" value="{{ form.urr_post or '' }}" placeholder="24"></div>
+        <input type="number" name="urr_post" step="any" value="{{ form.urr_post or '' }}" placeholder="24"></div>
       <div class="field"><label>Session length (h, optional — for Kt/V)</label>
-        <input type="number" name="urr_hours" step="0.1" value="{{ form.urr_hours or '' }}" placeholder="4"></div>
+        <input type="number" name="urr_hours" step="any" value="{{ form.urr_hours or '' }}" placeholder="4"></div>
       <div class="field"><label>Ultrafiltration (L, optional)</label>
-        <input type="number" name="urr_uf" step="0.1" value="{{ form.urr_uf or '' }}" placeholder="3"></div>
+        <input type="number" name="urr_uf" step="any" value="{{ form.urr_uf or '' }}" placeholder="3"></div>
       <div class="field"><label>Post-dialysis weight (kg, optional)</label>
-        <input type="number" name="urr_wt" step="0.1" value="{{ form.urr_wt or '' }}" placeholder="70"></div>
+        <input type="number" name="urr_wt" step="any" value="{{ form.urr_wt or '' }}" placeholder="70"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.urr is defined %}
@@ -3508,7 +3508,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="field"><label>Weight (kg)</label>
         <input type="number" step="any" name="weight" value="{{ form.weight or '' }}" placeholder="70"></div>
       <div class="field"><label>Serum Creatinine (mg/dL)</label>
-        <input type="number" name="creatinine" step="0.1" value="{{ form.creatinine or '' }}" placeholder="1.0"></div>
+        <input type="number" name="creatinine" step="any" value="{{ form.creatinine or '' }}" placeholder="1.0"></div>
       <div class="field"><label>Sex</label>
         <select name="sex">
           <option value="male" {% if form.sex == 'male' %}selected{% endif %}>Male</option>
@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0128 · 2026-12-22 · Improved: invalid input now scrolls to the error on its own card</span>
+  <span>gen-wild-0129 · 2026-12-22 · Improved: continuous inputs accept full precision (e.g. creatinine 1.25)</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>

@@ -1156,3 +1156,13 @@ outcome: accepted
 metrics: lines=8295 dead=0
 note: Added haps_score() (Lankisch 2009 Harmless Acute Pancreatitis Score: harmless course predicted only if no rebound tenderness/guarding AND haematocrit < 43% men / < 39.6% women AND creatinine < 2 mg/dL; sex, haematocrit 0–100% and positive creatinine validated) with a UI card after modified CTSI reporting harmless (≈ 98% specificity) vs not harmless, with a rule-out-only / reassess-with-BISAP caveat, plus refreshed the stale footer; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0126 tag push hung up at the git proxy.
 ---
+
+---
+gen: wild-0127
+date: 2026-12-22
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: accept decimal inputs
+outcome: accepted
+metrics: lines=8302 dead=0
+note: Gave all 60 number inputs in app.py that lacked one an explicit step (any for 58 continuous fields such as weight, 1 for the HACOR GCS and Murray CXR quadrant counts) because browsers were rejecting decimals like 72.5 kg, with a test that every number input declares a step, plus refreshed the footer; no formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0127 tag push was refused with HTTP 403.
+---

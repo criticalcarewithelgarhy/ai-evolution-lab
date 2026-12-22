@@ -2181,3 +2181,11 @@ def test_number_inputs_declare_step():
     inputs = re.findall(r'<input type="number"[^\n]*', html)
     assert inputs
     assert [i for i in inputs if "step=" not in i] == []
+
+
+def test_error_messages_carry_form_anchor():
+    # Forms post to /#<card>; without the id on the error the browser stays at the page top
+    html = Path(__file__).with_name("app.py").read_text(encoding="utf-8")
+    anchors = re.findall(r'action="/#(\w+)"', html)
+    assert anchors
+    assert [a for a in anchors if f'<div class="error" id="{a}">' not in html] == []

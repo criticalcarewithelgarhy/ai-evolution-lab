@@ -101,7 +101,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.map_cls }}">{{ results.map_interp }}</div>
     </div>
     {% elif results.map_error is defined %}
-    <div class="error">{{ results.map_error }}</div>
+    <div class="error" id="map">{{ results.map_error }}</div>
     {% endif %}
   </div>
 
@@ -122,7 +122,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.pf_cls }}">{{ results.pf_interp }}</div>
     </div>
     {% elif results.pf_error is defined %}
-    <div class="error">{{ results.pf_error }}</div>
+    <div class="error" id="pf">{{ results.pf_error }}</div>
     {% endif %}
   </div>
 
@@ -153,7 +153,7 @@ TEMPLATE = """<!DOCTYPE html>
       {% endif %}
     </div>
     {% elif results.ag_error is defined %}
-    <div class="error">{{ results.ag_error }}</div>
+    <div class="error" id="ag">{{ results.ag_error }}</div>
     {% endif %}
   </div>
 
@@ -178,7 +178,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.og_cls }}">{{ results.og_interp }}</div>
     </div>
     {% elif results.og_error is defined %}
-    <div class="error">{{ results.og_error }}</div>
+    <div class="error" id="og">{{ results.og_error }}</div>
     {% endif %}
   </div>
 
@@ -199,7 +199,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.ca_cls }}">{{ results.ca_interp }}</div>
     </div>
     {% elif results.ca_error is defined %}
-    <div class="error">{{ results.ca_error }}</div>
+    <div class="error" id="ca">{{ results.ca_error }}</div>
     {% endif %}
   </div>
 
@@ -222,7 +222,7 @@ TEMPLATE = """<!DOCTYPE html>
       {% endif %}
     </div>
     {% elif results.wf_error is defined %}
-    <div class="error">{{ results.wf_error }}</div>
+    <div class="error" id="wf">{{ results.wf_error }}</div>
     {% endif %}
   </div>
 
@@ -245,7 +245,7 @@ TEMPLATE = """<!DOCTYPE html>
       {% endif %}
     </div>
     {% elif results.mac_error is defined %}
-    <div class="error">{{ results.mac_error }}</div>
+    <div class="error" id="mac">{{ results.mac_error }}</div>
     {% endif %}
   </div>
 
@@ -268,7 +268,7 @@ TEMPLATE = """<!DOCTYPE html>
       {% endif %}
     </div>
     {% elif results.rac_error is defined %}
-    <div class="error">{{ results.rac_error }}</div>
+    <div class="error" id="rac">{{ results.rac_error }}</div>
     {% endif %}
   </div>
 
@@ -291,7 +291,7 @@ TEMPLATE = """<!DOCTYPE html>
       {% endif %}
     </div>
     {% elif results.ralk_error is defined %}
-    <div class="error">{{ results.ralk_error }}</div>
+    <div class="error" id="ralk">{{ results.ralk_error }}</div>
     {% endif %}
   </div>
 
@@ -314,7 +314,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.dr_cls }}">{{ results.dr_interp }}</div>
     </div>
     {% elif results.dr_error is defined %}
-    <div class="error">{{ results.dr_error }}</div>
+    <div class="error" id="dr">{{ results.dr_error }}</div>
     {% endif %}
   </div>
 
@@ -340,7 +340,7 @@ TEMPLATE = """<!DOCTYPE html>
       {% if results.aar is defined %}<div class="interp {{ results.aar_cls }}">a/A ratio {{ results.aar }} — {{ results.aar_interp }}</div>{% endif %}
     </div>
     {% elif results.aa_error is defined %}
-    <div class="error">{{ results.aa_error }}</div>
+    <div class="error" id="aa">{{ results.aa_error }}</div>
     {% endif %}
   </div>
 
@@ -361,7 +361,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.cna_cls }}">{{ results.cna_interp }}</div>
     </div>
     {% elif results.cna_error is defined %}
-    <div class="error">{{ results.cna_error }}</div>
+    <div class="error" id="cna">{{ results.cna_error }}</div>
     {% endif %}
   </div>
 
@@ -388,7 +388,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.fwd_cls }}">{{ results.fwd_interp }}</div>
     </div>
     {% elif results.fwd_error is defined %}
-    <div class="error">{{ results.fwd_error }}</div>
+    <div class="error" id="fwd">{{ results.fwd_error }}</div>
     {% endif %}
   </div>
 
@@ -417,7 +417,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.nad_cls }}">{{ results.nad_interp }}</div>
     </div>
     {% elif results.nad_error is defined %}
-    <div class="error">{{ results.nad_error }}</div>
+    <div class="error" id="nad">{{ results.nad_error }}</div>
     {% endif %}
   </div>
 
@@ -448,7 +448,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.am_cls }}">{{ results.am_interp }}</div>
     </div>
     {% elif results.am_error is defined %}
-    <div class="error">{{ results.am_error }}</div>
+    <div class="error" id="am">{{ results.am_error }}</div>
     {% endif %}
   </div>
 
@@ -473,7 +473,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.ibw_cls }}">{{ results.ibw_interp }}</div>
     </div>
     {% elif results.ibw_error is defined %}
-    <div class="error">{{ results.ibw_error }}</div>
+    <div class="error" id="ibw">{{ results.ibw_error }}</div>
     {% endif %}
   </div>
 
@@ -500,7 +500,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.adjbw_cls }}">{{ results.adjbw_interp }}</div>
     </div>
     {% elif results.adjbw_error is defined %}
-    <div class="error">{{ results.adjbw_error }}</div>
+    <div class="error" id="adjbw">{{ results.adjbw_error }}</div>
     {% endif %}
   </div>
 
@@ -521,7 +521,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.si_cls }}">{{ results.si_interp }}</div>
     </div>
     {% elif results.si_error is defined %}
-    <div class="error">{{ results.si_error }}</div>
+    <div class="error" id="si">{{ results.si_error }}</div>
     {% endif %}
   </div>
 
@@ -545,7 +545,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Use first ED vitals; a decision aid for activating a massive transfusion protocol, not a substitute for clinical judgement</div>
     </div>
     {% elif results.abc_error is defined %}
-    <div class="error">{{ results.abc_error }}</div>
+    <div class="error" id="abc">{{ results.abc_error }}</div>
     {% endif %}
   </div>
 
@@ -569,7 +569,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Use first field/ED values; physiology only — does not capture anatomical injury (pair with ISS)</div>
     </div>
     {% elif results.rts_error is defined %}
-    <div class="error">{{ results.rts_error }}</div>
+    <div class="error" id="rts">{{ results.rts_error }}</div>
     {% endif %}
   </div>
 
@@ -599,7 +599,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Anatomical only, one injury per region counted — multiple severe injuries in one region are underweighted; pair with RTS</div>
     </div>
     {% elif results.iss_error is defined %}
-    <div class="error">{{ results.iss_error }}</div>
+    <div class="error" id="iss">{{ results.iss_error }}</div>
     {% endif %}
   </div>
 
@@ -628,7 +628,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Benchmarking / audit tool (unexpected survivors &amp; deaths), not a bedside triage or futility tool; age &lt; 15 uses blunt coefficients</div>
     </div>
     {% elif results.triss_error is defined %}
-    <div class="error">{{ results.triss_error }}</div>
+    <div class="error" id="triss">{{ results.triss_error }}</div>
     {% endif %}
   </div>
 
@@ -657,7 +657,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Prehospital / ED triage aid using first recorded values; needs no anatomical scoring (unlike TRISS)</div>
     </div>
     {% elif results.mgap_error is defined %}
-    <div class="error">{{ results.mgap_error }}</div>
+    <div class="error" id="mgap">{{ results.mgap_error }}</div>
     {% endif %}
   </div>
 
@@ -681,7 +681,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">MGAP simplified by dropping mechanism (derived in a mainly blunt Japanese registry); first recorded values, no anatomical scoring</div>
     </div>
     {% elif results.gap_error is defined %}
-    <div class="error">{{ results.gap_error }}</div>
+    <div class="error" id="gap">{{ results.gap_error }}</div>
     {% endif %}
   </div>
 
@@ -709,7 +709,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Screening prompt only (Sepsis-3); sepsis is defined by an acute SOFA rise ≥ 2 — do not delay antibiotics for a low qSOFA</div>
     </div>
     {% elif results.qsofa_error is defined %}
-    <div class="error">{{ results.qsofa_error }}</div>
+    <div class="error" id="qsofa">{{ results.qsofa_error }}</div>
     {% endif %}
   </div>
 
@@ -739,7 +739,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Sensitive but non-specific (Sepsis-1); Sepsis-3 replaced SIRS with SOFA-based organ dysfunction — use alongside qSOFA/SOFA</div>
     </div>
     {% elif results.sirs_error is defined %}
-    <div class="error">{{ results.sirs_error }}</div>
+    <div class="error" id="sirs">{{ results.sirs_error }}</div>
     {% endif %}
   </div>
 
@@ -771,7 +771,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Moderate sensitivity and specificity for VAP; supports, not replaces, clinical judgement and microbiological diagnosis</div>
     </div>
     {% elif results.cpis_error is defined %}
-    <div class="error">{{ results.cpis_error }}</div>
+    <div class="error" id="cpis">{{ results.cpis_error }}</div>
     {% endif %}
   </div>
 
@@ -801,7 +801,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Uses SpO₂ scale 1 — for confirmed hypercapnic respiratory failure with a prescribed 88–92% target, scale 2 applies; a track-and-trigger aid, not a substitute for clinical judgement</div>
     </div>
     {% elif results.news2_error is defined %}
-    <div class="error">{{ results.news2_error }}</div>
+    <div class="error" id="news2">{{ results.news2_error }}</div>
     {% endif %}
   </div>
 
@@ -835,7 +835,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Validated for community-acquired pneumonia only; clinical judgement, hypoxaemia and comorbidity override a low score</div>
     </div>
     {% elif results.curb65_error is defined %}
-    <div class="error">{{ results.curb65_error }}</div>
+    <div class="error" id="curb65">{{ results.curb65_error }}</div>
     {% endif %}
   </div>
 
@@ -891,7 +891,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Pre-test probability for suspected PE; once confirmed, risk-stratify with sPESI, RV imaging and troponin</div>
     </div>
     {% elif results.wells_pe_error is defined %}
-    <div class="error">{{ results.wells_pe_error }}</div>
+    <div class="error" id="wells_pe">{{ results.wells_pe_error }}</div>
     {% endif %}
   </div>
 
@@ -919,7 +919,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Validated in outpatients with suspected lower-limb DVT; less reliable in inpatients/ICU, where D-dimer is often non-specifically raised — go straight to ultrasound if suspicion is high</div>
     </div>
     {% elif results.wells_dvt_error is defined %}
-    <div class="error">{{ results.wells_dvt_error }}</div>
+    <div class="error" id="wells_dvt">{{ results.wells_dvt_error }}</div>
     {% endif %}
   </div>
 
@@ -973,7 +973,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Not validated in high pre-test probability, inpatients or ICU patients — use Wells / D-dimer there</div>
     </div>
     {% elif results.perc_error is defined %}
-    <div class="error">{{ results.perc_error }}</div>
+    <div class="error" id="perc">{{ results.perc_error }}</div>
     {% endif %}
   </div>
 
@@ -1031,7 +1031,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Two-tier: ≤ 2 PE unlikely (D-dimer), ≥ 3 PE likely (CTPA) — haemodynamically unstable patients need immediate imaging</div>
     </div>
     {% elif results.geneva_error is defined %}
-    <div class="error">{{ results.geneva_error }}</div>
+    <div class="error" id="geneva">{{ results.geneva_error }}</div>
     {% endif %}
   </div>
 
@@ -1069,7 +1069,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">For confirmed acute PE only; SBP &lt; 90 or shock = high-risk PE regardless of score — combine with RV imaging and troponin (ESC 2019)</div>
     </div>
     {% elif results.spesi_error is defined %}
-    <div class="error">{{ results.spesi_error }}</div>
+    <div class="error" id="spesi">{{ results.spesi_error }}</div>
     {% endif %}
   </div>
 
@@ -1115,7 +1115,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Platelet transfusion is generally avoided in suspected HIT; do not give warfarin until platelets recover</div>
     </div>
     {% elif results.fourts_error is defined %}
-    <div class="error">{{ results.fourts_error }}</div>
+    <div class="error" id="fourts">{{ results.fourts_error }}</div>
     {% endif %}
   </div>
 
@@ -1149,7 +1149,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Only valid with an underlying condition associated with DIC (sepsis, trauma, malignancy, obstetric); treat the cause</div>
     </div>
     {% elif results.dic_error is defined %}
-    <div class="error">{{ results.dic_error }}</div>
+    <div class="error" id="dic">{{ results.dic_error }}</div>
     {% endif %}
   </div>
 
@@ -1176,7 +1176,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Sepsis only; SIC identifies early coagulopathy that may progress to overt DIC — calculate ISTH overt DIC score if positive</div>
     </div>
     {% elif results.sic_error is defined %}
-    <div class="error">{{ results.sic_error }}</div>
+    <div class="error" id="sic">{{ results.sic_error }}</div>
     {% endif %}
   </div>
 
@@ -1203,7 +1203,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Non-valvular AF only (not mechanical valves or moderate–severe mitral stenosis); weigh bleeding risk (HAS-BLED) — new-onset AF in critical illness is often transient</div>
     </div>
     {% elif results.cv_error is defined %}
-    <div class="error">{{ results.cv_error }}</div>
+    <div class="error" id="cv">{{ results.cv_error }}</div>
     {% endif %}
   </div>
 
@@ -1232,7 +1232,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Validated in AF on anticoagulation; a high score flags modifiable risks (BP, labile INR, antiplatelets/NSAIDs, alcohol) and closer follow-up — it is not by itself a reason to withhold anticoagulation</div>
     </div>
     {% elif results.hb_error is defined %}
-    <div class="error">{{ results.hb_error }}</div>
+    <div class="error" id="hb">{{ results.hb_error }}</div>
     {% endif %}
   </div>
 
@@ -1265,7 +1265,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Derived in hospitalised medical (not surgical) patients; weigh against bleeding risk before starting pharmacological prophylaxis — most ICU patients warrant prophylaxis regardless</div>
     </div>
     {% elif results.pad_error is defined %}
-    <div class="error">{{ results.pad_error }}</div>
+    <div class="error" id="pad">{{ results.pad_error }}</div>
     {% endif %}
   </div>
 
@@ -1311,7 +1311,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Sepsis-3: infection + acute rise ≥ 2 from baseline (assume 0 if unknown); use the pre-sedation GCS</div>
     </div>
     {% elif results.sofa_error is defined %}
-    <div class="error">{{ results.sofa_error }}</div>
+    <div class="error" id="sofa">{{ results.sofa_error }}</div>
     {% endif %}
   </div>
 
@@ -1339,7 +1339,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Modified score (no IL-6); validated in mechanically ventilated ICU patients — not a substitute for nutritional assessment</div>
     </div>
     {% elif results.nutric_error is defined %}
-    <div class="error">{{ results.nutric_error }}</div>
+    <div class="error" id="nutric">{{ results.nutric_error }}</div>
     {% endif %}
   </div>
 
@@ -1384,7 +1384,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">If intubated, verbal is untestable — record as VT and report E and M separately</div>
     </div>
     {% elif results.gcs_error is defined %}
-    <div class="error">{{ results.gcs_error }}</div>
+    <div class="error" id="gcs">{{ results.gcs_error }}</div>
     {% endif %}
   </div>
 
@@ -1438,7 +1438,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Testable when intubated; E0 M0 B0 R0 prompts brain-death evaluation per local protocol</div>
     </div>
     {% elif results.four_error is defined %}
-    <div class="error">{{ results.four_error }}</div>
+    <div class="error" id="four">{{ results.four_error }}</div>
     {% endif %}
   </div>
 
@@ -1465,7 +1465,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">For TBI prognosis; exclude pupils fixed by drugs, ocular trauma or prior surgery</div>
     </div>
     {% elif results.gcsp_error is defined %}
-    <div class="error">{{ results.gcsp_error }}</div>
+    <div class="error" id="gcsp">{{ results.gcsp_error }}</div>
     {% endif %}
   </div>
 
@@ -1490,7 +1490,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Screen once per shift and after sedation changes; RASS −4/−5 is not assessable</div>
     </div>
     {% elif results.camicu_error is defined %}
-    <div class="error">{{ results.camicu_error }}</div>
+    <div class="error" id="camicu">{{ results.camicu_error }}</div>
     {% endif %}
   </div>
 
@@ -1516,7 +1516,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Use GCS at presentation; a prognostic aid, not a reason to limit care — early DNR orders bias outcomes</div>
     </div>
     {% elif results.ich_error is defined %}
-    <div class="error">{{ results.ich_error }}</div>
+    <div class="error" id="ich">{{ results.ich_error }}</div>
     {% endif %}
   </div>
 
@@ -1537,7 +1537,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Grade after resuscitation (correct hypoxia, hydrocephalus, seizures); aneurysmal SAH only</div>
     </div>
     {% elif results.wfns_error is defined %}
-    <div class="error">{{ results.wfns_error }}</div>
+    <div class="error" id="wfns">{{ results.wfns_error }}</div>
     {% endif %}
   </div>
 
@@ -1564,7 +1564,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Subjective descriptors with modest inter-rater reliability — report alongside WFNS; historical 1968 mortality</div>
     </div>
     {% elif results.hunthess_error is defined %}
-    <div class="error">{{ results.hunthess_error }}</div>
+    <div class="error" id="hunthess">{{ results.hunthess_error }}</div>
     {% endif %}
   </div>
 
@@ -1589,7 +1589,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Grade the initial CT; pair with WFNS for clinical grade — vasospasm risk peaks day 3–14</div>
     </div>
     {% elif results.mfisher_error is defined %}
-    <div class="error">{{ results.mfisher_error }}</div>
+    <div class="error" id="mfisher">{{ results.mfisher_error }}</div>
     {% endif %}
   </div>
 
@@ -1612,7 +1612,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.rox_cls }}">{{ results.rox_interp }}</div>
     </div>
     {% elif results.rox_error is defined %}
-    <div class="error">{{ results.rox_error }}</div>
+    <div class="error" id="rox">{{ results.rox_error }}</div>
     {% endif %}
   </div>
 
@@ -1642,7 +1642,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Validated after 1 h of NIV in hypoxaemic respiratory failure; do not delay indicated intubation.</div>
     </div>
     {% elif results.hacor_error is defined %}
-    <div class="error">{{ results.hacor_error }}</div>
+    <div class="error" id="hacor">{{ results.hacor_error }}</div>
     {% endif %}
   </div>
 
@@ -1670,7 +1670,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Pre-Berlin severity score; LIS &gt; 3 is a common ECMO-referral criterion (CESAR).</div>
     </div>
     {% elif results.lis_error is defined %}
-    <div class="error">{{ results.lis_error }}</div>
+    <div class="error" id="lis">{{ results.lis_error }}</div>
     {% endif %}
   </div>
 
@@ -1691,7 +1691,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.dp_cls }}">{{ results.dp_interp }}</div>
     </div>
     {% elif results.dp_error is defined %}
-    <div class="error">{{ results.dp_error }}</div>
+    <div class="error" id="dp">{{ results.dp_error }}</div>
     {% endif %}
   </div>
 
@@ -1714,7 +1714,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.cs_cls }}">{{ results.cs_interp }}</div>
     </div>
     {% elif results.cs_error is defined %}
-    <div class="error">{{ results.cs_error }}</div>
+    <div class="error" id="cs">{{ results.cs_error }}</div>
     {% endif %}
   </div>
 
@@ -1737,7 +1737,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.oi_cls }}">{{ results.oi_interp }}</div>
     </div>
     {% elif results.oi_error is defined %}
-    <div class="error">{{ results.oi_error }}</div>
+    <div class="error" id="oi">{{ results.oi_error }}</div>
     {% endif %}
   </div>
 
@@ -1760,7 +1760,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.osi_cls }}">{{ results.osi_interp }}</div>
     </div>
     {% elif results.osi_error is defined %}
-    <div class="error">{{ results.osi_error }}</div>
+    <div class="error" id="osi">{{ results.osi_error }}</div>
     {% endif %}
   </div>
 
@@ -1781,7 +1781,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.sf_cls }}">{{ results.sf_interp }}</div>
     </div>
     {% elif results.sf_error is defined %}
-    <div class="error">{{ results.sf_error }}</div>
+    <div class="error" id="sf">{{ results.sf_error }}</div>
     {% endif %}
   </div>
 
@@ -1808,7 +1808,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.mp_cls }}">{{ results.mp_interp }}</div>
     </div>
     {% elif results.mp_error is defined %}
-    <div class="error">{{ results.mp_error }}</div>
+    <div class="error" id="mp">{{ results.mp_error }}</div>
     {% endif %}
   </div>
 
@@ -1833,7 +1833,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.fena_cls }}">{{ results.fena_interp }}</div>
     </div>
     {% elif results.fena_error is defined %}
-    <div class="error">{{ results.fena_error }}</div>
+    <div class="error" id="fena">{{ results.fena_error }}</div>
     {% endif %}
   </div>
 
@@ -1858,7 +1858,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.feu_cls }}">{{ results.feu_interp }}</div>
     </div>
     {% elif results.feu_error is defined %}
-    <div class="error">{{ results.feu_error }}</div>
+    <div class="error" id="feu">{{ results.feu_error }}</div>
     {% endif %}
   </div>
 
@@ -1886,7 +1886,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Fridericia: {{ results.qtcf }} ms · Framingham: {{ results.qtcfra }} ms</div>
     </div>
     {% elif results.qtc_error is defined %}
-    <div class="error">{{ results.qtc_error }}</div>
+    <div class="error" id="qtc">{{ results.qtc_error }}</div>
     {% endif %}
   </div>
 
@@ -1907,7 +1907,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.rsbi_cls }}">{{ results.rsbi_interp }}</div>
     </div>
     {% elif results.rsbi_error is defined %}
-    <div class="error">{{ results.rsbi_error }}</div>
+    <div class="error" id="rsbi">{{ results.rsbi_error }}</div>
     {% endif %}
   </div>
 
@@ -1930,7 +1930,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.trr_cls }}">{{ results.trr_interp }}</div>
     </div>
     {% elif results.trr_error is defined %}
-    <div class="error">{{ results.trr_error }}</div>
+    <div class="error" id="trr">{{ results.trr_error }}</div>
     {% endif %}
   </div>
 
@@ -1953,7 +1953,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.vr_cls }}">{{ results.vr_interp }}</div>
     </div>
     {% elif results.vr_error is defined %}
-    <div class="error">{{ results.vr_error }}</div>
+    <div class="error" id="vr">{{ results.vr_error }}</div>
     {% endif %}
   </div>
 
@@ -1974,7 +1974,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.vd_cls }}">{{ results.vd_interp }}</div>
     </div>
     {% elif results.vd_error is defined %}
-    <div class="error">{{ results.vd_error }}</div>
+    <div class="error" id="vd">{{ results.vd_error }}</div>
     {% endif %}
   </div>
 
@@ -1997,7 +1997,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.cao2_cls }}">{{ results.cao2_interp }}</div>
     </div>
     {% elif results.cao2_error is defined %}
-    <div class="error">{{ results.cao2_error }}</div>
+    <div class="error" id="cao2">{{ results.cao2_error }}</div>
     {% endif %}
   </div>
 
@@ -2023,7 +2023,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">CaO₂: {{ results.do2_cao2 }} mL O₂/dL</div>
     </div>
     {% elif results.do2_error is defined %}
-    <div class="error">{{ results.do2_error }}</div>
+    <div class="error" id="do2">{{ results.do2_error }}</div>
     {% endif %}
   </div>
 
@@ -2044,7 +2044,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.co2gap_cls }}">{{ results.co2gap_interp }}</div>
     </div>
     {% elif results.co2gap_error is defined %}
-    <div class="error">{{ results.co2gap_error }}</div>
+    <div class="error" id="co2gap">{{ results.co2gap_error }}</div>
     {% endif %}
   </div>
 
@@ -2065,7 +2065,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.o2er_cls }}">{{ results.o2er_interp }}</div>
     </div>
     {% elif results.o2er_error is defined %}
-    <div class="error">{{ results.o2er_error }}</div>
+    <div class="error" id="o2er">{{ results.o2er_error }}</div>
     {% endif %}
   </div>
 
@@ -2095,7 +2095,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">CaO₂: {{ results.vo2_cao2 }} · CvO₂: {{ results.vo2_cvo2 }} mL O₂/dL</div>
     </div>
     {% elif results.vo2_error is defined %}
-    <div class="error">{{ results.vo2_error }}</div>
+    <div class="error" id="vo2">{{ results.vo2_error }}</div>
     {% endif %}
   </div>
 
@@ -2127,7 +2127,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">PAO₂ {{ results.shunt_pao2a }} mmHg · CcO₂ {{ results.shunt_cco2 }} · CaO₂ {{ results.shunt_cao2 }} · CvO₂ {{ results.shunt_cvo2 }} mL O₂/dL</div>
     </div>
     {% elif results.shunt_error is defined %}
-    <div class="error">{{ results.shunt_error }}</div>
+    <div class="error" id="shunt">{{ results.shunt_error }}</div>
     {% endif %}
   </div>
 
@@ -2157,7 +2157,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">VO₂ {{ results.fick_vo2 }} mL/min{{ results.fick_vo2_note }} · CaO₂ {{ results.fick_cao2 }} · CvO₂ {{ results.fick_cvo2 }} mL O₂/dL</div>
     </div>
     {% elif results.fick_error is defined %}
-    <div class="error">{{ results.fick_error }}</div>
+    <div class="error" id="fick">{{ results.fick_error }}</div>
     {% endif %}
   </div>
 
@@ -2180,7 +2180,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.ci_cls }}">{{ results.ci_interp }}</div>
     </div>
     {% elif results.ci_error is defined %}
-    <div class="error">{{ results.ci_error }}</div>
+    <div class="error" id="ci">{{ results.ci_error }}</div>
     {% endif %}
   </div>
 
@@ -2203,7 +2203,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.svr_cls }}">{{ results.svr_interp }}</div>
     </div>
     {% elif results.svr_error is defined %}
-    <div class="error">{{ results.svr_error }}</div>
+    <div class="error" id="svr">{{ results.svr_error }}</div>
     {% endif %}
   </div>
 
@@ -2226,7 +2226,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.pvr_cls }}">{{ results.pvr_interp }}</div>
     </div>
     {% elif results.pvr_error is defined %}
-    <div class="error">{{ results.pvr_error }}</div>
+    <div class="error" id="pvr">{{ results.pvr_error }}</div>
     {% endif %}
   </div>
 
@@ -2247,7 +2247,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.cpo_cls }}">{{ results.cpo_interp }}</div>
     </div>
     {% elif results.cpo_error is defined %}
-    <div class="error">{{ results.cpo_error }}</div>
+    <div class="error" id="cpo">{{ results.cpo_error }}</div>
     {% endif %}
   </div>
 
@@ -2268,7 +2268,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.sv_cls }}">{{ results.sv_interp }}</div>
     </div>
     {% elif results.sv_error is defined %}
-    <div class="error">{{ results.sv_error }}</div>
+    <div class="error" id="sv">{{ results.sv_error }}</div>
     {% endif %}
   </div>
 
@@ -2290,7 +2290,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Valid only: controlled ventilation, Vt ≥ 8 mL/kg, sinus rhythm, closed chest</div>
     </div>
     {% elif results.ppv_error is defined %}
-    <div class="error">{{ results.ppv_error }}</div>
+    <div class="error" id="ppv">{{ results.ppv_error }}</div>
     {% endif %}
   </div>
 
@@ -2311,7 +2311,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.lc_cls }}">{{ results.lc_interp }}</div>
     </div>
     {% elif results.lc_error is defined %}
-    <div class="error">{{ results.lc_error }}</div>
+    <div class="error" id="lc">{{ results.lc_error }}</div>
     {% endif %}
   </div>
 
@@ -2334,7 +2334,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.bd_cls }}">{{ results.bd_interp }}</div>
     </div>
     {% elif results.bd_error is defined %}
-    <div class="error">{{ results.bd_error }}</div>
+    <div class="error" id="bd">{{ results.bd_error }}</div>
     {% endif %}
   </div>
 
@@ -2357,7 +2357,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.uo_cls }}">{{ results.uo_interp }}</div>
     </div>
     {% elif results.uo_error is defined %}
-    <div class="error">{{ results.uo_error }}</div>
+    <div class="error" id="uo">{{ results.uo_error }}</div>
     {% endif %}
   </div>
 
@@ -2386,7 +2386,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.sid_cls }}">{{ results.sid_interp }}</div>
     </div>
     {% elif results.sid_error is defined %}
-    <div class="error">{{ results.sid_error }}</div>
+    <div class="error" id="sid">{{ results.sid_error }}</div>
     {% endif %}
   </div>
 
@@ -2413,7 +2413,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.sig_cls }}">{{ results.sig_interp }}</div>
     </div>
     {% elif results.sig_error is defined %}
-    <div class="error">{{ results.sig_error }}</div>
+    <div class="error" id="sig">{{ results.sig_error }}</div>
     {% endif %}
   </div>
 
@@ -2434,7 +2434,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.eosm_cls }}">{{ results.eosm_interp }}</div>
     </div>
     {% elif results.eosm_error is defined %}
-    <div class="error">{{ results.eosm_error }}</div>
+    <div class="error" id="eosm">{{ results.eosm_error }}</div>
     {% endif %}
   </div>
 
@@ -2457,7 +2457,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.uag_cls }}">{{ results.uag_interp }}</div>
     </div>
     {% elif results.uag_error is defined %}
-    <div class="error">{{ results.uag_error }}</div>
+    <div class="error" id="uag">{{ results.uag_error }}</div>
     {% endif %}
   </div>
 
@@ -2485,7 +2485,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Estimated urine NH₄⁺ ≈ {{ results.uog_nh4 }} mmol/L (UOG / 2)</div>
     </div>
     {% elif results.uog_error is defined %}
-    <div class="error">{{ results.uog_error }}</div>
+    <div class="error" id="uog">{{ results.uog_error }}</div>
     {% endif %}
   </div>
 
@@ -2511,7 +2511,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Valid only if U_osm &gt; P_osm and urine Na &gt; 25 mEq/L</div>
     </div>
     {% elif results.ttkg_error is defined %}
-    <div class="error">{{ results.ttkg_error }}</div>
+    <div class="error" id="ttkg">{{ results.ttkg_error }}</div>
     {% endif %}
   </div>
 
@@ -2537,7 +2537,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Ignores insensible losses and intake — account for these in the net water balance</div>
     </div>
     {% elif results.efwc_error is defined %}
-    <div class="error">{{ results.efwc_error }}</div>
+    <div class="error" id="efwc">{{ results.efwc_error }}</div>
     {% endif %}
   </div>
 
@@ -2561,7 +2561,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Starting estimate only — titrate to urine output 0.5 mL/kg/h; beware fluid creep</div>
     </div>
     {% elif results.pk_error is defined %}
-    <div class="error">{{ results.pk_error }}</div>
+    <div class="error" id="pk">{{ results.pk_error }}</div>
     {% endif %}
   </div>
 
@@ -2581,7 +2581,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Count all intake (drug infusions, nutrition, flushes) before adding maintenance fluid</div>
     </div>
     {% elif results.mf_error is defined %}
-    <div class="error">{{ results.mf_error }}</div>
+    <div class="error" id="mf">{{ results.mf_error }}</div>
     {% endif %}
   </div>
 
@@ -2603,7 +2603,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Unreliable in AKI / RRT, burns or high-output fistulae (unmeasured N losses)</div>
     </div>
     {% elif results.nb_error is defined %}
-    <div class="error">{{ results.nb_error }}</div>
+    <div class="error" id="nb">{{ results.nb_error }}</div>
     {% endif %}
   </div>
 
@@ -2626,7 +2626,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.hh_cls }}">{{ results.hh_interp }}</div>
     </div>
     {% elif results.hh_error is defined %}
-    <div class="error">{{ results.hh_error }}</div>
+    <div class="error" id="hh">{{ results.hh_error }}</div>
     {% endif %}
   </div>
 
@@ -2655,7 +2655,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.abl_cls }}">{{ results.abl_interp }}</div>
     </div>
     {% elif results.abl_error is defined %}
-    <div class="error">{{ results.abl_error }}</div>
+    <div class="error" id="abl">{{ results.abl_error }}</div>
     {% endif %}
   </div>
 
@@ -2676,7 +2676,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.cpp_cls }}">{{ results.cpp_interp }}</div>
     </div>
     {% elif results.cpp_error is defined %}
-    <div class="error">{{ results.cpp_error }}</div>
+    <div class="error" id="cpp">{{ results.cpp_error }}</div>
     {% endif %}
   </div>
 
@@ -2697,7 +2697,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.mpp_cls }}">{{ results.mpp_interp }}</div>
     </div>
     {% elif results.mpp_error is defined %}
-    <div class="error">{{ results.mpp_error }}</div>
+    <div class="error" id="mpp">{{ results.mpp_error }}</div>
     {% endif %}
   </div>
 
@@ -2725,7 +2725,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Underestimates free fraction in critical illness — measure free phenytoin (1–2 mg/L) if available</div>
     </div>
     {% elif results.pht_error is defined %}
-    <div class="error">{{ results.pht_error }}</div>
+    <div class="error" id="pht">{{ results.pht_error }}</div>
     {% endif %}
   </div>
 
@@ -2746,7 +2746,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.bsa_cls }}">{{ results.bsa_interp }}</div>
     </div>
     {% elif results.bsa_error is defined %}
-    <div class="error">{{ results.bsa_error }}</div>
+    <div class="error" id="bsa">{{ results.bsa_error }}</div>
     {% endif %}
   </div>
 
@@ -2769,7 +2769,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.vis_cls }}">{{ results.vis_interp }}</div>
     </div>
     {% elif results.vis_error is defined %}
-    <div class="error">{{ results.vis_error }}</div>
+    <div class="error" id="vis">{{ results.vis_error }}</div>
     {% endif %}
   </div>
 
@@ -2797,7 +2797,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Assumes steady-state creatinine — unreliable in AKI; use Cockcroft-Gault for drug dosing</div>
     </div>
     {% elif results.egfr_error is defined %}
-    <div class="error">{{ results.egfr_error }}</div>
+    <div class="error" id="egfr">{{ results.egfr_error }}</div>
     {% endif %}
   </div>
 
@@ -2824,7 +2824,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Validated for chronic liver disease; not for acute liver failure (use King's College criteria)</div>
     </div>
     {% elif results.meld_error is defined %}
-    <div class="error">{{ results.meld_error }}</div>
+    <div class="error" id="meld">{{ results.meld_error }}</div>
     {% endif %}
   </div>
 
@@ -2860,7 +2860,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Subjective ascites/encephalopathy grading; prefer MELD-Na for transplant prioritisation</div>
     </div>
     {% elif results.childpugh_error is defined %}
-    <div class="error">{{ results.childpugh_error }}</div>
+    <div class="error" id="childpugh">{{ results.childpugh_error }}</div>
     {% endif %}
   </div>
 
@@ -2882,7 +2882,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Objective alternative to Child-Pugh (no subjective ascites/encephalopathy); validated mainly in HCC</div>
     </div>
     {% elif results.albi_error is defined %}
-    <div class="error">{{ results.albi_error }}</div>
+    <div class="error" id="albi">{{ results.albi_error }}</div>
     {% endif %}
   </div>
 
@@ -2906,7 +2906,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Alcoholic hepatitis only; reassess steroid response with the Lille score at day 7</div>
     </div>
     {% elif results.maddrey_error is defined %}
-    <div class="error">{{ results.maddrey_error }}</div>
+    <div class="error" id="maddrey">{{ results.maddrey_error }}</div>
     {% endif %}
   </div>
 
@@ -2936,7 +2936,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Use after 7 days of corticosteroids for severe alcoholic hepatitis (Maddrey ≥ 32); renal = Cr &gt; 1.3 mg/dL</div>
     </div>
     {% elif results.lille_error is defined %}
-    <div class="error">{{ results.lille_error }}</div>
+    <div class="error" id="lille">{{ results.lille_error }}</div>
     {% endif %}
   </div>
 
@@ -2963,7 +2963,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Score within 24 h of presentation in acute pancreatitis; complements, not replaces, the revised Atlanta classification and serial reassessment for persistent organ failure</div>
     </div>
     {% elif results.bisap_error is defined %}
-    <div class="error">{{ results.bisap_error }}</div>
+    <div class="error" id="bisap">{{ results.bisap_error }}</div>
     {% endif %}
   </div>
 
@@ -3014,7 +3014,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Non-gallstone criteria; full score needs 48 h of data — use BISAP for early triage and reassess for persistent organ failure</div>
     </div>
     {% elif results.ranson_error is defined %}
-    <div class="error">{{ results.ranson_error }}</div>
+    <div class="error" id="ranson">{{ results.ranson_error }}</div>
     {% endif %}
   </div>
 
@@ -3056,7 +3056,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Validated for gallstone and alcoholic pancreatitis; uses worst values over 48 h — pair with BISAP for early triage</div>
     </div>
     {% elif results.gi_error is defined %}
-    <div class="error">{{ results.gi_error }}</div>
+    <div class="error" id="gi">{{ results.gi_error }}</div>
     {% endif %}
   </div>
 
@@ -3086,7 +3086,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Contrast CT best at 72–96 h — early CT underestimates necrosis; severity is defined clinically by persistent organ failure (Atlanta 2012)</div>
     </div>
     {% elif results.ctsi_error is defined %}
-    <div class="error">{{ results.ctsi_error }}</div>
+    <div class="error" id="ctsi">{{ results.ctsi_error }}</div>
     {% endif %}
   </div>
 
@@ -3115,7 +3115,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Simpler than Balthazar with better correlation to outcome; still a CT grade — Atlanta 2012 defines severity by persistent organ failure</div>
     </div>
     {% elif results.mctsi_error is defined %}
-    <div class="error">{{ results.mctsi_error }}</div>
+    <div class="error" id="mctsi">{{ results.mctsi_error }}</div>
     {% endif %}
   </div>
 
@@ -3146,7 +3146,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Rule-out tool only: a non-harmless result does not predict severe disease — assess within 30 min of admission and reassess with BISAP / organ-failure criteria</div>
     </div>
     {% elif results.haps_error is defined %}
-    <div class="error">{{ results.haps_error }}</div>
+    <div class="error" id="haps">{{ results.haps_error }}</div>
     {% endif %}
   </div>
 
@@ -3186,7 +3186,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Pre-endoscopy triage for upper GI bleeding; does not replace haemodynamic resuscitation or clinical judgement on endoscopy timing</div>
     </div>
     {% elif results.gbs_error is defined %}
-    <div class="error">{{ results.gbs_error }}</div>
+    <div class="error" id="gbs">{{ results.gbs_error }}</div>
     {% endif %}
   </div>
 
@@ -3217,7 +3217,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Predicts in-hospital mortality, not need for intervention — pair with Glasgow-Blatchford for triage</div>
     </div>
     {% elif results.aims65_error is defined %}
-    <div class="error">{{ results.aims65_error }}</div>
+    <div class="error" id="aims65">{{ results.aims65_error }}</div>
     {% endif %}
   </div>
 
@@ -3251,7 +3251,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Pre-endoscopy score only — complete the full Rockall (0–11) with endoscopic diagnosis and stigmata of recent haemorrhage</div>
     </div>
     {% elif results.rockall_error is defined %}
-    <div class="error">{{ results.rockall_error }}</div>
+    <div class="error" id="rockall">{{ results.rockall_error }}</div>
     {% endif %}
   </div>
 
@@ -3298,7 +3298,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Derived for mortality; less accurate for predicting rebleeding — use Glasgow-Blatchford for pre-endoscopy triage</div>
     </div>
     {% elif results.frockall_error is defined %}
-    <div class="error">{{ results.frockall_error }}</div>
+    <div class="error" id="frockall">{{ results.frockall_error }}</div>
     {% endif %}
   </div>
 
@@ -3322,7 +3322,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Draw serum and ascitic samples the same day; does not exclude infection — send PMN count</div>
     </div>
     {% elif results.saag_error is defined %}
-    <div class="error">{{ results.saag_error }}</div>
+    <div class="error" id="saag">{{ results.saag_error }}</div>
     {% endif %}
   </div>
 
@@ -3357,7 +3357,7 @@ TEMPLATE = """<!DOCTYPE html>
       {% endif %}
     </div>
     {% elif results.lights_error is defined %}
-    <div class="error">{{ results.lights_error }}</div>
+    <div class="error" id="lights">{{ results.lights_error }}</div>
     {% endif %}
   </div>
 
@@ -3385,7 +3385,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Prescribe ≈ 25–30 mL/kg/h to offset filter downtime and clotting</div>
     </div>
     {% elif results.crrt_error is defined %}
-    <div class="error">{{ results.crrt_error }}</div>
+    <div class="error" id="crrt">{{ results.crrt_error }}</div>
     {% endif %}
   </div>
 
@@ -3409,7 +3409,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Net balance {{ results.fo_net }} L — include blood products, drugs and nutrition; insensible losses not counted</div>
     </div>
     {% elif results.fo_error is defined %}
-    <div class="error">{{ results.fo_error }}</div>
+    <div class="error" id="fo">{{ results.fo_error }}</div>
     {% endif %}
   </div>
 
@@ -3437,7 +3437,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Rise {{ results.aki_delta }} mg/dL — stage on the worse of creatinine and urine output criteria</div>
     </div>
     {% elif results.aki_error is defined %}
-    <div class="error">{{ results.aki_error }}</div>
+    <div class="error" id="aki">{{ results.aki_error }}</div>
     {% endif %}
   </div>
 
@@ -3461,7 +3461,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Change so far {{ results.nar_delta }} mmol/L — recheck Na every 2–4 h during active correction</div>
     </div>
     {% elif results.nar_error is defined %}
-    <div class="error">{{ results.nar_error }}</div>
+    <div class="error" id="nar">{{ results.nar_error }}</div>
     {% endif %}
   </div>
 
@@ -3494,7 +3494,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp">Draw post sample after slowing blood flow (avoid recirculation); URR 65% ≈ Kt/V 1.2</div>
     </div>
     {% elif results.urr_error is defined %}
-    <div class="error">{{ results.urr_error }}</div>
+    <div class="error" id="urr">{{ results.urr_error }}</div>
     {% endif %}
   </div>
 
@@ -3523,14 +3523,14 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.crcl_cls }}">{{ results.crcl_interp }}</div>
     </div>
     {% elif results.crcl_error is defined %}
-    <div class="error">{{ results.crcl_error }}</div>
+    <div class="error" id="crcl">{{ results.crcl_error }}</div>
     {% endif %}
   </div>
 
 </div>
 
 <footer>
-  <span>gen-wild-0127 · 2026-12-22 · Improved: decimal values accepted in all continuous inputs</span>
+  <span>gen-wild-0128 · 2026-12-22 · Improved: invalid input now scrolls to the error on its own card</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>

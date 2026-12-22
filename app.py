@@ -364,6 +364,7 @@ TEMPLATE = """{% macro result(key, unit="") %}
 
 
 def _map_interp(v, pp=None):
+    if pp is not None and pp <= 0: return "Systolic must exceed diastolic — check for swapped or mistyped BP values; MAP not interpretable", "crit"
     note = "" if pp is None else f" · pulse pressure {pp:.0f} mmHg" + (" (wide > 60)" if pp > 60 else " (narrow < 25)" if pp < 25 else "")
     if v < 65:   return "Below target — vasopressor threshold" + note, "crit"
     if v < 70:   return "Low — monitor closely" + note, "warn"

@@ -749,3 +749,5 @@ def test_app_every_card_computes_its_placeholder_example():
     assert "Missing or invalid number for field &#39;pf_peep&#39;" in client.post("/", data={**example, "calc": "pf", "pf_peep": "x"}).get_data(as_text=True)
     high_bicarb = client.post("/", data={"calc": "dr", "dr_na": "140", "dr_cl": "92", "dr_hco3": "28"}).get_data(as_text=True)
     assert "concurrent metabolic alkalosis" in high_bicarb and "hyperchloraemic normal-AG" not in high_bicarb  # AG 20, ratio -2
+    swapped_bp = client.post("/", data={"calc": "map", "sbp": "80", "dbp": "120"}).get_data(as_text=True)
+    assert "Systolic must exceed diastolic" in swapped_bp and "Normal (65–100 mmHg)" not in swapped_bp

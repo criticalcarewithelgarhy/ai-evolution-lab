@@ -771,6 +771,9 @@ def test_kdigo_aki_stage():
     assert kdigo_aki_stage(1.0, 1.3) == 1
     assert kdigo_aki_stage(1.5, 4.0) == 3
     assert kdigo_aki_stage(1.0, 1.1) == 0
+    # Exact thresholds that float arithmetic lands just below: 1.1 → 1.4 (+0.3), 1.1 → 3.3 (3x)
+    assert kdigo_aki_stage(1.1, 1.4) == 1
+    assert kdigo_aki_stage(1.1, 3.3) == 3
 
 
 def test_kdigo_aki_stage_bad_input():

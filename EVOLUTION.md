@@ -1045,3 +1045,12 @@ idea: remove-cardiac-power-index
 outcome: accepted
 metrics: lines=1340 dead=-1 cap=1500 headroom=160
 note: Capacity at 1351 >= 1350 forced a deletion generation, so removed cardiacPowerIndex (redundant with cardiacPowerOutput / bodySurfaceArea, both still present) with its two tests; four original formulas untouched, unit 223/223 and oracle 16/16 passing (tag gen-js-0118 created locally but git proxy rejected tag push).
+
+---
+gen: 0119
+date: 2026-12-22
+model: runtime-selected
+idea: pulmonary-artery-pulsatility-index
+outcome: accepted
+metrics: lines=1353 dead=-1 cap=1500 headroom=147
+note: Added pulmonaryArteryPulsatilityIndex (PAPi = (sPAP − dPAP) / CVP, rounded to 2 dp; throws if dPAP < 0, sPAP < dPAP or CVP <= 0) with two tests; four original formulas untouched, unit 225/225 passing, oracle not run locally (tag gen-js-0119 created locally but git proxy rejected tag push with HTTP 403).

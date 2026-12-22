@@ -1187,3 +1187,13 @@ outcome: accepted
 metrics: lines=1916 dead=0
 note: Without albumin Na 140, Cl 98, HCO3 32 -> AG 10 reads warn "metabolic alkalosis (or compensated respiratory acidosis)?", but entering albumin 3.5 made the raw deferral line green "Uncorrected 8–12 — see albumin-corrected AG" (likewise Cl 95, HCO3 30, albumin 5.5 -> raw 15 green) beside a warn corrected line, so the raw deferral now keeps "HCO₃ > 28, metabolic alkalosis (or compensated respiratory acidosis)?" as warn, the mirror of its HCO3 < 22 "acidosis present" flag, with tests, leaving all AG numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0124
+date: 2026-12-22
+model: claude-sonnet-4-6
+idea: crcl-rejected-height-keeps-weight-caveat
+outcome: accepted
+metrics: lines=1933 dead=0
+note: A rejected height suppressed the no-height weight caveats (age 50, 150 kg male, Cr 1.0, height "1.75" m -> raw CrCl 187.5 beside the unit error but without the "weight > 120 kg: actual-weight CG overestimates in obesity; enter height" warning a blank height gets; likewise 35 kg and the < 40 kg caveat), so the height is now resolved first and a rejected one is treated as missing with its error still shown, with tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

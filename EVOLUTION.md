@@ -1186,3 +1186,13 @@ outcome: accepted
 metrics: lines=8316 dead=0
 note: Changed the coarse steps (0.01, 0.1, 0.5, 10, and 1 on nine continuous fields) on 164 number inputs in app.py to any, because browsers were rejecting valid values such as creatinine 1.25 mg/dL on the CrCl card, with a test that only the 21 integer score inputs restrict their step, plus refreshed the footer; no formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0129 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0130
+date: 2026-12-22
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: readable input error messages
+outcome: accepted
+metrics: lines=8351 dead=0
+note: Routed all 124 card error handlers in app.py through a new _error_text() helper, because blank or non-numeric inputs showed raw Python errors such as "could not convert string to float: ''", with tests that every card handles a blank form readably and range errors still pass through, plus refreshed the footer; no formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0130 tag push was refused with HTTP 403.
+---

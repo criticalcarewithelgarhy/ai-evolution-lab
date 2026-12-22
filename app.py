@@ -602,7 +602,8 @@ def _svr_interp(v, mapv=65):
 def _pvr_interp(v, mpap=0, pawp=0):
     wu = f" ({v / 80:.1f} Wood units)" + (f" · mPAP {mpap:g} > 20 mmHg — pulmonary hypertension (ESC/ERS 2022)" if mpap > 20 else "")
     wu += f" · PAWP {pawp:g} > 15 mmHg — post-capillary (left heart) component" + (" — combined pre/post-capillary PH" if v > 160 else "") if mpap > 20 and pawp > 15 else ""
-    if v <= 240: return "≤ 240 — normal" + wu, "normal"
+    if v <= 160: return "≤ 160 — normal (≤ 2 Wood units)" + wu, "warn" if mpap > 20 else "normal"
+    if v <= 240: return "160–240 — mildly raised (> 2 Wood units, ESC/ERS 2022)" + wu, "warn"
     if v <= 400: return "240–400 — raised; pre-capillary pulmonary hypertension if mPAP > 20" + wu, "warn"
     return "> 400 — markedly raised; RV afterload risk, avoid hypoxia/hypercapnia/acidosis" + wu, "crit"
 

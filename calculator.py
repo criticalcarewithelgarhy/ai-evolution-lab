@@ -396,7 +396,7 @@ def systemic_vascular_resistance(map_mmhg: float, cvp: float, cardiac_output: fl
 def pulmonary_vascular_resistance(mpap: float, pawp: float, cardiac_output: float) -> int:
     """
     Pulmonary vascular resistance = 80 × (mPAP − PAWP) / CO. Pressures in mmHg, CO in L/min; result in dyn·s·cm⁻⁵.
-    Normal ~100–200 (< 2 Wood units); > 240 (3 WU) with mPAP > 20 indicates pre-capillary pulmonary hypertension.
+    Normal <= 160 (2 Wood units); above that with mPAP > 20 and PAWP <= 15 indicates pre-capillary PH (ESC/ERS 2022).
     """
     if cardiac_output <= 0 or pawp < 0 or mpap < pawp:
         raise ValueError("CO must be positive, PAWP non-negative and mPAP >= PAWP")

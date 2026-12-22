@@ -1804,3 +1804,26 @@ def test_app_crcl_states_steady_state_assumption(cr, height, shown):
         assert str(creatinine_clearance(50, 70, float(cr), "male")) in html  # numbers unchanged
     assert "Assumes stable creatinine" not in c.get("/").get_data(as_text=True)
     assert creatinine_clearance(50, 70, 0.9, "male") == 97.2
+
+
+@pytest.mark.parametrize("age,wt,height,sex,cr,basis,flag", [
+    (40, 110, 175, "male", 1.2, "adjusted", True),      # raw 127.3 vs 99.9, both "Normal": was green, no caveat
+    (50, 150, 200, "male", 1.0, "adjusted", True),      # raw 187.5 vs 144.8, both "Augmented"
+    (50, 68.5, 165.1, "female", 1.0, "adjusted", True),  # just above 120% of IBW
+    (50, 68.4, 165.1, "female", 1.0, "ideal", False),   # exactly 120% of IBW, same band: unchanged
+    (50, 80, 177.8, "male", 1.0, "ideal", False),
+    (50, 60, 177.8, "male", 1.0, "actual", False)])
+def test_app_crcl_raw_flags_overestimate_whenever_adjusted_weight(age, wt, height, sex, cr, basis, flag):
+    # The raw line lost its obesity-overestimate caveat when raw and adjusted-weight CrCl shared a band
+    from app import app, _crcl_interp
+    from calculator import crcl_dosing_weight
+    exact, b = crcl_dosing_weight(wt, height, sex, ndigits=None)
+    v, a = creatinine_clearance(age, wt, cr, sex), creatinine_clearance(age, exact, cr, sex)
+    assert b == basis and _crcl_interp(v)[0] == _crcl_interp(a)[0]  # same band in every case
+    html = app.test_client().post("/", data={"calc": "crcl", "age": age, "weight": wt, "creatinine": cr,
+        "sex": sex, "height": height}).get_data(as_text=True)
+    assert f'class="val">{v}<' in html and f"CrCl {a} mL/min" in html  # numbers unchanged
+    raw = html.split('id="crcl"')[1].split("Using ")[0]
+    assert ("actual-weight CG overestimates above ideal" in raw) is flag
+    if flag:
+        assert 'interp warn">' in raw

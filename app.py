@@ -666,7 +666,9 @@ def index():
                 # Above IBW the raw actual-weight line overstates the dosing CrCl, and its band could
                 # contradict the weight-adjusted line (age 60, 140 kg, 165 cm female, Cr 1.2: raw 110.2
                 # green "Normal" vs dosing CrCl 70.9 "Mildly reduced"); flag the raw line then
-                if basis != "actual" and _crcl_interp(v)[0] != _crcl_interp(a)[0]:
+                # Above 120% of IBW ("adjusted" basis) flag it even in the same band: age 40, 110 kg, 175 cm male,
+                # Cr 1.2 read raw 127.3 green "Normal" with no caveat although the dosing CrCl is 99.9 (27% lower)
+                if basis == "adjusted" or (basis == "ideal" and _crcl_interp(v)[0] != _crcl_interp(a)[0]):
                     results["crcl_interp"] = interp + (" — actual-weight CG overestimates above ideal "
                                                        "weight; dose by the weight-adjusted CrCl below")
                     results["crcl_cls"] = "crit" if cls == "crit" else "warn"

@@ -4,6 +4,9 @@ Known inputs must always produce known outputs.
 A generation that breaks any test is rejected entirely.
 """
 
+import re
+from pathlib import Path
+
 import pytest
 from calculator import (
     cerebral_perfusion_pressure,
@@ -2170,3 +2173,11 @@ def test_haps_score_bad_input():
         haps_score(False, 0, "male", 1.0)
     with pytest.raises(ValueError):
         haps_score(False, 40, "male", 0)
+
+
+def test_number_inputs_declare_step():
+    # Without an explicit step, browsers reject decimals (e.g. weight 72.5 kg)
+    html = Path(__file__).with_name("app.py").read_text(encoding="utf-8")
+    inputs = re.findall(r'<input type="number"[^\n]*', html)
+    assert inputs
+    assert [i for i in inputs if "step=" not in i] == []

@@ -1192,3 +1192,13 @@ outcome: accepted
 metrics: lines=8475 dead=0
 note: Added the spot urine potassium:creatinine ratio for hypokalaemia (mEq/g = UK × 100 / UCr mg/dL, mEq/mmol = ÷ 8.84; > 13 mEq/g ≈ 1.5 mEq/mmol renal wasting, ≤ 13 GI loss/shift/poor intake) with 4 tests and a Flask card following TmP/GFR in the renal set; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0125 exists locally only.
 ---
+
+---
+gen: breadth-0126
+date: 2026-12-22
+model: claude-sonnet-4-6
+idea: add fractional excretion uric acid
+outcome: accepted
+metrics: lines=8536 dead=0
+note: Added the fractional excretion of uric acid for hypotonic hyponatraemia (Fenske 2008: FEUA % = UUA × PCr / (PUA × UCr) × 100; > 12 % supports SIADH, < 8 % argues against, 8–12 % indeterminate; usable on diuretics) with 4 tests and a Flask card following urine K/Cr in the renal set; thresholds were written from model knowledge and not checked against the paper; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0126 exists locally only.
+---

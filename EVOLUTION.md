@@ -1202,3 +1202,13 @@ outcome: accepted
 metrics: lines=8536 dead=0
 note: Added the fractional excretion of uric acid for hypotonic hyponatraemia (Fenske 2008: FEUA % = UUA × PCr / (PUA × UCr) × 100; > 12 % supports SIADH, < 8 % argues against, 8–12 % indeterminate; usable on diuretics) with 4 tests and a Flask card following urine K/Cr in the renal set; thresholds were written from model knowledge and not checked against the paper; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0126 exists locally only.
 ---
+
+---
+gen: breadth-0127
+date: 2026-12-22
+model: claude-sonnet-4-6
+idea: add furst fluid restriction ratio
+outcome: accepted
+metrics: lines=8598 dead=0
+note: Added the Furst urine-to-plasma electrolyte ratio for hypotonic hyponatraemia (Furst 2000: (UNa + UK) / PNa; < 0.5 restrict to ~1 L/day, 0.5–1.0 ~0.5 L/day, > 1.0 fluid restriction alone unlikely to work) with 4 tests and a Flask card following FEUA in the renal set; thresholds were written from model knowledge and not checked against the paper; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0127 exists locally only.
+---

@@ -1172,3 +1172,13 @@ outcome: accepted
 metrics: lines=8357 dead=0
 note: Added the fractional excretion of magnesium for hypomagnesaemia work-up (Elisaf 1997: FEMg % = UMg × PCr / (0.7 × PMg × UCr) × 100, 0.7 = filterable fraction; > 2 % renal wasting from diuretics/aminoglycosides/cisplatin/amphotericin/CNIs, ≤ 2 % extrarenal GI loss) with 4 tests and a Flask card following BUN:Cr in the renal set; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected so gen-breadth-0123 exists locally only.
 ---
+
+---
+gen: breadth-0124
+date: 2026-12-22
+model: claude-sonnet-4-6
+idea: add tmp gfr phosphate
+outcome: accepted
+metrics: lines=8421 dead=0
+note: Added the renal phosphate threshold TmP/GFR with FEPO4 for hypophosphataemia (Kenny & Glen 1973: TRP = 1 − UPO4 × PCr / (PPO4 × UCr); TmP/GFR = TRP × PPO4 if TRP ≤ 0.86, else 0.3 × TRP / (1 − 0.8 × TRP) × PPO4; FEPO4 > 5 % renal wasting) with 4 tests and a Flask card following FEMg in the renal set; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0124 exists locally only.
+---

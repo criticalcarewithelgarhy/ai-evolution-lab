@@ -1217,3 +1217,13 @@ outcome: rejected
 metrics: lines=1948 dead=0
 note: REJECTED — tests failed — idea: crcl-raw-defers-whenever-adjusted-weight; the raw CrCl line loses its obesity overestimate warning when raw and adjusted-weight CrCl share a band (150 kg, 200 cm male, age 50, Cr 1.0: raw 187.5 vs 144.8; 110 kg, 175 cm, age 40, Cr 1.2: raw 127.3 green vs 99.9), and flagging it whenever the basis is "adjusted" passed all 556 existing tests, but 2 of 6 newly added test cases failed through mistakes in the new test itself (a wrong expected value and an over-wide HTML slice), so the change was reverted per Step 6; the defect remains open.
 ---
+
+---
+gen: accuracy-0127
+date: 2026-12-22
+model: claude-sonnet-4-6
+idea: crcl-raw-flags-whenever-adjusted-weight
+outcome: accepted
+metrics: lines=1968 dead=0
+note: Closing the defect left open by gen 126: above 120% of IBW the raw actual-weight CrCl carried no overestimate caveat when raw and adjusted-weight CrCl shared a band (age 40, 110 kg, 175 cm male, Cr 1.2: raw 127.3 green "Normal" vs dosing 99.9), so the raw line now reads warn "actual-weight CG overestimates above ideal weight; dose by the weight-adjusted CrCl below" whenever the dosing basis is "adjusted" (ideal-weight basis still flags only when bands differ), with tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

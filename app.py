@@ -582,6 +582,13 @@ def index():
                 float(form["creatinine"]), form.get("sex", ""),
             )
             interp, cls = _crcl_interp(v, float(form["creatinine"]), float(form["age"]))
+            # Resolve the height first: a rejected one (150 kg, "1.75" m) skipped the "enter height" weight
+            # caveats below, so the raw 187.5 mL/min lost the obesity overestimate warning that blank gets
+            try:
+                dosing = crcl_dosing_weight(float(form["weight"]), float(form["height"]), form.get("sex", ""),
+                                            ndigits=None) if form.get("height", "").strip() else None
+            except ValueError as e:
+                dosing, results["crcl_error"] = None, str(e)
             # > 120 kg exceeds 120% of Devine IBW for any adult up to ~207 cm, so actual-weight
             # CG overestimates (age 50, 150 kg, Cr 1.0 -> 187.5 shown "Augmented", adjusted
             # weight gives ~120); without height the adjusted CrCl was never offered
@@ -589,13 +596,13 @@ def index():
             # 120% = 96.6 kg) puts the female cut at 97 kg: a 105 kg woman, age 50, Cr 1.0 got
             # 111.6 green "Normal" with no hint although at 160 cm the dosing CrCl is ~78
             obese_kg = 97 if str(form.get("sex", "")).strip().lower() in ("f", "female") else 120
-            if float(form["weight"]) > obese_kg and not form.get("height", "").strip():
+            if float(form["weight"]) > obese_kg and dosing is None:
                 interp += f" — weight > {obese_kg} kg: actual-weight CG overestimates in obesity; enter height"
                 cls = "crit" if cls == "crit" else "warn"
             # Mirror at the low extreme: < 40 kg is BMI < 18.5 at any adult height ≥ 147 cm, where CG is
             # imprecise (low muscle mass), yet without height age 70, 35 kg female, Cr 0.7 got a confident
             # "Moderately reduced" 41.3 mL/min; the gen 88 underweight caveat needs height, so ask for it
-            elif float(form["weight"]) < 40 and not form.get("height", "").strip():
+            elif float(form["weight"]) < 40 and dosing is None:
                 interp += " — weight < 40 kg: likely underweight, CG imprecise (low muscle mass); enter height"
                 cls = "crit" if cls == "crit" else "warn"
             # Cockcroft-Gault was derived in patients aged 18–92; above 92 the (140 − age) term is
@@ -606,9 +613,8 @@ def index():
             if old_age:
                 interp, cls = interp + old_age, ("crit" if cls == "crit" else "warn")
             results.update(crcl=v, crcl_interp=interp, crcl_cls=cls)
-            if form.get("height", "").strip():
-                exact, basis = crcl_dosing_weight(float(form["weight"]), float(form["height"]),
-                                                  form.get("sex", ""), ndigits=None)
+            if dosing is not None:
+                exact, basis = dosing
                 wt = round(exact, 1)  # display only; CrCl uses the unrounded weight
                 a = creatinine_clearance(float(form["age"]), exact,
                                          float(form["creatinine"]), form.get("sex", ""))

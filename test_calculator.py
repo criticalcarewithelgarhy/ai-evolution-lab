@@ -1771,3 +1771,20 @@ def test_raw_ag_with_albumin_keeps_high_bicarbonate_flag(cl, hco3, alb, high):
     assert str(v) in html and ("HCO₃ &gt; 28, metabolic alkalosis" in html or "HCO₃ > 28, metabolic alkalosis"
                                in html) is high
     assert anion_gap(140, 98, 32) == 10.0 and corrected_anion_gap(140, 98, 32, 3.5) == 11.3  # numbers unchanged
+
+
+@pytest.mark.parametrize("wt,height,caveat", [
+    ("150", "1.75", "weight &gt; 120 kg"), ("150", "69", "weight &gt; 120 kg"), ("150", "nan", "weight &gt; 120 kg"),
+    ("35", "1.6", "weight &lt; 40 kg"), ("70", "1.75", None), ("150", "175", None), ("35", "160", None)])
+def test_app_crcl_rejected_height_keeps_weight_caveat(wt, height, caveat):
+    # 150 kg with height "1.75" (metres, rejected) showed raw CrCl 187.5 without the obesity-overestimate
+    # caveat that a blank height gets, although no weight-adjusted CrCl could be offered either
+    from app import app
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "50", "weight": wt,
+        "creatinine": "1.0", "sex": "male", "height": height}).get_data(as_text=True)
+    assert str(creatinine_clearance(50, float(wt), 1.0, "male")) in html  # numbers unchanged
+    assert ("; enter height" in html) is (caveat is not None)
+    if caveat:
+        assert caveat in html
+    rejected = height not in ("175", "160")
+    assert ('class="error"' in html) is rejected and ("body weight" in html) is not rejected

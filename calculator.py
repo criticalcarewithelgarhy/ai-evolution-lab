@@ -2374,3 +2374,20 @@ def tmp_gfr_phosphate(urine_po4: float, plasma_po4: float, urine_cr: float, plas
     alpha = trp if trp <= 0.86 else 0.3 * trp / (1 - 0.8 * trp)
     fe_pct = round(fe * 100, 2)
     return fe_pct, round(alpha * plasma_po4, 2), "renal" if fe_pct > 5 else "extrarenal"
+
+
+def urine_potassium_creatinine_ratio(urine_k: float, urine_cr_mg_dl: float) -> tuple:
+    """
+    Spot urine potassium-to-creatinine ratio for hypokalaemia work-up.
+    K/Cr (mEq/g) = UK (mEq/L) × 100 / UCr (mg/dL); mEq/mmol = mEq/g / 8.84.
+    In hypokalaemia, > 13 mEq/g (≈ 1.5 mEq/mmol) suggests renal potassium wasting; ≤ 13 suggests
+    GI loss, transcellular shift, poor intake or remote diuretic use. Unlike the TTKG it needs no
+    osmolalities; unreliable with abnormal creatinine production (e.g. low muscle mass).
+    Returns (mEq/g, mEq/mmol, category string: 'extrarenal' | 'renal').
+    """
+    if urine_k < 0:
+        raise ValueError("Urine potassium must be non-negative")
+    if urine_cr_mg_dl <= 0:
+        raise ValueError("Urine creatinine must be positive")
+    ratio = urine_k * 100 / urine_cr_mg_dl
+    return round(ratio, 1), round(ratio / 8.84, 2), "renal" if ratio > 13 else "extrarenal"

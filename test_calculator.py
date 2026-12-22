@@ -2617,3 +2617,27 @@ def test_tmp_gfr_bad_input():
     for args in ((-1, 2, 100, 1), (10, 0, 100, 1), (10, 2, 0, 1), (300, 2, 100, 1)):
         with pytest.raises(ValueError):
             tmp_gfr_phosphate(*args)
+
+
+from calculator import urine_potassium_creatinine_ratio
+
+
+def test_urine_k_cr_renal_wasting():
+    # 40 mEq/L / 1.0 g/L = 40 mEq/g; / 8.84 = 4.52 mEq/mmol
+    assert urine_potassium_creatinine_ratio(40, 100) == (40.0, 4.52, "renal")
+
+
+def test_urine_k_cr_extrarenal():
+    # 10 mEq/L / 2.0 g/L = 5 mEq/g; / 8.84 = 0.57 mEq/mmol
+    assert urine_potassium_creatinine_ratio(10, 200) == (5.0, 0.57, "extrarenal")
+
+
+def test_urine_k_cr_boundary():
+    # exactly 13 mEq/g → extrarenal (> 13 required for renal)
+    assert urine_potassium_creatinine_ratio(13, 100) == (13.0, 1.47, "extrarenal")
+
+
+def test_urine_k_cr_bad_input():
+    for args in ((-1, 100), (20, 0), (20, -5)):
+        with pytest.raises(ValueError):
+            urine_potassium_creatinine_ratio(*args)

@@ -1054,3 +1054,12 @@ idea: pulmonary-artery-pulsatility-index
 outcome: accepted
 metrics: lines=1353 dead=-1 cap=1500 headroom=147
 note: Added pulmonaryArteryPulsatilityIndex (PAPi = (sPAP − dPAP) / CVP, rounded to 2 dp; throws if dPAP < 0, sPAP < dPAP or CVP <= 0) with two tests; four original formulas untouched, unit 225/225 passing, oracle not run locally (tag gen-js-0119 created locally but git proxy rejected tag push with HTTP 403).
+
+---
+gen: 0120
+date: 2026-12-22
+model: runtime-selected
+idea: remove-oxygen-consumption-index
+outcome: accepted
+metrics: lines=1344 dead=-1 cap=1500 headroom=156
+note: Capacity at 1353 >= 1350 forced a deletion generation, so removed oxygenConsumptionIndex (redundant with oxygenConsumption / bodySurfaceArea, both still present) with its two tests; four original formulas untouched, unit 223/223 passing, oracle not run locally (tag gen-js-0120 created locally but git proxy rejected tag push with HTTP 403).

@@ -1154,3 +1154,12 @@ outcome: accepted
 metrics: lines=1385 dead=0
 note: The PVR card called everything up to 240 dyn·s·cm⁻⁵ "normal" although the ESC/ERS 2022 definition it cites uses > 2 Wood units (160), so it now has a 160–240 "mildly raised" band and shows warn rather than normal when PVR ≤ 160 but mPAP > 20, changing only interpretation text and one docstring with all 134 tests passing and adding 1 line (1384 → 1385); main push needed the repo attached to the session, the gen-0123 tag was NOT pushed (HTTP 403, and the "Everything up-to-date" line git prints afterwards is misleading: origin has no gen-01xx tags), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
 ---
+---
+gen: 0124
+date: 2026-12-22
+model: claude-sonnet-4-6
+idea: accept decimals in number fields
+outcome: accepted
+metrics: lines=1386 dead=0
+note: Number fields without an explicit step fell back to the HTML default of 1, so browsers refused decimals such as 70.5 kg or HCO₃⁻ 24.5 in the CrCl and AG cards; the num macro now defaults to step="any" (confirmed in Chromium with a 70.5 kg CrCl), with one assertion added to the smoke test, no formula changed, all 134 tests passing and 1 line added (1385 → 1386); the gen-0124 tag was NOT pushed (HTTP 403, main alone pushed fine), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
+---

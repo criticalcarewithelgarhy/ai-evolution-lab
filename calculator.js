@@ -648,20 +648,24 @@ function sofaTotalScore({ respiratory, coagulation, liver, cardiovascular, cns, 
     return parts.reduce((a, b) => a + b, 0);
 }
 
+function meldRaw(bilirubin, inr, creatinine, dialysis) {
+    // Unrounded MELD shared by meldScore and meldNaScore (internal); inputs floored at 1, creatinine capped at 4 mg/dL (4 if dialysed)
+    const b = Math.max(bilirubin, 1), i = Math.max(inr, 1), cr = dialysis ? 4 : Math.min(Math.max(creatinine, 1), 4);
+    return 3.78 * Math.log(b) + 11.2 * Math.log(i) + 9.57 * Math.log(cr) + 6.43;
+}
+
 function meldScore(bilirubin, inr, creatinine, dialysis = false) {
     // Original MELD = 3.78 ln(bili) + 11.2 ln(INR) + 9.57 ln(Cr) + 6.43, rounded to integer;
     // values < 1 set to 1, creatinine capped at 4 mg/dL (set to 4 if dialysed >= 2x in past week)
     if (bilirubin <= 0 || inr <= 0 || creatinine <= 0) throw new Error("Bilirubin, INR and creatinine must be > 0");
-    const b = Math.max(bilirubin, 1), i = Math.max(inr, 1), cr = dialysis ? 4 : Math.min(Math.max(creatinine, 1), 4);
-    return Math.round(3.78 * Math.log(b) + 11.2 * Math.log(i) + 9.57 * Math.log(cr) + 6.43);
+    return Math.round(meldRaw(bilirubin, inr, creatinine, dialysis));
 }
 
 function meldNaScore(bilirubin, inr, creatinine, sodium, dialysis = false) {
     // MELD-Na (UNOS 2016): MELD(i) = 3.78 ln(bili) + 11.2 ln(INR) + 9.57 ln(Cr) + 6.43 (same floors/caps as MELD, 1 dp);
     // if MELD(i) > 11: MELD(i) + 1.32 (137 - Na) - 0.033 MELD(i) (137 - Na), Na bounded 125-137 mEq/L; rounded to integer
     if (bilirubin <= 0 || inr <= 0 || creatinine <= 0 || sodium <= 0) throw new Error("Bilirubin, INR, creatinine and sodium must be > 0");
-    const b = Math.max(bilirubin, 1), i = Math.max(inr, 1), cr = dialysis ? 4 : Math.min(Math.max(creatinine, 1), 4);
-    const meldI = Math.round((3.78 * Math.log(b) + 11.2 * Math.log(i) + 9.57 * Math.log(cr) + 6.43) * 10) / 10;
+    const meldI = Math.round(meldRaw(bilirubin, inr, creatinine, dialysis) * 10) / 10;
     if (meldI <= 11) return Math.round(meldI);
     const naDiff = 137 - Math.min(Math.max(sodium, 125), 137);
     return Math.round(meldI + 1.32 * naDiff - 0.033 * meldI * naDiff);

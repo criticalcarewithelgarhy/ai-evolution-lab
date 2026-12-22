@@ -1100,3 +1100,12 @@ outcome: accepted
 metrics: gen=0117 lines=1394 dead=0 cap=1500 headroom=106
 note: Rounded the ratio and rise in kdigo_aki_stage to 6 decimals because float error made exact-threshold cases stage too low (Cr 1.1 → 1.4 gave 0 instead of 1, 1.1 → 3.3 gave 2 instead of 3; 14 of 32 tested +0.3 rises were missed), with two assertions added; tag gen-headless-0118 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — setup ran `git log` (last 5 commit subjects only), no history used in the decision.
 ---
+---
+gen: 0119
+date: 2026-12-22
+model: unverified (template default not confirmed as the serving model)
+idea: reject hyponatraemia in water deficit
+outcome: accepted
+metrics: gen=0118 lines=1398 dead=0 cap=1500 headroom=102
+note: Made free_water_deficit raise when Na < 140 instead of returning a negative "deficit" (Na 130, 70 kg male gave −3.0 L), matching sodium_deficit and bicarbonate_deficit, with one test; outputs were identical to the old version on 14022 inputs with Na 140–180; a first attempt (rounding estimated_blood_volume) was discarded before commit because the float error it targeted did not occur at 0.1 kg weights; tag gen-headless-0119 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push; lineage is 2 lines below the 1400-line threshold, so the next generation should simplify.
+---

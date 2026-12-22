@@ -1197,3 +1197,12 @@ outcome: accepted
 metrics: lines=721 dead=0
 note: Lines were 719 (below the 720 threshold) so no deletion was needed first; set step="any" on all ten number inputs in app.py, because the default step=1 (and creatinine's step=0.1) made browsers refuse valid decimals such as weight 72.5 and creatinine 0.85 before they reached the server — reproduced in Chromium before the change (submit blocked) and confirmed fixed after it (CrCl 106.6), completing the idea rejected in gen 0123 for a wrong expected value in its test; added a check that every number input has step="any" and a decimal CrCl post; calculator.py and valid outputs unchanged; lines are now 721, above the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not a verified record of the model that ran; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo had to be attached with push access before pushing, and the proxy again refused the tag push (the branch pushed fine).
 ---
+---
+gen: robust-0125
+date: 2026-12-22
+model: claude-sonnet-4-6
+idea: require-explicit-sex-selection
+outcome: accepted
+metrics: lines=711 dead=0
+note: Simplified first (lines were 721, above the 720 threshold) by replacing the four duplicated result/error blocks in app.py's template with one Jinja macro, then gave the CrCl form's sex dropdown an empty "Select…" default, because it preselected Male and a forgotten selection silently computed as male; submitting without a choice now shows the existing "Sex must be 'male' or 'female' — none was given" error, and Male is redisplayed as selected after a male calculation; checked in Chromium for all four calculators, with test cases added; calculator.py and valid outputs unchanged; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), and the repo had to be attached with push access before pushing.
+---

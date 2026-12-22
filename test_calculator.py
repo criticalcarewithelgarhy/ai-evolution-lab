@@ -2641,3 +2641,28 @@ def test_urine_k_cr_bad_input():
     for args in ((-1, 100), (20, 0), (20, -5)):
         with pytest.raises(ValueError):
             urine_potassium_creatinine_ratio(*args)
+
+
+from calculator import fractional_excretion_uric_acid
+
+
+def test_feua_siadh_likely():
+    # 30 × 0.8 / (3 × 50) = 16 %
+    assert fractional_excretion_uric_acid(30, 3.0, 50, 0.8) == (16.0, "siadh_likely")
+
+
+def test_feua_siadh_unlikely():
+    # 24 × 1 / (6 × 100) = 4 %
+    assert fractional_excretion_uric_acid(24, 6.0, 100, 1.0) == (4.0, "siadh_unlikely")
+
+
+def test_feua_boundaries():
+    # exactly 8 % and 12 % are both indeterminate
+    assert fractional_excretion_uric_acid(32, 4.0, 100, 1.0) == (8.0, "indeterminate")
+    assert fractional_excretion_uric_acid(48, 4.0, 100, 1.0) == (12.0, "indeterminate")
+
+
+def test_feua_bad_input():
+    for args in ((-1, 4, 100, 1), (30, 0, 100, 1), (30, 4, 0, 1), (30, 4, 100, 0)):
+        with pytest.raises(ValueError):
+            fractional_excretion_uric_acid(*args)

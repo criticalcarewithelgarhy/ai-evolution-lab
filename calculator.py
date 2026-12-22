@@ -2391,3 +2391,22 @@ def urine_potassium_creatinine_ratio(urine_k: float, urine_cr_mg_dl: float) -> t
         raise ValueError("Urine creatinine must be positive")
     ratio = urine_k * 100 / urine_cr_mg_dl
     return round(ratio, 1), round(ratio / 8.84, 2), "renal" if ratio > 13 else "extrarenal"
+
+
+def fractional_excretion_uric_acid(urine_ua: float, plasma_ua: float, urine_cr: float, plasma_cr: float) -> tuple:
+    """
+    Fractional excretion of uric acid for hypotonic hyponatraemia (Fenske 2008).
+    FEUA % = (UUA × PCr) / (PUA × UCr) × 100. Uric acid and creatinine each in matching units.
+    > 12 % supports SIADH, < 8 % argues against it, 8–12 % indeterminate. Useful on diuretics, when
+    urine Na is unreliable. Also raised in renal/cerebral salt wasting (persists after Na correction),
+    proximal tubulopathy and with uricosuric drugs.
+    Returns (FEUA %, category string: 'siadh_unlikely' | 'indeterminate' | 'siadh_likely').
+    """
+    if urine_ua < 0:
+        raise ValueError("Urine uric acid must be non-negative")
+    if plasma_ua <= 0 or urine_cr <= 0 or plasma_cr <= 0:
+        raise ValueError("Plasma uric acid and creatinine values must be positive")
+    feua = round(urine_ua * plasma_cr / (plasma_ua * urine_cr) * 100, 2)
+    if feua < 8:
+        return feua, "siadh_unlikely"
+    return feua, "siadh_likely" if feua > 12 else "indeterminate"

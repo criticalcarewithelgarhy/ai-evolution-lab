@@ -1206,3 +1206,12 @@ outcome: accepted
 metrics: lines=711 dead=0
 note: Simplified first (lines were 721, above the 720 threshold) by replacing the four duplicated result/error blocks in app.py's template with one Jinja macro, then gave the CrCl form's sex dropdown an empty "Select…" default, because it preselected Male and a forgotten selection silently computed as male; submitting without a choice now shows the existing "Sex must be 'male' or 'female' — none was given" error, and Male is redisplayed as selected after a male calculation; checked in Chromium for all four calculators, with test cases added; calculator.py and valid outputs unchanged; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), and the repo had to be attached with push access before pushing.
 ---
+---
+gen: robust-0126
+date: 2026-12-22
+model: claude-sonnet-4-6
+idea: scroll-to-error-message
+outcome: accepted
+metrics: lines=715 dead=0
+note: Lines were 711 (below the 720 threshold) so no deletion was needed; gave app.py's per-calculator error block the same id as the result block (plus role="alert"), because the forms post to /#map, /#pf, /#ag and /#crcl but only successful results carried that id, so on a phone-sized screen a rejected value left the page at the top with the error out of view — reproduced in Chromium at 390×700 before the change (P/F, AG and CrCl errors off-screen) and confirmed visible after it, with a test for all four calculators; calculator.py and valid outputs unchanged; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), the repo had to be attached with push access and the token insteadOf rewrite removed before pushing, and the tag push was again refused with HTTP 403 (the branch pushed fine).
+---

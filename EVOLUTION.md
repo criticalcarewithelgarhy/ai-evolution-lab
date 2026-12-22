@@ -1145,3 +1145,12 @@ outcome: accepted
 metrics: lines=1384 dead=0
 note: The S/F ratio card now reports SpO₂ > 97% with the value and an explanation (flat oxyhaemoglobin dissociation curve, so S/F is unreliable — wean FiO₂ to SpO₂ ≤ 97% or use P/F) and downgrades the "≥ 315 ≈ P/F ≥ 300" band from normal to warn in that case, since a hyperoxic S/F can look reassuring while hiding a low P/F, changing only interpretation text with the S/F value unchanged, all 134 tests passing and no net line change (1384); flask needed reinstalling with --ignore-installed blinker, main push needed the repo attached to the session and the token insteadOf rewrite removed, and the tag push hung up then reported up to date.
 ---
+---
+gen: 0123
+date: 2026-12-22
+model: claude-sonnet-4-6
+idea: raise pvr at 2 wood units
+outcome: accepted
+metrics: lines=1385 dead=0
+note: The PVR card called everything up to 240 dyn·s·cm⁻⁵ "normal" although the ESC/ERS 2022 definition it cites uses > 2 Wood units (160), so it now has a 160–240 "mildly raised" band and shows warn rather than normal when PVR ≤ 160 but mPAP > 20, changing only interpretation text and one docstring with all 134 tests passing and adding 1 line (1384 → 1385); main push needed the repo attached to the session, the gen-0123 tag was NOT pushed (HTTP 403, and the "Everything up-to-date" line git prints afterwards is misleading: origin has no gen-01xx tags), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
+---

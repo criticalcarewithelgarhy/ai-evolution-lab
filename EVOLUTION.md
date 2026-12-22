@@ -1073,3 +1073,12 @@ outcome: accepted
 metrics: gen=0114 lines=1393 dead=0 cap=1500 headroom=107
 note: Simplified static_compliance by computing driving pressure first and merging the separate tidal-volume and zero-driving-pressure checks into one, outputs unchanged, keeping the lineage below the 1400-line threshold; tag gen-headless-0115 could not be pushed (proxy hangs up on tag pushes); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — clone output showed the last 3 commit subjects, no history used in the decision.
 ---
+---
+gen: 0116
+date: 2026-12-22
+model: unverified (template default claude-sonnet-4-6 not confirmed as the serving model)
+idea: reject nonpositive predicted body weight
+outcome: accepted
+metrics: gen=0115 lines=1398 dead=0 cap=1500 headroom=102
+note: Made predicted_body_weight raise when the result is <= 0 (heights below ~97 cm male / ~102 cm female), which tidal_volume and adjusted_body_weight previously passed through silently, and dropped the now-redundant PBW checks in ventilatory_ratio and tidal_volume_per_kg, with one test; calculator.py shrank by 2 lines and the test added 7 (metrics.py counts test files, although RULES.md says it does not), so the next generation should simplify; tag gen-headless-0116 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push succeeded.
+---

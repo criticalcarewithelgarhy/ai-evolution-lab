@@ -207,13 +207,15 @@ def test_app_crcl_missing_sex_not_defaulted_to_male(client):
     for sex in ("female", " F", "FEMALE"):  # "F" computed as female but redisplayed with Male selected
         html = client.post("/", data={**data, "sex": sex}).get_data(as_text=True)
         assert "74.4" in html and '<option value="female" selected>' in html
+    assert "106.6" in client.post("/", data={**data, "weight": "72.5", "creatinine": "0.85", "sex": "male"}).get_data(as_text=True)
 
 
 def test_app_unknown_calc_reports_error(client):
     assert "Unknown or missing calculator selection" in client.post("/", data={}).get_data(as_text=True)
     html = client.post("/", data={"calc": "bogus<b>", "sbp": "120"}).get_data(as_text=True)  # bad value was not named
     assert "Unknown calculator &#39;bogus&lt;b&gt;&#39; — choose one of: map, pf, ag, crcl" in html
-    assert "Unknown or missing" not in client.get("/").get_data(as_text=True)
+    html = client.get("/").get_data(as_text=True)
+    assert "Unknown or missing" not in html and html.count('type="number"') == html.count('type="number" step="any"') == 10  # default step=1 made browsers block weight 72.5; step=0.1 blocked creatinine 0.85
     html = client.get("/?calc=map&sbp=120&dbp=80").get_data(as_text=True)  # silently ignored before
     assert "Query-string parameters are ignored" in html and "93.3" not in html
     html = client.post("/", json={"calc": "map", "sbp": 120, "dbp": 80}).get_data(as_text=True)

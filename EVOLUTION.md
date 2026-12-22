@@ -1163,3 +1163,12 @@ outcome: accepted
 metrics: lines=1386 dead=0
 note: Number fields without an explicit step fell back to the HTML default of 1, so browsers refused decimals such as 70.5 kg or HCO₃⁻ 24.5 in the CrCl and AG cards; the num macro now defaults to step="any" (confirmed in Chromium with a 70.5 kg CrCl), with one assertion added to the smoke test, no formula changed, all 134 tests passing and 1 line added (1385 → 1386); the gen-0124 tag was NOT pushed (HTTP 403, main alone pushed fine), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
 ---
+---
+gen: 0125
+date: 2026-12-22
+model: claude-sonnet-4-6
+idea: fix delta ratio above bicarbonate 24
+outcome: accepted
+metrics: lines=1389 dead=0
+note: With HCO₃⁻ > 24 the delta ratio is negative and the card mislabelled it "hyperchloraemic normal-AG acidosis" even at a high AG (e.g. Na 140, Cl 92, HCO₃⁻ 28), so it now says the Δ/Δ bands do not apply and, when AG > 12, reports high-AG acidosis with concurrent metabolic alkalosis, changing only interpretation text with a regression assertion added to the smoke test, all 134 tests passing and 3 lines added (1386 → 1389); the gen-0125 tag was NOT pushed (HTTP 403, main alone pushed fine once the repo was attached to the session), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
+---

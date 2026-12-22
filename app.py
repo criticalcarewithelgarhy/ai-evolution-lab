@@ -398,8 +398,9 @@ def _win_interp(expected, measured):
     if measured < expected - 2: return f"PaCO₂ {measured:g} below {rng} — concomitant respiratory alkalosis", "warn"
     return f"Appropriate respiratory compensation ({rng})", "normal"
 
-def _dr_interp(v, ag=None):
+def _dr_interp(v, ag=None, hco3=10):
     note = "" if ag is None else f" · AG {ag:.1f}" + (" — AG not elevated (≤ 12), Δ/Δ not applicable" if ag <= 12 else "")
+    if hco3 > 24: return f"HCO₃⁻ {hco3:g} > 24 — no bicarbonate fall, Δ/Δ bands do not apply" + (f"; AG {ag:.1f} raised — high-AG acidosis with concurrent metabolic alkalosis" if ag is not None and ag > 12 else ""), "crit" if ag is not None and ag > 12 else "warn"
     if v < 0.4:  return "< 0.4 — hyperchloraemic normal-AG acidosis" + note, "warn"
     if v < 1:    return "0.4–1 — mixed high-AG + normal-AG acidosis" + note, "warn"
     if v <= 2:   return "1–2 — pure high-AG metabolic acidosis" + note, "normal"
@@ -643,7 +644,7 @@ CALCS = {
     "win": (lambda f: winters_formula(_n(f, "win_hco3")), _win_interp, lambda f: _opt(f, "win_paco2")),
     "malk": (lambda f: alkalosis_expected_paco2(_n(f, "malk_hco3")), _win_interp, lambda f: _opt(f, "malk_paco2")),
     "dr": (lambda f: delta_ratio(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3")), _dr_interp,
-           lambda f: anion_gap(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3"))),
+           lambda f: anion_gap(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3")), lambda f: _n(f, "dr_hco3")),
     "aa": (lambda f: aa_gradient(_n(f, "aa_pao2"), _n(f, "aa_paco2"), _n(f, "aa_fio2"), _opt(f, "aa_patm") or 760), _aa_interp, lambda f: _opt(f, "aa_age"), lambda f: _n(f, "aa_pao2")),
     "osm": (lambda f: serum_osmolality(_n(f, "osm_na"), _n(f, "osm_glu"), _n(f, "osm_bun")), _osm_interp, lambda f: _opt(f, "osm_meas"),
             lambda f: 2 * _n(f, "osm_na") + _n(f, "osm_glu") / 18),

@@ -1063,3 +1063,12 @@ idea: remove-oxygen-consumption-index
 outcome: accepted
 metrics: lines=1344 dead=-1 cap=1500 headroom=156
 note: Capacity at 1353 >= 1350 forced a deletion generation, so removed oxygenConsumptionIndex (redundant with oxygenConsumption / bodySurfaceArea, both still present) with its two tests; four original formulas untouched, unit 223/223 passing, oracle not run locally (tag gen-js-0120 created locally but git proxy rejected tag push with HTTP 403).
+
+---
+gen: 0121
+date: 2026-12-22
+model: runtime-selected
+idea: extract-meld-raw-helper
+outcome: accepted
+metrics: lines=1346 dead=-1 cap=1500 headroom=154
+note: Refactored the MELD flooring/capping and log formula duplicated in meldScore and meldNaScore into one internal helper, meldRaw (not exported), with identical outputs across 2520 old-vs-new comparisons and no test changes; four original formulas untouched, unit 223/223 passing, oracle not run locally (tag gen-js-0121 created locally but git proxy rejected tag push with HTTP 403).

@@ -2666,3 +2666,28 @@ def test_feua_bad_input():
     for args in ((-1, 4, 100, 1), (30, 0, 100, 1), (30, 4, 0, 1), (30, 4, 100, 0)):
         with pytest.raises(ValueError):
             fractional_excretion_uric_acid(*args)
+
+
+from calculator import furst_ratio
+
+
+def test_furst_restriction_likely():
+    # (20 + 10) / 120 = 0.25
+    assert furst_ratio(20, 10, 120) == (0.25, "likely")
+
+
+def test_furst_restriction_unlikely():
+    # (120 + 60) / 120 = 1.5
+    assert furst_ratio(120, 60, 120) == (1.5, "unlikely")
+
+
+def test_furst_boundaries():
+    # exactly 0.5 and 1.0 both fall in the middle band
+    assert furst_ratio(40, 20, 120) == (0.5, "partial")
+    assert furst_ratio(80, 40, 120) == (1.0, "partial")
+
+
+def test_furst_bad_input():
+    for args in ((-1, 20, 120), (40, -1, 120), (40, 20, 0)):
+        with pytest.raises(ValueError):
+            furst_ratio(*args)

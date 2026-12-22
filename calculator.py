@@ -2410,3 +2410,25 @@ def fractional_excretion_uric_acid(urine_ua: float, plasma_ua: float, urine_cr: 
     if feua < 8:
         return feua, "siadh_unlikely"
     return feua, "siadh_likely" if feua > 12 else "indeterminate"
+
+
+def furst_ratio(urine_na: float, urine_k: float, plasma_na: float) -> tuple:
+    """
+    Furst urine-to-plasma electrolyte ratio for hypotonic hyponatraemia (Furst 2000).
+    Ratio = (UNa + UK) / PNa, all in mmol/L; predicts the response to fluid restriction.
+    < 0.5: restrict to ~1 L/day; 0.5–1.0: restrict to ~0.5 L/day; > 1.0: the urine holds no
+    electrolyte-free water, so restriction alone is unlikely to raise Na.
+    Returns (ratio, category string: 'likely' | 'partial' | 'unlikely' response to restriction).
+    """
+    if urine_na < 0 or urine_k < 0:
+        raise ValueError("Urine sodium and potassium must be non-negative")
+    if plasma_na <= 0:
+        raise ValueError("Plasma sodium must be positive")
+    ratio = (urine_na + urine_k) / plasma_na
+    if ratio < 0.5:
+        category = "likely"
+    elif ratio <= 1:
+        category = "partial"
+    else:
+        category = "unlikely"
+    return round(ratio, 2), category

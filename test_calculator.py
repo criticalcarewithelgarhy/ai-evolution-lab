@@ -291,6 +291,16 @@ def test_predicted_body_weight_female():
     assert predicted_body_weight(160, "f") == 52.4
 
 
+def test_predicted_body_weight_too_short():
+    # 90 cm male → 50 − 56.8 = −6.8 kg: must be rejected, including by dependent formulas
+    with pytest.raises(ValueError):
+        predicted_body_weight(90, "male")
+    with pytest.raises(ValueError):
+        tidal_volume(90, "male")
+    with pytest.raises(ValueError):
+        adjusted_body_weight(20, 90, "male")
+
+
 def test_tidal_volume_male():
     # 175 cm male → PBW 70.6 × 6 = 423.6 → 424 mL
     assert tidal_volume(175, "male") == 424

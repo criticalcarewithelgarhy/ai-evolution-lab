@@ -179,10 +179,10 @@ def osmolar_gap(measured: float, sodium: float, glucose: float, bun: float) -> f
 
 def predicted_body_weight(height_cm: float, sex: str) -> float:
     """ARDSNet PBW (kg) = 50 (male) or 45.5 (female) + 0.91 * (height_cm - 152.4)"""
-    if height_cm <= 0:
-        raise ValueError("Height must be positive")
-    base = 45.5 if _is_female(sex) else 50.0
-    return round(base + 0.91 * (height_cm - 152.4), 1)
+    pbw = round((45.5 if _is_female(sex) else 50.0) + 0.91 * (height_cm - 152.4), 1)
+    if pbw <= 0:
+        raise ValueError("Height is too low for a positive predicted body weight")
+    return pbw
 
 
 def tidal_volume(height_cm: float, sex: str, ml_per_kg: float = 6.0) -> float:
@@ -445,10 +445,9 @@ def sf_ratio(spo2: float, fio2: float) -> float:
 
 def ventilatory_ratio(minute_ventilation_ml: float, paco2: float, height_cm: float, sex: str) -> float:
     """VR = (VE mL/min * PaCO2) / (PBW * 100 * 37.5); > 2 suggests high dead space in ARDS"""
-    pbw = predicted_body_weight(height_cm, sex)
-    if minute_ventilation_ml <= 0 or paco2 <= 0 or pbw <= 0:
-        raise ValueError("Minute ventilation, PaCO2 and predicted body weight must be positive")
-    return round(minute_ventilation_ml * paco2 / (pbw * 100 * 37.5), 2)
+    if minute_ventilation_ml <= 0 or paco2 <= 0:
+        raise ValueError("Minute ventilation and PaCO2 must be positive")
+    return round(minute_ventilation_ml * paco2 / (predicted_body_weight(height_cm, sex) * 100 * 37.5), 2)
 
 
 def dead_space_fraction(paco2: float, peco2: float) -> float:
@@ -787,10 +786,9 @@ def sofa_score(pf: float, platelets: float, bilirubin: float, map_mmhg: float, g
 
 def tidal_volume_per_kg(tidal_volume_ml: float, height_cm: float, sex: str) -> float:
     """Vt (mL/kg PBW) = set Vt / ARDSNet PBW; > 8 mL/kg exceeds lung-protective range"""
-    pbw = predicted_body_weight(height_cm, sex)
-    if tidal_volume_ml <= 0 or pbw <= 0:
-        raise ValueError("Tidal volume and predicted body weight must be positive")
-    return round(tidal_volume_ml / pbw, 1)
+    if tidal_volume_ml <= 0:
+        raise ValueError("Tidal volume must be positive")
+    return round(tidal_volume_ml / predicted_body_weight(height_cm, sex), 1)
 
 
 def harris_benedict_bee(weight: float, height_cm: float, age: float, sex: str) -> int:

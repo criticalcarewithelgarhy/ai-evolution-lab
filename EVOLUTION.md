@@ -1207,3 +1207,13 @@ outcome: accepted
 metrics: lines=1948 dead=0
 note: Cockcroft-Gault assumes a stable creatinine, yet age 50, 70 kg male, Cr 0.9 -> 97.2 read green "Normal" with no hint that in early AKI creatinine lags the GFR fall (the limitation existed only in a code comment), so every CrCl result now shows one line stating that it overestimates while creatinine is rising, underestimates while it is falling and is not valid on dialysis, with tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0126
+date: 2026-12-22
+model: claude-sonnet-4-6
+idea: crcl-raw-defers-whenever-adjusted-weight
+outcome: rejected
+metrics: lines=1948 dead=0
+note: REJECTED — tests failed — idea: crcl-raw-defers-whenever-adjusted-weight; the raw CrCl line loses its obesity overestimate warning when raw and adjusted-weight CrCl share a band (150 kg, 200 cm male, age 50, Cr 1.0: raw 187.5 vs 144.8; 110 kg, 175 cm, age 40, Cr 1.2: raw 127.3 green vs 99.9), and flagging it whenever the basis is "adjusted" passed all 556 existing tests, but 2 of 6 newly added test cases failed through mistakes in the new test itself (a wrong expected value and an over-wide HTML slice), so the change was reverted per Step 6; the defect remains open.
+---

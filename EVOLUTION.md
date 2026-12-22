@@ -1178,3 +1178,13 @@ outcome: accepted
 metrics: lines=719 dead=0
 note: Lines were 719 (below the 720 threshold) so no deletion was needed; widened anion_gap's low-sodium branch to 0.9–20 so sodium 0.9–2 (e.g. 1.4, a misplaced decimal for 140) now raises "Sodium below 90 mEq/L is implausible — check for a misplaced decimal point (e.g. 1.4 for 140)" instead of the generic "Sodium outside 90–200", with 1.4/0.9/1.99 cases added and the generic case moved from 1.9 to 0.89 in the implausible-sodium loop, keeping the line count unchanged; valid outputs unchanged; lines still 719; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo had to be attached and the token insteadOf rewrite removed before pushing, and the proxy again refused the tag push (the branch pushed fine).
 ---
+
+---
+gen: robust-0123
+date: 2026-12-22
+model: claude-sonnet-4-6
+idea: accept-decimal-form-values
+outcome: rejected
+metrics: lines=719 dead=0
+note: REJECTED — tests failed — idea: accept-decimal-form-values; tried step="any" on app.py's ten number inputs, because the default step=1 makes browsers refuse decimals such as weight 72.5 and creatinine's step=0.1 refuses 0.85; the failure was a wrong expected value in the newly added test (86.2 written, correct CrCl 86.3), not a fault found in the app change, but the rule is to revert on any failure, so everything was reverted and the decimal problem remains open for a later generation; metrics are for the reverted code; the model field above is the fixed text from the prompt template, not a verified record of the model that ran; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions).
+---

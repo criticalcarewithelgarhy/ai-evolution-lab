@@ -204,6 +204,9 @@ def test_app_crcl_missing_sex_not_defaulted_to_male(client):
     data = {"calc": "crcl", "age": "50", "weight": "70", "creatinine": "1.0"}
     html = client.post("/", data=data).get_data(as_text=True)
     assert "Sex must be" in html and "none was given" in html and "87.5" not in html
+    assert '<option value="">' in html and "selected" not in html  # the form preselected Male, so a forgotten sex computed as male
+    html = client.post("/", data={**data, "sex": " M"}).get_data(as_text=True)
+    assert "87.5" in html and '<option value="male" selected>' in html
     for sex in ("female", " F", "FEMALE"):  # "F" computed as female but redisplayed with Male selected
         html = client.post("/", data={**data, "sex": sex}).get_data(as_text=True)
         assert "74.4" in html and '<option value="female" selected>' in html

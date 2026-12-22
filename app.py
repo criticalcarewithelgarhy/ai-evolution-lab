@@ -38,6 +38,12 @@ TEMPLATE = """<!DOCTYPE html>
   footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);font-size:.72rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}</style>
 </head>
 <body>
+{% macro outcome(id, unit) %}{% if results[id] is defined %}
+    <div class="result" id="{{ id }}">
+      <span class="val">{{ results[id] }}</span><span class="unit">{{ unit }}</span>
+      <div class="interp {{ results[id ~ '_cls'] }}">{{ results[id ~ '_interp'] }}</div>
+    </div>
+    {% elif results[id ~ '_error'] is defined %}<div class="error">{{ results[id ~ '_error'] }}</div>{% endif %}{% endmacro %}
 <header><h1>ICU Calculator</h1> <div class="nav"><a href="https://criticalcarewithelgarhy.github.io/ai-evolution-lab/">← Evolution Dashboard</a> · <a href="https://github.com/criticalcarewithelgarhy/ai-evolution-lab" target="_blank">GitHub</a></div></header>
 
 <div style="background:rgba(255,123,114,.12);border:1px solid rgba(255,123,114,.4);border-radius:6px;padding:10px 14px;font-size:.8rem;color:#ff7b72;margin-bottom:10px;font-weight:600;">🤖 EXPERIMENTAL — This calculator is being autonomously modified by an AI agent every 6 hours with no human review. Code changes may be incorrect. Do not use for clinical decisions. <a href="https://github.com/criticalcarewithelgarhy/ai-evolution-lab" style="color:#ff7b72;text-decoration:underline;">See the experiment →</a></div>
@@ -56,12 +62,7 @@ TEMPLATE = """<!DOCTYPE html>
         <input type="number" step="any" name="dbp" value="{{ form.dbp or '' }}" placeholder="80"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
-    {% if results.map is defined %}
-    <div class="result" id="map">
-      <span class="val">{{ results.map }}</span><span class="unit">mmHg</span>
-      <div class="interp {{ results.map_cls }}">{{ results.map_interp }}</div>
-    </div>
-    {% elif results.map_error is defined %}<div class="error">{{ results.map_error }}</div>{% endif %}
+    {{ outcome('map', 'mmHg') }}
   </div>
 
   <div class="card">
@@ -74,12 +75,7 @@ TEMPLATE = """<!DOCTYPE html>
         <input type="number" step="any" name="fio2" value="{{ form.fio2 or '' }}" placeholder="0.21"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
-    {% if results.pf is defined %}
-    <div class="result" id="pf">
-      <span class="val">{{ results.pf }}</span><span class="unit">mmHg</span>
-      <div class="interp {{ results.pf_cls }}">{{ results.pf_interp }}</div>
-    </div>
-    {% elif results.pf_error is defined %}<div class="error">{{ results.pf_error }}</div>{% endif %}
+    {{ outcome('pf', 'mmHg') }}
   </div>
 
   <div class="card">
@@ -94,12 +90,7 @@ TEMPLATE = """<!DOCTYPE html>
         <input type="number" step="any" name="hco3" value="{{ form.hco3 or '' }}" placeholder="24"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
-    {% if results.ag is defined %}
-    <div class="result" id="ag">
-      <span class="val">{{ results.ag }}</span><span class="unit">mEq/L</span>
-      <div class="interp {{ results.ag_cls }}">{{ results.ag_interp }}</div>
-    </div>
-    {% elif results.ag_error is defined %}<div class="error">{{ results.ag_error }}</div>{% endif %}
+    {{ outcome('ag', 'mEq/L') }}
   </div>
 
   <div class="card">
@@ -114,18 +105,14 @@ TEMPLATE = """<!DOCTYPE html>
         <input type="number" step="any" name="creatinine" value="{{ form.creatinine or '' }}" placeholder="1.0"></div>
       <div class="field"><label>Sex</label>
         <select name="sex">
-          <option value="male">Male</option>
+          <option value="">Select…</option>
+          <option value="male" {% if (form.sex or '')|trim|lower in ('m', 'male') %}selected{% endif %}>Male</option>
           <option value="female" {% if (form.sex or '')|trim|lower in ('f', 'female') %}selected{% endif %}>Female</option>
         </select>
       </div>
       <button class="btn" type="submit">Calculate</button>
     </form>
-    {% if results.crcl is defined %}
-    <div class="result" id="crcl">
-      <span class="val">{{ results.crcl }}</span><span class="unit">mL/min</span>
-      <div class="interp {{ results.crcl_cls }}">{{ results.crcl_interp }}</div>
-    </div>
-    {% elif results.crcl_error is defined %}<div class="error">{{ results.crcl_error }}</div>{% endif %}
+    {{ outcome('crcl', 'mL/min') }}
   </div>
 
 </div>

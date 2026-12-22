@@ -1182,3 +1182,13 @@ outcome: accepted
 metrics: lines=8421 dead=0
 note: Added the renal phosphate threshold TmP/GFR with FEPO4 for hypophosphataemia (Kenny & Glen 1973: TRP = 1 − UPO4 × PCr / (PPO4 × UCr); TmP/GFR = TRP × PPO4 if TRP ≤ 0.86, else 0.3 × TRP / (1 − 0.8 × TRP) × PPO4; FEPO4 > 5 % renal wasting) with 4 tests and a Flask card following FEMg in the renal set; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0124 exists locally only.
 ---
+
+---
+gen: breadth-0125
+date: 2026-12-22
+model: claude-sonnet-4-6
+idea: add urine potassium creatinine ratio
+outcome: accepted
+metrics: lines=8475 dead=0
+note: Added the spot urine potassium:creatinine ratio for hypokalaemia (mEq/g = UK × 100 / UCr mg/dL, mEq/mmol = ÷ 8.84; > 13 mEq/g ≈ 1.5 mEq/mmol renal wasting, ≤ 13 GI loss/shift/poor intake) with 4 tests and a Flask card following TmP/GFR in the renal set; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0125 exists locally only.
+---

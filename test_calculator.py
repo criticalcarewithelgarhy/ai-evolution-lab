@@ -2201,3 +2201,36 @@ def test_only_integer_inputs_restrict_step():
         "mgap_gcs", "gap_gcs", "sic_sofa", "sofa_gcs", "nutric_comorb", "gcsp_gcs", "cam_letters",
         "cam_rass", "cam_think", "ich_gcs", "wfns_gcs", "hacor_gcs", "lis_cxr",
     }
+
+
+def test_blank_or_bad_inputs_give_readable_errors():
+    pytest.importorskip("flask")
+    from app import app
+    client = app.test_client()
+
+    def error(card, **data):
+        page = client.post("/", data={"calc": card, **data}).get_data(as_text=True)
+        return re.search(rf'<div class="error" id="{card}">(.*?)</div>', page)[1]
+
+    assert error("map", sbp="", dbp="80") == "Please fill in all required fields"
+    assert error("map", dbp="80") == "Please fill in all required fields"
+    assert error("map", sbp="abc", dbp="80") == "Please enter numbers only"
+    assert error("mgap", mgap_gcs="", mgap_age="40", mgap_sbp="120") == "Please fill in all required fields"
+    assert error("mgap", mgap_gcs="12.5", mgap_age="40", mgap_sbp="120") == "Please enter whole numbers for score fields"
+    # Range errors from calculator.py still reach the user unchanged
+    assert error("pf", pao2="80", fio2="2") == "FiO2 must be between 0 and 1"
+
+
+def test_every_card_reports_blank_form_readably(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    # Skip rendering: compiling the large template once per card would take ~30 s
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+    for block in web.TEMPLATE.split('name="calc" value="')[1:]:
+        card, body = block.split('"', 1)
+        fields = re.findall(r'<input type="number"[^\n]*?name="(\w+)"', body.split("</form>")[0])
+        results = client.post("/", data={"calc": card, **dict.fromkeys(fields, "")}).get_json()
+        errors = [v for k, v in results.items() if k.endswith("_error")]
+        assert set(errors) <= {"Please fill in all required fields"}, card
+        assert errors or results, card

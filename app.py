@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0129 · 2026-12-22 · Improved: continuous inputs accept full precision (e.g. creatinine 1.25)</span>
+  <span>gen-wild-0130 · 2026-12-22 · Improved: readable messages for blank or non-numeric inputs</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -4352,6 +4352,18 @@ def _crcl_interp(v):
     return "Normal (≥ 90 mL/min)", "normal"
 
 
+def _error_text(e):
+    """Turn blank, missing or non-numeric input errors into readable text; pass range errors through."""
+    msg = str(e)
+    if isinstance(e, KeyError) or msg.endswith(": ''"):
+        return "Please fill in all required fields"
+    if msg.startswith("could not convert string to float"):
+        return "Please enter numbers only"
+    if msg.startswith("invalid literal for int()"):
+        return "Please enter whole numbers for score fields"
+    return msg
+
+
 @app.route("/", methods=["GET", "POST"])
 def index():
     results = {}
@@ -4364,7 +4376,7 @@ def index():
             interp, cls = _map_interp(v)
             results.update(map=v, map_interp=interp, map_cls=cls)
         except Exception as e:
-            results["map_error"] = str(e)
+            results["map_error"] = _error_text(e)
 
     elif calc == "pf":
         try:
@@ -4372,7 +4384,7 @@ def index():
             interp, cls = _pf_interp(v)
             results.update(pf=v, pf_interp=interp, pf_cls=cls)
         except Exception as e:
-            results["pf_error"] = str(e)
+            results["pf_error"] = _error_text(e)
 
     elif calc == "ag":
         try:
@@ -4386,7 +4398,7 @@ def index():
                 interpc, clsc = _ag_interp(vc)
                 results.update(ag_corrected=vc, ag_corrected_interp=interpc, ag_corrected_cls=clsc)
         except Exception as e:
-            results["ag_error"] = str(e)
+            results["ag_error"] = _error_text(e)
 
     elif calc == "og":
         try:
@@ -4397,7 +4409,7 @@ def index():
             interp, cls = _og_interp(v)
             results.update(og=v, og_interp=interp, og_cls=cls)
         except Exception as e:
-            results["og_error"] = str(e)
+            results["og_error"] = _error_text(e)
 
     elif calc == "ca":
         try:
@@ -4405,7 +4417,7 @@ def index():
             interp, cls = _ca_interp(v)
             results.update(ca=v, ca_interp=interp, ca_cls=cls)
         except Exception as e:
-            results["ca_error"] = str(e)
+            results["ca_error"] = _error_text(e)
 
     elif calc == "wf":
         try:
@@ -4416,7 +4428,7 @@ def index():
                 interp, cls = _wf_interp(float(paco2_str), low, high)
                 results.update(wf_interp=interp, wf_cls=cls)
         except Exception as e:
-            results["wf_error"] = str(e)
+            results["wf_error"] = _error_text(e)
 
     elif calc == "mac":
         try:
@@ -4427,7 +4439,7 @@ def index():
                 interp, cls = _wf_interp(float(paco2_str), low, high)
                 results.update(mac_interp=interp, mac_cls=cls)
         except Exception as e:
-            results["mac_error"] = str(e)
+            results["mac_error"] = _error_text(e)
 
     elif calc == "rac":
         try:
@@ -4438,7 +4450,7 @@ def index():
                 interp, cls = _rac_interp(float(hco3_str), acute, chronic)
                 results.update(rac_interp=interp, rac_cls=cls)
         except Exception as e:
-            results["rac_error"] = str(e)
+            results["rac_error"] = _error_text(e)
 
     elif calc == "ralk":
         try:
@@ -4449,7 +4461,7 @@ def index():
                 interp, cls = _ralk_interp(float(hco3_str), acute, chronic)
                 results.update(ralk_interp=interp, ralk_cls=cls)
         except Exception as e:
-            results["ralk_error"] = str(e)
+            results["ralk_error"] = _error_text(e)
 
     elif calc == "dr":
         try:
@@ -4457,7 +4469,7 @@ def index():
             interp, cls = _dr_interp(v)
             results.update(dr=v, dr_interp=interp, dr_cls=cls)
         except Exception as e:
-            results["dr_error"] = str(e)
+            results["dr_error"] = _error_text(e)
 
     elif calc == "aa":
         try:
@@ -4472,7 +4484,7 @@ def index():
             except ValueError:
                 pass
         except Exception as e:
-            results["aa_error"] = str(e)
+            results["aa_error"] = _error_text(e)
 
     elif calc == "cna":
         try:
@@ -4480,7 +4492,7 @@ def index():
             interp, cls = _cna_interp(v)
             results.update(cna=v, cna_interp=interp, cna_cls=cls)
         except Exception as e:
-            results["cna_error"] = str(e)
+            results["cna_error"] = _error_text(e)
 
     elif calc == "fwd":
         try:
@@ -4490,7 +4502,7 @@ def index():
             interp, cls = _fwd_interp(v)
             results.update(fwd=v, fwd_interp=interp, fwd_cls=cls)
         except Exception as e:
-            results["fwd_error"] = str(e)
+            results["fwd_error"] = _error_text(e)
 
     elif calc == "nad":
         try:
@@ -4500,7 +4512,7 @@ def index():
             interp, cls = _nad_interp(v, na, target)
             results.update(nad=v, nad_interp=interp, nad_cls=cls)
         except Exception as e:
-            results["nad_error"] = str(e)
+            results["nad_error"] = _error_text(e)
 
     elif calc == "am":
         try:
@@ -4512,7 +4524,7 @@ def index():
             interp, cls = _am_interp(v)
             results.update(am=v, am_interp=interp, am_cls=cls)
         except Exception as e:
-            results["am_error"] = str(e)
+            results["am_error"] = _error_text(e)
 
     elif calc == "ibw":
         try:
@@ -4520,7 +4532,7 @@ def index():
             interp, cls = _ibw_interp(v)
             results.update(ibw=v, ibw_interp=interp, ibw_cls=cls)
         except Exception as e:
-            results["ibw_error"] = str(e)
+            results["ibw_error"] = _error_text(e)
 
     elif calc == "adjbw":
         try:
@@ -4529,7 +4541,7 @@ def index():
             interp, cls = _adjbw_interp(weight, ideal_body_weight(height, sex))
             results.update(adjbw=v, adjbw_interp=interp, adjbw_cls=cls)
         except Exception as e:
-            results["adjbw_error"] = str(e)
+            results["adjbw_error"] = _error_text(e)
 
     elif calc == "si":
         try:
@@ -4537,7 +4549,7 @@ def index():
             interp, cls = _si_interp(v)
             results.update(si=v, si_interp=interp, si_cls=cls)
         except Exception as e:
-            results["si_error"] = str(e)
+            results["si_error"] = _error_text(e)
 
     elif calc == "abc":
         try:
@@ -4546,7 +4558,7 @@ def index():
             interp, cls = _abc_interp(v)
             results.update(abc=v, abc_interp=interp, abc_cls=cls)
         except Exception as e:
-            results["abc_error"] = str(e)
+            results["abc_error"] = _error_text(e)
 
     elif calc == "rts":
         try:
@@ -4554,7 +4566,7 @@ def index():
             interp, cls = _rts_interp(v)
             results.update(rts=v, rts_interp=interp, rts_cls=cls)
         except Exception as e:
-            results["rts_error"] = str(e)
+            results["rts_error"] = _error_text(e)
 
     elif calc == "iss":
         try:
@@ -4563,7 +4575,7 @@ def index():
             interp, cls = _iss_interp(v)
             results.update(iss=v, iss_interp=interp, iss_cls=cls)
         except Exception as e:
-            results["iss_error"] = str(e)
+            results["iss_error"] = _error_text(e)
 
     elif calc == "triss":
         try:
@@ -4572,7 +4584,7 @@ def index():
             interp, cls = _triss_interp(ps)
             results.update(triss=round(ps * 100, 1), triss_interp=interp, triss_cls=cls)
         except Exception as e:
-            results["triss_error"] = str(e)
+            results["triss_error"] = _error_text(e)
 
     elif calc == "mgap":
         try:
@@ -4581,7 +4593,7 @@ def index():
             interp, cls = _mgap_interp(v)
             results.update(mgap=v, mgap_interp=interp, mgap_cls=cls)
         except Exception as e:
-            results["mgap_error"] = str(e)
+            results["mgap_error"] = _error_text(e)
 
     elif calc == "gap":
         try:
@@ -4589,7 +4601,7 @@ def index():
             interp, cls = _gap_interp(v)
             results.update(gap=v, gap_interp=interp, gap_cls=cls)
         except Exception as e:
-            results["gap_error"] = str(e)
+            results["gap_error"] = _error_text(e)
 
     elif calc == "gcs":
         try:
@@ -4598,7 +4610,7 @@ def index():
             interp, cls = _gcs_interp(v)
             results.update(gcs=v, gcs_parts=f"E{e}V{vb}M{m}", gcs_interp=interp, gcs_cls=cls)
         except Exception as ex:
-            results["gcs_error"] = str(ex)
+            results["gcs_error"] = _error_text(ex)
 
     elif calc == "four":
         try:
@@ -4607,7 +4619,7 @@ def index():
             interp, cls = _four_interp(v)
             results.update(four=v, four_parts="E{}M{}B{}R{}".format(*p), four_interp=interp, four_cls=cls)
         except Exception as ex:
-            results["four_error"] = str(ex)
+            results["four_error"] = _error_text(ex)
 
     elif calc == "gcsp":
         try:
@@ -4615,7 +4627,7 @@ def index():
             interp, cls = _gcsp_interp(v)
             results.update(gcsp=v, gcsp_interp=interp, gcsp_cls=cls)
         except Exception as e:
-            results["gcsp_error"] = str(e)
+            results["gcsp_error"] = _error_text(e)
 
     elif calc == "camicu":
         try:
@@ -4624,7 +4636,7 @@ def index():
             interp, cls = _camicu_interp(v)
             results.update(camicu="Positive" if v else "Negative", camicu_interp=interp, camicu_cls=cls)
         except Exception as e:
-            results["camicu_error"] = str(e)
+            results["camicu_error"] = _error_text(e)
 
     elif calc == "ich":
         try:
@@ -4633,7 +4645,7 @@ def index():
             interp, cls = _ich_interp(v)
             results.update(ich=v, ich_interp=interp, ich_cls=cls)
         except Exception as e:
-            results["ich_error"] = str(e)
+            results["ich_error"] = _error_text(e)
 
     elif calc == "wfns":
         try:
@@ -4641,7 +4653,7 @@ def index():
             interp, cls = _wfns_interp(v)
             results.update(wfns=v, wfns_interp=interp, wfns_cls=cls)
         except Exception as e:
-            results["wfns_error"] = str(e)
+            results["wfns_error"] = _error_text(e)
 
     elif calc == "hunthess":
         try:
@@ -4649,7 +4661,7 @@ def index():
             interp, cls = _hunthess_interp(v)
             results.update(hunthess=v, hunthess_interp=interp, hunthess_cls=cls)
         except Exception as e:
-            results["hunthess_error"] = str(e)
+            results["hunthess_error"] = _error_text(e)
 
     elif calc == "mfisher":
         try:
@@ -4660,7 +4672,7 @@ def index():
             interp, cls = _mfisher_interp(v)
             results.update(mfisher=v, mfisher_interp=interp, mfisher_cls=cls)
         except Exception as e:
-            results["mfisher_error"] = str(e)
+            results["mfisher_error"] = _error_text(e)
 
     elif calc == "nutric":
         try:
@@ -4669,7 +4681,7 @@ def index():
             interp, cls = _nutric_interp(v)
             results.update(nutric=v, nutric_interp=interp, nutric_cls=cls)
         except Exception as e:
-            results["nutric_error"] = str(e)
+            results["nutric_error"] = _error_text(e)
 
     elif calc == "sofa":
         try:
@@ -4684,7 +4696,7 @@ def index():
             results.update(sofa=v, sofa_parts=" ".join(f"{l} {p}" for l, p in zip(labels, parts)),
                            sofa_interp=interp, sofa_cls=cls)
         except Exception as e:
-            results["sofa_error"] = str(e)
+            results["sofa_error"] = _error_text(e)
 
     elif calc == "qsofa":
         try:
@@ -4692,7 +4704,7 @@ def index():
             interp, cls = _qsofa_interp(v)
             results.update(qsofa=v, qsofa_interp=interp, qsofa_cls=cls)
         except Exception as e:
-            results["qsofa_error"] = str(e)
+            results["qsofa_error"] = _error_text(e)
 
     elif calc == "sirs":
         try:
@@ -4704,7 +4716,7 @@ def index():
             interp, cls = _sirs_interp(v)
             results.update(sirs=v, sirs_interp=interp, sirs_cls=cls)
         except Exception as e:
-            results["sirs_error"] = str(e)
+            results["sirs_error"] = _error_text(e)
 
     elif calc == "cpis":
         try:
@@ -4714,7 +4726,7 @@ def index():
             interp, cls = _cpis_interp(v)
             results.update(cpis=v, cpis_interp=interp, cpis_cls=cls)
         except Exception as e:
-            results["cpis_error"] = str(e)
+            results["cpis_error"] = _error_text(e)
 
     elif calc == "news2":
         try:
@@ -4724,7 +4736,7 @@ def index():
             interp, cls = _news2_interp(v, single_three)
             results.update(news2=v, news2_interp=interp, news2_cls=cls)
         except Exception as e:
-            results["news2_error"] = str(e)
+            results["news2_error"] = _error_text(e)
 
     elif calc == "curb65":
         try:
@@ -4733,7 +4745,7 @@ def index():
             interp, cls = _curb65_interp(v)
             results.update(curb65=v, curb65_interp=interp, curb65_cls=cls)
         except Exception as e:
-            results["curb65_error"] = str(e)
+            results["curb65_error"] = _error_text(e)
 
     elif calc == "wells_pe":
         try:
@@ -4744,7 +4756,7 @@ def index():
             interp, cls = _wells_pe_interp(v)
             results.update(wells_pe=v, wells_pe_interp=interp, wells_pe_cls=cls)
         except Exception as e:
-            results["wells_pe_error"] = str(e)
+            results["wells_pe_error"] = _error_text(e)
 
     elif calc == "wells_dvt":
         try:
@@ -4753,7 +4765,7 @@ def index():
             interp, cls = _wells_dvt_interp(v)
             results.update(wells_dvt=v, wells_dvt_interp=interp, wells_dvt_cls=cls)
         except Exception as e:
-            results["wells_dvt_error"] = str(e)
+            results["wells_dvt_error"] = _error_text(e)
 
     elif calc == "perc":
         try:
@@ -4764,7 +4776,7 @@ def index():
             interp, cls = _perc_interp(v)
             results.update(perc=v, perc_interp=interp, perc_cls=cls)
         except Exception as e:
-            results["perc_error"] = str(e)
+            results["perc_error"] = _error_text(e)
 
     elif calc == "geneva":
         try:
@@ -4775,7 +4787,7 @@ def index():
             interp, cls = _geneva_interp(v)
             results.update(geneva=v, geneva_interp=interp, geneva_cls=cls)
         except Exception as e:
-            results["geneva_error"] = str(e)
+            results["geneva_error"] = _error_text(e)
 
     elif calc == "fourts":
         try:
@@ -4784,7 +4796,7 @@ def index():
             interp, cls = _fourts_interp(v)
             results.update(fourts=v, fourts_interp=interp, fourts_cls=cls)
         except Exception as e:
-            results["fourts_error"] = str(e)
+            results["fourts_error"] = _error_text(e)
 
     elif calc == "dic":
         try:
@@ -4793,7 +4805,7 @@ def index():
             interp, cls = _dic_interp(v)
             results.update(dic=v, dic_interp=interp, dic_cls=cls)
         except Exception as e:
-            results["dic_error"] = str(e)
+            results["dic_error"] = _error_text(e)
 
     elif calc == "sic":
         try:
@@ -4802,7 +4814,7 @@ def index():
             interp, cls = _sic_interp(v, v - min(sofa4, 2))
             results.update(sic=v, sic_interp=interp, sic_cls=cls)
         except Exception as e:
-            results["sic_error"] = str(e)
+            results["sic_error"] = _error_text(e)
 
     elif calc == "cv":
         try:
@@ -4812,7 +4824,7 @@ def index():
             interp, cls = _cv_interp(v, female)
             results.update(cv=v, cv_interp=interp, cv_cls=cls)
         except Exception as e:
-            results["cv_error"] = str(e)
+            results["cv_error"] = _error_text(e)
 
     elif calc == "hb":
         try:
@@ -4821,7 +4833,7 @@ def index():
             interp, cls = _hb_interp(v)
             results.update(hb=v, hb_interp=interp, hb_cls=cls)
         except Exception as e:
-            results["hb_error"] = str(e)
+            results["hb_error"] = _error_text(e)
 
     elif calc == "pad":
         try:
@@ -4831,7 +4843,7 @@ def index():
             interp, cls = _pad_interp(v)
             results.update(pad=v, pad_interp=interp, pad_cls=cls)
         except Exception as e:
-            results["pad_error"] = str(e)
+            results["pad_error"] = _error_text(e)
 
     elif calc == "spesi":
         try:
@@ -4841,7 +4853,7 @@ def index():
             interp, cls = _spesi_interp(v)
             results.update(spesi=v, spesi_interp=interp, spesi_cls=cls)
         except Exception as e:
-            results["spesi_error"] = str(e)
+            results["spesi_error"] = _error_text(e)
 
     elif calc == "rox":
         try:
@@ -4849,7 +4861,7 @@ def index():
             interp, cls = _rox_interp(v)
             results.update(rox=v, rox_interp=interp, rox_cls=cls)
         except Exception as e:
-            results["rox_error"] = str(e)
+            results["rox_error"] = _error_text(e)
 
     elif calc == "hacor":
         try:
@@ -4858,7 +4870,7 @@ def index():
             interp, cls = _hacor_interp(v)
             results.update(hacor=v, hacor_interp=interp, hacor_cls=cls)
         except Exception as e:
-            results["hacor_error"] = str(e)
+            results["hacor_error"] = _error_text(e)
 
     elif calc == "lis":
         try:
@@ -4868,7 +4880,7 @@ def index():
             interp, cls = _lis_interp(v)
             results.update(lis=v, lis_interp=interp, lis_cls=cls)
         except Exception as e:
-            results["lis_error"] = str(e)
+            results["lis_error"] = _error_text(e)
 
     elif calc == "dp":
         try:
@@ -4876,7 +4888,7 @@ def index():
             interp, cls = _dp_interp(v)
             results.update(dp=v, dp_interp=interp, dp_cls=cls)
         except Exception as e:
-            results["dp_error"] = str(e)
+            results["dp_error"] = _error_text(e)
 
     elif calc == "cs":
         try:
@@ -4884,7 +4896,7 @@ def index():
             interp, cls = _cs_interp(v)
             results.update(cs=v, cs_interp=interp, cs_cls=cls)
         except Exception as e:
-            results["cs_error"] = str(e)
+            results["cs_error"] = _error_text(e)
 
     elif calc == "oi":
         try:
@@ -4892,7 +4904,7 @@ def index():
             interp, cls = _oi_interp(v)
             results.update(oi=v, oi_interp=interp, oi_cls=cls)
         except Exception as e:
-            results["oi_error"] = str(e)
+            results["oi_error"] = _error_text(e)
 
     elif calc == "osi":
         try:
@@ -4901,7 +4913,7 @@ def index():
             interp, cls = _osi_interp(v, spo2)
             results.update(osi=v, osi_interp=interp, osi_cls=cls)
         except Exception as e:
-            results["osi_error"] = str(e)
+            results["osi_error"] = _error_text(e)
 
     elif calc == "sf":
         try:
@@ -4910,7 +4922,7 @@ def index():
             interp, cls = _sf_interp(v, spo2)
             results.update(sf=v, sf_interp=interp, sf_cls=cls)
         except Exception as e:
-            results["sf_error"] = str(e)
+            results["sf_error"] = _error_text(e)
 
     elif calc == "mp":
         try:
@@ -4921,7 +4933,7 @@ def index():
             interp, cls = _mp_interp(v)
             results.update(mp=v, mp_interp=interp, mp_cls=cls)
         except Exception as e:
-            results["mp_error"] = str(e)
+            results["mp_error"] = _error_text(e)
 
     elif calc == "fena":
         try:
@@ -4932,7 +4944,7 @@ def index():
             interp, cls = _fena_interp(v)
             results.update(fena=v, fena_interp=interp, fena_cls=cls)
         except Exception as e:
-            results["fena_error"] = str(e)
+            results["fena_error"] = _error_text(e)
 
     elif calc == "feu":
         try:
@@ -4943,7 +4955,7 @@ def index():
             interp, cls = _feu_interp(v)
             results.update(feu=v, feu_interp=interp, feu_cls=cls)
         except Exception as e:
-            results["feu_error"] = str(e)
+            results["feu_error"] = _error_text(e)
 
     elif calc == "qtc":
         try:
@@ -4953,7 +4965,7 @@ def index():
             qtcfra = qtc_framingham(float(form["qtc_qt"]), float(form["qtc_hr"]))
             results.update(qtc=v, qtcf=qtcf, qtcfra=qtcfra, qtc_interp=interp, qtc_cls=cls)
         except Exception as e:
-            results["qtc_error"] = str(e)
+            results["qtc_error"] = _error_text(e)
 
     elif calc == "rsbi":
         try:
@@ -4961,7 +4973,7 @@ def index():
             interp, cls = _rsbi_interp(v)
             results.update(rsbi=v, rsbi_interp=interp, rsbi_cls=cls)
         except Exception as e:
-            results["rsbi_error"] = str(e)
+            results["rsbi_error"] = _error_text(e)
 
     elif calc == "trr":
         try:
@@ -4969,7 +4981,7 @@ def index():
             interp, cls = _trr_interp(v)
             results.update(trr=v, trr_interp=interp, trr_cls=cls)
         except Exception as e:
-            results["trr_error"] = str(e)
+            results["trr_error"] = _error_text(e)
 
     elif calc == "vr":
         try:
@@ -4977,7 +4989,7 @@ def index():
             interp, cls = _vr_interp(v)
             results.update(vr=v, vr_interp=interp, vr_cls=cls)
         except Exception as e:
-            results["vr_error"] = str(e)
+            results["vr_error"] = _error_text(e)
 
     elif calc == "vd":
         try:
@@ -4985,7 +4997,7 @@ def index():
             interp, cls = _vd_interp(v)
             results.update(vd=v, vd_interp=interp, vd_cls=cls)
         except Exception as e:
-            results["vd_error"] = str(e)
+            results["vd_error"] = _error_text(e)
 
     elif calc == "cao2":
         try:
@@ -4995,7 +5007,7 @@ def index():
             interp, cls = _cao2_interp(v)
             results.update(cao2=v, cao2_interp=interp, cao2_cls=cls)
         except Exception as e:
-            results["cao2_error"] = str(e)
+            results["cao2_error"] = _error_text(e)
 
     elif calc == "do2":
         try:
@@ -5006,7 +5018,7 @@ def index():
             interp, cls = _do2_interp(v)
             results.update(do2=v, do2_cao2=cao2, do2_interp=interp, do2_cls=cls)
         except Exception as e:
-            results["do2_error"] = str(e)
+            results["do2_error"] = _error_text(e)
 
     elif calc == "co2gap":
         try:
@@ -5014,7 +5026,7 @@ def index():
             interp, cls = _co2gap_interp(v)
             results.update(co2gap=v, co2gap_interp=interp, co2gap_cls=cls)
         except Exception as e:
-            results["co2gap_error"] = str(e)
+            results["co2gap_error"] = _error_text(e)
 
     elif calc == "o2er":
         try:
@@ -5022,7 +5034,7 @@ def index():
             interp, cls = _o2er_interp(v)
             results.update(o2er=v, o2er_interp=interp, o2er_cls=cls)
         except Exception as e:
-            results["o2er_error"] = str(e)
+            results["o2er_error"] = _error_text(e)
 
     elif calc == "vo2":
         try:
@@ -5036,7 +5048,7 @@ def index():
             interp, cls = _vo2_interp(v)
             results.update(vo2=v, vo2_cao2=cao2, vo2_cvo2=cvo2, vo2_interp=interp, vo2_cls=cls)
         except Exception as e:
-            results["vo2_error"] = str(e)
+            results["vo2_error"] = _error_text(e)
 
     elif calc == "shunt":
         try:
@@ -5052,7 +5064,7 @@ def index():
             results.update(shunt=v, shunt_pao2a=pao2a, shunt_cco2=cco2, shunt_cao2=cao2,
                            shunt_cvo2=cvo2, shunt_interp=interp, shunt_cls=cls)
         except Exception as e:
-            results["shunt_error"] = str(e)
+            results["shunt_error"] = _error_text(e)
 
     elif calc == "fick":
         try:
@@ -5069,7 +5081,7 @@ def index():
             results.update(fick=v, fick_vo2=vo2, fick_vo2_note=note, fick_cao2=cao2,
                            fick_cvo2=cvo2, fick_interp=interp, fick_cls=cls)
         except Exception as e:
-            results["fick_error"] = str(e)
+            results["fick_error"] = _error_text(e)
 
     elif calc == "ci":
         try:
@@ -5077,7 +5089,7 @@ def index():
             interp, cls = _ci_interp(v)
             results.update(ci=v, ci_interp=interp, ci_cls=cls)
         except Exception as e:
-            results["ci_error"] = str(e)
+            results["ci_error"] = _error_text(e)
 
     elif calc == "svr":
         try:
@@ -5087,7 +5099,7 @@ def index():
             interp, cls = _svr_interp(v)
             results.update(svr=v, svr_interp=interp, svr_cls=cls)
         except Exception as e:
-            results["svr_error"] = str(e)
+            results["svr_error"] = _error_text(e)
 
     elif calc == "pvr":
         try:
@@ -5097,7 +5109,7 @@ def index():
             interp, cls = _pvr_interp(v)
             results.update(pvr=v, pvr_dyn=round(v * 80), pvr_interp=interp, pvr_cls=cls)
         except Exception as e:
-            results["pvr_error"] = str(e)
+            results["pvr_error"] = _error_text(e)
 
     elif calc == "cpo":
         try:
@@ -5105,7 +5117,7 @@ def index():
             interp, cls = _cpo_interp(v)
             results.update(cpo=v, cpo_interp=interp, cpo_cls=cls)
         except Exception as e:
-            results["cpo_error"] = str(e)
+            results["cpo_error"] = _error_text(e)
 
     elif calc == "sv":
         try:
@@ -5113,7 +5125,7 @@ def index():
             interp, cls = _sv_interp(v)
             results.update(sv=v, sv_interp=interp, sv_cls=cls)
         except Exception as e:
-            results["sv_error"] = str(e)
+            results["sv_error"] = _error_text(e)
 
     elif calc == "ppv":
         try:
@@ -5121,7 +5133,7 @@ def index():
             interp, cls = _ppv_interp(v)
             results.update(ppv=v, ppv_interp=interp, ppv_cls=cls)
         except Exception as e:
-            results["ppv_error"] = str(e)
+            results["ppv_error"] = _error_text(e)
 
     elif calc == "lc":
         try:
@@ -5129,7 +5141,7 @@ def index():
             interp, cls = _lc_interp(v)
             results.update(lc=v, lc_interp=interp, lc_cls=cls)
         except Exception as e:
-            results["lc_error"] = str(e)
+            results["lc_error"] = _error_text(e)
 
     elif calc == "bd":
         try:
@@ -5140,7 +5152,7 @@ def index():
             interp, cls = _bd_interp(v)
             results.update(bd=v, bd_interp=interp, bd_cls=cls)
         except Exception as e:
-            results["bd_error"] = str(e)
+            results["bd_error"] = _error_text(e)
 
     elif calc == "uo":
         try:
@@ -5149,7 +5161,7 @@ def index():
             interp, cls = _uo_interp(v, hours)
             results.update(uo=v, uo_interp=interp, uo_cls=cls)
         except Exception as e:
-            results["uo_error"] = str(e)
+            results["uo_error"] = _error_text(e)
 
     elif calc == "sid":
         try:
@@ -5161,7 +5173,7 @@ def index():
             interp, cls = _sid_interp(v)
             results.update(sid=v, sid_interp=interp, sid_cls=cls)
         except Exception as e:
-            results["sid_error"] = str(e)
+            results["sid_error"] = _error_text(e)
 
     elif calc == "sig":
         try:
@@ -5172,7 +5184,7 @@ def index():
             interp, cls = _sig_interp(v)
             results.update(sig=v, sig_interp=interp, sig_cls=cls)
         except Exception as e:
-            results["sig_error"] = str(e)
+            results["sig_error"] = _error_text(e)
 
     elif calc == "eosm":
         try:
@@ -5180,7 +5192,7 @@ def index():
             interp, cls = _eosm_interp(v)
             results.update(eosm=v, eosm_interp=interp, eosm_cls=cls)
         except Exception as e:
-            results["eosm_error"] = str(e)
+            results["eosm_error"] = _error_text(e)
 
     elif calc == "uag":
         try:
@@ -5189,7 +5201,7 @@ def index():
             interp, cls = _uag_interp(v, una)
             results.update(uag=v, uag_interp=interp, uag_cls=cls)
         except Exception as e:
-            results["uag_error"] = str(e)
+            results["uag_error"] = _error_text(e)
 
     elif calc == "uog":
         try:
@@ -5200,7 +5212,7 @@ def index():
             interp, cls = _uog_interp(v)
             results.update(uog=v, uog_nh4=round(v / 2, 1), uog_interp=interp, uog_cls=cls)
         except Exception as e:
-            results["uog_error"] = str(e)
+            results["uog_error"] = _error_text(e)
 
     elif calc == "ttkg":
         try:
@@ -5209,7 +5221,7 @@ def index():
             interp, cls = _ttkg_interp(v, pk, uosm, posm)
             results.update(ttkg=v, ttkg_interp=interp, ttkg_cls=cls)
         except Exception as e:
-            results["ttkg_error"] = str(e)
+            results["ttkg_error"] = _error_text(e)
 
     elif calc == "efwc":
         try:
@@ -5220,7 +5232,7 @@ def index():
             interp, cls = _efwc_interp(v, pna)
             results.update(efwc=v, efwc_interp=interp, efwc_cls=cls)
         except Exception as e:
-            results["efwc_error"] = str(e)
+            results["efwc_error"] = _error_text(e)
 
     elif calc == "pk":
         try:
@@ -5229,7 +5241,7 @@ def index():
             interp, cls = _pk_interp(v, tbsa, float(h_str) if h_str else None)
             results.update(pk=v, pk_interp=interp, pk_cls=cls)
         except Exception as e:
-            results["pk_error"] = str(e)
+            results["pk_error"] = _error_text(e)
 
     elif calc == "mf":
         try:
@@ -5238,7 +5250,7 @@ def index():
             interp, cls = _mf_interp(v, weight)
             results.update(mf=v, mf_interp=interp, mf_cls=cls)
         except Exception as e:
-            results["mf_error"] = str(e)
+            results["mf_error"] = _error_text(e)
 
     elif calc == "nb":
         try:
@@ -5246,7 +5258,7 @@ def index():
             interp, cls = _nb_interp(v)
             results.update(nb=v, nb_interp=interp, nb_cls=cls)
         except Exception as e:
-            results["nb_error"] = str(e)
+            results["nb_error"] = _error_text(e)
 
     elif calc == "hh":
         try:
@@ -5255,7 +5267,7 @@ def index():
             interp, cls = _hh_interp(v, float(ph_str) if ph_str else None)
             results.update(hh=v, hh_interp=interp, hh_cls=cls)
         except Exception as e:
-            results["hh_error"] = str(e)
+            results["hh_error"] = _error_text(e)
 
     elif calc == "abl":
         try:
@@ -5264,7 +5276,7 @@ def index():
             interp, cls = _abl_interp(v, weight * (65 if sex == "female" else 70))
             results.update(abl=v, abl_interp=interp, abl_cls=cls)
         except Exception as e:
-            results["abl_error"] = str(e)
+            results["abl_error"] = _error_text(e)
 
     elif calc == "cpp":
         try:
@@ -5273,7 +5285,7 @@ def index():
             interp, cls = _cpp_interp(v, icp)
             results.update(cpp=v, cpp_interp=interp, cpp_cls=cls)
         except Exception as e:
-            results["cpp_error"] = str(e)
+            results["cpp_error"] = _error_text(e)
 
     elif calc == "mpp":
         try:
@@ -5282,7 +5294,7 @@ def index():
             interp, cls = _mpp_interp(v, cvp)
             results.update(mpp=v, mpp_interp=interp, mpp_cls=cls)
         except Exception as e:
-            results["mpp_error"] = str(e)
+            results["mpp_error"] = _error_text(e)
 
     elif calc == "pht":
         try:
@@ -5292,7 +5304,7 @@ def index():
             interp, cls = _pht_interp(v)
             results.update(pht=v, pht_interp=interp, pht_cls=cls)
         except Exception as e:
-            results["pht_error"] = str(e)
+            results["pht_error"] = _error_text(e)
 
     elif calc == "bsa":
         try:
@@ -5300,7 +5312,7 @@ def index():
             interp, cls = _bsa_interp(v)
             results.update(bsa=v, bsa_interp=interp, bsa_cls=cls)
         except Exception as e:
-            results["bsa_error"] = str(e)
+            results["bsa_error"] = _error_text(e)
 
     elif calc == "vis":
         try:
@@ -5312,7 +5324,7 @@ def index():
             interp, cls = _vis_interp(v)
             results.update(vis=v, vis_interp=interp, vis_cls=cls)
         except Exception as e:
-            results["vis_error"] = str(e)
+            results["vis_error"] = _error_text(e)
 
     elif calc == "egfr":
         try:
@@ -5322,7 +5334,7 @@ def index():
             interp, cls = _egfr_interp(v)
             results.update(egfr=v, egfr_interp=interp, egfr_cls=cls)
         except Exception as e:
-            results["egfr_error"] = str(e)
+            results["egfr_error"] = _error_text(e)
 
     elif calc == "meld":
         try:
@@ -5332,7 +5344,7 @@ def index():
             interp, cls = _meld_interp(v)
             results.update(meld=v, meld_interp=interp, meld_cls=cls)
         except Exception as e:
-            results["meld_error"] = str(e)
+            results["meld_error"] = _error_text(e)
 
     elif calc == "childpugh":
         try:
@@ -5341,7 +5353,7 @@ def index():
             interp, cls = _child_pugh_interp(v)
             results.update(childpugh=v, childpugh_interp=interp, childpugh_cls=cls)
         except Exception as e:
-            results["childpugh_error"] = str(e)
+            results["childpugh_error"] = _error_text(e)
 
     elif calc == "albi":
         try:
@@ -5349,7 +5361,7 @@ def index():
             interp, cls = _albi_interp(v)
             results.update(albi=v, albi_interp=interp, albi_cls=cls)
         except Exception as e:
-            results["albi_error"] = str(e)
+            results["albi_error"] = _error_text(e)
 
     elif calc == "maddrey":
         try:
@@ -5357,7 +5369,7 @@ def index():
             interp, cls = _maddrey_interp(v)
             results.update(maddrey=v, maddrey_interp=interp, maddrey_cls=cls)
         except Exception as e:
-            results["maddrey_error"] = str(e)
+            results["maddrey_error"] = _error_text(e)
 
     elif calc == "lille":
         try:
@@ -5366,7 +5378,7 @@ def index():
             interp, cls = _lille_interp(v)
             results.update(lille=v, lille_interp=interp, lille_cls=cls)
         except Exception as e:
-            results["lille_error"] = str(e)
+            results["lille_error"] = _error_text(e)
 
     elif calc == "bisap":
         try:
@@ -5376,7 +5388,7 @@ def index():
             interp, cls = _bisap_interp(v)
             results.update(bisap=v, bisap_interp=interp, bisap_cls=cls)
         except Exception as e:
-            results["bisap_error"] = str(e)
+            results["bisap_error"] = _error_text(e)
 
     elif calc == "ranson":
         try:
@@ -5385,7 +5397,7 @@ def index():
             interp, cls = _ranson_interp(v)
             results.update(ranson=v, ranson_interp=interp, ranson_cls=cls)
         except Exception as e:
-            results["ranson_error"] = str(e)
+            results["ranson_error"] = _error_text(e)
 
     elif calc == "gi":
         try:
@@ -5394,7 +5406,7 @@ def index():
             interp, cls = _gi_interp(v)
             results.update(gi=v, gi_interp=interp, gi_cls=cls)
         except Exception as e:
-            results["gi_error"] = str(e)
+            results["gi_error"] = _error_text(e)
 
     elif calc == "ctsi":
         try:
@@ -5402,7 +5414,7 @@ def index():
             interp, cls = _ctsi_interp(v)
             results.update(ctsi=v, ctsi_interp=interp, ctsi_cls=cls)
         except Exception as e:
-            results["ctsi_error"] = str(e)
+            results["ctsi_error"] = _error_text(e)
 
     elif calc == "mctsi":
         try:
@@ -5411,7 +5423,7 @@ def index():
             interp, cls = _mctsi_interp(v)
             results.update(mctsi=v, mctsi_interp=interp, mctsi_cls=cls)
         except Exception as e:
-            results["mctsi_error"] = str(e)
+            results["mctsi_error"] = _error_text(e)
 
     elif calc == "haps":
         try:
@@ -5420,7 +5432,7 @@ def index():
             interp, cls = _haps_interp(harmless)
             results.update(haps="Harmless" if harmless else "Not harmless", haps_interp=interp, haps_cls=cls)
         except Exception as e:
-            results["haps_error"] = str(e)
+            results["haps_error"] = _error_text(e)
 
     elif calc == "gbs":
         try:
@@ -5431,7 +5443,7 @@ def index():
             interp, cls = _gbs_interp(v)
             results.update(gbs=v, gbs_interp=interp, gbs_cls=cls)
         except Exception as e:
-            results["gbs_error"] = str(e)
+            results["gbs_error"] = _error_text(e)
 
     elif calc == "aims65":
         try:
@@ -5440,7 +5452,7 @@ def index():
             interp, cls = _aims65_interp(v)
             results.update(aims65=v, aims65_interp=interp, aims65_cls=cls)
         except Exception as e:
-            results["aims65_error"] = str(e)
+            results["aims65_error"] = _error_text(e)
 
     elif calc == "rockall":
         try:
@@ -5449,7 +5461,7 @@ def index():
             interp, cls = _rockall_interp(v)
             results.update(rockall=v, rockall_interp=interp, rockall_cls=cls)
         except Exception as e:
-            results["rockall_error"] = str(e)
+            results["rockall_error"] = _error_text(e)
 
     elif calc == "frockall":
         try:
@@ -5459,7 +5471,7 @@ def index():
             interp, cls = _frockall_interp(v)
             results.update(frockall=v, frockall_interp=interp, frockall_cls=cls)
         except Exception as e:
-            results["frockall_error"] = str(e)
+            results["frockall_error"] = _error_text(e)
 
     elif calc == "saag":
         try:
@@ -5468,7 +5480,7 @@ def index():
             interp, cls = _saag_interp(v, float(p_str) if p_str else None)
             results.update(saag=v, saag_interp=interp, saag_cls=cls)
         except Exception as e:
-            results["saag_error"] = str(e)
+            results["saag_error"] = _error_text(e)
 
     elif calc == "lights":
         try:
@@ -5486,7 +5498,7 @@ def index():
                 g_interp, g_cls = _pleural_albumin_interp(grad, ex)
                 results.update(lights_grad=grad, lights_grad_interp=g_interp, lights_grad_cls=g_cls)
         except Exception as e:
-            results["lights_error"] = str(e)
+            results["lights_error"] = _error_text(e)
 
     elif calc == "crrt":
         try:
@@ -5498,7 +5510,7 @@ def index():
             interp, cls = _crrt_interp(v)
             results.update(crrt=v, crrt_interp=interp, crrt_cls=cls)
         except Exception as e:
-            results["crrt_error"] = str(e)
+            results["crrt_error"] = _error_text(e)
 
     elif calc == "fo":
         try:
@@ -5507,7 +5519,7 @@ def index():
             interp, cls = _fo_interp(v)
             results.update(fo=v, fo_net=round(fin - fout, 1), fo_interp=interp, fo_cls=cls)
         except Exception as e:
-            results["fo_error"] = str(e)
+            results["fo_error"] = _error_text(e)
 
     elif calc == "aki":
         try:
@@ -5516,7 +5528,7 @@ def index():
             interp, cls = _aki_interp(v, base, cur, form.get("aki_rrt") == "yes")
             results.update(aki=v, aki_delta=round(cur - base, 2), aki_interp=interp, aki_cls=cls)
         except Exception as e:
-            results["aki_error"] = str(e)
+            results["aki_error"] = _error_text(e)
 
     elif calc == "nar":
         try:
@@ -5525,7 +5537,7 @@ def index():
             interp, cls = _nar_interp(v, init)
             results.update(nar=v, nar_delta=round(cur - init, 1), nar_interp=interp, nar_cls=cls)
         except Exception as e:
-            results["nar_error"] = str(e)
+            results["nar_error"] = _error_text(e)
 
     elif calc == "urr":
         try:
@@ -5541,9 +5553,9 @@ def index():
                     ki, kc = _ktv_interp(k)
                     results.update(ktv=k, ktv_interp=ki, ktv_cls=kc)
                 except Exception as e:
-                    results["ktv_error"] = str(e)
+                    results["ktv_error"] = _error_text(e)
         except Exception as e:
-            results["urr_error"] = str(e)
+            results["urr_error"] = _error_text(e)
 
     elif calc == "crcl":
         try:
@@ -5554,7 +5566,7 @@ def index():
             interp, cls = _crcl_interp(v)
             results.update(crcl=v, crcl_interp=interp, crcl_cls=cls)
         except Exception as e:
-            results["crcl_error"] = str(e)
+            results["crcl_error"] = _error_text(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form)
 

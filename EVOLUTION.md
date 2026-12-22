@@ -1188,3 +1188,12 @@ outcome: rejected
 metrics: lines=719 dead=0
 note: REJECTED — tests failed — idea: accept-decimal-form-values; tried step="any" on app.py's ten number inputs, because the default step=1 makes browsers refuse decimals such as weight 72.5 and creatinine's step=0.1 refuses 0.85; the failure was a wrong expected value in the newly added test (86.2 written, correct CrCl 86.3), not a fault found in the app change, but the rule is to revert on any failure, so everything was reverted and the decimal problem remains open for a later generation; metrics are for the reverted code; the model field above is the fixed text from the prompt template, not a verified record of the model that ran; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions).
 ---
+---
+gen: robust-0124
+date: 2026-12-22
+model: claude-sonnet-4-6
+idea: accept-decimal-form-values
+outcome: accepted
+metrics: lines=721 dead=0
+note: Lines were 719 (below the 720 threshold) so no deletion was needed first; set step="any" on all ten number inputs in app.py, because the default step=1 (and creatinine's step=0.1) made browsers refuse valid decimals such as weight 72.5 and creatinine 0.85 before they reached the server — reproduced in Chromium before the change (submit blocked) and confirmed fixed after it (CrCl 106.6), completing the idea rejected in gen 0123 for a wrong expected value in its test; added a check that every number input has step="any" and a decimal CrCl post; calculator.py and valid outputs unchanged; lines are now 721, above the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not a verified record of the model that ran; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo had to be attached with push access before pushing, and the proxy again refused the tag push (the branch pushed fine).
+---

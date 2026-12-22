@@ -591,7 +591,9 @@ function glasgowComaScale(eye, verbal, motor) {
 function kdigoAkiStage(baselineCr, currentCr) {
     // KDIGO AKI creatinine stage (0-3): >= 3x baseline or rise to >= 4.0 mg/dL (with rise >= 0.3) stage 3, >= 2x stage 2, >= 1.5x or rise >= 0.3 mg/dL stage 1
     if (baselineCr <= 0 || currentCr < 0) throw new Error("Baseline creatinine must be > 0 and current creatinine >= 0");
-    const ratio = currentCr / baselineCr, rise = currentCr - baselineCr;
+    // Rounded to 6 dp so binary float error cannot miss a threshold (e.g. 1.4 - 1.1 = 0.2999...)
+    const round6 = (x) => Math.round(x * 1e6) / 1e6;
+    const ratio = round6(currentCr / baselineCr), rise = round6(currentCr - baselineCr);
     return ratio >= 3 || (currentCr >= 4 && rise >= 0.3) ? 3 : ratio >= 2 ? 2 : ratio >= 1.5 || rise >= 0.3 ? 1 : 0;
 }
 

@@ -897,6 +897,13 @@ test("KDIGO AKI stage", () => {
     expect(kdigoAkiStage(2.0, 4.2)).toBe(3);
 });
 
+test("KDIGO AKI stage exact thresholds despite float error", () => {
+    // 1.4 − 1.1 = 0.2999… and 3.3 / 1.1 = 2.9999… in binary floating point
+    expect(kdigoAkiStage(1.1, 1.4)).toBe(1);
+    expect(kdigoAkiStage(1.1, 3.3)).toBe(3);
+    expect(kdigoAkiStage(1.1, 1.39)).toBe(0);
+});
+
 test("KDIGO AKI stage invalid input", () => {
     expect(() => kdigoAkiStage(0, 1.0)).toThrow();
     expect(() => kdigoAkiStage(1.0, -1)).toThrow();

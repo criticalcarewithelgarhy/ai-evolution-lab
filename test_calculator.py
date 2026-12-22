@@ -739,6 +739,7 @@ def test_app_every_card_computes_its_placeholder_example():
     client = app.test_client()
     html = client.get("/").get_data(as_text=True)
     example = dict(re.findall(r'name="(\w+)"[^>]*placeholder="([^"]+)"', html))
+    assert 'name="weight" step="any"' in html  # whole-number default step would make browsers reject 70.5 kg
     for key in CALCS:
         body = client.post("/", data={**example, "calc": key}).get_data(as_text=True)
         assert f'<div class="result" id="{key}">' in body, key

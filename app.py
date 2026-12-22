@@ -33,8 +33,8 @@ TEMPLATE = """{% macro result(key, unit="") %}
   <div class="error">{{ results[key ~ '_error'] }}</div>
   {% endif %}
 {% endmacro -%}
-{% macro num(name, label, ph, step=None) %}
-      <div class="field"><label>{{ label }}</label><input type="number" name="{{ name }}"{% if step %} step="{{ step }}"{% endif %} value="{{ form[name] or '' }}" placeholder="{{ ph }}"></div>
+{% macro num(name, label, ph, step="any") %}
+      <div class="field"><label>{{ label }}</label><input type="number" name="{{ name }}" step="{{ step }}" value="{{ form[name] or '' }}" placeholder="{{ ph }}"></div>
 {% endmacro -%}
 {% macro sel(name, label, opts) %}
       <div class="field"><label>{{ label }}</label><select name="{{ name }}">

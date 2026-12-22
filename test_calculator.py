@@ -326,3 +326,9 @@ def test_app_very_high_crcl_not_labelled_normal(client):
     assert "847.2" in html and "Very high" in html and "Normal (≥ 90" not in html
     html = client.post("/", data={**base, "creatinine": "2.0"}).get_data(as_text=True)
     assert "Very high" not in html and "Normal (≥ 90" in html
+
+
+def test_app_error_is_target_of_form_anchor(client):
+    for calc in ("map", "pf", "ag", "crcl"):  # forms post to /#<calc>, but errors had no such id, so on phones they stayed off-screen
+        html = client.post("/", data={"calc": calc}).get_data(as_text=True)
+        assert f'action="/#{calc}"' in html and html.count(f'id="{calc}"') == 1 and f'<div class="error" id="{calc}" role="alert">Missing values' in html

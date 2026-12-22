@@ -1091,3 +1091,12 @@ outcome: accepted
 metrics: gen=0116 lines=1392 dead=0 cap=1500 headroom=108
 note: Replaced the four-branch cardiovascular if/elif chain in sofa_score with a single max() over the weighted criteria, saving 6 lines to move away from the 1400-line threshold; outputs matched the old version on 1152 MAP/dopamine/dobutamine/epinephrine/norepinephrine combinations; tag gen-headless-0117 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push succeeded.
 ---
+---
+gen: 0118
+date: 2026-12-22
+model: unverified (template default not confirmed as the serving model)
+idea: fix kdigo threshold float misses
+outcome: accepted
+metrics: gen=0117 lines=1394 dead=0 cap=1500 headroom=106
+note: Rounded the ratio and rise in kdigo_aki_stage to 6 decimals because float error made exact-threshold cases stage too low (Cr 1.1 → 1.4 gave 0 instead of 1, 1.1 → 3.3 gave 2 instead of 3; 14 of 32 tested +0.3 rises were missed), with two assertions added; tag gen-headless-0118 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push succeeded; protocol note — setup ran `git log` (last 5 commit subjects only), no history used in the decision.
+---

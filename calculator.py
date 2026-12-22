@@ -2350,3 +2350,27 @@ def fractional_excretion_magnesium(urine_mg: float, plasma_mg: float, urine_cr: 
     femg = urine_mg * plasma_cr / (0.7 * plasma_mg * urine_cr) * 100
     category = "renal" if femg > 2 else "extrarenal"
     return round(femg, 2), category
+
+
+def tmp_gfr_phosphate(urine_po4: float, plasma_po4: float, urine_cr: float, plasma_cr: float) -> tuple:
+    """
+    Renal phosphate threshold TmP/GFR (Kenny & Glen 1973 algorithm for the Walton-Bijvoet nomogram).
+    FEPO4 = (UPO4 × PCr) / (PPO4 × UCr); TRP = 1 − FEPO4.
+    TRP ≤ 0.86: TmP/GFR = TRP × PPO4; TRP > 0.86: TmP/GFR = 0.3 × TRP / (1 − 0.8 × TRP) × PPO4.
+    Phosphate and creatinine each in matching units; TmP/GFR is returned in the plasma phosphate unit
+    (adult reference ≈ 2.5–4.2 mg/dL, 0.8–1.35 mmol/L; age- and lab-dependent).
+    In hypophosphataemia, FEPO4 > 5 % suggests renal wasting (hyperparathyroidism, FGF23 excess,
+    Fanconi); ≤ 5 % suggests redistribution (refeeding, alkalosis, insulin) or GI loss.
+    Returns (FEPO4 %, TmP/GFR, category string: 'extrarenal' | 'renal').
+    """
+    if urine_po4 < 0:
+        raise ValueError("Urine phosphate must be non-negative")
+    if plasma_po4 <= 0 or urine_cr <= 0 or plasma_cr <= 0:
+        raise ValueError("Plasma phosphate and creatinine values must be positive")
+    fe = urine_po4 * plasma_cr / (plasma_po4 * urine_cr)
+    if fe > 1:
+        raise ValueError("Phosphate excretion exceeds filtered load; check units and samples")
+    trp = 1 - fe
+    alpha = trp if trp <= 0.86 else 0.3 * trp / (1 - 0.8 * trp)
+    fe_pct = round(fe * 100, 2)
+    return fe_pct, round(alpha * plasma_po4, 2), "renal" if fe_pct > 5 else "extrarenal"

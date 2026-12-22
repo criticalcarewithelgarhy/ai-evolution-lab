@@ -2593,3 +2593,27 @@ def test_femg_bad_input():
         fractional_excretion_magnesium(1.0, 0, 100, 1.0)
     with pytest.raises(ValueError):
         fractional_excretion_magnesium(-1, 1.0, 100, 1.0)
+
+
+from calculator import tmp_gfr_phosphate
+
+
+def test_tmp_gfr_renal_wasting():
+    # FE = 40 × 1 / (2 × 100) = 20 %, TRP 0.80 ≤ 0.86 → 0.80 × 2 = 1.6
+    assert tmp_gfr_phosphate(40, 2.0, 100, 1.0) == (20.0, 1.6, "renal")
+
+
+def test_tmp_gfr_extrarenal():
+    # FE 1 %, TRP 0.99 → 0.297 / 0.208 × 2 = 2.856
+    assert tmp_gfr_phosphate(2, 2.0, 100, 1.0) == (1.0, 2.86, "extrarenal")
+
+
+def test_tmp_gfr_boundary():
+    # FE exactly 5 % → extrarenal (> 5 required); TRP 0.95 → 0.285 / 0.24 = 1.1875
+    assert tmp_gfr_phosphate(5, 1.0, 100, 1.0) == (5.0, 1.19, "extrarenal")
+
+
+def test_tmp_gfr_bad_input():
+    for args in ((-1, 2, 100, 1), (10, 0, 100, 1), (10, 2, 0, 1), (300, 2, 100, 1)):
+        with pytest.raises(ValueError):
+            tmp_gfr_phosphate(*args)

@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva, bova_score, hestia_criteria, HESTIA_ITEMS, padua_score, PADUA_ITEMS, improve_vte_score, IMPROVE_VTE_ITEMS, improve_bleeding_score, IMPROVE_BLEED_ITEMS, wells_dvt, WELLS_DVT_ITEMS, caprini_score, CAPRINI_ITEMS, ciwa_ar, CIWA_AR_ITEMS, cows_score, COWS_ITEMS, rass, RASS_LEVELS, cpot, CPOT_ITEMS, behavioral_pain_scale, BPS_ITEMS, icdsc, ICDSC_ITEMS, cam_icu, murray_lung_injury_score, hacor_score, ventilatory_ratio, spo2_fio2_ratio, oxygenation_saturation_index, mnutric_score, penn_state_rmr, nitrogen_balance, refeeding_risk_nice, propofol_calories, aspen_nutrition_targets, kdigo_aki_stage, furosemide_stress_test, crrt_effluent_dose, citrate_calcium_ratio, mehran_cin_score, kinetic_egfr, dialysis_kt_v, electrolyte_free_water_clearance, urine_protein_creatinine_ratio, measured_creatinine_clearance, renal_failure_index, bun_creatinine_ratio, fractional_excretion_magnesium, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva, bova_score, hestia_criteria, HESTIA_ITEMS, padua_score, PADUA_ITEMS, improve_vte_score, IMPROVE_VTE_ITEMS, improve_bleeding_score, IMPROVE_BLEED_ITEMS, wells_dvt, WELLS_DVT_ITEMS, caprini_score, CAPRINI_ITEMS, ciwa_ar, CIWA_AR_ITEMS, cows_score, COWS_ITEMS, rass, RASS_LEVELS, cpot, CPOT_ITEMS, behavioral_pain_scale, BPS_ITEMS, icdsc, ICDSC_ITEMS, cam_icu, murray_lung_injury_score, hacor_score, ventilatory_ratio, spo2_fio2_ratio, oxygenation_saturation_index, mnutric_score, penn_state_rmr, nitrogen_balance, refeeding_risk_nice, propofol_calories, aspen_nutrition_targets, kdigo_aki_stage, furosemide_stress_test, crrt_effluent_dose, citrate_calcium_ratio, mehran_cin_score, kinetic_egfr, dialysis_kt_v, electrolyte_free_water_clearance, urine_protein_creatinine_ratio, measured_creatinine_clearance, renal_failure_index, bun_creatinine_ratio, fractional_excretion_magnesium, tmp_gfr_phosphate, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -3409,10 +3409,31 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>TmP/GFR (renal phosphate threshold)</h2>
+    <div class="formula">TRP = 1 − (UPO₄ × PCr) / (PPO₄ × UCr); TmP/GFR = TRP × PPO₄ if TRP ≤ 0.86, else 0.3 × TRP / (1 − 0.8 × TRP) × PPO₄</div>
+    <form method="POST" action="/#tmpgfr">
+      <input type="hidden" name="calc" value="tmpgfr">
+      <div class="field"><label>Urine phosphate (mg/dL)</label><input type="number" name="tmpgfr_upo4" step="any" value="{{ form.tmpgfr_upo4 or '' }}"></div>
+      <div class="field"><label>Plasma phosphate (mg/dL)</label><input type="number" name="tmpgfr_ppo4" step="any" value="{{ form.tmpgfr_ppo4 or '' }}"></div>
+      <div class="field"><label>Urine creatinine (mg/dL)</label><input type="number" name="tmpgfr_ucr" step="any" value="{{ form.tmpgfr_ucr or '' }}"></div>
+      <div class="field"><label>Plasma creatinine (mg/dL)</label><input type="number" name="tmpgfr_pcr" step="any" value="{{ form.tmpgfr_pcr or '' }}"></div>
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.tmpgfr is defined %}
+    <div class="result" id="tmpgfr">
+      <span class="val">{{ results.tmpgfr }}</span>
+      <div class="interp {{ results.tmpgfr_cls }}">{{ results.tmpgfr_interp }}</div>
+    </div>
+    {% elif results.tmpgfr_error is defined %}
+    <div class="error">{{ results.tmpgfr_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0123 · 2026-12-21 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete · sPESI · Revised Geneva · BOVA · Hestia · Padua · IMPROVE VTE · IMPROVE Bleeding · Wells DVT · Caprini · CIWA-Ar · COWS · RASS · CPOT · BPS · ICDSC · CAM-ICU · Murray LIS · HACOR · VR · S/F · OSI · mNUTRIC · Penn State · N Balance · Refeeding Risk · Propofol kcal · ASPEN Targets · KDIGO AKI · FST · CRRT Dose · Ca Ratio · Mehran CIN · Kinetic eGFR · Kt/V · EFWC · UPCR · Measured CrCl · RFI · BUN:Cr · FEMg</span>
+  <span>gen-breadth-0124 · 2026-12-22 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete · sPESI · Revised Geneva · BOVA · Hestia · Padua · IMPROVE VTE · IMPROVE Bleeding · Wells DVT · Caprini · CIWA-Ar · COWS · RASS · CPOT · BPS · ICDSC · CAM-ICU · Murray LIS · HACOR · VR · S/F · OSI · mNUTRIC · Penn State · N Balance · Refeeding Risk · Propofol kcal · ASPEN Targets · KDIGO AKI · FST · CRRT Dose · Ca Ratio · Mehran CIN · Kinetic eGFR · Kt/V · EFWC · UPCR · Measured CrCl · RFI · BUN:Cr · FEMg · TmP/GFR</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -5331,6 +5352,18 @@ def index():
                            femg_interp=f"{txt}; valid only when plasma Mg is low")
         except Exception as e:
             results["femg_error"] = str(e)
+
+    elif calc == "tmpgfr":
+        try:
+            fe, tmp, cat = tmp_gfr_phosphate(float(form["tmpgfr_upo4"]), float(form["tmpgfr_ppo4"]),
+                                             float(form["tmpgfr_ucr"]), float(form["tmpgfr_pcr"]))
+            cls = {"renal": "crit", "extrarenal": "warn"}[cat]
+            txt = {"renal": "FEPO₄ > 5 % — renal phosphate wasting (hyperparathyroidism, FGF23 excess, Fanconi)",
+                   "extrarenal": "FEPO₄ ≤ 5 % — renal conservation; suggests redistribution (refeeding, alkalosis) or GI loss"}[cat]
+            results.update(tmpgfr=f"TmP/GFR {tmp} mg/dL · FEPO₄ {fe} %", tmpgfr_cls=cls,
+                           tmpgfr_interp=f"{txt}; valid only when plasma PO₄ is low; adult TmP/GFR ≈ 2.5–4.2 mg/dL")
+        except Exception as e:
+            results["tmpgfr_error"] = str(e)
 
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form,
                                   hestia_items=HESTIA_ITEMS, padua_items=PADUA_ITEMS,

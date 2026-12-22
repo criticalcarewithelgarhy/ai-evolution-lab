@@ -1166,3 +1166,13 @@ outcome: accepted
 metrics: lines=8302 dead=0
 note: Gave all 60 number inputs in app.py that lacked one an explicit step (any for 58 continuous fields such as weight, 1 for the HACOR GCS and Murray CXR quadrant counts) because browsers were rejecting decimals like 72.5 kg, with a test that every number input declares a step, plus refreshed the footer; no formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0127 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0128
+date: 2026-12-22
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: anchor error messages to cards
+outcome: accepted
+metrics: lines=8307 dead=0
+note: Gave all 123 card error messages in app.py the id their form posts to (/#card), because on invalid input the browser stayed at the top of the page and the error was off-screen, with a test that every form anchor has a matching error id, plus refreshed the footer; no formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0128 tag push failed.
+---

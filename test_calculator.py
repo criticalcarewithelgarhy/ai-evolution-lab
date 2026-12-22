@@ -241,6 +241,13 @@ def test_free_water_deficit_bad_sex():
         free_water_deficit(160, 70, "x")
 
 
+def test_free_water_deficit_needs_high_sodium():
+    # Na 130 would give a meaningless −3.0 L "deficit"; Na 140 is exactly no deficit
+    assert free_water_deficit(140, 70, "male") == 0.0
+    with pytest.raises(ValueError):
+        free_water_deficit(130, 70, "male")
+
+
 def test_corrected_calcium_low_albumin():
     # Ca 7.6, albumin 2.0 → 7.6 + 0.8 × 2 = 9.2
     assert corrected_calcium(7.6, 2.0) == 9.2

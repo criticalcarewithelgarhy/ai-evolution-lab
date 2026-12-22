@@ -122,8 +122,8 @@ def corrected_sodium(sodium: float, glucose: float) -> float:
 
 def free_water_deficit(sodium: float, weight: float, sex: str) -> float:
     """FWD (L) = TBW * (Na / 140 - 1); TBW = 0.6 * kg (male) or 0.5 * kg (female)"""
-    if sodium <= 0 or weight <= 0:
-        raise ValueError("Sodium and weight must be positive")
+    if sodium < 140 or weight <= 0:
+        raise ValueError("Sodium must be >= 140 for a water deficit and weight positive")
     return round(_total_body_water(weight, sex) * (sodium / 140 - 1), 1)
 
 

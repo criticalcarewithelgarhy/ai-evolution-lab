@@ -186,6 +186,9 @@ TEMPLATE = """<!DOCTYPE html>
       {% if results.crcl_adj is defined %}
       <div class="interp {{ results.crcl_adj_cls }}">Using {{ results.crcl_basis }} body weight {{ results.crcl_wt }} kg: CrCl {{ results.crcl_adj }} mL/min — {{ results.crcl_adj_interp }}</div>
       {% endif %}
+      {# CG assumes creatinine production = excretion; in early AKI creatinine lags the GFR fall, so a
+         near-anuric patient with Cr still 1.0 read green "Normal" with no hint. One line covers both CrCls #}
+      <div class="interp">Assumes stable creatinine: overestimates while creatinine is rising (AKI), underestimates while it is falling (recovery); not valid on dialysis</div>
     </div>
     {% endif %}
     {# a bad optional input (albumin/height) must not vanish silently behind the raw result #}

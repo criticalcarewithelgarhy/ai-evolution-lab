@@ -1788,3 +1788,19 @@ def test_app_crcl_rejected_height_keeps_weight_caveat(wt, height, caveat):
         assert caveat in html
     rejected = height not in ("175", "160")
     assert ('class="error"' in html) is rejected and ("body weight" in html) is not rejected
+
+
+@pytest.mark.parametrize("cr,height,shown", [("0.9", "", True), ("0.9", "175", True), ("3.0", "", True),
+                                             ("0", "", False)])
+def test_app_crcl_states_steady_state_assumption(cr, height, shown):
+    # Age 50, 70 kg, Cr 0.9 -> CrCl 97.2 read green "Normal" with no hint that Cockcroft-Gault needs a stable
+    # creatinine (early AKI: creatinine lags the GFR fall); shown once with any CrCl result, never without one
+    from app import app
+    c = app.test_client()
+    html = c.post("/", data={"calc": "crcl", "age": "50", "weight": "70", "creatinine": cr,
+                             "sex": "male", "height": height}).get_data(as_text=True)
+    assert html.count("Assumes stable creatinine: overestimates while creatinine is rising (AKI)") == int(shown)
+    if shown:
+        assert str(creatinine_clearance(50, 70, float(cr), "male")) in html  # numbers unchanged
+    assert "Assumes stable creatinine" not in c.get("/").get_data(as_text=True)
+    assert creatinine_clearance(50, 70, 0.9, "male") == 97.2

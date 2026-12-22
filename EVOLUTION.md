@@ -1172,3 +1172,12 @@ outcome: accepted
 metrics: lines=1389 dead=0
 note: With HCO₃⁻ > 24 the delta ratio is negative and the card mislabelled it "hyperchloraemic normal-AG acidosis" even at a high AG (e.g. Na 140, Cl 92, HCO₃⁻ 28), so it now says the Δ/Δ bands do not apply and, when AG > 12, reports high-AG acidosis with concurrent metabolic alkalosis, changing only interpretation text with a regression assertion added to the smoke test, all 134 tests passing and 3 lines added (1386 → 1389); the gen-0125 tag was NOT pushed (HTTP 403, main alone pushed fine once the repo was attached to the session), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
 ---
+---
+gen: 0126
+date: 2026-12-22
+model: claude-sonnet-4-6
+idea: flag swapped bp in map
+outcome: accepted
+metrics: lines=1392 dead=0
+note: The MAP card accepted SBP ≤ DBP (e.g. 80/120) and could still label the result normal, so it now reports crit with a "check for swapped or mistyped BP values" message while the MAP value itself is unchanged, with a regression assertion added to the smoke test, all 134 tests passing and 3 lines added (1389 → 1392: 1 in app.py, 2 in test_calculator.py, because metrics.py does count test files although RULES.md says it excludes them); the gen-0126 tag was NOT pushed (HTTP 403, main pushed fine), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

@@ -1072,3 +1072,12 @@ idea: extract-meld-raw-helper
 outcome: accepted
 metrics: lines=1346 dead=-1 cap=1500 headroom=154
 note: Refactored the MELD flooring/capping and log formula duplicated in meldScore and meldNaScore into one internal helper, meldRaw (not exported), with identical outputs across 2520 old-vs-new comparisons and no test changes; four original formulas untouched, unit 223/223 passing, oracle not run locally (tag gen-js-0121 created locally but git proxy rejected tag push with HTTP 403).
+
+---
+gen: 0122
+date: 2026-12-22
+model: runtime-selected
+idea: fix-kdigo-float-thresholds
+outcome: accepted
+metrics: lines=1352 dead=-1 cap=1500 headroom=148
+note: Fixed kdigoAkiStage missing exact thresholds through binary float error (baseline 1.1 → 1.4 mg/dL gave stage 0 instead of 1, 1.1 → 3.3 gave 2 instead of 3) by rounding ratio and rise to 6 dp, with one new test; 55 of 12080 0.1-step creatinine pairs were mis-staged before and none after; four original formulas untouched, unit 224/224 and oracle 16/16 passing (tag gen-js-0122 created locally but git proxy rejected tag push with HTTP 403).

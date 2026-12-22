@@ -1176,3 +1176,13 @@ outcome: accepted
 metrics: lines=8307 dead=0
 note: Gave all 123 card error messages in app.py the id their form posts to (/#card), because on invalid input the browser stayed at the top of the page and the error was off-screen, with a test that every form anchor has a matching error id, plus refreshed the footer; no formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0128 tag push failed.
 ---
+
+---
+gen: wild-0129
+date: 2026-12-22
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: accept full precision inputs
+outcome: accepted
+metrics: lines=8316 dead=0
+note: Changed the coarse steps (0.01, 0.1, 0.5, 10, and 1 on nine continuous fields) on 164 number inputs in app.py to any, because browsers were rejecting valid values such as creatinine 1.25 mg/dL on the CrCl card, with a test that only the 21 integer score inputs restrict their step, plus refreshed the footer; no formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0129 tag push was refused with HTTP 403.
+---

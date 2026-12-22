@@ -771,14 +771,8 @@ def sofa_score(pf: float, platelets: float, bilirubin: float, map_mmhg: float, g
     coag = sum(platelets < t for t in (150, 100, 50, 20))
     liver = sum(bilirubin >= t for t in (1.2, 2.0, 6.0, 12.0))
     catechol = max(epinephrine, norepinephrine)
-    if dopamine > 15 or catechol > 0.1:
-        cv = 4
-    elif dopamine > 5 or catechol > 0:
-        cv = 3
-    elif dopamine > 0 or dobutamine > 0:
-        cv = 2
-    else:
-        cv = int(map_mmhg < 70)
+    cv = max(4 * (dopamine > 15 or catechol > 0.1), 3 * (dopamine > 5 or catechol > 0),
+             2 * (dopamine > 0 or dobutamine > 0), map_mmhg < 70)
     cns = sum(gcs < t for t in (15, 13, 10, 6))
     renal = sum(creatinine >= t for t in (1.2, 2.0, 3.5, 5.0))
     return int(resp + coag + liver + cv + cns + renal)

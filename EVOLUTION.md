@@ -1197,3 +1197,13 @@ outcome: accepted
 metrics: lines=1933 dead=0
 note: A rejected height suppressed the no-height weight caveats (age 50, 150 kg male, Cr 1.0, height "1.75" m -> raw CrCl 187.5 beside the unit error but without the "weight > 120 kg: actual-weight CG overestimates in obesity; enter height" warning a blank height gets; likewise 35 kg and the < 40 kg caveat), so the height is now resolved first and a rejected one is treated as missing with its error still shown, with tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0125
+date: 2026-12-22
+model: claude-sonnet-4-6
+idea: crcl-steady-state-creatinine-caveat
+outcome: accepted
+metrics: lines=1948 dead=0
+note: Cockcroft-Gault assumes a stable creatinine, yet age 50, 70 kg male, Cr 0.9 -> 97.2 read green "Normal" with no hint that in early AKI creatinine lags the GFR fall (the limitation existed only in a code comment), so every CrCl result now shows one line stating that it overestimates while creatinine is rising, underestimates while it is falling and is not valid on dialysis, with tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
+---

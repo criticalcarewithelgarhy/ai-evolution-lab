@@ -42,10 +42,13 @@ def test_map_kpa_entry_explained():
             mean_arterial_pressure(sbp, dbp)
 
 
-@pytest.mark.parametrize("sbp,dbp", [(120, 8), (290, 250)])  # typo for 120/80; implausible DBP
+@pytest.mark.parametrize("sbp,dbp", [(120, 2.9), (90, 9), (290, 250)])  # 9 × 10 is not below SBP 90; implausible DBP
 def test_map_implausible_diastolic(sbp, dbp):
     with pytest.raises(ValueError, match="Diastolic outside"):
         mean_arterial_pressure(sbp, dbp)
+    for s, d, tens in ((120, 8, "80"), (120, 3, "30"), (100, 9.9, "99")):  # dropped digit got only "Diastolic outside"
+        with pytest.raises(ValueError, match=rf"digit dropped \(e.g. {d} for {tens}\)"):
+            mean_arterial_pressure(s, d)
     assert mean_arterial_pressure(70, 10) == 30.0 and mean_arterial_pressure(250, 200) == 216.7
 
 

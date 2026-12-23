@@ -38,6 +38,7 @@ TEMPLATE = """<!DOCTYPE html>
   footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);font-size:.72rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}</style>
 </head>
 <body>
+{% macro field(name, label, example) %}<div class="field"><label>{{ label }}</label><input type="number" step="any" name="{{ name }}" value="{{ form.get(name) or '' }}" placeholder="{{ example }}"></div>{% endmacro %}
 {% macro outcome(id, unit) %}{% if results[id] is defined %}
     <div class="result" id="{{ id }}">
       <span class="val">{{ results[id] }}</span><span class="unit">{{ unit }}</span>
@@ -56,10 +57,8 @@ TEMPLATE = """<!DOCTYPE html>
     <h2>Mean Arterial Pressure</h2> <div class="formula">MAP = DBP + (SBP − DBP) / 3</div>
     <form method="POST" action="/#map">
       <input type="hidden" name="calc" value="map">
-      <div class="field"><label>Systolic BP (mmHg)</label>
-        <input type="number" step="any" name="sbp" value="{{ form.sbp or '' }}" placeholder="120"></div>
-      <div class="field"><label>Diastolic BP (mmHg)</label>
-        <input type="number" step="any" name="dbp" value="{{ form.dbp or '' }}" placeholder="80"></div>
+      {{ field('sbp', 'Systolic BP (mmHg)', '120') }}
+      {{ field('dbp', 'Diastolic BP (mmHg)', '80') }}
       <button class="btn" type="submit">Calculate</button>
     </form>
     {{ outcome('map', 'mmHg') }}
@@ -69,10 +68,8 @@ TEMPLATE = """<!DOCTYPE html>
     <h2>P/F Ratio</h2> <div class="formula">P/F = PaO₂ / FiO₂</div>
     <form method="POST" action="/#pf">
       <input type="hidden" name="calc" value="pf">
-      <div class="field"><label>PaO₂ (mmHg)</label>
-        <input type="number" step="any" name="pao2" value="{{ form.pao2 or '' }}" placeholder="100"></div>
-      <div class="field"><label>FiO₂ (0.21 – 1.0)</label>
-        <input type="number" step="any" name="fio2" value="{{ form.fio2 or '' }}" placeholder="0.21"></div>
+      {{ field('pao2', 'PaO₂ (mmHg)', '100') }}
+      {{ field('fio2', 'FiO₂ (0.21 – 1.0)', '0.21') }}
       <button class="btn" type="submit">Calculate</button>
     </form>
     {{ outcome('pf', 'mmHg') }}
@@ -82,12 +79,9 @@ TEMPLATE = """<!DOCTYPE html>
     <h2>Anion Gap</h2> <div class="formula">AG = Na⁺ − (Cl⁻ + HCO₃⁻)</div>
     <form method="POST" action="/#ag">
       <input type="hidden" name="calc" value="ag">
-      <div class="field"><label>Sodium Na⁺ (mEq/L)</label>
-        <input type="number" step="any" name="na" value="{{ form.na or '' }}" placeholder="140"></div>
-      <div class="field"><label>Chloride Cl⁻ (mEq/L)</label>
-        <input type="number" step="any" name="cl" value="{{ form.cl or '' }}" placeholder="104"></div>
-      <div class="field"><label>Bicarbonate HCO₃⁻ (mEq/L)</label>
-        <input type="number" step="any" name="hco3" value="{{ form.hco3 or '' }}" placeholder="24"></div>
+      {{ field('na', 'Sodium Na⁺ (mEq/L)', '140') }}
+      {{ field('cl', 'Chloride Cl⁻ (mEq/L)', '104') }}
+      {{ field('hco3', 'Bicarbonate HCO₃⁻ (mEq/L)', '24') }}
       <button class="btn" type="submit">Calculate</button>
     </form>
     {{ outcome('ag', 'mEq/L') }}
@@ -97,12 +91,9 @@ TEMPLATE = """<!DOCTYPE html>
     <h2>Creatinine Clearance</h2> <div class="formula">Cockcroft-Gault</div>
     <form method="POST" action="/#crcl">
       <input type="hidden" name="calc" value="crcl">
-      <div class="field"><label>Age (years)</label>
-        <input type="number" step="any" name="age" value="{{ form.age or '' }}" placeholder="50"></div>
-      <div class="field"><label>Weight (kg)</label>
-        <input type="number" step="any" name="weight" value="{{ form.weight or '' }}" placeholder="70"></div>
-      <div class="field"><label>Serum Creatinine (mg/dL)</label>
-        <input type="number" step="any" name="creatinine" value="{{ form.creatinine or '' }}" placeholder="1.0"></div>
+      {{ field('age', 'Age (years)', '50') }}
+      {{ field('weight', 'Weight (kg)', '70') }}
+      {{ field('creatinine', 'Serum Creatinine (mg/dL)', '1.0') }}
       <div class="field"><label>Sex</label>
         <select name="sex">
           <option value="">Select…</option>

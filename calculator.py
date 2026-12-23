@@ -2478,3 +2478,21 @@ def calcium_creatinine_clearance_ratio(urine_ca: float, plasma_ca: float, urine_
     if ratio < 0.01:
         return ratio, "fhh_likely"
     return ratio, "phpt_likely" if ratio > 0.02 else "indeterminate"
+
+
+def ich_score(gcs: int, volume_ml: float, intraventricular: bool, infratentorial: bool, age: float) -> tuple:
+    """
+    ICH score for spontaneous intracerebral haemorrhage (Hemphill 2001), 0–6.
+    GCS 3–4 = 2, 5–12 = 1, 13–15 = 0; haematoma volume ≥ 30 mL 1; intraventricular extension 1;
+    infratentorial origin 1; age ≥ 80 years 1.
+    30-day mortality in the derivation cohort: 0 = 0 %, 1 = 13 %, 2 = 26 %, 3 = 72 %, 4 = 97 %, 5 = 100 %
+    (no patient scored 6; 100 % assumed). A severity grade, not a basis for limiting care on its own.
+    Returns (score, 30-day mortality %).
+    """
+    if gcs != int(gcs) or not 3 <= gcs <= 15:
+        raise ValueError("GCS must be an integer 3–15")
+    if volume_ml < 0 or age < 0:
+        raise ValueError("Haematoma volume and age must be non-negative")
+    score = 2 if gcs <= 4 else 1 if gcs <= 12 else 0
+    score += int(volume_ml >= 30) + int(bool(intraventricular)) + int(bool(infratentorial)) + int(age >= 80)
+    return score, (0, 13, 26, 72, 97, 100, 100)[score]

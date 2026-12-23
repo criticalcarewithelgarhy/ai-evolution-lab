@@ -2742,3 +2742,32 @@ def test_cccr_bad_input():
     for args in ((-1, 10, 100, 1), (10, 0, 100, 1), (10, 10, 0, 1), (10, 10, 100, 0)):
         with pytest.raises(ValueError):
             calcium_creatinine_clearance_ratio(*args)
+
+
+from calculator import ich_score
+
+
+def test_ich_minimum():
+    assert ich_score(15, 10, False, False, 60) == (0, 0)
+
+
+def test_ich_maximum():
+    # GCS 3 (2) + volume (1) + IVH (1) + infratentorial (1) + age (1) = 6
+    assert ich_score(3, 60, True, True, 85) == (6, 100)
+
+
+def test_ich_boundaries():
+    # GCS bands: 4 | 5–12 | 13; volume 30 mL and age 80 each score
+    assert [ich_score(g, 0, False, False, 50)[0] for g in (4, 5, 12, 13)] == [2, 1, 1, 0]
+    assert ich_score(15, 29.9, False, False, 79) == (0, 0)
+    assert ich_score(15, 30, False, False, 79) == (1, 13)
+    assert ich_score(15, 30, False, False, 80) == (2, 26)
+    assert ich_score(12, 30, True, False, 79) == (3, 72)
+    assert ich_score(4, 30, True, False, 79) == (4, 97)
+
+
+def test_ich_bad_input():
+    for args in ((2, 10, False, False, 60), (16, 10, False, False, 60), (10.5, 10, False, False, 60),
+                 (15, -1, False, False, 60), (15, 10, False, False, -1)):
+        with pytest.raises(ValueError):
+            ich_score(*args)

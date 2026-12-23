@@ -2458,3 +2458,23 @@ def urine_osmolal_gap(urine_osm: float, urine_na: float, urine_k: float, urine_u
     else:
         category = "appropriate"
     return gap, round(max(gap, 0) / 2, 1), category
+
+
+def calcium_creatinine_clearance_ratio(urine_ca: float, plasma_ca: float, urine_cr: float, plasma_cr: float) -> tuple:
+    """
+    Calcium-to-creatinine clearance ratio (CCCR) for PTH-dependent hypercalcaemia.
+    CCCR = (UCa × PCr) / (PCa × UCr); total calcium and creatinine each in matching units,
+    ideally from a 24-h urine. The ratio × 100 is the fractional excretion of calcium (%).
+    < 0.01 suggests familial hypocalciuric hypercalcaemia (FHH), > 0.02 primary hyperparathyroidism,
+    0.01–0.02 is an overlap zone (consider CASR genetic testing). Lowered by thiazides, lithium,
+    vitamin D deficiency, low calcium intake and CKD.
+    Returns (CCCR, category string: 'fhh_likely' | 'indeterminate' | 'phpt_likely').
+    """
+    if urine_ca < 0:
+        raise ValueError("Urine calcium must be non-negative")
+    if plasma_ca <= 0 or urine_cr <= 0 or plasma_cr <= 0:
+        raise ValueError("Plasma calcium and creatinine values must be positive")
+    ratio = round(urine_ca * plasma_cr / (plasma_ca * urine_cr), 4)
+    if ratio < 0.01:
+        return ratio, "fhh_likely"
+    return ratio, "phpt_likely" if ratio > 0.02 else "indeterminate"

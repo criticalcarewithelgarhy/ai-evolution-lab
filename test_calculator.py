@@ -2717,3 +2717,28 @@ def test_uog_bad_input():
     for args in ((0, 40, 30, 500), (400, -1, 30, 500), (400, 40, -1, 500), (400, 40, 30, -1), (400, 40, 30, 500, -1)):
         with pytest.raises(ValueError):
             urine_osmolal_gap(*args)
+
+
+from calculator import calcium_creatinine_clearance_ratio
+
+
+def test_cccr_fhh_likely():
+    # 5 × 1 / (10 × 100) = 0.005
+    assert calcium_creatinine_clearance_ratio(5, 10, 100, 1.0) == (0.005, "fhh_likely")
+
+
+def test_cccr_phpt_likely():
+    # 30 × 0.8 / (12 × 50) = 0.04
+    assert calcium_creatinine_clearance_ratio(30, 12, 50, 0.8) == (0.04, "phpt_likely")
+
+
+def test_cccr_boundaries():
+    # exactly 0.01 and 0.02 are both indeterminate
+    assert calcium_creatinine_clearance_ratio(10, 10, 100, 1.0) == (0.01, "indeterminate")
+    assert calcium_creatinine_clearance_ratio(20, 10, 100, 1.0) == (0.02, "indeterminate")
+
+
+def test_cccr_bad_input():
+    for args in ((-1, 10, 100, 1), (10, 0, 100, 1), (10, 10, 0, 1), (10, 10, 100, 0)):
+        with pytest.raises(ValueError):
+            calcium_creatinine_clearance_ratio(*args)

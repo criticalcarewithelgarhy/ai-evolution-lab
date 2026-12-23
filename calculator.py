@@ -81,13 +81,8 @@ def shock_index(heart_rate: float, systolic: float) -> float:
 def ards_severity(pao2: float, fio2: float) -> str:
     """Berlin ARDS severity by P/F: severe <=100, moderate <=200, mild <=300"""
     ratio = pf_ratio(pao2, fio2)
-    if ratio <= 100:
-        return "severe"
-    if ratio <= 200:
-        return "moderate"
-    if ratio <= 300:
-        return "mild"
-    return "none"
+    bands = ((100, "severe"), (200, "moderate"), (300, "mild"))
+    return next((name for limit, name in bands if ratio <= limit), "none")
 
 
 def winters_formula(bicarbonate: float) -> tuple:

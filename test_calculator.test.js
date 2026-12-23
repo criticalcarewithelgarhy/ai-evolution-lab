@@ -26,6 +26,12 @@ test("P/F bad FiO2", () => {
     expect(() => pfRatio(100, 0)).toThrow();
 });
 
+test("P/F rejects FiO2 given as a percentage", () => {
+    // 100 / 40 = 2.5 was previously returned and would grade as severe ARDS
+    expect(() => pfRatio(100, 40)).toThrow();
+    expect(pfRatio(100, 0.4)).toBe(250.0);
+});
+
 test("anion gap normal", () => {
     expect(anionGap(140, 104, 24)).toBe(12.0);
 });

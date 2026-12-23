@@ -10,7 +10,7 @@ function meanArterialPressure(sbp, dbp) {
 }
 
 function pfRatio(pao2, fio2) {
-    if (fio2 <= 0) throw new Error("FiO2 must be > 0");
+    if (fio2 <= 0 || fio2 > 1) throw new Error("FiO2 must be in (0, 1]");
     return Math.round((pao2 / fio2) * 10) / 10;
 }
 

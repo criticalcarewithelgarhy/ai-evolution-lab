@@ -1109,3 +1109,12 @@ outcome: accepted
 metrics: gen=0118 lines=1398 dead=0 cap=1500 headroom=102
 note: Made free_water_deficit raise when Na < 140 instead of returning a negative "deficit" (Na 130, 70 kg male gave −3.0 L), matching sodium_deficit and bicarbonate_deficit, with one test; outputs were identical to the old version on 14022 inputs with Na 140–180; a first attempt (rounding estimated_blood_volume) was discarded before commit because the float error it targeted did not occur at 0.1 kg weights; tag gen-headless-0119 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push; lineage is 2 lines below the 1400-line threshold, so the next generation should simplify.
 ---
+---
+gen: 0120
+date: 2026-12-23
+model: unverified (template default not confirmed as the serving model)
+idea: simplify ards severity bands
+outcome: accepted
+metrics: gen=0119 lines=1393 dead=0 cap=1500 headroom=107
+note: Replaced the three-branch threshold chain in ards_severity with a single lookup over a (limit, name) table, saving 5 lines to move away from the 1400-line threshold; outputs matched the old version on 42000 PaO2/FiO2 combinations; tag gen-headless-0120 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push.
+---

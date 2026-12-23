@@ -338,3 +338,9 @@ def test_app_pf_boundaries_use_inclusive_berlin_cutoffs(client):
     for pao2, fio2, val, label in (("100", "1.0", "100.0", "Severe"), ("100.1", "1.0", "100.1", "Moderate"), ("100", "0.5", "200.0", "Moderate"), ("100.1", "0.5", "200.2", "Mild"), ("150", "0.5", "300.0", "Mild"), ("150.1", "0.5", "300.2", "Normal")):  # exactly 100/200/300 were graded one step too mild
         html = client.post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
         assert f'<span class="val">{val}</span>' in html and f"{label} " in html.split('id="pf"')[1].split("</form>")[0]
+
+
+def test_app_map_normal_label_matches_its_cutoffs(client):
+    for sbp, dbp, val, label in (("85", "54.9", "64.9", "Below target"), ("85", "55", "65.0", "Low — monitor"), ("89.7", "60", "69.9", "Low — monitor"), ("90", "60", "70.0", "Normal (70–100 mmHg)"), ("120", "90", "100.0", "Normal (70–100 mmHg)"), ("120.3", "90", "100.1", "Elevated")):  # the label claimed 65–100 was normal
+        html = client.post("/", data={"calc": "map", "sbp": sbp, "dbp": dbp}).get_data(as_text=True)
+        assert f'<span class="val">{val}</span>' in html and label in html

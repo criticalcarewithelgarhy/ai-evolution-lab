@@ -128,7 +128,7 @@ TEMPLATE = """<!DOCTYPE html>
 def _map_interp(v):
     if v < 65:   return "Below target — vasopressor threshold", "crit"
     if v < 70:   return "Low — monitor closely", "warn"
-    if v <= 100: return "Normal (65–100 mmHg)", "normal"
+    if v <= 100: return "Normal (70–100 mmHg)", "normal"  # said 65–100, yet 65–69.9 is graded "Low" just above
     return "Elevated", "warn"
 
 def _pf_interp(v):

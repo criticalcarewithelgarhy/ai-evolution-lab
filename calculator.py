@@ -151,8 +151,8 @@ def creatinine_clearance(
     unit = "months" if 216 <= age <= 1440 else "days" if 6570 <= age <= 43830 else None  # 18–120 years, e.g. 600 / 18250 for a 50-year-old
     if unit:
         raise ValueError(f"Age above 120 years is implausible — it looks like age in {unit}; enter age in years")
-    if age > 120:
-        raise ValueError("Age above 120 years is implausible — check for a typo")
+    if age > 120:  # e.g. age 150, weight 60: values in each other's box got only "check for a typo"
+        raise ValueError("Age above 120 years is implausible — " + ("were the age and weight fields swapped?" if weight <= 120 else "check for a typo"))
     sex_key = sex.strip().lower() if isinstance(sex, str) else ""
     if sex_key not in ("m", "male", "f", "female"):
         got = "none was given" if sex_key == "" and (sex is None or isinstance(sex, str)) else f"not {sex.strip()[:20]!r}" if isinstance(sex, str) else f"not {type(sex).__name__}"

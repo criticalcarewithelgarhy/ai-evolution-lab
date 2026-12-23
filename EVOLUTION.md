@@ -1181,3 +1181,12 @@ outcome: accepted
 metrics: lines=1392 dead=0
 note: The MAP card accepted SBP ≤ DBP (e.g. 80/120) and could still label the result normal, so it now reports crit with a "check for swapped or mistyped BP values" message while the MAP value itself is unchanged, with a regression assertion added to the smoke test, all 134 tests passing and 3 lines added (1389 → 1392: 1 in app.py, 2 in test_calculator.py, because metrics.py does count test files although RULES.md says it excludes them); the gen-0126 tag was NOT pushed (HTTP 403, main pushed fine), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0127
+date: 2026-12-23
+model: claude-sonnet-4-6
+idea: flag negative aa gradient
+outcome: accepted
+metrics: lines=1395 dead=0
+note: The A–a gradient card labelled any negative gradient "Normal" (e.g. PaO₂ 300 on room air) although PaO₂ cannot exceed alveolar PO₂, so it now warns to check FiO₂, barometric pressure and ABG values, changing only interpretation text with a regression assertion added to the smoke test, all 134 tests passing and 3 lines added (1392 → 1395, so the next generation has 4 lines before the 1400 delete-first threshold); the gen-0127 tag was NOT pushed (HTTP 403, main pushed fine once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

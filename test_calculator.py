@@ -1827,3 +1827,23 @@ def test_app_crcl_raw_flags_overestimate_whenever_adjusted_weight(age, wt, heigh
     assert ("actual-weight CG overestimates above ideal" in raw) is flag
     if flag:
         assert 'interp warn">' in raw
+
+
+@pytest.mark.parametrize("wt,height,cr,cls,flag", [
+    (45, 175, 0.7, "warn", True),     # BMI 14.7: raw 102.7 was green "Normal" above the same 102.7 in warn
+    (35, 175, 0.6, "crit", True),     # BMI 11.4: entry check below is crit
+    (49, 110, 0.8, "warn", True),     # BMI 40.5 but below the 50 kg IBW floor, so actual weight is used
+    (57, 175, 0.9, "normal", False),  # BMI 18.6, actual weight: unchanged
+    (45, "", 0.7, "normal", False)])  # no height, so no BMI: unchanged
+def test_app_crcl_raw_line_shares_bmi_caution_on_actual_weight(wt, height, cr, cls, flag):
+    # With actual weight as the dosing weight both lines show one CrCl, so they must not differ in caution
+    from app import app
+    v = creatinine_clearance(25, wt, cr, "male")
+    html = app.test_client().post("/", data={"calc": "crcl", "age": 25, "weight": wt, "creatinine": cr,
+        "sex": "male", "height": height}).get_data(as_text=True)
+    assert f'class="val">{v}<' in html  # numbers unchanged
+    raw = html.split('id="crcl"')[1].split("Using ")[0]
+    assert ("CG imprecise at this BMI" in raw) is flag and f'interp {cls}">' in raw
+    if height:
+        assert f"Using actual body weight {float(wt)} kg: CrCl {v} mL/min" in html
+        assert f'interp {cls}">Using actual' in html

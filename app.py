@@ -672,6 +672,12 @@ def index():
                     results["crcl_interp"] = interp + (" — actual-weight CG overestimates above ideal "
                                                        "weight; dose by the weight-adjusted CrCl below")
                     results["crcl_cls"] = "crit" if cls == "crit" else "warn"
+                # On the "actual" basis both lines are the same CrCl, yet the BMI caveat reached only the second:
+                # age 25, 45 kg, 175 cm male (BMI 14.7), Cr 0.7 -> 102.7 read green "Normal" above the identical
+                # 102.7 shown warn "underweight, CG imprecise"; give the raw line the same caution and class
+                elif basis == "actual" and (bmi < 18.5 or bmi >= 40):
+                    results["crcl_interp"] = interp + " — CG imprecise at this BMI; see the BMI caveat below"
+                    results["crcl_cls"] = ac
                 results.update(crcl_adj=a, crcl_adj_interp=ai, crcl_adj_cls=ac,
                                crcl_basis=basis, crcl_wt=wt)
         except Exception as e:

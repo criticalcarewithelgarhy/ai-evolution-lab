@@ -132,10 +132,10 @@ def _map_interp(v):
     return "Elevated", "warn"
 
 def _pf_interp(v):
-    if v < 100:  return "Severe ARDS (< 100)", "crit"
-    if v < 200:  return "Moderate ARDS (100–200)", "warn"
-    if v < 300:  return "Mild ARDS (200–300)", "warn"
-    return "Normal (≥ 300)", "normal"
+    if v <= 100: return "Severe ARDS (≤ 100)", "crit"  # Berlin cut-offs are inclusive; exactly 100/200/300 were graded one step too mild
+    if v <= 200: return "Moderate ARDS (> 100–200)", "warn"
+    if v <= 300: return "Mild ARDS (> 200–300)", "warn"
+    return "Normal (> 300)", "normal"
 
 def _ag_interp(v):
     if v < 0:    return "Negative gap — suspect lab error (e.g. bromide, lithium, paraproteins)", "crit"

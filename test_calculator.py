@@ -332,3 +332,9 @@ def test_app_error_is_target_of_form_anchor(client):
     for calc in ("map", "pf", "ag", "crcl"):  # forms post to /#<calc>, but errors had no such id, so on phones they stayed off-screen
         html = client.post("/", data={"calc": calc}).get_data(as_text=True)
         assert f'action="/#{calc}"' in html and html.count(f'id="{calc}"') == 1 and f'<div class="error" id="{calc}" role="alert">Missing values' in html
+
+
+def test_app_pf_boundaries_use_inclusive_berlin_cutoffs(client):
+    for pao2, fio2, val, label in (("100", "1.0", "100.0", "Severe"), ("100.1", "1.0", "100.1", "Moderate"), ("100", "0.5", "200.0", "Moderate"), ("100.1", "0.5", "200.2", "Mild"), ("150", "0.5", "300.0", "Mild"), ("150.1", "0.5", "300.2", "Normal")):  # exactly 100/200/300 were graded one step too mild
+        html = client.post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
+        assert f'<span class="val">{val}</span>' in html and f"{label} " in html.split('id="pf"')[1].split("</form>")[0]

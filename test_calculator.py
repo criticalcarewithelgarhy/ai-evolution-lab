@@ -2245,3 +2245,24 @@ def test_aki_stage1_at_exact_threshold_rise():
         assert "No AKI" not in _aki_interp(aki_creatinine_ratio(base, cur), base, cur, False)[0], base
     assert "stage 1" in _aki_interp(1.33, 0.9, 1.2, False)[0]
     assert "No AKI" in _aki_interp(1.32, 0.9, 1.19, False)[0]
+
+
+def test_camicu_blank_feature4_is_not_negative(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def camicu(f1="yes", letters="3", rass="0", think=""):
+        data = dict(calc="camicu", cam_f1=f1, cam_letters=letters, cam_rass=rass, cam_think=think)
+        return client.post("/", data=data).get_json()
+
+    # Features 1 and 2 present, RASS 0: the result hinges on Feature 4, so blank is an error
+    assert "Feature 4 is needed" in camicu()["camicu_error"]
+    assert "camicu" not in camicu()
+    assert camicu(think="0")["camicu"] == "Negative"
+    assert camicu(think="2")["camicu"] == "Positive"
+    # Feature 4 cannot change these results, so blank stays allowed
+    assert camicu(rass="-2")["camicu"] == "Positive"
+    assert camicu(letters="2")["camicu"] == "Negative"
+    assert camicu(f1="")["camicu"] == "Negative"

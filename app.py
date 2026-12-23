@@ -1479,7 +1479,7 @@ TEMPLATE = """<!DOCTYPE html>
         <input type="number" step="1" name="cam_letters" value="{{ form.cam_letters or '' }}" placeholder="3"></div>
       <div class="field"><label>Current RASS (−5 to +4)</label>
         <input type="number" step="1" name="cam_rass" value="{{ form.cam_rass or '' }}" placeholder="0"></div>
-      <div class="field"><label>Feature 4: errors on 4 questions + command (0–5)</label>
+      <div class="field"><label>Feature 4: errors on 4 questions + command (0–5; needed if Features 1 and 2 are present and RASS is 0)</label>
         <input type="number" step="1" name="cam_think" value="{{ form.cam_think or '' }}" placeholder="0"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0131 · 2026-12-23 · Fixed: KDIGO AKI stage 1 missed for some exact 0.3 mg/dL creatinine rises</span>
+  <span>gen-wild-0132 · 2026-12-23 · Fixed: CAM-ICU no longer reports negative when a deciding Feature 4 is left blank</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -4631,8 +4631,12 @@ def index():
 
     elif calc == "camicu":
         try:
-            v = cam_icu(form.get("cam_f1") == "yes", float(form["cam_letters"]),
-                        float(form["cam_rass"]), float(form.get("cam_think") or 0))
+            f1, letters, rass = form.get("cam_f1") == "yes", float(form["cam_letters"]), float(form["cam_rass"])
+            think = form.get("cam_think", "").strip()
+            # With Features 1 and 2 present and RASS 0, Feature 4 alone decides: blank must not count as 0 errors
+            if not think and f1 and letters > 2 and rass == 0:
+                raise ValueError("Feature 4 is needed: Features 1 and 2 are present and RASS is 0")
+            v = cam_icu(f1, letters, rass, float(think or 0))
             interp, cls = _camicu_interp(v)
             results.update(camicu="Positive" if v else "Negative", camicu_interp=interp, camicu_cls=cls)
         except Exception as e:

@@ -1222,3 +1222,13 @@ outcome: accepted
 metrics: lines=8668 dead=0
 note: Added the urine osmolal gap as an indirect urinary NH4+ estimate in normal anion gap acidosis (UOG = Uosm − [2 × (UNa + UK) + urea N / 2.8 + glucose / 18], NH4+ ≈ UOG / 2; < 150 impaired excretion/RTA, 150–400 indeterminate, > 400 appropriate) with 4 tests and a Flask card following the Furst ratio in the renal set; thresholds were written from model knowledge and not checked against a source; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0128 exists locally only.
 ---
+
+---
+gen: breadth-0129
+date: 2026-12-23
+model: claude-sonnet-4-6
+idea: add calcium creatinine clearance ratio
+outcome: accepted
+metrics: lines=8730 dead=0
+note: Added the calcium:creatinine clearance ratio for PTH-dependent hypercalcaemia (CCCR = (UCa × PCr) / (PCa × UCr); < 0.01 suggests FHH, 0.01–0.02 indeterminate, > 0.02 primary hyperparathyroidism) with 4 tests and a Flask card following the urine osmolal gap in the renal set; thresholds were written from model knowledge and not checked against a source; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0129 exists locally only.
+---

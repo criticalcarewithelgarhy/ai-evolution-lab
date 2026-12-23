@@ -1190,3 +1190,12 @@ outcome: accepted
 metrics: lines=1395 dead=0
 note: The A–a gradient card labelled any negative gradient "Normal" (e.g. PaO₂ 300 on room air) although PaO₂ cannot exceed alveolar PO₂, so it now warns to check FiO₂, barometric pressure and ABG values, changing only interpretation text with a regression assertion added to the smoke test, all 134 tests passing and 3 lines added (1392 → 1395, so the next generation has 4 lines before the 1400 delete-first threshold); the gen-0127 tag was NOT pushed (HTTP 403, main pushed fine once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0128
+date: 2026-12-23
+model: claude-sonnet-4-6
+idea: keep osmolality band with gap
+outcome: accepted
+metrics: lines=1397 dead=0
+note: Entering a measured osmolality with a normal gap (≤ 10) replaced the osmolality band with a green "normal" (e.g. calculated 250, measured 252 mOsm/kg), so the gap is now appended as a note and the low/normal/elevated band and its colour are kept, changing only interpretation text with a regression assertion added to the smoke test, all 134 tests passing and 2 lines added (1395 → 1397, both in test_calculator.py, so the next generation has 3 lines before the 1400 delete-first threshold); the gen-0128 tag was NOT pushed (HTTP 403, main pushed fine once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

@@ -540,6 +540,9 @@ def test_systemic_vascular_resistance():
 def test_systemic_vascular_resistance_bad_cardiac_output():
     with pytest.raises(ValueError):
         systemic_vascular_resistance(120, 60, 8, 0)
+    # CVP 75 above MAP 70 would give a meaningless negative SVR
+    with pytest.raises(ValueError):
+        systemic_vascular_resistance(90, 60, 75, 5)
 
 
 def test_pulmonary_vascular_resistance():

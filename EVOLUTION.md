@@ -1227,3 +1227,13 @@ outcome: accepted
 metrics: lines=1968 dead=0
 note: Closing the defect left open by gen 126: above 120% of IBW the raw actual-weight CrCl carried no overestimate caveat when raw and adjusted-weight CrCl shared a band (age 40, 110 kg, 175 cm male, Cr 1.2: raw 127.3 green "Normal" vs dosing 99.9), so the raw line now reads warn "actual-weight CG overestimates above ideal weight; dose by the weight-adjusted CrCl below" whenever the dosing basis is "adjusted" (ideal-weight basis still flags only when bands differ), with tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch).
 ---
+
+---
+gen: accuracy-0128
+date: 2026-12-23
+model: runtime-selected
+idea: crcl-raw-shares-bmi-caveat-actual-weight
+outcome: accepted
+metrics: lines=1988 dead=0
+note: When actual weight is the dosing weight both CrCl lines show the same value, yet the BMI caveat reached only the second (age 25, 45 kg, 175 cm male, BMI 14.7, Cr 0.7: 102.7 read green "Normal" above the identical 102.7 shown warn "underweight, CG imprecise"), so at BMI < 18.5 or ≥ 40 on the "actual" basis the raw line now points to the BMI caveat and takes the same class, with tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch; model field departs from the template because this session was not running the model the template names).
+---

@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0133 · 2026-12-23 · Fixed: stable creatinine ≥ 4.0 mg/dL (chronic kidney disease) is no longer reported as stage 3 AKI</span>
+  <span>gen-wild-0134 · 2026-12-23 · Fixed: a negative A–a gradient is now flagged as implausible instead of normal</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3591,6 +3591,7 @@ def _dr_interp(v):
     return "> 2 — concurrent metabolic alkalosis", "crit"
 
 def _aa_interp(v, age=None):
+    if v < 0: return "< 0 — implausible (PaO₂ above alveolar PO₂); check the FiO₂ entered and that the sample is arterial, without air bubbles", "warn"
     upper = age / 4 + 4 if age is not None else 15
     if v <= upper: return f"Normal (≤ {upper:g} mmHg expected)", "normal"
     if v <= upper * 2: return "Elevated — V/Q mismatch, shunt or diffusion defect", "warn"
@@ -4481,7 +4482,8 @@ def index():
             try:
                 r = arterial_alveolar_ratio(float(form["aa_pao2"]), float(form["aa_paco2"]), float(form["aa_fio2"]))
                 r_interp, r_cls = _aar_interp(r)
-                results.update(aar=r, aar_interp=r_interp, aar_cls=r_cls)
+                if v >= 0:  # a negative gradient means a/A > 1, which must not be shown as normal
+                    results.update(aar=r, aar_interp=r_interp, aar_cls=r_cls)
             except ValueError:
                 pass
         except Exception as e:

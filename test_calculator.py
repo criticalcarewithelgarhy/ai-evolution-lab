@@ -2285,3 +2285,24 @@ def test_aki_high_creatinine_needs_a_rise_for_stage3():
     # RRT and >= 3x baseline are stage 3 regardless
     assert "stage 3" in stage(4.2, 4.2, rrt=True)
     assert "stage 3" in stage(1.0, 3.0)
+
+
+def test_negative_aa_gradient_is_not_normal(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def aa(pao2, fio2, age=""):
+        data = dict(calc="aa", aa_pao2=pao2, aa_paco2="40", aa_fio2=fio2, aa_age=age)
+        return client.post("/", data=data).get_json()
+
+    # PaO2 150 on "room air" exceeds alveolar PO2 (99.7): usually the wrong FiO2 was entered
+    for age in ("", "60"):
+        wrong = aa("150", "0.21", age)
+        assert wrong["aa"] == -50.3
+        assert "implausible" in wrong["aa_interp"] and wrong["aa_cls"] == "warn"
+        assert "aar" not in wrong
+    # Plausible gradients keep their interpretation and a/A ratio
+    ok = aa("90", "0.21")
+    assert ok["aa"] == 9.7 and ok["aa_cls"] == "normal" and ok["aar"] == 0.9

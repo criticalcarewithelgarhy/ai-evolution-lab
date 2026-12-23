@@ -753,3 +753,5 @@ def test_app_every_card_computes_its_placeholder_example():
     assert "Systolic must exceed diastolic" in swapped_bp and "Normal (65–100 mmHg)" not in swapped_bp
     negative_aa = client.post("/", data={**example, "calc": "aa", "aa_pao2": "300"}).get_data(as_text=True)
     assert "Negative — PaO₂ exceeds" in negative_aa and "Normal (≤" not in negative_aa  # PaO2 300 cannot occur on room air
+    low_osm = client.post("/", data={"calc": "osm", "osm_na": "120", "osm_glu": "90", "osm_bun": "14", "osm_meas": "252"}).get_data(as_text=True)
+    assert '<div class="interp warn">Low (&lt; 275 mOsm/kg) · osmolar gap 2.0 — normal' in low_osm  # a normal gap must not hide the band

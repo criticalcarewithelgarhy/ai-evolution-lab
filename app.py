@@ -283,17 +283,23 @@ def _pf_interp(v, pao2=None, fio2=None):
     # printed "PaO₂ 125 > … (125 mmHg)"; FiO2 0.6: 427.8 printed "428 > (428 mmHg)"); show them floored to
     # 1 dp, so the printed ceiling is never above the true one and never above a flagged PaO2
     fl = lambda x: f"{math.floor(round(x * 10, 6)) / 10:.1f}"
+    # An air bubble pulls the sample toward room-air PO2 (~150–160 mmHg), so it can never RAISE a PaO2 above
+    # that: PaO2 428 on FiO2 0.6 read "air bubble in sample", an impossible cause; offer it only up to 160
+    bubble = pao2 is not None and pao2 <= 160
+    no_bubble = " (not an air bubble in sample: room-air PO₂ is ≤ 160 mmHg)"
     if pao2 is not None and fio2 is not None and pao2 > amax:
         text, cls = _pf_interp(v, pao2)
         return (text + f" — PaO₂ > FiO₂ × 713 ({fl(amax)} mmHg), above the sea-level alveolar "
-                "maximum: air bubble in sample, FiO₂ underestimated, or hyperbaric?"), "crit"
+                "maximum: " + ("air bubble in sample, FiO₂ underestimated, or hyperbaric?" if bubble else
+                               "FiO₂ underestimated or hyperbaric?" + no_bubble)), "crit"
     # Between FiO2 x 713 - 25 and FiO2 x 713 the PaO2 needs PaCO2 < 20 mmHg AND a zero A-a gradient
     # (alveolar gas equation PAO2 = FiO2 x 713 - PaCO2/0.8), so PaO2 130 on room air (P/F 619) was shown
     # green "Normal" although it is almost always an air bubble or an underestimated FiO2; flag it warn
     if pao2 is not None and fio2 is not None and pao2 > round(amax - 25, 6) and pao2 >= 30:
         text, cls = _pf_interp(v, pao2)
         return (text + f" — PaO₂ > FiO₂ × 713 − 25 ({fl(amax - 25)} mmHg): needs PaCO₂ < 20 mmHg "
-                "with no A–a gradient; air bubble or FiO₂ underestimated?"), ("crit" if cls == "crit" else "warn")
+                "with no A–a gradient; " + ("air bubble or FiO₂ underestimated?" if bubble else
+                                            "FiO₂ underestimated?" + no_bubble)), ("crit" if cls == "crit" else "warn")
     # PaO2 15-29.9 passes validation (genuine near-arrest/Everest values exist), but it is where
     # PaO2 in kPa on high FiO2 lands (18 kPa = 135 mmHg on FiO2 0.5 -> P/F 36, a false severe
     # ARDS instead of 270) or a venous sample; keep the band but flag the reading

@@ -1880,3 +1880,20 @@ def test_pf_interp_mild_band_flags_pao2_above_200(pao2, fio2, flag):
     assert c == ("crit" if pao2 < 60 else "warn")  # class unchanged
     html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
     assert f'class="val">{v}<' in html and ("titrate FiO₂ down" in html) is flag  # numbers unchanged
+
+
+@pytest.mark.parametrize("pao2,fio2,bubble,cls", [
+    (150, 0.21, True, "crit"),     # above the ceiling, bubble plausible: unchanged
+    (130, 0.21, True, "warn"),     # near the ceiling, bubble plausible: unchanged
+    (160, 0.21, True, "crit"),     # at the room-air PO2 limit
+    (160.1, 0.21, False, "crit"),
+    (428, 0.6, False, "crit"),     # a bubble (~150-160 mmHg) would lower this PaO2, not raise it
+    (240, 0.35, False, "warn")])   # near the ceiling (249.55)
+def test_pf_interp_air_bubble_only_when_it_could_raise_pao2(pao2, fio2, bubble, cls):
+    from app import _pf_interp, app
+    v = pf_ratio(pao2, fio2)
+    text, c = _pf_interp(v, pao2, fio2)
+    assert ("not an air bubble" in text) is (not bubble) and c == cls
+    assert "air bubble" in text and "FiO₂ underestimated" in text
+    html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
+    assert f'class="val">{v}<' in html and ("not an air bubble" in html) is (not bubble)  # numbers unchanged

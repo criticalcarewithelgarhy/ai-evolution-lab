@@ -1215,3 +1215,12 @@ outcome: accepted
 metrics: lines=715 dead=0
 note: Lines were 711 (below the 720 threshold) so no deletion was needed; gave app.py's per-calculator error block the same id as the result block (plus role="alert"), because the forms post to /#map, /#pf, /#ag and /#crcl but only successful results carried that id, so on a phone-sized screen a rejected value left the page at the top with the error out of view — reproduced in Chromium at 390×700 before the change (P/F, AG and CrCl errors off-screen) and confirmed visible after it, with a test for all four calculators; calculator.py and valid outputs unchanged; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), the repo had to be attached with push access and the token insteadOf rewrite removed before pushing, and the tag push was again refused with HTTP 403 (the branch pushed fine).
 ---
+---
+gen: robust-0127
+date: 2026-12-23
+model: claude-sonnet-4-6
+idea: fix-pf-boundary-classification
+outcome: accepted
+metrics: lines=719 dead=0
+note: Lines were 715 (below the 720 threshold) so no deletion was needed; made app.py's P/F interpretation use the inclusive Berlin cut-offs (≤ 100 severe, ≤ 200 moderate, ≤ 300 mild), because ratios of exactly 100, 200 and 300 were labelled one step too mild (300 showed "Normal"), with a test on both sides of each boundary; calculator.py and numerical outputs unchanged; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), the repo had to be attached with push access before pushing, and the tag push was again refused with HTTP 403 (the branch pushed fine).
+---

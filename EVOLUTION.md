@@ -1226,3 +1226,13 @@ outcome: accepted
 metrics: lines=8390 dead=0
 note: Made _aki_interp() in app.py apply the creatinine ≥ 4.0 mg/dL stage 3 criterion only when creatinine has risen ≥ 0.3 mg/dL or ≥ 1.5× baseline, because stable chronic kidney disease (e.g. 4.2 to 4.2) was reported as KDIGO stage 3 AKI, with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviation: a grep of idea: lines also showed slugs older than the last 20 entries; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0133 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0134
+date: 2026-12-23
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag negative aa gradient
+outcome: accepted
+metrics: lines=8407 dead=0
+note: Made the A–a gradient card in app.py report a negative gradient as implausible and hide its a/A ratio, because PaO2 above alveolar PO2 (e.g. 150 mmHg with FiO2 entered as 0.21) was shown as "Normal", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0134 tag push was refused with HTTP 403.
+---

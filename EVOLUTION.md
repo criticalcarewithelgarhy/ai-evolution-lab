@@ -1196,3 +1196,13 @@ outcome: accepted
 metrics: lines=8351 dead=0
 note: Routed all 124 card error handlers in app.py through a new _error_text() helper, because blank or non-numeric inputs showed raw Python errors such as "could not convert string to float: ''", with tests that every card handles a blank form readably and range errors still pass through, plus refreshed the footer; no formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0130 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0131
+date: 2026-12-23
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: fix aki threshold rounding
+outcome: accepted
+metrics: lines=8359 dead=0
+note: Rounded the creatinine rise in _aki_interp() in app.py because floating-point error made some exact 0.3 mg/dL rises (e.g. 0.9 to 1.2) report "No AKI" instead of KDIGO stage 1, with a test covering baselines 0.7 to 3.6, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0131 tag push was refused with HTTP 403.
+---

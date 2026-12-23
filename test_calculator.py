@@ -2691,3 +2691,29 @@ def test_furst_bad_input():
     for args in ((-1, 20, 120), (40, -1, 120), (40, 20, 0)):
         with pytest.raises(ValueError):
             furst_ratio(*args)
+
+
+from calculator import urine_osmolal_gap
+
+
+def test_uog_impaired():
+    # 400 - (2 x (40 + 30) + 560 / 2.8) = 400 - 340 = 60; NH4+ ~ 30
+    assert urine_osmolal_gap(400, 40, 30, 560) == (60.0, 30.0, "impaired")
+
+
+def test_uog_appropriate_with_glucose():
+    # 800 - (2 x (20 + 30) + 280 / 2.8 + 180 / 18) = 800 - 210 = 590
+    assert urine_osmolal_gap(800, 20, 30, 280, 180) == (590.0, 295.0, "appropriate")
+
+
+def test_uog_boundaries_and_negative_gap():
+    # exactly 150 and 400 are indeterminate; a negative gap gives NH4+ 0
+    assert urine_osmolal_gap(350, 50, 50, 0) == (150.0, 75.0, "indeterminate")
+    assert urine_osmolal_gap(600, 50, 50, 0) == (400.0, 200.0, "indeterminate")
+    assert urine_osmolal_gap(190, 50, 50, 0) == (-10.0, 0.0, "impaired")
+
+
+def test_uog_bad_input():
+    for args in ((0, 40, 30, 500), (400, -1, 30, 500), (400, 40, -1, 500), (400, 40, 30, -1), (400, 40, 30, 500, -1)):
+        with pytest.raises(ValueError):
+            urine_osmolal_gap(*args)

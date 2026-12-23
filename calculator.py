@@ -2432,3 +2432,29 @@ def furst_ratio(urine_na: float, urine_k: float, plasma_na: float) -> tuple:
     else:
         category = "unlikely"
     return round(ratio, 2), category
+
+
+def urine_osmolal_gap(urine_osm: float, urine_na: float, urine_k: float, urine_urea_n: float,
+                      urine_glucose: float = 0) -> tuple:
+    """
+    Urine osmolal gap (UOG), an indirect estimate of urinary NH4+ in normal anion gap acidosis.
+    UOG = measured Uosm - [2 x (UNa + UK) + urine urea N / 2.8 + urine glucose / 18];
+    NH4+ (mmol/L) is approximately UOG / 2 (NH4+ plus its accompanying anion).
+    Na and K in mmol/L, urea nitrogen and glucose in mg/dL, osmolality in mOsm/kg.
+    < 150 suggests impaired NH4+ excretion (RTA), > 400 an appropriate response (e.g. diarrhoea).
+    Unlike the urine anion gap it stays usable with unmeasured anions (ketones, hippurate);
+    unreliable with urease-positive UTI, mannitol or toxic alcohols.
+    Returns (UOG, estimated NH4+ floored at 0, 'impaired' | 'indeterminate' | 'appropriate').
+    """
+    if urine_osm <= 0:
+        raise ValueError("Urine osmolality must be positive")
+    if min(urine_na, urine_k, urine_urea_n, urine_glucose) < 0:
+        raise ValueError("Urine sodium, potassium, urea nitrogen and glucose must be non-negative")
+    gap = round(urine_osm - (2 * (urine_na + urine_k) + urine_urea_n / 2.8 + urine_glucose / 18), 1)
+    if gap < 150:
+        category = "impaired"
+    elif gap <= 400:
+        category = "indeterminate"
+    else:
+        category = "appropriate"
+    return gap, round(max(gap, 0) / 2, 1), category

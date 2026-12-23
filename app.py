@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0130 · 2026-12-22 · Improved: readable messages for blank or non-numeric inputs</span>
+  <span>gen-wild-0131 · 2026-12-23 · Fixed: KDIGO AKI stage 1 missed for some exact 0.3 mg/dL creatinine rises</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -4308,7 +4308,7 @@ def _aar_interp(v):
 
 
 def _aki_interp(v, base, cur, rrt):
-    delta = cur - base
+    delta = round(cur - base, 2)  # 1.2 - 0.9 is 0.2999... in floating point, which missed the 0.3 threshold
     if rrt or v >= 3 or cur >= 4.0:
         return "KDIGO stage 3 — ≥ 3× baseline, Cr ≥ 4.0 mg/dL or on RRT", "crit"
     if v >= 2:   return "KDIGO stage 2 — 2.0–2.9× baseline", "crit"

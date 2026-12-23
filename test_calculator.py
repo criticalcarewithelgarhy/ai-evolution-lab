@@ -2234,3 +2234,14 @@ def test_every_card_reports_blank_form_readably(monkeypatch):
         errors = [v for k, v in results.items() if k.endswith("_error")]
         assert set(errors) <= {"Please fill in all required fields"}, card
         assert errors or results, card
+
+
+def test_aki_stage1_at_exact_threshold_rise():
+    pytest.importorskip("flask")
+    from app import _aki_interp
+    # Every baseline from 0.7 to 3.6 mg/dL: a rise of exactly 0.3 is stage 1 or higher, 0.29 alone is not
+    for tenths in range(7, 37):
+        base, cur = tenths / 10, (tenths + 3) / 10
+        assert "No AKI" not in _aki_interp(aki_creatinine_ratio(base, cur), base, cur, False)[0], base
+    assert "stage 1" in _aki_interp(1.33, 0.9, 1.2, False)[0]
+    assert "No AKI" in _aki_interp(1.32, 0.9, 1.19, False)[0]

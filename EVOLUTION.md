@@ -1224,3 +1224,12 @@ outcome: accepted
 metrics: lines=719 dead=0
 note: Lines were 715 (below the 720 threshold) so no deletion was needed; made app.py's P/F interpretation use the inclusive Berlin cut-offs (≤ 100 severe, ≤ 200 moderate, ≤ 300 mild), because ratios of exactly 100, 200 and 300 were labelled one step too mild (300 showed "Normal"), with a test on both sides of each boundary; calculator.py and numerical outputs unchanged; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), the repo had to be attached with push access before pushing, and the tag push was again refused with HTTP 403 (the branch pushed fine).
 ---
+---
+gen: robust-0128
+date: 2026-12-23
+model: claude-sonnet-4-6
+idea: fix-map-normal-range-label
+outcome: accepted
+metrics: lines=723 dead=0
+note: Lines were 719 (below the 720 threshold) so no deletion was needed first; corrected app.py's MAP "Normal (65–100 mmHg)" label to "Normal (70–100 mmHg)", because 65–69.9 is graded "Low — monitor closely" by the line above it, so the label contradicted the app's own cut-offs, with a test on both sides of each MAP boundary; grading, calculator.py and numerical outputs unchanged; lines are now 723, above the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo had to be attached with push access and the token insteadOf rewrite removed before pushing, and the tag push was again refused with HTTP 403 (the branch pushed fine).
+---

@@ -1247,3 +1247,13 @@ outcome: accepted
 metrics: lines=2004 dead=0
 note: PaO2 200.1–300 on FiO2 < 0.6 was silent (PaO2 250 on FiO2 0.5 -> P/F 500 green "Normal") although it is about twice the usual ICU target and FiO2 can be reduced, so the > 300 band now reads "PaO₂ > 200 mmHg: above usual target; wean FiO₂ to SpO₂ target" as warn, with the FiO2 ≥ 0.6 and PaO2 > 300 prompts unchanged and tests at the 200, 300 and 0.6 boundaries, leaving all P/F numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0130
+date: 2026-12-23
+model: runtime-selected
+idea: pf-mild-band-pao2-above-200-titrate-fio2
+outcome: accepted
+metrics: lines=2021 dead=0
+note: PaO2 200.1–300 with P/F ≤ 300 (PaO2 250 on FiO2 1.0 -> P/F 250) read only "Mild oxygenation impairment" without the "PaO₂ > 200 mmHg: above usual target" prompt gen 129 gave the > 300 band, although this only occurs above FiO2 0.66 where oxygen toxicity risk is highest, so the mild band now appends "titrate FiO₂ down to SpO₂ target", band and class unchanged, with tests at the 200 and 300 boundaries, leaving all P/F numerical output unchanged (git tag push was refused; commit is on the branch).
+---

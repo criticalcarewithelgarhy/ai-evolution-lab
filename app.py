@@ -345,6 +345,10 @@ def _pf_interp(v, pao2=None, fio2=None):
     # and absorption atelectasis; keep the band but prompt FiO2 weaning (SpO2 target 92–96%)
     if pao2 is not None and fio2 is not None and fio2 >= 0.6:
         return "Normal (> 300) — FiO₂ ≥ 0.6 with P/F > 300: wean FiO₂ (oxygen toxicity risk)", "warn"
+    # Below FiO2 0.6 a PaO2 of 200–300 was still silent (PaO2 250 on FiO2 0.5 -> P/F 500 green "Normal"),
+    # although it is ~2x the usual ICU target and FiO2 can be reduced; keep the band but prompt weaning
+    if pao2 is not None and fio2 is not None and pao2 > 200:
+        return "Normal (> 300) — PaO₂ > 200 mmHg: above usual target; wean FiO₂ to SpO₂ target", "warn"
     return "Normal (> 300)", "normal"
 
 def _ag_interp(v, corrected=False, hco3=None, albumin_known=False, corr=None):

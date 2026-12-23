@@ -1847,3 +1847,19 @@ def test_app_crcl_raw_line_shares_bmi_caution_on_actual_weight(wt, height, cr, c
     if height:
         assert f"Using actual body weight {float(wt)} kg: CrCl {v} mL/min" in html
         assert f'interp {cls}">Using actual' in html
+
+
+@pytest.mark.parametrize("pao2,fio2,flag,cls", [
+    (250, 0.5, True, "warn"),      # P/F 500 was green "Normal" at ~2x the usual PaO2 target
+    (200.1, 0.4, True, "warn"),    # just above the cut-off
+    (200, 0.4, False, "normal"),   # exactly 200: unchanged
+    (95, 0.21, False, "normal"),   # healthy room-air value: unchanged
+    (250, 0.6, False, "warn"),     # FiO2 >= 0.6 keeps its own weaning prompt
+    (310, 0.5, False, "warn")])    # > 300 keeps its hyperoxaemia label
+def test_pf_interp_flags_pao2_above_200_below_fio2_06(pao2, fio2, flag, cls):
+    from app import _pf_interp, app
+    v = pf_ratio(pao2, fio2)
+    text, c = _pf_interp(v, pao2, fio2)
+    assert ("PaO₂ > 200 mmHg" in text) is flag and c == cls and text.startswith("Normal (> 300)")
+    html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
+    assert f'class="val">{v}<' in html and ("above usual target" in html) is flag  # numbers unchanged

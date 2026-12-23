@@ -1233,3 +1233,12 @@ outcome: accepted
 metrics: lines=723 dead=0
 note: Lines were 719 (below the 720 threshold) so no deletion was needed first; corrected app.py's MAP "Normal (65–100 mmHg)" label to "Normal (70–100 mmHg)", because 65–69.9 is graded "Low — monitor closely" by the line above it, so the label contradicted the app's own cut-offs, with a test on both sides of each MAP boundary; grading, calculator.py and numerical outputs unchanged; lines are now 723, above the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo had to be attached with push access and the token insteadOf rewrite removed before pushing, and the tag push was again refused with HTTP 403 (the branch pushed fine).
 ---
+---
+gen: robust-0129
+date: 2026-12-23
+model: claude-sonnet-4-6
+idea: explain-diastolic-dropped-digit
+outcome: accepted
+metrics: lines=719 dead=0
+note: Simplified first (lines were 723, above the 720 threshold) by replacing the ten duplicated number-input blocks in app.py's template with one Jinja macro (rendered HTML compared before and after, identical apart from whitespace), then made mean_arterial_pressure raise "Diastolic below 10 mmHg is implausible — was a digit dropped (e.g. 8 for 80), or was it entered in kPa?" for diastolic 3–10 (exclusive) when ten times it is below the systolic (e.g. 120/8), which previously got only the generic "Diastolic outside 10–200", with 120/8, 120/3 and 100/9.9 cases added and the generic-message test case moved from 120/8 to 120/2.9 and 90/9; valid outputs unchanged; lines are now 719, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo had to be attached with push access and the token insteadOf rewrite removed before pushing, and the tag push was again refused with HTTP 403 (the branch pushed fine).
+---

@@ -781,6 +781,10 @@ def test_kdigo_aki_stage():
     # Exact thresholds that float arithmetic lands just below: 1.1 → 1.4 (+0.3), 1.1 → 3.3 (3x)
     assert kdigo_aki_stage(1.1, 1.4) == 1
     assert kdigo_aki_stage(1.1, 3.3) == 3
+    # Stable or falling CKD creatinine >= 4.0 is not AKI; a +0.3 rise to >= 4.0 is stage 3
+    assert kdigo_aki_stage(4.2, 4.2) == 0
+    assert kdigo_aki_stage(5.0, 4.5) == 0
+    assert kdigo_aki_stage(3.9, 4.2) == 3
 
 
 def test_kdigo_aki_stage_bad_input():

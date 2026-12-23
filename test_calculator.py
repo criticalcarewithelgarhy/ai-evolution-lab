@@ -1863,3 +1863,20 @@ def test_pf_interp_flags_pao2_above_200_below_fio2_06(pao2, fio2, flag, cls):
     assert ("PaO₂ > 200 mmHg" in text) is flag and c == cls and text.startswith("Normal (> 300)")
     html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
     assert f'class="val">{v}<' in html and ("above usual target" in html) is flag  # numbers unchanged
+
+
+@pytest.mark.parametrize("pao2,fio2,flag", [
+    (250, 1.0, True),      # P/F 250: read only "Mild oxygenation impairment" on 100% O2
+    (200.1, 1.0, True),    # just above the cut-off
+    (300, 1.0, True),      # top of the mild band
+    (200, 0.8, False),     # exactly 200 (P/F 250): unchanged
+    (150, 0.6, False),     # P/F 250 with PaO2 at an ordinary level: unchanged
+    (55, 0.21, False)])    # hypoxaemic mild band: unchanged
+def test_pf_interp_mild_band_flags_pao2_above_200(pao2, fio2, flag):
+    from app import _pf_interp, app
+    v = pf_ratio(pao2, fio2)
+    text, c = _pf_interp(v, pao2, fio2)
+    assert text.startswith("Mild") and ("titrate FiO₂ down" in text) is flag
+    assert c == ("crit" if pao2 < 60 else "warn")  # class unchanged
+    html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
+    assert f'class="val">{v}<' in html and ("titrate FiO₂ down" in html) is flag  # numbers unchanged

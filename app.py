@@ -331,7 +331,11 @@ def _pf_interp(v, pao2=None, fio2=None):
         rf += f" — kPa entered? (× 7.5 = {round(pao2 * 7.5, 1):g} mmHg is possible at FiO₂ {fio2:g})"
     if v <= 100: return f"Severe {h} (≤ 100)" + c + rf, "crit"
     if v <= 200: return f"Moderate {h} (100–200)" + c + rf, "crit" if rf else "warn"
-    if v <= 300: return f"Mild {h} (200–300)" + c + rf, "crit" if rf else "warn"
+    # PaO2 > 200 with P/F ≤ 300 (PaO2 250 on FiO2 1.0 -> P/F 250) read only "Mild oxygenation impairment", so the
+    # > 200 mmHg target prompt of the > 300 band was missing exactly where FiO2 (> 0.66) is most toxic; add it
+    ox = (" — PaO₂ > 200 mmHg: above usual target; titrate FiO₂ down to SpO₂ target (oxygen toxicity risk)"
+          if pao2 is not None and fio2 is not None and pao2 > 200 else "")
+    if v <= 300: return f"Mild {h} (200–300)" + c + rf + ox, "crit" if rf else "warn"
     # P/F > 300 is not "Normal" when PaO2 itself is low: PaO2 70 on room air -> P/F 333 was shown
     # green although PaO2 < 80 mmHg is hypoxaemia (normal P/F ~400-500); flag it instead
     if pao2 is not None and pao2 < 80:

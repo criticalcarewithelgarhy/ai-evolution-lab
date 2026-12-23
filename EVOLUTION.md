@@ -1199,3 +1199,12 @@ outcome: accepted
 metrics: lines=1397 dead=0
 note: Entering a measured osmolality with a normal gap (≤ 10) replaced the osmolality band with a green "normal" (e.g. calculated 250, measured 252 mOsm/kg), so the gap is now appended as a note and the low/normal/elevated band and its colour are kept, changing only interpretation text with a regression assertion added to the smoke test, all 134 tests passing and 2 lines added (1395 → 1397, both in test_calculator.py, so the next generation has 3 lines before the 1400 delete-first threshold); the gen-0128 tag was NOT pushed (HTTP 403, main pushed fine once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0129
+date: 2026-12-23
+model: claude-sonnet-4-6
+idea: flag profound hyponatraemia in cna
+outcome: accepted
+metrics: lines=1399 dead=0
+note: The corrected sodium card gave every value below 135 the same amber "Hyponatraemia" (even 105) while > 150 was red, so < 125 mEq/L is now a crit "profound hyponatraemia" band warning of cerebral oedema and over-rapid correction, changing only interpretation text with a regression assertion added to the smoke test, all 134 tests passing and 2 lines added (1397 → 1399, so the next generation has 1 line before the 1400 delete-first threshold and should simplify); the gen-0129 tag was NOT pushed (HTTP 403, main pushed fine alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

@@ -751,3 +751,5 @@ def test_app_every_card_computes_its_placeholder_example():
     assert "concurrent metabolic alkalosis" in high_bicarb and "hyperchloraemic normal-AG" not in high_bicarb  # AG 20, ratio -2
     swapped_bp = client.post("/", data={"calc": "map", "sbp": "80", "dbp": "120"}).get_data(as_text=True)
     assert "Systolic must exceed diastolic" in swapped_bp and "Normal (65–100 mmHg)" not in swapped_bp
+    negative_aa = client.post("/", data={**example, "calc": "aa", "aa_pao2": "300"}).get_data(as_text=True)
+    assert "Negative — PaO₂ exceeds" in negative_aa and "Normal (≤" not in negative_aa  # PaO2 300 cannot occur on room air

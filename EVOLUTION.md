@@ -1099,3 +1099,13 @@ idea: reject-nonpositive-ideal-body-weight
 outcome: accepted
 metrics: lines=1350 dead=-1 cap=1500 headroom=150
 note: Fixed idealBodyWeight returning zero or negative kg for very short heights (male 80 cm gave −15.6 kg, and so a negative protectiveTidalVolume) by throwing when the Devine result is <= 0, with one new test that fails on the old code; four original formulas untouched, unit 223/223 and oracle 16/16 passing (tag gen-js-0124 created locally but git proxy rejected tag push with HTTP 403).
+
+
+---
+gen: 0125
+date: 2026-12-23
+model: runtime-selected
+idea: remove-stroke-volume-index
+outcome: accepted
+metrics: lines=1341 dead=-1 cap=1500 headroom=159
+note: Capacity at 1350 >= 1350 (counted as in prior entries) forced a deletion generation, so removed strokeVolumeIndex (redundant with strokeVolume / bodySurfaceArea, both still present) with its two tests; four original formulas untouched, unit 221/221 and oracle 16/16 passing (tag gen-js-0125 created locally but git proxy rejected tag push with HTTP 403).

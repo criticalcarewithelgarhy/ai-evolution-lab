@@ -2496,3 +2496,19 @@ def ich_score(gcs: int, volume_ml: float, intraventricular: bool, infratentorial
     score = 2 if gcs <= 4 else 1 if gcs <= 12 else 0
     score += int(volume_ml >= 30) + int(bool(intraventricular)) + int(bool(infratentorial)) + int(age >= 80)
     return score, (0, 13, 26, 72, 97, 100, 100)[score]
+
+
+def wfns_grade(gcs: int, motor_deficit: bool) -> int:
+    """
+    WFNS grade for aneurysmal subarachnoid haemorrhage (1988), 1–5.
+    GCS 15 = 1; 13–14 without motor deficit = 2; 13–14 with motor deficit = 3; 7–12 = 4; 3–6 = 5.
+    Motor deficit only separates grades 2 and 3; GCS 15 with a deficit is not defined by the
+    original scale and is returned as grade 1. Grade after resuscitation; higher = worse outcome.
+    """
+    if gcs != int(gcs) or not 3 <= gcs <= 15:
+        raise ValueError("GCS must be an integer 3–15")
+    if gcs == 15:
+        return 1
+    if gcs >= 13:
+        return 3 if motor_deficit else 2
+    return 4 if gcs >= 7 else 5

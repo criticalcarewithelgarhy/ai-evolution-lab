@@ -2771,3 +2771,28 @@ def test_ich_bad_input():
                  (15, -1, False, False, 60), (15, 10, False, False, -1)):
         with pytest.raises(ValueError):
             ich_score(*args)
+
+
+from calculator import wfns_grade
+
+
+def test_wfns_grade_1():
+    assert wfns_grade(15, False) == 1
+    assert wfns_grade(15, True) == 1
+
+
+def test_wfns_motor_deficit_splits_2_and_3():
+    assert [wfns_grade(g, False) for g in (14, 13)] == [2, 2]
+    assert [wfns_grade(g, True) for g in (14, 13)] == [3, 3]
+
+
+def test_wfns_boundaries():
+    # below GCS 13 the motor deficit is irrelevant
+    for deficit in (False, True):
+        assert [wfns_grade(g, deficit) for g in (12, 7, 6, 3)] == [4, 4, 5, 5]
+
+
+def test_wfns_bad_input():
+    for gcs in (2, 16, 13.5):
+        with pytest.raises(ValueError):
+            wfns_grade(gcs, False)

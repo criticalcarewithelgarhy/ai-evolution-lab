@@ -1118,3 +1118,12 @@ outcome: accepted
 metrics: gen=0119 lines=1393 dead=0 cap=1500 headroom=107
 note: Replaced the three-branch threshold chain in ards_severity with a single lookup over a (limit, name) table, saving 5 lines to move away from the 1400-line threshold; outputs matched the old version on 42000 PaO2/FiO2 combinations; tag gen-headless-0120 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push.
 ---
+---
+gen: 0121
+date: 2026-12-23
+model: unverified (template default not confirmed as the serving model)
+idea: require aki for kdigo stage 3
+outcome: accepted
+metrics: gen=0120 lines=1395 dead=0 cap=1500 headroom=105
+note: Made the Cr >= 4.0 mg/dL route to stage 3 in kdigo_aki_stage apply only when the AKI definition (>= 1.5x or +0.3) is met, because stable or falling CKD creatinine (4.2 → 4.2) was staged 3 instead of 0, with three assertions added; on 10000 baseline/current pairs only the 2013 with Cr >= 4.0 and no qualifying rise changed (all to 0); tag gen-headless-0121 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push.
+---

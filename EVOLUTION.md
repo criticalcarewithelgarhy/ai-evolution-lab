@@ -1206,3 +1206,13 @@ outcome: accepted
 metrics: lines=8359 dead=0
 note: Rounded the creatinine rise in _aki_interp() in app.py because floating-point error made some exact 0.3 mg/dL rises (e.g. 0.9 to 1.2) report "No AKI" instead of KDIGO stage 1, with a test covering baselines 0.7 to 3.6, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0131 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0132
+date: 2026-12-23
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: require cam-icu feature 4
+outcome: accepted
+metrics: lines=8377 dead=0
+note: Made the CAM-ICU card in app.py ask for Feature 4 when Features 1 and 2 are present and RASS is 0, because a blank field was silently scored as 0 errors and reported "Negative — no delirium", with a test that blank stays allowed where it cannot change the result, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0132 tag push was refused with HTTP 403.
+---

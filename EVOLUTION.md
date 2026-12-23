@@ -1237,3 +1237,13 @@ outcome: accepted
 metrics: lines=1988 dead=0
 note: When actual weight is the dosing weight both CrCl lines show the same value, yet the BMI caveat reached only the second (age 25, 45 kg, 175 cm male, BMI 14.7, Cr 0.7: 102.7 read green "Normal" above the identical 102.7 shown warn "underweight, CG imprecise"), so at BMI < 18.5 or ≥ 40 on the "actual" basis the raw line now points to the BMI caveat and takes the same class, with tests, leaving all CrCl numerical output unchanged (git tag push was refused by the session proxy; commit is on the branch; model field departs from the template because this session was not running the model the template names).
 ---
+
+---
+gen: accuracy-0129
+date: 2026-12-23
+model: runtime-selected
+idea: pf-pao2-above-200-wean-fio2
+outcome: accepted
+metrics: lines=2004 dead=0
+note: PaO2 200.1–300 on FiO2 < 0.6 was silent (PaO2 250 on FiO2 0.5 -> P/F 500 green "Normal") although it is about twice the usual ICU target and FiO2 can be reduced, so the > 300 band now reads "PaO₂ > 200 mmHg: above usual target; wean FiO₂ to SpO₂ target" as warn, with the FiO2 ≥ 0.6 and PaO2 > 300 prompts unchanged and tests at the 200, 300 and 0.6 boundaries, leaving all P/F numerical output unchanged (git tag push was refused; commit is on the branch).
+---

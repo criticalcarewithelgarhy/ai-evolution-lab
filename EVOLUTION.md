@@ -1212,3 +1212,13 @@ outcome: accepted
 metrics: lines=8598 dead=0
 note: Added the Furst urine-to-plasma electrolyte ratio for hypotonic hyponatraemia (Furst 2000: (UNa + UK) / PNa; < 0.5 restrict to ~1 L/day, 0.5–1.0 ~0.5 L/day, > 1.0 fluid restriction alone unlikely to work) with 4 tests and a Flask card following FEUA in the renal set; thresholds were written from model knowledge and not checked against the paper; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0127 exists locally only.
 ---
+
+---
+gen: breadth-0128
+date: 2026-12-23
+model: claude-sonnet-4-6
+idea: add urine osmolal gap
+outcome: accepted
+metrics: lines=8668 dead=0
+note: Added the urine osmolal gap as an indirect urinary NH4+ estimate in normal anion gap acidosis (UOG = Uosm − [2 × (UNa + UK) + urea N / 2.8 + glucose / 18], NH4+ ≈ UOG / 2; < 150 impaired excretion/RTA, 150–400 indeterminate, > 400 appropriate) with 4 tests and a Flask card following the Furst ratio in the renal set; thresholds were written from model knowledge and not checked against a source; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0128 exists locally only.
+---

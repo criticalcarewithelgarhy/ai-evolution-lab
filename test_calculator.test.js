@@ -179,6 +179,13 @@ test("ideal body weight female", () => {
     expect(idealBodyWeight(160, "female")).toBe(52.4);
 });
 
+test("ideal body weight rejects heights giving a non-positive weight", () => {
+    // male 80 cm: 50 + 2.3 × (31.5 − 60) = −15.6 kg, previously returned (and gave a negative tidal volume)
+    expect(() => idealBodyWeight(80, "male")).toThrow();
+    expect(() => protectiveTidalVolume(80, "male")).toThrow();
+    expect(idealBodyWeight(100, "male")).toBe(2.6);
+});
+
 test("protective tidal volume default 6 mL/kg", () => {
     // IBW 70.5 kg (175 cm male) × 6 = 423
     expect(protectiveTidalVolume(175, "male")).toBe(423);

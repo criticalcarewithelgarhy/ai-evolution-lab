@@ -105,7 +105,9 @@ function idealBodyWeight(heightCm, sex) {
     // Devine IBW (kg): 50 (male) or 45.5 (female) + 2.3 × (height[in] − 60) — used for lung-protective tidal volume
     if (heightCm <= 0) throw new Error("Height must be > 0");
     const base = sex === "female" ? 45.5 : 50;
-    return Math.round((base + 2.3 * (heightCm / 2.54 - 60)) * 10) / 10;
+    const ibw = Math.round((base + 2.3 * (heightCm / 2.54 - 60)) * 10) / 10;
+    if (ibw <= 0) throw new Error("Height too short for the Devine formula (IBW must be > 0)");
+    return ibw;
 }
 
 function protectiveTidalVolume(heightCm, sex, mlPerKg = 6) {

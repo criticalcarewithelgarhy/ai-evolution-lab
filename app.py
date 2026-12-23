@@ -3415,7 +3415,7 @@ TEMPLATE = """<!DOCTYPE html>
 
   <div class="card">
     <h2>KDIGO AKI (Creatinine)</h2>
-    <div class="formula">Ratio = current Cr / baseline Cr; stage 1 ≥ 1.5× or +0.3 mg/dL, 2 ≥ 2×, 3 ≥ 3× or Cr ≥ 4.0</div>
+    <div class="formula">Ratio = current Cr / baseline Cr; stage 1 ≥ 1.5× or +0.3 mg/dL, 2 ≥ 2×, 3 ≥ 3× or Cr ≥ 4.0 with AKI</div>
     <form method="POST" action="/#aki">
       <input type="hidden" name="calc" value="aki">
       <div class="field"><label>Baseline creatinine (mg/dL)</label>
@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0132 · 2026-12-23 · Fixed: CAM-ICU no longer reports negative when a deciding Feature 4 is left blank</span>
+  <span>gen-wild-0133 · 2026-12-23 · Fixed: stable creatinine ≥ 4.0 mg/dL (chronic kidney disease) is no longer reported as stage 3 AKI</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -4309,10 +4309,11 @@ def _aar_interp(v):
 
 def _aki_interp(v, base, cur, rrt):
     delta = round(cur - base, 2)  # 1.2 - 0.9 is 0.2999... in floating point, which missed the 0.3 threshold
-    if rrt or v >= 3 or cur >= 4.0:
+    risen = v >= 1.5 or delta >= 0.3  # Cr >= 4.0 is stage 3 only if it rose: stable CKD is not AKI
+    if rrt or v >= 3 or (cur >= 4.0 and risen):
         return "KDIGO stage 3 — ≥ 3× baseline, Cr ≥ 4.0 mg/dL or on RRT", "crit"
     if v >= 2:   return "KDIGO stage 2 — 2.0–2.9× baseline", "crit"
-    if v >= 1.5 or delta >= 0.3:
+    if risen:
         return "KDIGO stage 1 — 1.5–1.9× baseline (within 7 d) or rise ≥ 0.3 mg/dL (within 48 h)", "warn"
     return "No AKI by creatinine criteria — check urine output", "normal"
 

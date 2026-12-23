@@ -2266,3 +2266,22 @@ def test_camicu_blank_feature4_is_not_negative(monkeypatch):
     assert camicu(rass="-2")["camicu"] == "Positive"
     assert camicu(letters="2")["camicu"] == "Negative"
     assert camicu(f1="")["camicu"] == "Negative"
+
+
+def test_aki_high_creatinine_needs_a_rise_for_stage3():
+    pytest.importorskip("flask")
+    from app import _aki_interp
+
+    def stage(base, cur, rrt=False):
+        return _aki_interp(aki_creatinine_ratio(base, cur), base, cur, rrt)[0]
+
+    # Stable or falling creatinine >= 4.0 mg/dL (chronic kidney disease) is not AKI
+    assert "No AKI" in stage(4.2, 4.2)
+    assert "No AKI" in stage(4.0, 4.2)
+    assert "No AKI" in stage(6.0, 4.5)
+    # Reaching >= 4.0 with a rise of >= 0.3 or >= 1.5x is stage 3
+    assert "stage 3" in stage(3.7, 4.0)
+    assert "stage 3" in stage(2.5, 4.0)
+    # RRT and >= 3x baseline are stage 3 regardless
+    assert "stage 3" in stage(4.2, 4.2, rrt=True)
+    assert "stage 3" in stage(1.0, 3.0)

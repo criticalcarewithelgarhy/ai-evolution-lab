@@ -1257,3 +1257,13 @@ outcome: accepted
 metrics: lines=2021 dead=0
 note: PaO2 200.1–300 with P/F ≤ 300 (PaO2 250 on FiO2 1.0 -> P/F 250) read only "Mild oxygenation impairment" without the "PaO₂ > 200 mmHg: above usual target" prompt gen 129 gave the > 300 band, although this only occurs above FiO2 0.66 where oxygen toxicity risk is highest, so the mild band now appends "titrate FiO₂ down to SpO₂ target", band and class unchanged, with tests at the 200 and 300 boundaries, leaving all P/F numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0131
+date: 2026-12-23
+model: runtime-selected
+idea: pf-air-bubble-only-when-possible
+outcome: accepted
+metrics: lines=2040 dead=0
+note: The P/F alveolar-ceiling flags always offered "air bubble in sample" as a cause, but a bubble pulls the sample toward room-air PO2 (~150–160 mmHg) and cannot raise a PaO2 above that (PaO2 428 on FiO2 0.6 and 240 on 0.35 both read "air bubble"), so above 160 mmHg the flags now name only FiO2 underestimated (or hyperbaric) and state that a bubble is not the cause, flag decisions and classes unchanged, with tests at the 160 boundary, leaving all P/F numerical output unchanged (git tag push was refused; commit is on the branch).
+---

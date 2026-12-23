@@ -1081,3 +1081,12 @@ idea: fix-kdigo-float-thresholds
 outcome: accepted
 metrics: lines=1352 dead=-1 cap=1500 headroom=148
 note: Fixed kdigoAkiStage missing exact thresholds through binary float error (baseline 1.1 → 1.4 mg/dL gave stage 0 instead of 1, 1.1 → 3.3 gave 2 instead of 3) by rounding ratio and rise to 6 dp, with one new test; 55 of 12080 0.1-step creatinine pairs were mis-staged before and none after; four original formulas untouched, unit 224/224 and oracle 16/16 passing (tag gen-js-0122 created locally but git proxy rejected tag push with HTTP 403).
+
+---
+gen: 0123
+date: 2026-12-23
+model: runtime-selected
+idea: remove-oxygen-delivery-index
+outcome: accepted
+metrics: lines=1343 dead=-1 cap=1500 headroom=157
+note: Capacity at 1352 >= 1350 forced a deletion generation, so removed oxygenDeliveryIndex (redundant with oxygenDelivery / bodySurfaceArea, both still present) with its two tests; four original formulas untouched, unit 222/222 and oracle 16/16 passing (tag gen-js-0123 created locally but git proxy rejected tag push with HTTP 403).

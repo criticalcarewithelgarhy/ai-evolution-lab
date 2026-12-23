@@ -1216,3 +1216,13 @@ outcome: accepted
 metrics: lines=8377 dead=0
 note: Made the CAM-ICU card in app.py ask for Feature 4 when Features 1 and 2 are present and RASS is 0, because a blank field was silently scored as 0 errors and reported "Negative — no delirium", with a test that blank stays allowed where it cannot change the result, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0132 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0133
+date: 2026-12-23
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: fix aki stage 3 without rise
+outcome: accepted
+metrics: lines=8390 dead=0
+note: Made _aki_interp() in app.py apply the creatinine ≥ 4.0 mg/dL stage 3 criterion only when creatinine has risen ≥ 0.3 mg/dL or ≥ 1.5× baseline, because stable chronic kidney disease (e.g. 4.2 to 4.2) was reported as KDIGO stage 3 AKI, with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviation: a grep of idea: lines also showed slugs older than the last 20 entries; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0133 tag push was refused with HTTP 403.
+---

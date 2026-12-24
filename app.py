@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0136 · 2026-12-24 · Fixed: swapped systolic and diastolic pressures are now refused on the MAP and CURB-65 cards</span>
+  <span>gen-wild-0137 · 2026-12-24 · Fixed: worsening hypo- or hypernatraemia is no longer reported as within usual limits on the sodium correction card</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -4329,6 +4329,11 @@ def _nar_interp(v, init):
         if v < -12: return "Too rapid — fall > 12 mmol/L/24 h; cerebral oedema risk in chronic hypernatraemia", "crit"
         if v < -10: return "Upper limit — fall 10–12 mmol/L/24 h", "warn"
         return "Within safe fall for hypernatraemia (≤ 10 mmol/L/24 h)", "normal"
+    # Moving away from normal is not a "correction": it was shown as within usual limits
+    if v < 0 and init < 135:
+        return "Falling — hyponatraemia is worsening, not correcting; review cause and fluids, recheck Na", "crit" if v < -10 else "warn"
+    if v > 0 and init > 145:
+        return "Rising — hypernatraemia is worsening, not correcting; review water losses and fluids, recheck Na", "crit" if v > 10 else "warn"
     if abs(v) > 10: return "Rapid sodium shift (> 10 mmol/L/24 h) — review fluids and urine output", "warn"
     return "Sodium change within usual limits", "normal"
 

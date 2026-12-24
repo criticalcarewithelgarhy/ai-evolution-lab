@@ -2340,3 +2340,16 @@ def test_swapped_blood_pressures_are_refused(monkeypatch):
     assert bp_map("120", "80")["map"] == 93.3
     assert bp_map("70", "70")["map"] == 70.0
     assert curb("120", "80")["curb65"] == 0
+
+
+def test_worsening_dysnatraemia_is_flagged():
+    pytest.importorskip("flask")
+    from app import _nar_interp
+    # 125 to 118 and 150 to 157 over 24 h were both shown in green as "within usual limits"
+    for start, end, word in ((125, 118, "hyponatraemia"), (150, 157, "hypernatraemia")):
+        interp, cls = _nar_interp(sodium_correction_rate(start, end, 24), start)
+        assert f"{word} is worsening" in interp and cls == "warn"
+    assert _nar_interp(-12, 125)[1] == "crit" and _nar_interp(12, 150)[1] == "crit"
+    # Correction towards normal and changes from a normal sodium keep their grading
+    assert _nar_interp(6, 120)[1] == "normal" and _nar_interp(-8, 155)[1] == "normal"
+    assert _nar_interp(-3, 140) == ("Sodium change within usual limits", "normal")

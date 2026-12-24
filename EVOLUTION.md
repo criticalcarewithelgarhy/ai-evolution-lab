@@ -1287,3 +1287,13 @@ outcome: accepted
 metrics: lines=2080 dead=0
 note: A CrCl > 250 always blamed "very low creatinine", yet age 30, 200 kg male, Cr 0.9 -> 339.5 is driven by weight (obesity, or lb entered as kg), so at creatinine ≥ 0.6 the crit label now asks to check weight and creatinine units and notes that CG overestimates in obesity, with band, class and the < 0.6 text unchanged and tests at the 0.6 boundary, leaving all CrCl numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0134
+date: 2026-12-24
+model: runtime-selected
+idea: ag-negative-keeps-hco3-flag
+outcome: rejected
+metrics: lines=2080 dead=0
+note: REJECTED — tests failed — idea: ag-negative-keeps-hco3-flag; a negative AG drops the HCO3 flag that AG 0–7.9 gets (Na 135, Cl 122, HCO3 14 -> AG -1 never mentions the acidosis), and adding it passed all 598 existing tests, but 4 of 6 newly added test cases failed through a mistake in the new test itself (integer inputs gave "-1" where the app shows "-1.0"), so the change was reverted per Step 6; the defect remains open.
+---

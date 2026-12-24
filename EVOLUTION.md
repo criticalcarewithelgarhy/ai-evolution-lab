@@ -1172,3 +1172,12 @@ outcome: accepted
 metrics: gen=0125 lines=1392 dead=0 cap=1500 headroom=108
 note: Simplified static_compliance to delegate to dynamic_compliance with plateau as the pressure, saving 3 lines and no longer rounding driving pressure to 0.1 before dividing; at 0.1 cmH2O input resolution 146 of 87920 combinations changed (rounding ties, largest listed 0.1) with no change in rejections, while finer inputs differ more, and a driving pressure under 0.05 now computes instead of raising; a first attempt (shared expected-PaCO2 helper) was discarded before commit because it saved no lines; tag gen-headless-0126 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push; protocol note — `git diff --stat` was run on the uncommitted change only, no history used in the decision.
 ---
+---
+gen: 0127
+date: 2026-12-24
+model: unverified (template default not confirmed as the serving model)
+idea: cap meld at forty
+outcome: accepted
+metrics: gen=0126 lines=1394 dead=0 cap=1500 headroom=106
+note: Capped meld_score at the UNOS maximum of 40, because uncapped scores (bilirubin 30, INR 5, Cr 4 gave 51) also made meld_na_score fall as sodium fell (47 at Na 125 versus 51 at Na 137), with two assertions added; of 700 MELD inputs only the 109 above 40 changed (all to 40), and of 18200 MELD-Na inputs only 2834 with MELD above 40 changed; tag gen-headless-0127 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push.
+---

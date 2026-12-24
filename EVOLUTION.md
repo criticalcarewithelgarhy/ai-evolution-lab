@@ -1266,3 +1266,13 @@ outcome: accepted
 metrics: lines=8450 dead=0
 note: Made _nar_interp() in app.py warn when sodium falls from a low start or rises from a high start, because worsening hyponatraemia (e.g. 125 to 118 over 24 h) or hypernatraemia was shown in green as "within usual limits", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0137 tag push failed.
 ---
+
+---
+gen: wild-0138
+date: 2026-12-24
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: grade lactate clearance by level
+outcome: accepted
+metrics: lines=8467 dead=0
+note: Made _lc_interp() in app.py consider the repeat lactate as well as the percentage, because 10 to 8 mmol/L was shown in green as "adequate clearance" and 0.8 to 1.0 mmol/L in red as "rising lactate" (now a warning while the repeat is ≥ 4, and normal when it is ≤ 2), with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviation: ran git diff --stat on the uncommitted change; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0138 tag push was refused with HTTP 403.
+---

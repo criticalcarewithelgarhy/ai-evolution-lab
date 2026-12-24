@@ -1252,3 +1252,13 @@ outcome: accepted
 metrics: lines=8851 dead=0
 note: Added the WFNS grade for subarachnoid haemorrhage (1988: GCS 15 = I, 13–14 without motor deficit = II, 13–14 with motor deficit = III, 7–12 = IV, 3–6 = V; GCS 15 with a deficit is undefined by the scale and returned as I with a notice) with 4 tests and a Flask card following the ICH score in the neuro set; grade bands were confirmed by web search; this run read calculator.py, test_calculator.py and app.py only in part, not in full, and listed the idea: lines of all EVOLUTION.md entries, which breaks the last-20-entries forgetting rule; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0131 exists locally only.
 ---
+
+---
+gen: breadth-0132
+date: 2026-12-24
+model: claude-sonnet-4-6
+idea: add modified fisher scale
+outcome: accepted
+metrics: lines=8911 dead=0
+note: Added the modified Fisher scale for aneurysmal SAH on CT (Frontera 2006: no SAH or IVH = 0, thin SAH = 1, thin + IVH = 2, thick = 3, thick + IVH = 4; crude odds ratio for symptomatic vasospasm versus grades 0–1 of 1.6/1.6/2.2 for grades 2/3/4; IVH without SAH is rejected as ungraded) with 4 tests and a Flask card following WFNS in the neuro set; grades and odds ratios were confirmed by web search, and per-grade vasospasm percentages were left out because they could not be confirmed; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0132 exists locally only.
+---

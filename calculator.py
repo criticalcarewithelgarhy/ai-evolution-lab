@@ -555,10 +555,8 @@ def oxygen_consumption(cardiac_output: float, hemoglobin: float, sao2: float, sv
 
 def oxygen_saturation_index(spo2: float, fio2: float, mean_airway_pressure: float) -> float:
     """OSI = FiO2 * 100 * mean airway pressure / SpO2; non-invasive OI surrogate"""
-    if mean_airway_pressure <= 0:
-        raise ValueError("Mean airway pressure must be positive")
     sf_ratio(spo2, fio2)  # validates SpO2 and FiO2
-    return round(fio2 * 100 * mean_airway_pressure / spo2, 1)
+    return oxygenation_index(spo2, fio2, mean_airway_pressure)
 
 
 def kdigo_aki_stage(baseline_cr: float, current_cr: float) -> int:

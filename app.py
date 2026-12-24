@@ -373,10 +373,10 @@ def _map_interp(v, pp=None):
 
 def _pf_interp(v, peep=None):
     note = " — Berlin ARDS grading requires PEEP ≥ 5 cmH₂O" if peep is not None and peep < 5 else ""
-    if v < 100:  return "Severe ARDS (< 100)" + note, "crit"
-    if v < 200:  return "Moderate ARDS (100–200)" + note, "warn"
-    if v < 300:  return "Mild ARDS (200–300)" + note, "warn"
-    return "Normal (≥ 300)", "normal"
+    if v <= 100: return "Severe ARDS (≤ 100)" + note, "crit"
+    if v <= 200: return "Moderate ARDS (> 100 to ≤ 200)" + note, "warn"
+    if v <= 300: return "Mild ARDS (> 200 to ≤ 300)" + note, "warn"
+    return "Normal (> 300)", "normal"
 
 def _ag_interp(v, raw=None, hco3=24):
     note = "" if raw is None else f" · uncorrected AG {raw:.1f}"

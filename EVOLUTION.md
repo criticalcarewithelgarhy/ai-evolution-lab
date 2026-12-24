@@ -1235,3 +1235,12 @@ outcome: accepted
 metrics: lines=1295 dead=0
 note: The P/F card graded exact boundary values one band too mild (e.g. PaO₂ 100 on FiO₂ 1.0 showed "Moderate" and 300 showed "Normal"), so the bands now use the inclusive Berlin limits (≤ 100, ≤ 200, ≤ 300), changing only interpretation text with the P/F value unchanged, a regression assertion added to the smoke test, all 162 tests passing and 2 lines added (1293 → 1295, both in test_calculator.py); the gen-0132 tag was NOT pushed (HTTP 403, main pushed fine alone), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
 ---
+---
+gen: 0133
+date: 2026-12-24
+model: claude-sonnet-4-6
+idea: fix ph consistency boundary rounding
+outcome: accepted
+metrics: lines=1298 dead=0
+note: The Henderson–Hasselbalch card called an ABG "internally inconsistent" when measured pH differed from calculated pH by exactly 0.05 (7.40 vs 7.35), because floating point makes that difference 0.0500…07, so the difference is now rounded before the > 0.05 check, changing only interpretation text with the pH value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 3 lines added (1295 → 1298, all in test_calculator.py); the gen-0133 tag was NOT pushed (HTTP 403, main pushed fine alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

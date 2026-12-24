@@ -584,28 +584,28 @@ function kdigoAkiStage(baselineCr, currentCr) {
 
 function sofaRespiratoryScore(pf, ventilated = false) {
     // SOFA respiratory (0-4): P/F >= 400 → 0, < 400 → 1, < 300 → 2, < 200 → 3 and < 100 → 4 only with respiratory support (else capped at 2)
-    if (pf < 0) throw new Error("P/F ratio must be >= 0");
+    if (!Number.isFinite(pf) || pf < 0) throw new Error("P/F ratio must be >= 0");
     const score = pf < 100 ? 4 : pf < 200 ? 3 : pf < 300 ? 2 : pf < 400 ? 1 : 0;
     return ventilated ? score : Math.min(score, 2);
 }
 
 function sofaCoagulationScore(platelets) {
     // SOFA coagulation (0-4) from platelets (x10^3/uL): >= 150 → 0, < 150 → 1, < 100 → 2, < 50 → 3, < 20 → 4
-    if (platelets < 0) throw new Error("Platelet count must be >= 0");
+    if (!Number.isFinite(platelets) || platelets < 0) throw new Error("Platelet count must be >= 0");
     return platelets < 20 ? 4 : platelets < 50 ? 3 : platelets < 100 ? 2 : platelets < 150 ? 1 : 0;
 }
 
 function sofaLiverScore(bilirubin) {
     // SOFA liver (0-4) from bilirubin (mg/dL): < 1.2 → 0, 1.2-1.9 → 1, 2.0-5.9 → 2, 6.0-11.9 → 3, >= 12 → 4
-    if (bilirubin < 0) throw new Error("Bilirubin must be >= 0");
+    if (!Number.isFinite(bilirubin) || bilirubin < 0) throw new Error("Bilirubin must be >= 0");
     return bilirubin >= 12 ? 4 : bilirubin >= 6 ? 3 : bilirubin >= 2 ? 2 : bilirubin >= 1.2 ? 1 : 0;
 }
 
 function sofaRenalScore(creatinine, urineOutput) {
     // SOFA renal (0-4): creatinine (mg/dL) < 1.2 → 0, 1.2-1.9 → 1, 2.0-3.4 → 2, 3.5-4.9 → 3, >= 5.0 → 4;
     // optional urine output (mL/day) < 500 → 3, < 200 → 4; the higher score wins
-    if (creatinine < 0) throw new Error("Creatinine must be >= 0");
-    if (urineOutput !== undefined && urineOutput < 0) throw new Error("Urine output must be >= 0");
+    if (!Number.isFinite(creatinine) || creatinine < 0) throw new Error("Creatinine must be >= 0");
+    if (urineOutput !== undefined && (!Number.isFinite(urineOutput) || urineOutput < 0)) throw new Error("Urine output must be >= 0");
     const crScore = creatinine >= 5 ? 4 : creatinine >= 3.5 ? 3 : creatinine >= 2 ? 2 : creatinine >= 1.2 ? 1 : 0;
     const uoScore = urineOutput === undefined ? 0 : urineOutput < 200 ? 4 : urineOutput < 500 ? 3 : 0;
     return Math.max(crScore, uoScore);
@@ -620,7 +620,7 @@ function sofaCnsScore(gcs) {
 function sofaCardiovascularScore(map, { dopamine = 0, dobutamine = 0, epinephrine = 0, norepinephrine = 0 } = {}) {
     // SOFA cardiovascular (0-4), doses in ug/kg/min: MAP >= 70 → 0, MAP < 70 → 1, dopamine <= 5 or any dobutamine → 2,
     // dopamine > 5 or epi/norepi <= 0.1 → 3, dopamine > 15 or epi/norepi > 0.1 → 4
-    if (map < 0 || [dopamine, dobutamine, epinephrine, norepinephrine].some((d) => d < 0)) throw new Error("MAP and vasopressor doses must be >= 0");
+    if ([map, dopamine, dobutamine, epinephrine, norepinephrine].some((v) => !Number.isFinite(v) || v < 0)) throw new Error("MAP and vasopressor doses must be >= 0");
     const catechol = Math.max(epinephrine, norepinephrine);
     if (dopamine > 15 || catechol > 0.1) return 4;
     if (dopamine > 5 || catechol > 0) return 3;

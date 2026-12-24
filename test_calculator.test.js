@@ -984,6 +984,17 @@ test("SOFA cardiovascular score invalid input", () => {
     expect(() => sofaCardiovascularScore(65, { norepinephrine: -0.1 })).toThrow();
 });
 
+test("SOFA subscores reject missing values instead of scoring them as normal", () => {
+    // undefined and NaN previously passed the < 0 checks and scored 0
+    for (const missing of [undefined, null, NaN]) {
+        for (const score of [sofaRespiratoryScore, sofaCoagulationScore, sofaLiverScore, sofaRenalScore, sofaCardiovascularScore]) {
+            expect(() => score(missing)).toThrow();
+        }
+    }
+    expect(() => sofaRenalScore(1.0, NaN)).toThrow();
+    expect(() => sofaCardiovascularScore(75, { norepinephrine: NaN })).toThrow();
+});
+
 test("SOFA total score sums subscores", () => {
     expect(sofaTotalScore({ respiratory: 0, coagulation: 0, liver: 0, cardiovascular: 0, cns: 0, renal: 0 })).toBe(0);
     expect(sofaTotalScore({ respiratory: 2, coagulation: 1, liver: 0, cardiovascular: 3, cns: 1, renal: 2 })).toBe(9);

@@ -447,7 +447,8 @@ def _si_interp(v, sbp=120):
 def _fwd_interp(v, na=140):
     if na < 135: return f"Na {na:g} < 135 — hyponatraemia: free water excess ~{-v:.1f} L, not a deficit; see Adrogué–Madias card", "warn"
     if v <= 0:  return "No free water deficit (Na ≤ 140)", "normal"
-    plan = f" — replace over ~48 h (~{v * 1000 / 48:.0f} mL/h free water + ongoing losses); correct Na ≤ 10 mEq/L per 24 h"
+    hours = max(48, 2.4 * (na - 140))  # 48 h is too fast above Na 160: keep the fall to 140 within 10 mEq/L per 24 h
+    plan = f" — replace over ~{hours:.0f} h (~{v * 1000 / hours:.0f} mL/h free water + ongoing losses); correct Na ≤ 10 mEq/L per 24 h"
     return ("Mild deficit" + plan, "warn") if v <= 3 else ("Significant deficit" + plan, "crit")
 
 def _rox_interp(v, hours=None):

@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0137 · 2026-12-24 · Fixed: worsening hypo- or hypernatraemia is no longer reported as within usual limits on the sodium correction card</span>
+  <span>gen-wild-0138 · 2026-12-24 · Fixed: the lactate clearance card now also considers the repeat lactate level, not only the percentage change</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -4061,9 +4061,12 @@ def _ppv_interp(v):
     return "> 13% — likely fluid responsive", "warn"
 
 
-def _lc_interp(v):
+def _lc_interp(v, repeat):
+    # The percentage alone misleads: 0.8 to 1.0 mmol/L is not deterioration, and 10 to 8 is not reassuring
+    if repeat <= 2: return "Repeat lactate ≤ 2 mmol/L — within normal range; clearance adds little at this level", "normal"
     if v < 0:    return "< 0% — rising lactate; reassess perfusion and source control", "crit"
     if v < 10:   return "0–10% — inadequate clearance; associated with higher mortality", "warn"
+    if repeat >= 4: return "≥ 10% — clearing, but repeat lactate is still ≥ 4 mmol/L; continue resuscitation and recheck", "warn"
     return "≥ 10% — adequate clearance; associated with improved survival", "normal"
 
 
@@ -5158,8 +5161,9 @@ def index():
 
     elif calc == "lc":
         try:
-            v = lactate_clearance(float(form["lc_initial"]), float(form["lc_repeat"]))
-            interp, cls = _lc_interp(v)
+            repeat = float(form["lc_repeat"])
+            v = lactate_clearance(float(form["lc_initial"]), repeat)
+            interp, cls = _lc_interp(v, repeat)
             results.update(lc=v, lc_interp=interp, lc_cls=cls)
         except Exception as e:
             results["lc_error"] = _error_text(e)

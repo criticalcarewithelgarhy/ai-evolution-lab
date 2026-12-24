@@ -2353,3 +2353,23 @@ def test_worsening_dysnatraemia_is_flagged():
     # Correction towards normal and changes from a normal sodium keep their grading
     assert _nar_interp(6, 120)[1] == "normal" and _nar_interp(-8, 155)[1] == "normal"
     assert _nar_interp(-3, 140) == ("Sodium change within usual limits", "normal")
+
+
+def test_lactate_clearance_considers_repeat_level(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def lc(initial, repeat):
+        return client.post("/", data=dict(calc="lc", lc_initial=initial, lc_repeat=repeat)).get_json()
+
+    # 10 to 8 was shown in green as adequate; 0.8 to 1.0 was shown in red as rising lactate
+    high = lc("10", "8")
+    assert high["lc"] == 20.0 and high["lc_cls"] == "warn" and "still ≥ 4" in high["lc_interp"]
+    assert lc("0.8", "1.0")["lc"] == -25.0 and lc("0.8", "1.0")["lc_cls"] == "normal"
+    assert lc("6", "2")["lc_cls"] == "normal"
+    # Other results keep their grading
+    assert lc("4", "3")["lc_cls"] == "normal" and "adequate clearance" in lc("4", "3")["lc_interp"]
+    assert lc("4", "3.8")["lc_cls"] == "warn"
+    assert lc("1.8", "2.5")["lc_cls"] == "crit" and lc("5", "7")["lc_cls"] == "crit"

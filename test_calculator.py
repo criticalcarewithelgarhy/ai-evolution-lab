@@ -72,6 +72,9 @@ def test_pf_ratio_implausible_low_pao2():
     for pao2, msg in ((13, "entered in kPa"), (2, "entered in kPa"), (1.3, "even in kPa"), (0.5, "even in kPa")):  # kPa typed as mmHg; < 2 is impossible in kPa too
         with pytest.raises(ValueError, match=msg):
             pf_ratio(pao2, 0.21)
+    for pao2, fio2, msg in ((10, 0.21, r"in kPa, or was a digit dropped \(e.g. 10 for 100\)\?$"), (2, 0.21, "2 for 20"), (19.9, 0.5, "19.9 for 199"), (19, 0.21, r"in kPa\?$"), (10, 50, r"in kPa\?$"), (10, 0, r"in kPa\?$")):  # 10 was told only about kPa; 190 on room air is impossible
+        with pytest.raises(ValueError, match=msg):
+            pf_ratio(pao2, fio2)
     for pao2 in (0, -0.0, -80):  # previously asked "was it entered in kPa?"
         with pytest.raises(ValueError, match="PaO2 must be above 0"):
             pf_ratio(pao2, 0.5)

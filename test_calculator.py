@@ -813,6 +813,8 @@ def test_meld_score():
     assert meld_score(2.0, 1.5, 1.0) == 14
     assert meld_score(0.5, 0.9, 0.8) == 6
     assert meld_score(1.0, 1.0, 6.0) == 20
+    # Bili 30, INR 5, Cr 4 → raw 50.6, capped at the UNOS maximum of 40
+    assert meld_score(30, 5, 4) == 40
 
 
 def test_meld_score_bad_input():
@@ -825,6 +827,8 @@ def test_meld_na_score():
     assert meld_na_score(2.0, 1.5, 1.0, 130) == 20
     assert meld_na_score(2.0, 1.5, 1.0, 145) == 14
     assert meld_na_score(0.5, 0.9, 0.8, 120) == 6
+    # At the MELD cap, low sodium must not lower the score (uncapped MELD 51 gave 47 at Na 125)
+    assert meld_na_score(30, 5, 4, 125) == 40
 
 
 def test_meld_na_score_bad_input():

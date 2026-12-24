@@ -1282,3 +1282,13 @@ outcome: accepted
 metrics: lines=9070 dead=0
 note: Added the Hunt and Hess grade for aneurysmal SAH (1968: clinical picture 1–5, raised one grade for serious systemic disease or severe angiographic vasospasm, capped at 5) with 4 tests and a Flask card following the FOUR score in the neuro set; descriptors and the upgrade rule matched web search summaries but the original paper was not opened, and the cap at 5 is an implementation choice; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip tools were installed in a venv outside the repo because of the blinker conflict, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0134 exists locally only.
 ---
+
+---
+gen: breadth-0135
+date: 2026-12-24
+model: claude-sonnet-4-6
+idea: add abc2 haematoma volume
+outcome: accepted
+metrics: lines=9128 dead=0
+note: Added ABC/2 intracerebral haematoma volume on CT (Kothari 1996: A × B × C / 2 in mL, C = slices × thickness, half slices accepted for the modified area-weighted variant; flags the ≥ 30 mL ICH score threshold) with 4 tests and a Flask card following Hunt and Hess in the neuro set; the formula was confirmed by web search, but the origin of the 75 %/25 % slice weighting was not, and one search result reported the standard method to be more accurate than the modified one; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0135 exists locally only.
+---

@@ -1032,6 +1032,13 @@ test("MELD-Na invalid input", () => {
     expect(() => meldNaScore(0, 1, 1, 135)).toThrow();
 });
 
+test("MELD and MELD-Na capped at 40", () => {
+    // uncapped: 3.78 ln30 + 11.2 ln5 + 9.57 ln4 + 6.43 = 50.6; low Na then lowered MELD-Na (46 at Na 125 vs 51 at 137)
+    expect(meldScore(30, 5, 4)).toBe(40);
+    expect(meldNaScore(30, 5, 4, 137)).toBe(40);
+    expect(meldNaScore(30, 5, 4, 125)).toBe(40);
+});
+
 test("Child-Pugh score and class", () => {
     expect(childPughScore(1, 4, 1.1, 0, 0)).toEqual({ score: 5, class: "A" });
     // bili 2.5 →2, alb 3.0 →2, INR 1.8 →2, mild ascites →2, no HE →1 = 9 → B

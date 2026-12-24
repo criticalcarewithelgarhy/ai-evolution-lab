@@ -643,9 +643,9 @@ function sofaTotalScore({ respiratory, coagulation, liver, cardiovascular, cns, 
 }
 
 function meldRaw(bilirubin, inr, creatinine, dialysis) {
-    // Unrounded MELD shared by meldScore and meldNaScore (internal); inputs floored at 1, creatinine capped at 4 mg/dL (4 if dialysed)
+    // Unrounded MELD shared by meldScore and meldNaScore (internal); inputs floored at 1, creatinine capped at 4 mg/dL (4 if dialysed), score capped at 40 (UNOS)
     const b = Math.max(bilirubin, 1), i = Math.max(inr, 1), cr = dialysis ? 4 : Math.min(Math.max(creatinine, 1), 4);
-    return 3.78 * Math.log(b) + 11.2 * Math.log(i) + 9.57 * Math.log(cr) + 6.43;
+    return Math.min(3.78 * Math.log(b) + 11.2 * Math.log(i) + 9.57 * Math.log(cr) + 6.43, 40);
 }
 
 function meldScore(bilirubin, inr, creatinine, dialysis = false) {

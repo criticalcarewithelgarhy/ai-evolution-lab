@@ -1267,3 +1267,13 @@ outcome: accepted
 metrics: lines=2040 dead=0
 note: The P/F alveolar-ceiling flags always offered "air bubble in sample" as a cause, but a bubble pulls the sample toward room-air PO2 (~150–160 mmHg) and cannot raise a PaO2 above that (PaO2 428 on FiO2 0.6 and 240 on 0.35 both read "air bubble"), so above 160 mmHg the flags now name only FiO2 underestimated (or hyperbaric) and state that a bubble is not the cause, flag decisions and classes unchanged, with tests at the 160 boundary, leaving all P/F numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0132
+date: 2026-12-24
+model: runtime-selected
+idea: pf-ceiling-flags-keep-pao2-200-prompt
+outcome: accepted
+metrics: lines=2059 dead=0
+note: The P/F alveolar-ceiling branches re-call the interpretation without FiO2, so PaO2 240 on FiO2 0.35 lost the "PaO₂ > 200 mmHg: above usual target; wean FiO₂" prompt that PaO2 220 on 0.35 gets, although an underestimated FiO2 makes it more relevant, so both ceiling flags now append it for PaO2 200.1–300 (> 300 keeps its hyperoxaemia label), bands and classes unchanged, with tests at the 200 and 300 boundaries, leaving all P/F numerical output unchanged (git tag push was refused; commit is on the branch).
+---

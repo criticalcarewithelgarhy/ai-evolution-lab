@@ -1246,3 +1246,13 @@ outcome: accepted
 metrics: lines=8416 dead=0
 note: Made _pf_interp() in app.py include the upper bound in each ARDS grade (severe ≤ 100, moderate ≤ 200, mild ≤ 300, per the Berlin definition), because P/F ratios of exactly 100, 200 and 300 (e.g. PaO2 60 on FiO2 0.6) were graded one step too mild and 300 as normal, with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0135 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0136
+date: 2026-12-24
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: reject swapped blood pressures
+outcome: accepted
+metrics: lines=8437 dead=0
+note: Made the MAP and CURB-65 cards in app.py refuse a systolic BP below the diastolic BP through a new _blood_pressure() helper, because swapped entries were scored silently (80/120 gave MAP 106.7 "Elevated" instead of 93.3, and a false CURB-65 hypotension point), with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0136 tag push was refused with HTTP 403.
+---

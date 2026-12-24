@@ -135,7 +135,7 @@ def test_crcl_implausible_creatinine():
 def test_crcl_implausible_weight(weight):
     with pytest.raises(ValueError, match="Weight"):
         creatinine_clearance(50, weight, 1.0, "male")
-    for w, msg in ((450, "pounds"), (900, "pounds"), (70000, "grams"), (20000, "grams"), (5000, "check for a typo"), (10**6, "check for a typo")):  # all got "grams or pounds?"
+    for w, msg in ((450, "pounds"), (900, "pounds"), (70000, "grams"), (20000, "grams"), (5000, "check for a typo"), (10**6, "check for a typo"), (700, r"extra digit typed \(e.g. 700 for 70\), or was it entered in pounds\?"), (901, r"901 for 90.1\)\?$"), (1200, r"1200 for 120\)\?$"), (2000, "2000 for 200"), (2001, "check for a typo")):  # all got "grams or pounds?"
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(50, w, 1.0, "male")
     for w, msg in ((7, r"digit dropped \(e.g. 7 for 70\)"), (3, "digit dropped"), (19.9, "digit dropped"), (2.9, "check for a typo")):  # 7 got only "check for a typo"

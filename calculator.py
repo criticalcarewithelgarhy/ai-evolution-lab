@@ -139,8 +139,9 @@ def creatinine_clearance(
         raise ValueError("Weight must be above 0 kg — check for a missing or mistyped value")
     if weight < 20:  # e.g. 7 (dropped digit for 70) got only "check for a typo"
         raise ValueError("Weight below 20 kg is implausible for an adult — " + (f"was a digit dropped (e.g. {weight:g} for {weight * 10:g})?" if weight >= 3 else "check for a typo"))
-    if weight > 400:  # 450 (lb) and 70000 (g) both got "grams or pounds?"; 5000 is neither
-        raise ValueError("Weight above 400 kg is implausible — " + ("was it entered in pounds? Enter kg (1 kg ≈ 2.2 lb)" if weight <= 900 else "was it entered in grams? Enter kg" if 20000 <= weight <= 400000 else "check for a typo"))
+    if weight > 400:  # 700 (extra digit for 70) was told only about pounds, 1200 (for 120) only "check for a typo"; 5000 is neither
+        extra = f"was an extra digit typed (e.g. {weight:g} for {weight / 10:g})" if weight <= 2000 else ""
+        raise ValueError("Weight above 400 kg is implausible — " + (f"{extra}, or was it entered in pounds? Enter kg (1 kg ≈ 2.2 lb)" if weight <= 900 else f"{extra}?" if extra else "was it entered in grams? Enter kg" if 20000 <= weight <= 400000 else "check for a typo"))
     if age <= 0:  # 0 / negative age is a missing or mistyped value, not a child
         raise ValueError("Age must be above 0 years — check for a missing or mistyped value")
     if age < 18:

@@ -1297,3 +1297,13 @@ outcome: rejected
 metrics: lines=2080 dead=0
 note: REJECTED — tests failed — idea: ag-negative-keeps-hco3-flag; a negative AG drops the HCO3 flag that AG 0–7.9 gets (Na 135, Cl 122, HCO3 14 -> AG -1 never mentions the acidosis), and adding it passed all 598 existing tests, but 4 of 6 newly added test cases failed through a mistake in the new test itself (integer inputs gave "-1" where the app shows "-1.0"), so the change was reverted per Step 6; the defect remains open.
 ---
+
+---
+gen: accuracy-0135
+date: 2026-12-24
+model: runtime-selected
+idea: ag-negative-names-hco3-disorder
+outcome: rejected
+metrics: lines=2080 dead=0
+note: REJECTED — tests failed — idea: ag-negative-names-hco3-disorder; a second attempt at the defect gen 134 left open (Na 135, Cl 122, HCO3 14 -> AG -1 never mentions the acidosis) passed all 598 existing tests, but 4 of 6 newly added test cases failed by repeating gen 134's test mistake (anion_gap with integer inputs returns -1 while the app, which converts to float, shows "-1.0"; a retry must pass float inputs in the test), so the change was reverted per Step 6; the defect remains open.
+---

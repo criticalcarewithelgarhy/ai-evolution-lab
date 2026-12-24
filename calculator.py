@@ -2530,3 +2530,51 @@ def modified_fisher_scale(sah: str, ivh: bool) -> tuple:
         return 0, 1.0
     grade = (1 if sah == "thin" else 3) + int(bool(ivh))
     return grade, {1: 1.0, 2: 1.6, 3: 1.6, 4: 2.2}[grade]
+
+
+FOUR_SCORE_ITEMS = (
+    ("Eye response", (
+        "Eyelids closed even with pain",
+        "Eyelids closed but open to pain",
+        "Eyelids closed but open to loud voice",
+        "Eyelids open but not tracking",
+        "Eyelids open or opened, tracking or blinking to command",
+    )),
+    ("Motor response", (
+        "No response to pain or generalised myoclonus status",
+        "Extension response to pain",
+        "Flexion response to pain",
+        "Localising to pain",
+        "Thumbs-up, fist or peace sign to command",
+    )),
+    ("Brainstem reflexes", (
+        "Absent pupil, corneal and cough reflexes",
+        "Pupil and corneal reflexes absent",
+        "Pupil or corneal reflexes absent",
+        "One pupil wide and fixed",
+        "Pupil and corneal reflexes present",
+    )),
+    ("Respiration", (
+        "Breathes at ventilator rate or apnoea",
+        "Breathes above ventilator rate",
+        "Not intubated, irregular breathing",
+        "Not intubated, Cheyne-Stokes breathing",
+        "Not intubated, regular breathing",
+    )),
+)
+
+
+def four_score(scores) -> int:
+    """
+    FOUR score (Full Outline of UnResponsiveness, Wijdicks 2005), 0–16; lower = deeper coma.
+    Takes 4 item scores (0–4 each) in FOUR_SCORE_ITEMS order: eye, motor, brainstem, respiration.
+    Has no verbal item, so unlike the GCS it can be scored fully in intubated patients.
+    A total of 0 prompts formal brain death evaluation; it does not establish brain death.
+    """
+    scores = tuple(scores)
+    if len(scores) != len(FOUR_SCORE_ITEMS):
+        raise ValueError(f"FOUR score requires exactly {len(FOUR_SCORE_ITEMS)} item scores")
+    for s, (name, _) in zip(scores, FOUR_SCORE_ITEMS):
+        if s not in (0, 1, 2, 3, 4):
+            raise ValueError(f"{name} must be an integer 0–4")
+    return int(sum(scores))

@@ -2819,3 +2819,28 @@ def test_modified_fisher_bad_input():
     for args in (("none", True), ("diffuse", False), ("", False)):
         with pytest.raises(ValueError):
             modified_fisher_scale(*args)
+
+
+from calculator import four_score, FOUR_SCORE_ITEMS
+
+
+def test_four_score_range():
+    assert four_score([0, 0, 0, 0]) == 0
+    assert four_score([4, 4, 4, 4]) == 16
+
+
+def test_four_score_intubated():
+    # eyes open to pain 1, localising 3, reflexes present 4, breathing above ventilator 1
+    assert four_score([1, 3, 4, 1]) == 9
+
+
+def test_four_score_items_complete():
+    assert [name for name, _ in FOUR_SCORE_ITEMS] == [
+        "Eye response", "Motor response", "Brainstem reflexes", "Respiration"]
+    assert all(len(levels) == 5 for _, levels in FOUR_SCORE_ITEMS)
+
+
+def test_four_score_bad_input():
+    for scores in ([4, 4, 4], [4, 4, 4, 5], [-1, 4, 4, 4], [1.5, 4, 4, 4]):
+        with pytest.raises(ValueError):
+            four_score(scores)

@@ -1145,3 +1145,12 @@ outcome: accepted
 metrics: gen=0122 lines=1396 dead=0 cap=1500 headroom=104
 note: Made systemic_vascular_resistance raise when CVP exceeds MAP instead of returning a negative SVR (BP 90/60, CVP 75, CO 5 gave −80), matching pulmonary_vascular_resistance, with one test; on 25080 input combinations only the 2528 with CVP > MAP changed (all to errors); lineage is 4 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0123 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push; protocol note — setup ran `git log` (last 5 commit subjects only), no history used in the decision.
 ---
+---
+gen: 0124
+date: 2026-12-24
+model: unverified (template default not confirmed as the serving model)
+idea: reuse oxygenation index for osi
+outcome: accepted
+metrics: gen=0123 lines=1394 dead=0 cap=1500 headroom=106
+note: Simplified oxygen_saturation_index to delegate to oxygenation_index with SpO2 as the oxygenation term (SpO2 range still checked via sf_ratio), removing duplicated airway-pressure validation and saving 2 lines; results and rejections matched the old version on 106848 SpO2/FiO2/mPaw combinations; tag gen-headless-0124 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push.
+---

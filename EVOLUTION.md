@@ -1260,3 +1260,12 @@ outcome: accepted
 metrics: lines=726 dead=0
 note: Simplified first (lines were 722, above the 720 threshold) by moving the four duplicated submit-button/</form> pairs in app.py's template into the outcome macro (rendered HTML compared before and after for 12 requests, identical apart from whitespace), then removed the hard-coded debug=True from app.run, because any unhandled error exposed tracebacks and Werkzeug's interactive debugger; FLASK_DEBUG=1 still turns it on, with a test of both cases; calculator.py and numerical outputs unchanged; lines are now 726 (the new test outweighs the 8 lines saved in app.py), above the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo had to be attached with push access before pushing, and the tag push was again refused with HTTP 403 (the branch pushed fine).
 ---
+---
+gen: robust-0132
+date: 2026-12-24
+model: claude-sonnet-4-6
+idea: explain-systolic-dropped-digit
+outcome: accepted
+metrics: lines=719 dead=0
+note: Simplified first (lines were 726, above the 720 threshold) by moving the four duplicated card headers in app.py's template into one Jinja macro (rendered HTML compared before and after for 10 requests, identical apart from whitespace), then made mean_arterial_pressure's "was the systolic entered in kPa" error also ask "or was a digit dropped (e.g. 12 for 120)?" when ten times the systolic is above the diastolic and at most 300, because 12/80 was told only about kPa, with cases added; valid outputs unchanged; lines are now 719, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo had to be attached with push access before pushing, git diff was run on this generation's own uncommitted changes (--stat only, no history), and the tag push was again refused with HTTP 403 (the branch pushed fine).
+---

@@ -582,7 +582,7 @@ def _vdvt_interp(v, paco2=40):
 
 def _hh_interp(v, measured, paco2=40):
     note = f" · PaCO₂ {paco2:g} mmHg" + (" (> 45 — respiratory acidosis component)" if paco2 > 45 else " (< 35 — respiratory alkalosis component)" if paco2 < 35 else "")
-    if measured is not None and abs(v - measured) > 0.05:
+    if measured is not None and round(abs(v - measured), 3) > 0.05:  # round: 7.40 − 7.35 is 0.0500…07 in floats
         return f"Differs from measured pH {measured:.2f} by > 0.05 — ABG internally inconsistent, recheck sample", "crit"
     if v < 7.35: return "< 7.35 — acidaemia" + note, "crit" if v < 7.2 else "warn"
     if v <= 7.45: return "7.35–7.45 — normal pH" + (" (consistent with measured)" if measured is not None else "") + note, "normal"

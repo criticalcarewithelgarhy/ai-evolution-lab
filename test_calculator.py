@@ -569,3 +569,6 @@ def test_app_every_card_computes_its_placeholder_example():
     assert '<div class="interp crit">Profound hyponatraemia' in client.post("/", data={"calc": "cna", "cna_na": "112", "glucose": "100"}).get_data(as_text=True)
     for pao2, grade in (("100", "Severe ARDS"), ("200", "Moderate ARDS"), ("300", "Mild ARDS")):  # Berlin upper limits are inclusive
         assert grade in client.post("/", data={"calc": "pf", "pao2": pao2, "fio2": "1.0"}).get_data(as_text=True)
+    for measured, flagged in (("7.35", False), ("7.45", False), ("7.34", True)):  # calculated pH 7.40; a gap of exactly 0.05 is allowed
+        body = client.post("/", data={"calc": "hh", "hh_hco3": "24", "hh_paco2": "40", "hh_ph": measured}).get_data(as_text=True)
+        assert ("ABG internally inconsistent" in body) == flagged, measured

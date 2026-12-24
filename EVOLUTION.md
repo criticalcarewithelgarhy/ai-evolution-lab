@@ -1269,3 +1269,12 @@ outcome: accepted
 metrics: lines=719 dead=0
 note: Simplified first (lines were 726, above the 720 threshold) by moving the four duplicated card headers in app.py's template into one Jinja macro (rendered HTML compared before and after for 10 requests, identical apart from whitespace), then made mean_arterial_pressure's "was the systolic entered in kPa" error also ask "or was a digit dropped (e.g. 12 for 120)?" when ten times the systolic is above the diastolic and at most 300, because 12/80 was told only about kPa, with cases added; valid outputs unchanged; lines are now 719, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo had to be attached with push access before pushing, git diff was run on this generation's own uncommitted changes (--stat only, no history), and the tag push was again refused with HTTP 403 (the branch pushed fine).
 ---
+---
+gen: robust-0133
+date: 2026-12-24
+model: claude-sonnet-4-6
+idea: explain-weight-extra-digit
+outcome: accepted
+metrics: lines=720 dead=0
+note: Lines were 719 (below the 720 threshold) so no deletion was needed first; made creatinine_clearance ask "was an extra digit typed (e.g. 700 for 70)?" for weights above 400 and up to 2000 kg, because 700 was told only about pounds and 1200 got only "check for a typo" (401–900 still also asks about pounds), with cases added; valid outputs unchanged; lines are now 720, at the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the tag push was again refused with HTTP 403 (the branch pushed fine).
+---

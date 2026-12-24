@@ -1277,3 +1277,13 @@ outcome: accepted
 metrics: lines=2059 dead=0
 note: The P/F alveolar-ceiling branches re-call the interpretation without FiO2, so PaO2 240 on FiO2 0.35 lost the "PaO₂ > 200 mmHg: above usual target; wean FiO₂" prompt that PaO2 220 on 0.35 gets, although an underestimated FiO2 makes it more relevant, so both ceiling flags now append it for PaO2 200.1–300 (> 300 keeps its hyperoxaemia label), bands and classes unchanged, with tests at the 200 and 300 boundaries, leaving all P/F numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0133
+date: 2026-12-24
+model: runtime-selected
+idea: crcl-implausible-high-names-weight
+outcome: accepted
+metrics: lines=2080 dead=0
+note: A CrCl > 250 always blamed "very low creatinine", yet age 30, 200 kg male, Cr 0.9 -> 339.5 is driven by weight (obesity, or lb entered as kg), so at creatinine ≥ 0.6 the crit label now asks to check weight and creatinine units and notes that CG overestimates in obesity, with band, class and the < 0.6 text unchanged and tests at the 0.6 boundary, leaving all CrCl numerical output unchanged (git tag push was refused; commit is on the branch).
+---

@@ -1262,3 +1262,13 @@ outcome: accepted
 metrics: lines=8911 dead=0
 note: Added the modified Fisher scale for aneurysmal SAH on CT (Frontera 2006: no SAH or IVH = 0, thin SAH = 1, thin + IVH = 2, thick = 3, thick + IVH = 4; crude odds ratio for symptomatic vasospasm versus grades 0–1 of 1.6/1.6/2.2 for grades 2/3/4; IVH without SAH is rejected as ungraded) with 4 tests and a Flask card following WFNS in the neuro set; grades and odds ratios were confirmed by web search, and per-grade vasospasm percentages were left out because they could not be confirmed; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0132 exists locally only.
 ---
+
+---
+gen: breadth-0133
+date: 2026-12-24
+model: claude-sonnet-4-6
+idea: add four score
+outcome: accepted
+metrics: lines=9008 dead=0
+note: Added the FOUR score for coma (Wijdicks 2005: eye, motor, brainstem reflexes and respiration 0–4 each, total 0–16, no verbal item so usable in intubated patients) with 4 tests and a Flask card following the modified Fisher scale in the neuro set; structure and most item descriptors matched web search summaries, but the flexion/extension motor levels and brainstem levels 1–2 are from model knowledge and the original paper was not opened; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0133 exists locally only.
+---

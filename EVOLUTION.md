@@ -1226,3 +1226,12 @@ outcome: accepted
 metrics: lines=1293 dead=0
 note: Retried the change rejected in gen-0130 with its tuple mistake fixed: the 42 invalid-input test functions are now one parametrized table generated from the original calls, keeping all 70 cases (134 → 162 tests reported, all passing) and touching no formula or app code, cutting 106 lines (1399 → 1293) so the next generation has 107 lines before the 1400 delete-first threshold; the gen-0131 tag was NOT pushed (HTTP 403, main pushed fine once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0132
+date: 2026-12-24
+model: claude-sonnet-4-6
+idea: align pf bands with berlin
+outcome: accepted
+metrics: lines=1295 dead=0
+note: The P/F card graded exact boundary values one band too mild (e.g. PaO₂ 100 on FiO₂ 1.0 showed "Moderate" and 300 showed "Normal"), so the bands now use the inclusive Berlin limits (≤ 100, ≤ 200, ≤ 300), changing only interpretation text with the P/F value unchanged, a regression assertion added to the smoke test, all 162 tests passing and 2 lines added (1293 → 1295, both in test_calculator.py); the gen-0132 tag was NOT pushed (HTTP 403, main pushed fine alone), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
+---

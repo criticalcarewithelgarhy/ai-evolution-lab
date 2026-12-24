@@ -2512,3 +2512,21 @@ def wfns_grade(gcs: int, motor_deficit: bool) -> int:
     if gcs >= 13:
         return 3 if motor_deficit else 2
     return 4 if gcs >= 7 else 5
+
+
+def modified_fisher_scale(sah: str, ivh: bool) -> tuple:
+    """
+    Modified Fisher scale for aneurysmal SAH on CT (Frontera 2006), 0–4.
+    No SAH or IVH = 0; thin SAH without IVH = 1, with IVH = 2; thick SAH without IVH = 3, with IVH = 4.
+    sah: 'none' | 'thin' | 'thick'. IVH without SAH is not defined by the scale and is rejected.
+    Crude odds ratio for symptomatic vasospasm versus grades 0–1: 1.6 (2), 1.6 (3), 2.2 (4).
+    Returns (grade, odds ratio; 1.0 for the reference grades 0–1).
+    """
+    if sah not in ("none", "thin", "thick"):
+        raise ValueError("SAH must be 'none', 'thin' or 'thick'")
+    if sah == "none":
+        if ivh:
+            raise ValueError("IVH without SAH is not graded by the modified Fisher scale")
+        return 0, 1.0
+    grade = (1 if sah == "thin" else 3) + int(bool(ivh))
+    return grade, {1: 1.0, 2: 1.6, 3: 1.6, 4: 2.2}[grade]

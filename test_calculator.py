@@ -2796,3 +2796,26 @@ def test_wfns_bad_input():
     for gcs in (2, 16, 13.5):
         with pytest.raises(ValueError):
             wfns_grade(gcs, False)
+
+
+from calculator import modified_fisher_scale
+
+
+def test_modified_fisher_no_blood():
+    assert modified_fisher_scale("none", False) == (0, 1.0)
+
+
+def test_modified_fisher_thin():
+    assert modified_fisher_scale("thin", False) == (1, 1.0)
+    assert modified_fisher_scale("thin", True) == (2, 1.6)
+
+
+def test_modified_fisher_thick():
+    assert modified_fisher_scale("thick", False) == (3, 1.6)
+    assert modified_fisher_scale("thick", True) == (4, 2.2)
+
+
+def test_modified_fisher_bad_input():
+    for args in (("none", True), ("diffuse", False), ("", False)):
+        with pytest.raises(ValueError):
+            modified_fisher_scale(*args)

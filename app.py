@@ -511,6 +511,11 @@ def _crcl_interp(v, creatinine=None, age=None):
     # standard beta-lactam/vancomycin doses then give subtherapeutic levels, so not "Normal"
     # > 250 exceeds even reported augmented clearance; CG overestimates at very low creatinine
     # and creatinine in mmol/L read as mg/dL (0.15 -> 1.7 mg/dL) gives CrCl ~650, i.e. overdosing
+    # At creatinine ≥ 0.6 a very low creatinine is not the cause: age 30, 200 kg male, Cr 0.9 -> 339.5 blamed
+    # "very low creatinine" when the weight drives it (obesity, or lb entered as kg); name the weight then
+    if v > 250 and creatinine is not None:
+        return ("Implausibly high (> 250 mL/min) — creatinine is not very low, so check weight (lb entered? ÷ 2.205) "
+                "and creatinine units (mmol/L?); CG overestimates in obesity"), "crit"
     if v > 250:  return "Implausibly high (> 250 mL/min) — check creatinine units (mmol/L?); CG overestimates at very low creatinine", "crit"
     # ARC is a young-patient phenomenon (ARC risk scores weight age ≤ 50); at age ≥ 65 a CG ≥ 130 more
     # likely reflects low muscle mass than true hyperfiltration (age 70, 100 kg male, Cr 0.65 -> 149.6

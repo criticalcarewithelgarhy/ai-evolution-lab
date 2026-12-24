@@ -1916,3 +1916,23 @@ def test_pf_interp_ceiling_flags_keep_pao2_above_200_prompt(pao2, fio2, flag, cl
     assert ("FiO₂ × 713" in text) is (pao2 != 220) and ("hyperoxaemia" in text) is (pao2 > 300)
     html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
     assert f'class="val">{v}<' in html and ("above usual target" in html) is flag  # numbers unchanged
+
+
+@pytest.mark.parametrize("age,wt,cr,weight_cause", [
+    (30, 200, 0.9, True),      # 339.5: weight drives it, yet it read "overestimates at very low creatinine"
+    (20, 110, 0.6, True),      # 305.6: creatinine exactly at the 0.6 cut-off
+    (20, 110, 0.59, False),    # below 0.6: keeps the low-creatinine explanation
+    (40, 70, 0.15, False),     # mmol/L slip: unchanged
+    (30, 140, 0.9, None)])     # 237.7: not above 250, neither explanation
+def test_crcl_implausibly_high_names_weight_when_creatinine_ordinary(age, wt, cr, weight_cause):
+    from app import _crcl_interp, app
+    v = creatinine_clearance(age, wt, cr, "male")
+    text, c = _crcl_interp(v, cr, age)
+    assert text.startswith("Implausibly high (> 250 mL/min)") is (weight_cause is not None)
+    assert ("check weight (lb entered?" in text) is (weight_cause is True)
+    assert ("at very low creatinine" in text) is (weight_cause is False)
+    assert c == ("warn" if weight_cause is None else "crit")  # class unchanged
+    html = app.test_client().post("/", data={"calc": "crcl", "age": age, "weight": wt, "creatinine": cr,
+        "sex": "male"}).get_data(as_text=True)
+    assert f'class="val">{v}<' in html and ("check weight (lb entered?" in html) is (weight_cause is True)
+    assert creatinine_clearance(30, 200, 0.9, "male") == 339.5  # numbers unchanged

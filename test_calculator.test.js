@@ -895,6 +895,18 @@ test("KDIGO AKI stage invalid input", () => {
     expect(() => kdigoAkiStage(1.0, -1)).toThrow();
 });
 
+test("bedside scores reject missing values instead of scoring them as normal", () => {
+    // e.g. ardsBerlinSeverity(NaN) was "none", kdigoAkiStage(1.0, undefined) was 0, a missing qSOFA RR scored 0
+    const cases = [[qsofaScore, [16, 120, 15]], [sirsCriteria, [37, 80, 16, 8]], [curb65Score, [false, 15, 18, 120, 80, 40], 1], [ardsBerlinSeverity, [350]], [kdigoAkiStage, [1.0, 1.1]]];
+    for (const [score, args, first = 0] of cases) {
+        expect(() => score(...args)).not.toThrow();
+        for (let i = first; i < args.length; i++) {
+            for (const missing of [undefined, null, NaN]) expect(() => score(...args.with(i, missing))).toThrow();
+        }
+    }
+    expect(() => sirsCriteria(37, 80, 16, 8, NaN)).toThrow();
+});
+
 test("SOFA respiratory score", () => {
     expect(sofaRespiratoryScore(450)).toBe(0);
     expect(sofaRespiratoryScore(350)).toBe(1);

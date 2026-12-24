@@ -537,14 +537,14 @@ function respiratoryAlkalosisExpectedHco3(paco2, chronic = false) {
 
 function qsofaScore(respRate, sbp, gcs) {
     // qSOFA (0-3): +1 each for RR >= 22/min, SBP <= 100 mmHg, GCS < 15 (altered mentation) — >= 2 flags higher sepsis mortality risk
-    if (respRate < 0 || sbp < 0) throw new Error("RR and SBP must be >= 0");
-    if (gcs < 3 || gcs > 15) throw new Error("GCS must be 3-15");
+    if (![respRate, sbp].every((v) => Number.isFinite(v) && v >= 0)) throw new Error("RR and SBP must be >= 0");
+    if (!(gcs >= 3 && gcs <= 15)) throw new Error("GCS must be 3-15");
     return (respRate >= 22 ? 1 : 0) + (sbp <= 100 ? 1 : 0) + (gcs < 15 ? 1 : 0);
 }
 
 function sirsCriteria(tempC, hr, rr, wbc, paco2 = Infinity) {
     // SIRS count (0-4): temp > 38 or < 36 °C; HR > 90; RR > 20 or PaCO2 < 32 mmHg; WBC > 12 or < 4 ×10^9/L — >= 2 meets SIRS
-    if (hr < 0 || rr < 0 || wbc < 0 || paco2 < 0) throw new Error("HR, RR, WBC and PaCO2 must be >= 0");
+    if (!Number.isFinite(tempC) || ![hr, rr, wbc].every((v) => Number.isFinite(v) && v >= 0) || paco2 === null || !(paco2 >= 0)) throw new Error("Temperature must be a number; HR, RR, WBC and PaCO2 must be >= 0");
     return (tempC > 38 || tempC < 36 ? 1 : 0) + (hr > 90 ? 1 : 0) + (rr > 20 || paco2 < 32 ? 1 : 0) + (wbc > 12 || wbc < 4 ? 1 : 0);
 }
 
@@ -557,13 +557,13 @@ function lightsCriteria(pleuralProtein, serumProtein, pleuralLdh, serumLdh, ldhU
 
 function curb65Score(confusion, bun, rr, sbp, dbp, age) {
     // CURB-65 (0-5): +1 each for confusion, BUN > 19 mg/dL (urea > 7 mmol/L), RR >= 30, SBP < 90 or DBP <= 60 mmHg, age >= 65 — >= 3 suggests severe CAP
-    if (bun < 0 || rr < 0 || sbp < 0 || dbp < 0 || age < 0) throw new Error("BUN, RR, BP and age must be >= 0");
+    if (![bun, rr, sbp, dbp, age].every((v) => Number.isFinite(v) && v >= 0)) throw new Error("BUN, RR, BP and age must be >= 0");
     return (confusion ? 1 : 0) + (bun > 19 ? 1 : 0) + (rr >= 30 ? 1 : 0) + (sbp < 90 || dbp <= 60 ? 1 : 0) + (age >= 65 ? 1 : 0);
 }
 
 function ardsBerlinSeverity(pf) {
     // Berlin ARDS oxygenation severity (PEEP/CPAP >= 5 assumed): P/F <= 100 severe, <= 200 moderate, <= 300 mild, else "none"
-    if (pf < 0) throw new Error("P/F ratio must be >= 0");
+    if (!Number.isFinite(pf) || pf < 0) throw new Error("P/F ratio must be >= 0");
     return pf <= 100 ? "severe" : pf <= 200 ? "moderate" : pf <= 300 ? "mild" : "none";
 }
 
@@ -575,7 +575,7 @@ function glasgowComaScale(eye, verbal, motor) {
 
 function kdigoAkiStage(baselineCr, currentCr) {
     // KDIGO AKI creatinine stage (0-3): >= 3x baseline or rise to >= 4.0 mg/dL (with rise >= 0.3) stage 3, >= 2x stage 2, >= 1.5x or rise >= 0.3 mg/dL stage 1
-    if (baselineCr <= 0 || currentCr < 0) throw new Error("Baseline creatinine must be > 0 and current creatinine >= 0");
+    if (![baselineCr, currentCr].every(Number.isFinite) || baselineCr <= 0 || currentCr < 0) throw new Error("Baseline creatinine must be > 0 and current creatinine >= 0");
     // Rounded to 6 dp so binary float error cannot miss a threshold (e.g. 1.4 - 1.1 = 0.2999...)
     const round6 = (x) => Math.round(x * 1e6) / 1e6;
     const ratio = round6(currentCr / baselineCr), rise = round6(currentCr - baselineCr);

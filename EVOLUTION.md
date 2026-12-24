@@ -1163,3 +1163,12 @@ outcome: accepted
 metrics: gen=0124 lines=1395 dead=0 cap=1500 headroom=105
 note: Made adjusted_body_weight return actual weight when the patient is not above ideal weight, because the obesity formula adjusted underweight patients upwards (45 kg, 175 cm male gave 60.4 kg, a dosing overestimate), with one assertion added; on 10602 weight/height/sex combinations only the 2121 below ideal weight changed (all to actual weight); tag gen-headless-0125 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push.
 ---
+---
+gen: 0126
+date: 2026-12-24
+model: unverified (template default not confirmed as the serving model)
+idea: reuse dynamic compliance for static
+outcome: accepted
+metrics: gen=0125 lines=1392 dead=0 cap=1500 headroom=108
+note: Simplified static_compliance to delegate to dynamic_compliance with plateau as the pressure, saving 3 lines and no longer rounding driving pressure to 0.1 before dividing; at 0.1 cmH2O input resolution 146 of 87920 combinations changed (rounding ties, largest listed 0.1) with no change in rejections, while finer inputs differ more, and a driving pressure under 0.05 now computes instead of raising; a first attempt (shared expected-PaCO2 helper) was discarded before commit because it saved no lines; tag gen-headless-0126 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push; protocol note — `git diff --stat` was run on the uncommitted change only, no history used in the decision.
+---

@@ -1256,3 +1256,13 @@ outcome: accepted
 metrics: lines=8437 dead=0
 note: Made the MAP and CURB-65 cards in app.py refuse a systolic BP below the diastolic BP through a new _blood_pressure() helper, because swapped entries were scored silently (80/120 gave MAP 106.7 "Elevated" instead of 93.3, and a false CURB-65 hypotension point), with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0136 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0137
+date: 2026-12-24
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag worsening dysnatraemia
+outcome: accepted
+metrics: lines=8450 dead=0
+note: Made _nar_interp() in app.py warn when sodium falls from a low start or rises from a high start, because worsening hyponatraemia (e.g. 125 to 118 over 24 h) or hypernatraemia was shown in green as "within usual limits", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0137 tag push failed.
+---

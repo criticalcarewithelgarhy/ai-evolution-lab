@@ -2844,3 +2844,25 @@ def test_four_score_bad_input():
     for scores in ([4, 4, 4], [4, 4, 4, 5], [-1, 4, 4, 4], [1.5, 4, 4, 4]):
         with pytest.raises(ValueError):
             four_score(scores)
+
+
+from calculator import hunt_hess_grade, HUNT_HESS_LEVELS
+
+
+def test_hunt_hess_unadjusted():
+    assert [hunt_hess_grade(g) for g in range(1, 6)] == [1, 2, 3, 4, 5]
+
+
+def test_hunt_hess_systemic_disease_adds_one():
+    # raised by one grade, capped at 5
+    assert [hunt_hess_grade(g, True) for g in range(1, 6)] == [2, 3, 4, 5, 5]
+
+
+def test_hunt_hess_levels_complete():
+    assert len(HUNT_HESS_LEVELS) == 5
+
+
+def test_hunt_hess_bad_input():
+    for level in (0, 6, 2.5, -1):
+        with pytest.raises(ValueError):
+            hunt_hess_grade(level)

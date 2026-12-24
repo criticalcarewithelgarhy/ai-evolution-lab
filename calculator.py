@@ -2578,3 +2578,24 @@ def four_score(scores) -> int:
         if s not in (0, 1, 2, 3, 4):
             raise ValueError(f"{name} must be an integer 0–4")
     return int(sum(scores))
+
+
+HUNT_HESS_LEVELS = (
+    "Asymptomatic, or mild headache and slight neck stiffness",
+    "Moderate to severe headache, neck stiffness, no deficit other than cranial nerve palsy",
+    "Drowsiness, confusion or mild focal deficit",
+    "Stupor, moderate to severe hemiparesis",
+    "Deep coma, decerebrate posturing, moribund appearance",
+)
+
+
+def hunt_hess_grade(level: int, serious_systemic_disease: bool = False) -> int:
+    """
+    Hunt and Hess grade for aneurysmal subarachnoid haemorrhage (1968), 1–5; higher = worse outcome.
+    level: clinical picture 1–5 in HUNT_HESS_LEVELS order. Serious systemic disease (e.g. hypertension,
+    diabetes, severe atherosclerosis, chronic lung disease) or severe angiographic vasospasm
+    raises the grade by one, capped here at 5. Returns the adjusted grade.
+    """
+    if level not in (1, 2, 3, 4, 5):
+        raise ValueError("Hunt and Hess level must be an integer 1–5")
+    return min(int(level) + int(bool(serious_systemic_disease)), 5)

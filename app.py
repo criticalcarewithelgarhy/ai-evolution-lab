@@ -39,7 +39,9 @@ TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
 {% macro field(name, label, example) %}<div class="field"><label>{{ label }}</label><input type="number" step="any" name="{{ name }}" value="{{ form.get(name) or '' }}" placeholder="{{ example }}"></div>{% endmacro %}
-{% macro outcome(id, unit) %}{% if results[id] is defined %}
+{% macro outcome(id, unit) %}<button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results[id] is defined %}
     <div class="result" id="{{ id }}">
       <span class="val">{{ results[id] }}</span><span class="unit">{{ unit }}</span>
       <div class="interp {{ results[id ~ '_cls'] }}">{{ results[id ~ '_interp'] }}</div>
@@ -59,8 +61,6 @@ TEMPLATE = """<!DOCTYPE html>
       <input type="hidden" name="calc" value="map">
       {{ field('sbp', 'Systolic BP (mmHg)', '120') }}
       {{ field('dbp', 'Diastolic BP (mmHg)', '80') }}
-      <button class="btn" type="submit">Calculate</button>
-    </form>
     {{ outcome('map', 'mmHg') }}
   </div>
 
@@ -70,8 +70,6 @@ TEMPLATE = """<!DOCTYPE html>
       <input type="hidden" name="calc" value="pf">
       {{ field('pao2', 'PaO₂ (mmHg)', '100') }}
       {{ field('fio2', 'FiO₂ (0.21 – 1.0)', '0.21') }}
-      <button class="btn" type="submit">Calculate</button>
-    </form>
     {{ outcome('pf', 'mmHg') }}
   </div>
 
@@ -82,8 +80,6 @@ TEMPLATE = """<!DOCTYPE html>
       {{ field('na', 'Sodium Na⁺ (mEq/L)', '140') }}
       {{ field('cl', 'Chloride Cl⁻ (mEq/L)', '104') }}
       {{ field('hco3', 'Bicarbonate HCO₃⁻ (mEq/L)', '24') }}
-      <button class="btn" type="submit">Calculate</button>
-    </form>
     {{ outcome('ag', 'mEq/L') }}
   </div>
 
@@ -101,8 +97,6 @@ TEMPLATE = """<!DOCTYPE html>
           <option value="female" {% if (form.sex or '')|trim|lower in ('f', 'female') %}selected{% endif %}>Female</option>
         </select>
       </div>
-      <button class="btn" type="submit">Calculate</button>
-    </form>
     {{ outcome('crcl', 'mL/min') }}
   </div>
 
@@ -256,4 +250,4 @@ def index():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=3001)
+    app.run(port=3001)  # debug=True exposed tracebacks and Werkzeug's interactive debugger on any unhandled error; set FLASK_DEBUG=1 to opt in

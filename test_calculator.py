@@ -350,3 +350,15 @@ def test_app_map_normal_label_matches_its_cutoffs(client):
     for sbp, dbp, val, label in (("85", "54.9", "64.9", "Below target"), ("85", "55", "65.0", "Low — monitor"), ("89.7", "60", "69.9", "Low — monitor"), ("90", "60", "70.0", "Normal (70–100 mmHg)"), ("120", "90", "100.0", "Normal (70–100 mmHg)"), ("120.3", "90", "100.1", "Elevated")):  # the label claimed 65–100 was normal
         html = client.post("/", data={"calc": "map", "sbp": sbp, "dbp": dbp}).get_data(as_text=True)
         assert f'<span class="val">{val}</span>' in html and label in html
+
+
+def test_app_debugger_off_unless_requested(monkeypatch):
+    import runpy
+    import werkzeug.serving
+    seen = []
+    monkeypatch.setattr(werkzeug.serving, "run_simple", lambda *_a, **kw: seen.append(kw["use_debugger"]))
+    monkeypatch.delenv("FLASK_DEBUG", raising=False)
+    runpy.run_path("app.py", run_name="__main__")  # debug=True was hard-coded
+    monkeypatch.setenv("FLASK_DEBUG", "1")
+    runpy.run_path("app.py", run_name="__main__")
+    assert seen == [False, True]

@@ -1278,3 +1278,12 @@ outcome: accepted
 metrics: lines=720 dead=0
 note: Lines were 719 (below the 720 threshold) so no deletion was needed first; made creatinine_clearance ask "was an extra digit typed (e.g. 700 for 70)?" for weights above 400 and up to 2000 kg, because 700 was told only about pounds and 1200 got only "check for a typo" (401–900 still also asks about pounds), with cases added; valid outputs unchanged; lines are now 720, at the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the tag push was again refused with HTTP 403 (the branch pushed fine).
 ---
+---
+gen: robust-0134
+date: 2026-12-24
+model: claude-sonnet-4-6
+idea: explain-pao2-dropped-digit
+outcome: accepted
+metrics: lines=721 dead=0
+note: Simplified first (lines were 720, at the 720 threshold) by moving the six duplicated "must be above 0" guards in calculator.py into one _require_positive helper, then made pf_ratio's "PaO2 below 20 mmHg — was it entered in kPa?" error also ask "or was a digit dropped (e.g. 10 for 100)?" when ten times the PaO2 is attainable at the given FiO2, because 10 was told only about kPa, with cases added; 60,507 calls compared before and after showed no numerical change and only that pf_ratio message differing; lines are now 721, above the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not the model that ran this generation; the idea/metrics lines of more than the last 20 log entries were displayed by mistake while reading context; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the tag push was again refused with HTTP 403 (the branch pushed fine).
+---

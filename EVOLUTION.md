@@ -1236,3 +1236,13 @@ outcome: accepted
 metrics: lines=8407 dead=0
 note: Made the A–a gradient card in app.py report a negative gradient as implausible and hide its a/A ratio, because PaO2 above alveolar PO2 (e.g. 150 mmHg with FiO2 entered as 0.21) was shown as "Normal", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0134 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0135
+date: 2026-12-24
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: fix pf berlin boundaries
+outcome: accepted
+metrics: lines=8416 dead=0
+note: Made _pf_interp() in app.py include the upper bound in each ARDS grade (severe ≤ 100, moderate ≤ 200, mild ≤ 300, per the Berlin definition), because P/F ratios of exactly 100, 200 and 300 (e.g. PaO2 60 on FiO2 0.6) were graded one step too mild and 300 as normal, with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0135 tag push was refused with HTTP 403.
+---

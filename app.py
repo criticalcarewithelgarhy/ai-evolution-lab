@@ -39,6 +39,10 @@ TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
 {% macro field(name, label, example) %}<div class="field"><label>{{ label }}</label><input type="number" step="any" name="{{ name }}" value="{{ form.get(name) or '' }}" placeholder="{{ example }}"></div>{% endmacro %}
+{% macro card(id, title, formula) %}<div class="card">
+    <h2>{{ title }}</h2> <div class="formula">{{ formula }}</div>
+    <form method="POST" action="/#{{ id }}">
+      <input type="hidden" name="calc" value="{{ id }}">{% endmacro %}
 {% macro outcome(id, unit) %}<button class="btn" type="submit">Calculate</button>
     </form>
     {% if results[id] is defined %}
@@ -55,38 +59,26 @@ TEMPLATE = """<!DOCTYPE html>
 
 <div class="grid">
 
-  <div class="card">
-    <h2>Mean Arterial Pressure</h2> <div class="formula">MAP = DBP + (SBP − DBP) / 3</div>
-    <form method="POST" action="/#map">
-      <input type="hidden" name="calc" value="map">
+  {{ card('map', 'Mean Arterial Pressure', 'MAP = DBP + (SBP − DBP) / 3') }}
       {{ field('sbp', 'Systolic BP (mmHg)', '120') }}
       {{ field('dbp', 'Diastolic BP (mmHg)', '80') }}
     {{ outcome('map', 'mmHg') }}
   </div>
 
-  <div class="card">
-    <h2>P/F Ratio</h2> <div class="formula">P/F = PaO₂ / FiO₂</div>
-    <form method="POST" action="/#pf">
-      <input type="hidden" name="calc" value="pf">
+  {{ card('pf', 'P/F Ratio', 'P/F = PaO₂ / FiO₂') }}
       {{ field('pao2', 'PaO₂ (mmHg)', '100') }}
       {{ field('fio2', 'FiO₂ (0.21 – 1.0)', '0.21') }}
     {{ outcome('pf', 'mmHg') }}
   </div>
 
-  <div class="card">
-    <h2>Anion Gap</h2> <div class="formula">AG = Na⁺ − (Cl⁻ + HCO₃⁻)</div>
-    <form method="POST" action="/#ag">
-      <input type="hidden" name="calc" value="ag">
+  {{ card('ag', 'Anion Gap', 'AG = Na⁺ − (Cl⁻ + HCO₃⁻)') }}
       {{ field('na', 'Sodium Na⁺ (mEq/L)', '140') }}
       {{ field('cl', 'Chloride Cl⁻ (mEq/L)', '104') }}
       {{ field('hco3', 'Bicarbonate HCO₃⁻ (mEq/L)', '24') }}
     {{ outcome('ag', 'mEq/L') }}
   </div>
 
-  <div class="card">
-    <h2>Creatinine Clearance</h2> <div class="formula">Cockcroft-Gault</div>
-    <form method="POST" action="/#crcl">
-      <input type="hidden" name="calc" value="crcl">
+  {{ card('crcl', 'Creatinine Clearance', 'Cockcroft-Gault') }}
       {{ field('age', 'Age (years)', '50') }}
       {{ field('weight', 'Weight (kg)', '70') }}
       {{ field('creatinine', 'Serum Creatinine (mg/dL)', '1.0') }}

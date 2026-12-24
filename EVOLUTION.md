@@ -1217,3 +1217,12 @@ outcome: rejected
 metrics: lines=1399 dead=0
 note: REJECTED — tests failed — idea: parametrize invalid input tests; folding the 42 invalid-input test functions (70 cases) into one parametrized table would have cut 107 lines (1399 → 1292), but 2 of 162 tests failed with TypeError because the generated table wrote the one-argument cases (winters_formula, alkalosis_expected_paco2) as (-1) instead of the tuple (-1,), a mistake in the test rewrite and not in any formula, so the change was fully reverted without a retry per RULES.md Step 5 (metrics shown are after the revert, and no gen-0130 tag was made); the idea remains viable with that fix, and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0131
+date: 2026-12-24
+model: claude-sonnet-4-6
+idea: parametrize invalid input tests
+outcome: accepted
+metrics: lines=1293 dead=0
+note: Retried the change rejected in gen-0130 with its tuple mistake fixed: the 42 invalid-input test functions are now one parametrized table generated from the original calls, keeping all 70 cases (134 → 162 tests reported, all passing) and touching no formula or app code, cutting 106 lines (1399 → 1293) so the next generation has 107 lines before the 1400 delete-first threshold; the gen-0131 tag was NOT pushed (HTTP 403, main pushed fine once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

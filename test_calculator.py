@@ -2318,3 +2318,25 @@ def test_pf_grades_follow_berlin_boundaries():
     assert _pf_interp(200.1)[0].startswith("Mild")
     assert _pf_interp(pf_ratio(90, 0.3))[0].startswith("Mild")
     assert _pf_interp(300.1)[0].startswith("Normal")
+
+
+def test_swapped_blood_pressures_are_refused(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def bp_map(sbp, dbp):
+        return client.post("/", data=dict(calc="map", sbp=sbp, dbp=dbp)).get_json()
+
+    def curb(sbp, dbp):
+        data = dict(calc="curb65", curb_bun="15", curb_rr="20", curb_sbp=sbp, curb_dbp=dbp, curb_age="50")
+        return client.post("/", data=data).get_json()
+
+    # 80/120 entered for 120/80 gave MAP 106.7 "Elevated" and a CURB-65 hypotension point
+    assert "swapped" in bp_map("80", "120")["map_error"] and "map" not in bp_map("80", "120")
+    assert "swapped" in curb("80", "120")["curb65_error"] and "curb65" not in curb("80", "120")
+    # Correct order is unchanged; equal values stay allowed (non-pulsatile flow, e.g. LVAD or ECMO)
+    assert bp_map("120", "80")["map"] == 93.3
+    assert bp_map("70", "70")["map"] == 70.0
+    assert curb("120", "80")["curb65"] == 0

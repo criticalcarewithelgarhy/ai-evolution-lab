@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0135 · 2026-12-24 · Fixed: P/F ratios of exactly 100, 200 and 300 now get the Berlin ARDS grade</span>
+  <span>gen-wild-0136 · 2026-12-24 · Fixed: swapped systolic and diastolic pressures are now refused on the MAP and CURB-65 cards</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -4355,6 +4355,14 @@ def _crcl_interp(v):
     return "Normal (≥ 90 mL/min)", "normal"
 
 
+def _blood_pressure(systolic, diastolic):
+    """Parse a systolic/diastolic pair, refusing swapped values (80/120 would give a plausible but wrong MAP)."""
+    sbp, dbp = float(systolic), float(diastolic)
+    if sbp < dbp:
+        raise ValueError("Systolic BP is below diastolic BP: check whether the two values are swapped")
+    return sbp, dbp
+
+
 def _error_text(e):
     """Turn blank, missing or non-numeric input errors into readable text; pass range errors through."""
     msg = str(e)
@@ -4375,7 +4383,7 @@ def index():
 
     if calc == "map":
         try:
-            v = mean_arterial_pressure(float(form["sbp"]), float(form["dbp"]))
+            v = mean_arterial_pressure(*_blood_pressure(form["sbp"], form["dbp"]))
             interp, cls = _map_interp(v)
             results.update(map=v, map_interp=interp, map_cls=cls)
         except Exception as e:
@@ -4749,7 +4757,7 @@ def index():
     elif calc == "curb65":
         try:
             v = curb65_score(form.get("curb_conf") == "yes", float(form["curb_bun"]), float(form["curb_rr"]),
-                             float(form["curb_sbp"]), float(form["curb_dbp"]), float(form["curb_age"]))
+                             *_blood_pressure(form["curb_sbp"], form["curb_dbp"]), float(form["curb_age"]))
             interp, cls = _curb65_interp(v)
             results.update(curb65=v, curb65_interp=interp, curb65_cls=cls)
         except Exception as e:

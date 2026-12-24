@@ -1897,3 +1897,22 @@ def test_pf_interp_air_bubble_only_when_it_could_raise_pao2(pao2, fio2, bubble, 
     assert "air bubble" in text and "FiO₂ underestimated" in text
     html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
     assert f'class="val">{v}<' in html and ("not an air bubble" in html) is (not bubble)  # numbers unchanged
+
+
+@pytest.mark.parametrize("pao2,fio2,flag,cls", [
+    (240, 0.35, True, "warn"),     # near the ceiling (224.55): lost the > 200 prompt that PaO2 220 gets
+    (250, 0.35, True, "crit"),     # above the ceiling (249.55)
+    (200.1, 0.29, True, "warn"),   # just above the cut-off
+    (200, 0.28, False, "crit"),    # exactly 200, above the ceiling (199.64): unchanged
+    (300, 0.45, True, "warn"),     # top of the range
+    (301, 0.45, False, "warn"),    # > 300 keeps its hyperoxaemia label
+    (150, 0.21, False, "crit"),    # ordinary PaO2 above the room-air ceiling: unchanged
+    (220, 0.35, True, "warn")])    # below the ceiling flags: already prompted, once only
+def test_pf_interp_ceiling_flags_keep_pao2_above_200_prompt(pao2, fio2, flag, cls):
+    from app import _pf_interp, app
+    v = pf_ratio(pao2, fio2)
+    text, c = _pf_interp(v, pao2, fio2)
+    assert text.count("PaO₂ > 200 mmHg: above usual target") == int(flag) and c == cls
+    assert ("FiO₂ × 713" in text) is (pao2 != 220) and ("hyperoxaemia" in text) is (pao2 > 300)
+    html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
+    assert f'class="val">{v}<' in html and ("above usual target" in html) is flag  # numbers unchanged

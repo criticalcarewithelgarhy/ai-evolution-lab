@@ -287,11 +287,15 @@ def _pf_interp(v, pao2=None, fio2=None):
     # that: PaO2 428 on FiO2 0.6 read "air bubble in sample", an impossible cause; offer it only up to 160
     bubble = pao2 is not None and pao2 <= 160
     no_bubble = " (not an air bubble in sample: room-air PO₂ is ≤ 160 mmHg)"
+    # The ceiling branches re-call without FiO2, so PaO2 240 on FiO2 0.35 lost the "> 200 mmHg: wean" prompt that
+    # PaO2 220 gets, though an underestimated FiO2 makes it more relevant; keep it (> 300 has its own label)
+    above = (" — PaO₂ > 200 mmHg: above usual target; wean FiO₂ to SpO₂ target"
+             if pao2 is not None and 200 < pao2 <= 300 else "")
     if pao2 is not None and fio2 is not None and pao2 > amax:
         text, cls = _pf_interp(v, pao2)
         return (text + f" — PaO₂ > FiO₂ × 713 ({fl(amax)} mmHg), above the sea-level alveolar "
                 "maximum: " + ("air bubble in sample, FiO₂ underestimated, or hyperbaric?" if bubble else
-                               "FiO₂ underestimated or hyperbaric?" + no_bubble)), "crit"
+                               "FiO₂ underestimated or hyperbaric?" + no_bubble) + above), "crit"
     # Between FiO2 x 713 - 25 and FiO2 x 713 the PaO2 needs PaCO2 < 20 mmHg AND a zero A-a gradient
     # (alveolar gas equation PAO2 = FiO2 x 713 - PaCO2/0.8), so PaO2 130 on room air (P/F 619) was shown
     # green "Normal" although it is almost always an air bubble or an underestimated FiO2; flag it warn
@@ -299,7 +303,7 @@ def _pf_interp(v, pao2=None, fio2=None):
         text, cls = _pf_interp(v, pao2)
         return (text + f" — PaO₂ > FiO₂ × 713 − 25 ({fl(amax - 25)} mmHg): needs PaCO₂ < 20 mmHg "
                 "with no A–a gradient; " + ("air bubble or FiO₂ underestimated?" if bubble else
-                                            "FiO₂ underestimated?" + no_bubble)), ("crit" if cls == "crit" else "warn")
+                                            "FiO₂ underestimated?" + no_bubble) + above), ("crit" if cls == "crit" else "warn")
     # PaO2 15-29.9 passes validation (genuine near-arrest/Everest values exist), but it is where
     # PaO2 in kPa on high FiO2 lands (18 kPa = 135 mmHg on FiO2 0.5 -> P/F 36, a false severe
     # ARDS instead of 270) or a venous sample; keep the band but flag the reading

@@ -2599,3 +2599,21 @@ def hunt_hess_grade(level: int, serious_systemic_disease: bool = False) -> int:
     if level not in (1, 2, 3, 4, 5):
         raise ValueError("Hunt and Hess level must be an integer 1–5")
     return min(int(level) + int(bool(serious_systemic_disease)), 5)
+
+
+def abc2_haematoma_volume(a_cm: float, b_cm: float, slices: float, slice_thickness_mm: float) -> float:
+    """
+    Intracerebral haematoma volume on CT by the ABC/2 method (Kothari 1996), in mL.
+    A = largest haemorrhage diameter on the index slice (cm); B = largest diameter perpendicular
+    to A on the same slice (cm); C = number of slices with haemorrhage x slice thickness (cm).
+    Standard method: count every slice with haemorrhage as 1. Half slices are accepted for the
+    modified variant (area > 75 % of the index slice = 1, 25-75 % = 0.5, < 25 % = 0). Approximates an ellipsoid; less accurate for
+    irregular or multilobular haematomas. The result feeds the volume item of ich_score.
+    """
+    if min(a_cm, b_cm, slices, slice_thickness_mm) <= 0:
+        raise ValueError("Diameters, slice count and slice thickness must be positive")
+    if b_cm > a_cm:
+        raise ValueError("B cannot exceed A, the largest diameter")
+    if slices * 2 != int(slices * 2):
+        raise ValueError("Slice count must be a multiple of 0.5")
+    return round(a_cm * b_cm * (slices * slice_thickness_mm / 10) / 2, 1)

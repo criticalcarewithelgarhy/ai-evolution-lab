@@ -2866,3 +2866,29 @@ def test_hunt_hess_bad_input():
     for level in (0, 6, 2.5, -1):
         with pytest.raises(ValueError):
             hunt_hess_grade(level)
+
+
+from calculator import abc2_haematoma_volume
+
+
+def test_abc2_typical():
+    # C = 8 x 5 mm = 4 cm; 5 x 4 x 4 / 2 = 40 mL
+    assert abc2_haematoma_volume(5, 4, 8, 5) == 40.0
+
+
+def test_abc2_half_slices():
+    # C = 2.5 x 10 mm = 2.5 cm; 4 x 3 x 2.5 / 2 = 15 mL
+    assert abc2_haematoma_volume(4, 3, 2.5, 10) == 15.0
+
+
+def test_abc2_feeds_ich_score():
+    # 5 x 4 x 3 / 2 = 30 mL, exactly the ICH score volume threshold
+    volume = abc2_haematoma_volume(5, 4, 6, 5)
+    assert volume == 30.0
+    assert ich_score(15, volume, False, False, 60)[0] == 1
+
+
+def test_abc2_bad_input():
+    for args in ((0, 0, 8, 5), (5, -1, 8, 5), (5, 4, 0, 5), (5, 4, 8, 0), (4, 5, 8, 5), (5, 4, 2.3, 5)):
+        with pytest.raises(ValueError):
+            abc2_haematoma_volume(*args)

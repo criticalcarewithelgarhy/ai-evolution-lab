@@ -517,11 +517,11 @@ def serum_ascites_albumin_gradient(serum_albumin: float, ascites_albumin: float)
 
 
 def adjusted_body_weight(weight: float, height_cm: float, sex: str) -> float:
-    """AdjBW (kg) = IBW + 0.4 * (actual - IBW), IBW = ARDSNet PBW; for dosing in obesity"""
+    """AdjBW (kg) = IBW + 0.4 * (actual - IBW), IBW = ARDSNet PBW; actual weight if not above IBW"""
     if weight <= 0:
         raise ValueError("Weight must be positive")
     ibw = predicted_body_weight(height_cm, sex)
-    return round(ibw + 0.4 * (weight - ibw), 1)
+    return round(ibw + 0.4 * (weight - ibw) if weight > ibw else weight, 1)
 
 
 def modified_shock_index(heart_rate: float, systolic: float, diastolic: float) -> float:

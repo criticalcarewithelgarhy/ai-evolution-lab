@@ -718,6 +718,8 @@ def test_serum_ascites_albumin_gradient_bad_input():
 def test_adjusted_body_weight():
     # Male 175 cm, 120 kg: IBW 70.6 → 70.6 + 0.4 * 49.4 = 90.4
     assert adjusted_body_weight(120, 175, "m") == 90.4
+    # 45 kg is below IBW: use actual weight, not an upward-adjusted 60.4 kg that would overdose
+    assert adjusted_body_weight(45, 175, "m") == 45
 
 
 def test_adjusted_body_weight_bad_input():

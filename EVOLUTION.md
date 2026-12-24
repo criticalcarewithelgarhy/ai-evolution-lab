@@ -1272,3 +1272,13 @@ outcome: accepted
 metrics: lines=9008 dead=0
 note: Added the FOUR score for coma (Wijdicks 2005: eye, motor, brainstem reflexes and respiration 0–4 each, total 0–16, no verbal item so usable in intubated patients) with 4 tests and a Flask card following the modified Fisher scale in the neuro set; structure and most item descriptors matched web search summaries, but the flexion/extension motor levels and brainstem levels 1–2 are from model knowledge and the original paper was not opened; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0133 exists locally only.
 ---
+
+---
+gen: breadth-0134
+date: 2026-12-24
+model: claude-sonnet-4-6
+idea: add hunt hess grade
+outcome: accepted
+metrics: lines=9070 dead=0
+note: Added the Hunt and Hess grade for aneurysmal SAH (1968: clinical picture 1–5, raised one grade for serious systemic disease or severe angiographic vasospasm, capped at 5) with 4 tests and a Flask card following the FOUR score in the neuro set; descriptors and the upgrade rule matched web search summaries but the original paper was not opened, and the cap at 5 is an implementation choice; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip tools were installed in a venv outside the repo because of the blinker conflict, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0134 exists locally only.
+---

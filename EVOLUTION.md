@@ -1244,3 +1244,12 @@ outcome: accepted
 metrics: lines=1298 dead=0
 note: The Henderson–Hasselbalch card called an ABG "internally inconsistent" when measured pH differed from calculated pH by exactly 0.05 (7.40 vs 7.35), because floating point makes that difference 0.0500…07, so the difference is now rounded before the > 0.05 check, changing only interpretation text with the pH value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 3 lines added (1295 → 1298, all in test_calculator.py); the gen-0133 tag was NOT pushed (HTTP 403, main pushed fine alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0134
+date: 2026-12-24
+model: claude-sonnet-4-6
+idea: fix free water replacement time
+outcome: accepted
+metrics: lines=1301 dead=0
+note: The free water deficit card always advised replacing over ~48 h, which above Na 160 breaks the 10 mEq/L per 24 h limit stated in the same sentence (Na 180 would fall 20 per 24 h), so the time is now max(48 h, 2.4 h × (Na − 140)) with the mL/h rate to match, changing only interpretation text with the deficit value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 3 lines added (1298 → 1301: 1 in app.py, 2 in test_calculator.py); the gen-0134 tag was NOT pushed (HTTP 403, main pushed fine alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

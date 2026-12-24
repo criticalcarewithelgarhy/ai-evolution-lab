@@ -196,16 +196,13 @@ def driving_pressure(plateau: float, peep: float) -> float:
 
 def static_compliance(tidal_volume_ml: float, plateau: float, peep: float) -> float:
     """Static compliance (mL/cmH2O) = Vt / (Pplat - PEEP); normal ~50-100"""
-    dp = driving_pressure(plateau, peep)
-    if tidal_volume_ml <= 0 or dp == 0:
-        raise ValueError("Tidal volume must be positive and plateau must exceed PEEP")
-    return round(tidal_volume_ml / dp, 1)
+    return dynamic_compliance(tidal_volume_ml, plateau, peep)
 
 
 def dynamic_compliance(tidal_volume_ml: float, peak: float, peep: float) -> float:
     """Dynamic compliance (mL/cmH2O) = Vt / (PIP - PEEP); falls with both airway resistance and stiff lungs"""
     if tidal_volume_ml <= 0 or peep < 0 or peak <= peep:
-        raise ValueError("Tidal volume must be positive, PEEP non-negative and peak > PEEP")
+        raise ValueError("Tidal volume must be positive, PEEP non-negative and peak/plateau > PEEP")
     return round(tidal_volume_ml / (peak - peep), 1)
 
 

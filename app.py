@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0134 · 2026-12-23 · Fixed: a negative A–a gradient is now flagged as implausible instead of normal</span>
+  <span>gen-wild-0135 · 2026-12-24 · Fixed: P/F ratios of exactly 100, 200 and 300 now get the Berlin ARDS grade</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3544,10 +3544,11 @@ def _map_interp(v):
     return "Elevated", "warn"
 
 def _pf_interp(v):
-    if v < 100:  return "Severe ARDS (< 100)", "crit"
-    if v < 200:  return "Moderate ARDS (100–200)", "warn"
-    if v < 300:  return "Mild ARDS (200–300)", "warn"
-    return "Normal (≥ 300)", "normal"
+    # Berlin definition: the upper bound belongs to the more severe grade
+    if v <= 100: return "Severe ARDS (≤ 100)", "crit"
+    if v <= 200: return "Moderate ARDS (> 100–200)", "warn"
+    if v <= 300: return "Mild ARDS (> 200–300)", "warn"
+    return "Normal (> 300)", "normal"
 
 def _ag_interp(v):
     if v < 8:    return "Low (< 8) — hypoalbuminaemia?", "warn"

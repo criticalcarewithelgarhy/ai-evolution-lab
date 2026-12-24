@@ -2306,3 +2306,15 @@ def test_negative_aa_gradient_is_not_normal(monkeypatch):
     # Plausible gradients keep their interpretation and a/A ratio
     ok = aa("90", "0.21")
     assert ok["aa"] == 9.7 and ok["aa_cls"] == "normal" and ok["aar"] == 0.9
+
+
+def test_pf_grades_follow_berlin_boundaries():
+    pytest.importorskip("flask")
+    from app import _pf_interp
+    # Berlin: severe <= 100, moderate > 100 to <= 200, mild > 200 to <= 300
+    assert _pf_interp(pf_ratio(60, 0.6))[0].startswith("Severe")
+    assert _pf_interp(100.1)[0].startswith("Moderate")
+    assert _pf_interp(pf_ratio(80, 0.4))[0].startswith("Moderate")
+    assert _pf_interp(200.1)[0].startswith("Mild")
+    assert _pf_interp(pf_ratio(90, 0.3))[0].startswith("Mild")
+    assert _pf_interp(300.1)[0].startswith("Normal")

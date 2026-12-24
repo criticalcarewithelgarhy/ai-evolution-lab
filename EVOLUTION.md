@@ -1154,3 +1154,12 @@ outcome: accepted
 metrics: gen=0123 lines=1394 dead=0 cap=1500 headroom=106
 note: Simplified oxygen_saturation_index to delegate to oxygenation_index with SpO2 as the oxygenation term (SpO2 range still checked via sf_ratio), removing duplicated airway-pressure validation and saving 2 lines; results and rejections matched the old version on 106848 SpO2/FiO2/mPaw combinations; tag gen-headless-0124 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push.
 ---
+---
+gen: 0125
+date: 2026-12-24
+model: unverified (template default not confirmed as the serving model)
+idea: cap adjusted weight at actual
+outcome: accepted
+metrics: gen=0124 lines=1395 dead=0 cap=1500 headroom=105
+note: Made adjusted_body_weight return actual weight when the patient is not above ideal weight, because the obesity formula adjusted underweight patients upwards (45 kg, 175 cm male gave 60.4 kg, a dosing overestimate), with one assertion added; on 10602 weight/height/sex combinations only the 2121 below ideal weight changed (all to actual weight); tag gen-headless-0125 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push.
+---

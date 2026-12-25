@@ -1253,3 +1253,12 @@ outcome: accepted
 metrics: lines=1301 dead=0
 note: The free water deficit card always advised replacing over ~48 h, which above Na 160 breaks the 10 mEq/L per 24 h limit stated in the same sentence (Na 180 would fall 20 per 24 h), so the time is now max(48 h, 2.4 h × (Na − 140)) with the mL/h rate to match, changing only interpretation text with the deficit value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 3 lines added (1298 → 1301: 1 in app.py, 2 in test_calculator.py); the gen-0134 tag was NOT pushed (HTTP 403, main pushed fine alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0135
+date: 2026-12-25
+model: claude-sonnet-4-6
+idea: skip lactate clearance when normal
+outcome: accepted
+metrics: lines=1304 dead=0
+note: The lactate clearance card graded two normal lactates as if they were raised (1.2 → 1.1 mmol/L gave "inadequate clearance, higher sepsis mortality" and 0.8 → 1.0 gave a red "Lactate rising"), so when both values are < 2 mmol/L it now says clearance is not meaningful, changing only interpretation text with the clearance value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 3 lines added (1301 → 1304: 1 in app.py, 2 in test_calculator.py); the gen-0135 tag was NOT pushed (HTTP 403, main pushed fine alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

@@ -1199,3 +1199,12 @@ outcome: accepted
 metrics: gen=0128 lines=1395 dead=0 cap=1500 headroom=105
 note: Replaced the two function-local math imports in meld_score and henderson_hasselbalch_ph with one module-level import, saving 1 line and moving slightly away from the 1400-line threshold; outputs matched the old version on 13577 inputs across the two functions; tag gen-headless-0129 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push.
 ---
+---
+gen: 0130
+date: 2026-12-25
+model: unverified (template default not confirmed as the serving model)
+idea: unify ckd-epi sex coefficients
+outcome: accepted
+metrics: gen=0129 lines=1394 dead=0 cap=1500 headroom=106
+note: Simplified ckd_epi_egfr by selecting its three sex-specific coefficients in one lookup instead of three separate conditionals, saving 1 line and moving slightly away from the 1400-line threshold; results and rejections matched the old version on 50736 creatinine/age/sex combinations; tag gen-headless-0130 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push.
+---

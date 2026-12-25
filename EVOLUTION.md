@@ -1327,3 +1327,13 @@ outcome: accepted
 metrics: lines=2133 dead=0
 note: Below 5 ft the Devine IBW is floored at 50/45.5 kg, so an obese patient can weigh less than it and gets actual-weight CrCl with no caveat (age 60, 45 kg, 120 cm female, BMI 31.2, Cr 0.6 -> 70.8; age 30, 49 kg, 125 cm male -> 124.8 green "Normal"), so at BMI 30–39.9 on the "actual" basis the dosing line now says no obesity adjustment was applied and CG may overestimate, and the raw line points to it, both at least warn, with tests at the BMI 30 boundary, leaving all CrCl numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0138
+date: 2026-12-25
+model: runtime-selected
+idea: ag-normal-without-albumin-states-uncorrected
+outcome: accepted
+metrics: lines=2156 dead=0
+note: Without albumin a normal AG with HCO3 ≥ 22 gave no hint that it was uncorrected (Na 140, Cl 104, HCO3 24 -> AG 12 green "Normal", yet 17.0 at albumin 2.0), although low AG and HCO3 < 22 already ask for albumin, so AG 8–12 with HCO3 ≥ 22 now shows a neutral line stating that low albumin can hide a raised AG (also when the albumin entered is rejected), band and class unchanged, with tests at the AG 8/12 and HCO3 22 boundaries, leaving all AG numerical output unchanged (git tag push was refused; commit is on the branch).
+---

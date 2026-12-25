@@ -94,6 +94,8 @@ def anion_gap(sodium: float, chloride: float, bicarbonate: float) -> float:
         raise ValueError(f"Sodium above 200 mEq/L is implausible — was an extra digit typed (e.g. {sodium:g} for {sodium / 10:g})?")
     if 0.9 <= sodium < 20:  # e.g. 14 (dropped digit for 140); 2–9 (e.g. 4.0) is a K⁺ value; 0.9–2 (e.g. 1.4) a misplaced decimal — all got only "Sodium outside 90–200"
         raise ValueError("Sodium below 90 mEq/L is implausible — " + (f"was a digit dropped (e.g. {sodium:g} for {sodium * 10:g})?" if sodium >= 9 else "it looks like a potassium (K⁺) value; enter sodium" if sodium >= 2 else f"check for a misplaced decimal point (e.g. {sodium:g} for {sodium * 100:g})"))
+    if 50 <= sodium < 90 <= chloride <= 160:  # e.g. Na 85, Cl 140: a low chloride (metabolic alkalosis) in the Na⁺ box got only "Sodium outside 90–200"
+        raise ValueError("Sodium below 90 with chloride ≥ 90 — were the Na⁺ and Cl⁻ fields swapped?")
     if not (90 <= sodium <= 200):
         raise ValueError("Sodium outside 90–200 mEq/L is implausible — check for a typo")
     if chloride < 50 <= bicarbonate:  # e.g. Cl 24, HCO₃⁻ 104: values typed in each other's box

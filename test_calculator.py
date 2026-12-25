@@ -111,7 +111,7 @@ def test_anion_gap_implausible_bicarbonate(hco3):
 
 
 def test_anion_gap_chloride_not_below_sodium():  # Na/Cl swaps previously gave a plausible gap of -7; other swaps got only "Chloride/Sodium outside"
-    for args, msg in (((120, 125, 2), "swapped"), ((110, 110, 3), "swapped"), ((140, 24, 104), "Cl⁻ and HCO₃⁻ fields swapped"), ((140, 10, 24), r"digit dropped \(e.g. 10 for 100\)"), ((140, 5, 24), "digit dropped"), ((140, 4.9, 24), "looks like a potassium"), ((140, 2, 24), "potassium"), ((140, 1.9, 24), "Chloride outside"), ((140, 16, 24), "Chloride outside"), ((140, 1000, 24), "1000 for 100"), ((140, 1600, 24), "extra digit"), ((140, 499, 24), "Chloride outside"), ((140, 1601, 24), "Chloride outside"), ((24, 104, 140), "Na⁺ and HCO₃⁻ fields swapped")):
+    for args, msg in (((120, 125, 2), "swapped"), ((110, 110, 3), "swapped"), ((140, 24, 104), "Cl⁻ and HCO₃⁻ fields swapped"), ((140, 10, 24), r"digit dropped \(e.g. 10 for 100\)"), ((140, 5, 24), "digit dropped"), ((140, 4.9, 24), "looks like a potassium"), ((140, 2, 24), "potassium"), ((140, 1.9, 24), "Chloride outside"), ((140, 16, 24), "Chloride outside"), ((140, 1000, 24), "1000 for 100"), ((140, 1600, 24), "extra digit"), ((140, 499, 24), "Chloride outside"), ((140, 1601, 24), "Chloride outside"), ((24, 104, 140), "Na⁺ and HCO₃⁻ fields swapped"), ((85, 140, 40), "Na⁺ and Cl⁻ fields swapped"), ((50, 90, 24), "Na⁺ and Cl⁻ fields swapped"), ((89.9, 160, 24), "Na⁺ and Cl⁻ fields swapped"), ((49.9, 140, 24), "Sodium outside"), ((85, 89.9, 24), "Sodium outside"), ((85, 161, 24), "Sodium outside")):
         with pytest.raises(ValueError, match=msg):
             anion_gap(*args)
     assert anion_gap(126, 125, 2) == -1.0 and str(anion_gap(140, 115.04, 25)) == "0.0"  # gap -0.04 once shown as "-0.0"
@@ -180,14 +180,18 @@ def test_crcl_invalid_sex_rejected(sex, msg):
         creatinine_clearance(50, 70, 1.0, sex)
 
 
-@pytest.mark.parametrize("call", [
-    lambda: mean_arterial_pressure(float("nan"), 80),
-    lambda: pf_ratio(float("inf"), 0.5),
-    lambda: anion_gap(140, float("nan"), 24),
-    lambda: creatinine_clearance(50, float("inf"), 1.0, "male"),
+@pytest.mark.parametrize("call, msg", [
+    (lambda: mean_arterial_pressure(float("nan"), 80), "finite"),
+    (lambda: pf_ratio(float("inf"), 0.5), "finite"),
+    (lambda: anion_gap(140, float("nan"), 24), "finite"),
+    (lambda: creatinine_clearance(50, float("inf"), 1.0, "male"), "finite"),
+    (lambda: mean_arterial_pressure(10**400, 80), "too large"),  # math.isfinite raises OverflowError for these
+    (lambda: pf_ratio(100, -10**400), "too large"),
+    (lambda: anion_gap(140, 104, 10**400), "too large"),
+    (lambda: creatinine_clearance(10**400, 70, 1.0, "male"), "too large"),
 ])
-def test_nonfinite_inputs_rejected(call):
-    with pytest.raises(ValueError):
+def test_nonfinite_and_huge_inputs_rejected(call, msg):
+    with pytest.raises(ValueError, match=msg):
         call()
 
 
@@ -250,17 +254,6 @@ def test_app_decimal_comma_gets_specific_error(client):
     assert "Missing values for weight, creatinine" in html  # previously named only the first blank field
     html = client.post("/", data={"calc": "map", "sbp": "120"}).get_data(as_text=True)
     assert "Missing value for dbp" in html
-
-
-@pytest.mark.parametrize("call", [
-    lambda: mean_arterial_pressure(10**400, 80),
-    lambda: pf_ratio(100, -10**400),
-    lambda: anion_gap(140, 104, 10**400),
-    lambda: creatinine_clearance(10**400, 70, 1.0, "male"),
-])
-def test_huge_integers_raise_valueerror_not_overflow(call):
-    with pytest.raises(ValueError, match="too large"):
-        call()
 
 
 def test_app_non_ascii_digits_rejected(client):

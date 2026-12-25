@@ -1305,3 +1305,12 @@ outcome: accepted
 metrics: lines=718 dead=0
 note: Lines were 718 (below the 720 threshold) so no deletion was needed; made anion_gap raise "Sodium and chloride are identical — was the same value entered in both fields?" when the two are equal (e.g. 140/140), which previously asked "were the Na⁺ and Cl⁻ fields swapped?" although a swap cannot explain equal values, with the 110/110 test case updated to the new message and 140/140 and 140/140.1 (still "swapped") cases added; 12,642 calls compared before and after showed no numerical change and only that message differing; lines still 718; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0137
+date: 2026-12-25
+model: claude-sonnet-4-6
+idea: explain-duplicated-bicarbonate
+outcome: accepted
+metrics: lines=720 dead=0
+note: Lines were 718 (below the 720 threshold) so no deletion was needed first; made anion_gap raise "Chloride (or Sodium) and bicarbonate are identical — was the same value entered in both fields?" when a bicarbonate above 60 equals the chloride or sodium (e.g. 140/104/104), which previously asked "was an extra digit typed (e.g. 104 for 10.4)?" or got only "Bicarbonate outside 2–60", with cases added; 13,824 calls compared before and after showed no numerical change and only those messages differing; lines are now 720, at the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, the token insteadOf rewrite was not applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

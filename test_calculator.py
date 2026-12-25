@@ -579,3 +579,5 @@ def test_app_every_card_computes_its_placeholder_example():
     for key, hco3, paco2, applies in (("win", "24", "40", False), ("malk", "24", "40", False), ("win", "12", "40", True), ("malk", "34", "60", True)):  # a normal gas has nothing to compensate
         body = client.post("/", data={"calc": key, f"{key}_hco3": hco3, f"{key}_paco2": paco2}).get_data(as_text=True)
         assert ("compensation formula does not apply" not in body) == applies and ("concomitant respiratory" in body) == applies, (key, hco3)
+    negative_gap = client.post("/", data={"calc": "pco2", "pco2_v": "38", "pco2_a": "45"}).get_data(as_text=True)
+    assert "Negative — arterial PCO₂ exceeds" in negative_gap and "cardiac output adequate" not in negative_gap  # swapped samples must not reassure

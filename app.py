@@ -616,6 +616,7 @@ def _pvr_interp(v, mpap=0, pawp=0):
 
 def _pco2_interp(v, scvo2=None):
     note = "" if scvo2 is None else f" · ScvO₂ {scvo2:g}%" + (" (< 70% — low venous saturation)" if scvo2 < 70 else " (≥ 70% — normal ScvO₂ alone would miss low flow)" if v > 6 else "")
+    if v < 0: return "Negative — arterial PCO₂ exceeds central venous, not physiological at steady state; check for swapped or mislabelled samples" + note, "warn"
     if v <= 6: return "≤ 6 mmHg — cardiac output adequate for CO₂ clearance" + note, "warn" if scvo2 is not None and scvo2 < 70 else "normal"
     return "> 6 mmHg — inadequate cardiac output/tissue flow despite resuscitation; consider inotropes" + note, "crit" if scvo2 is not None and scvo2 < 70 else "warn"
 

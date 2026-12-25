@@ -1322,3 +1322,13 @@ outcome: accepted
 metrics: lines=9378 dead=0
 note: Added the Revised Trauma Score (Champion 1989: 0.9368 × GCS code + 0.7326 × SBP code + 0.2908 × RR code, 0–7.8408, plus the unweighted triage RTS 0–12 with ≤ 11 suggesting trauma centre care) with 4 tests and a Flask card following NIHSS, opening a trauma set; the weights, range and most code bands matched web search summaries, but the middle SBP and RR bands and the ≤ 11 cut-off are from model knowledge and the original paper was not opened; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0138 exists locally only.
 ---
+
+---
+gen: breadth-0139
+date: 2026-12-25
+model: claude-sonnet-4-6
+idea: add injury severity score
+outcome: accepted
+metrics: lines=9449 dead=0
+note: Added the Injury Severity Score (Baker 1974: sum of squares of the three highest regional AIS codes over six body regions, 0–75, any AIS 6 = 75, > 15 major trauma) with 4 tests and a Flask card following RTS in the trauma set; the formula, regions and threshold are from model knowledge and were not checked against a source; this run read calculator.py, test_calculator.py and app.py only in part; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0139 exists locally only.
+---

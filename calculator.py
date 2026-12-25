@@ -618,10 +618,9 @@ def ckd_epi_egfr(creatinine: float, age: float, sex: str) -> float:
     * 0.9938^age * 1.012 if female; k 0.7 F / 0.9 M, a -0.241 F / -0.302 M"""
     if creatinine <= 0 or age <= 0:
         raise ValueError("Creatinine and age must be positive")
-    female = _is_female(sex)
-    scr = creatinine / (0.7 if female else 0.9)
-    egfr = 142 * min(scr, 1) ** (-0.241 if female else -0.302) * max(scr, 1) ** -1.2 * 0.9938 ** age
-    return round(egfr * (1.012 if female else 1))
+    kappa, alpha, factor = (0.7, -0.241, 1.012) if _is_female(sex) else (0.9, -0.302, 1)
+    scr = creatinine / kappa
+    return round(142 * min(scr, 1) ** alpha * max(scr, 1) ** -1.2 * 0.9938 ** age * factor)
 
 
 def glucose_infusion_rate(dextrose_percent: float, rate_ml_h: float, weight: float) -> float:

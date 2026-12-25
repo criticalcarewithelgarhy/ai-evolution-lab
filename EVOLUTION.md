@@ -1271,3 +1271,12 @@ outcome: accepted
 metrics: lines=1310 dead=0
 note: The Winter's and metabolic alkalosis cards applied their compensation rules at any HCO₃⁻, so a normal gas (HCO₃⁻ 24, PaCO₂ 40) was labelled "concomitant respiratory alkalosis" by one and a red "concomitant respiratory acidosis" by the other; they now say the formula does not apply when HCO₃⁻ is ≥ 22 (Winter's) or ≤ 26 (alkalosis), changing only interpretation text with the expected PaCO₂ values unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 6 lines added (1304 → 1310: 3 in app.py, 3 in test_calculator.py); the gen-0136 tag was NOT pushed (HTTP 403, main pushed fine alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0137
+date: 2026-12-25
+model: claude-sonnet-4-6
+idea: flag negative venous arterial co2 gap
+outcome: accepted
+metrics: lines=1313 dead=0
+note: The venous–arterial CO₂ gap card labelled any negative gap "cardiac output adequate" in green (e.g. central venous 38, arterial 45 mmHg), so it now warns that this is not physiological at steady state and to check for swapped or mislabelled samples, changing only interpretation text with the gap value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 3 lines added (1310 → 1313: 1 in app.py, 2 in test_calculator.py); the gen-0137 tag was NOT pushed (HTTP 403, main pushed fine alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
+---

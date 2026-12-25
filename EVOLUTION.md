@@ -1190,3 +1190,12 @@ outcome: accepted
 metrics: gen=0127 lines=1396 dead=0 cap=1500 headroom=104
 note: Made transtubular_potassium_gradient raise unless urine osmolality exceeds plasma osmolality, the validity condition its docstring already stated (UK 40, PK 4, Uosm 150, Posm 300 gave a falsely high 20.0), with one assertion added; on 22050 input combinations only the 2280 with Uosm <= Posm changed (all to errors); lineage is 4 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0128 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push; protocol note — setup ran `git log` (last 5 commit subjects only), no history used in the decision; the model field above is the fixed value from the task template and does not match the model that ran this generation (see the commit trailer).
 ---
+---
+gen: 0129
+date: 2026-12-25
+model: unverified (template default not confirmed as the serving model)
+idea: hoist math imports to module
+outcome: accepted
+metrics: gen=0128 lines=1395 dead=0 cap=1500 headroom=105
+note: Replaced the two function-local math imports in meld_score and henderson_hasselbalch_ph with one module-level import, saving 1 line and moving slightly away from the 1400-line threshold; outputs matched the old version on 13577 inputs across the two functions; tag gen-headless-0129 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push.
+---

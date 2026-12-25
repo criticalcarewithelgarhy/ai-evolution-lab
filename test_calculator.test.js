@@ -22,10 +22,6 @@ test("P/F ARDS", () => {
     expect(pfRatio(60, 0.8)).toBe(75.0);
 });
 
-test("P/F bad FiO2", () => {
-    expect(() => pfRatio(100, 0)).toThrow();
-});
-
 test("P/F rejects FiO2 given as a percentage", () => {
     // 100 / 40 = 2.5 was previously returned and would grade as severe ARDS
     expect(() => pfRatio(100, 40)).toThrow();
@@ -52,10 +48,6 @@ test("corrected anion gap normal albumin", () => {
 test("delta ratio pure HAGMA", () => {
     // AG 30, HCO3 10 → (30−12)/(24−10) = 1.29
     expect(deltaRatio(138, 98, 10)).toBe(1.29);
-});
-
-test("delta ratio bad HCO3", () => {
-    expect(() => deltaRatio(140, 104, 24)).toThrow();
 });
 
 test("Winter's formula HCO3 10", () => {
@@ -102,10 +94,6 @@ test("S/F ratio moderate hypoxaemia", () => {
     expect(sfRatio(94, 0.4)).toBe(235.0);
 });
 
-test("S/F ratio bad FiO2", () => {
-    expect(() => sfRatio(94, 1.5)).toThrow();
-});
-
 test("A-a gradient room air", () => {
     // 0.21 × 713 − 40/0.8 − 90 = 9.73 → 9.7
     expect(aaGradient(90, 40, 0.21)).toBe(9.7);
@@ -130,11 +118,6 @@ test("modified shock index", () => {
     // 120 / 70 = 1.714 → 1.71; 80 / 93.3 = 0.857 → 0.86
     expect(modifiedShockIndex(120, 70)).toBe(1.71);
     expect(modifiedShockIndex(80, 93.3)).toBe(0.86);
-});
-
-test("modified shock index invalid input", () => {
-    expect(() => modifiedShockIndex(100, 0)).toThrow();
-    expect(() => modifiedShockIndex(-1, 70)).toThrow();
 });
 
 test("corrected calcium low albumin", () => {
@@ -171,10 +154,6 @@ test("oxygenation index moderate", () => {
     expect(oxygenationIndex(0.6, 15, 60)).toBe(15.0);
 });
 
-test("oxygenation index bad PaO2", () => {
-    expect(() => oxygenationIndex(0.6, 15, 0)).toThrow();
-});
-
 test("ideal body weight male", () => {
     // 175 cm = 68.9 in → 50 + 2.3 × 8.9 = 70.46 → 70.5
     expect(idealBodyWeight(175, "male")).toBe(70.5);
@@ -197,10 +176,6 @@ test("protective tidal volume default 6 mL/kg", () => {
     expect(protectiveTidalVolume(175, "male")).toBe(423);
 });
 
-test("protective tidal volume out-of-range mL/kg", () => {
-    expect(() => protectiveTidalVolume(175, "male", 10)).toThrow();
-});
-
 test("tidal volume per kg PBW", () => {
     // IBW 70.5 kg (175 cm male); 500 / 70.5 = 7.09 → 7.1
     expect(tidalVolumePerKg(500, 175, "male")).toBe(7.1);
@@ -208,17 +183,9 @@ test("tidal volume per kg PBW", () => {
     expect(tidalVolumePerKg(420, 160, "female")).toBe(8.0);
 });
 
-test("tidal volume per kg bad Vt", () => {
-    expect(() => tidalVolumePerKg(0, 175, "male")).toThrow();
-});
-
 test("adjusted body weight obese male", () => {
     // IBW 70.5 (175 cm male); 70.5 + 0.4 × (100 − 70.5) = 82.3
     expect(adjustedBodyWeight(175, "male", 100)).toBe(82.3);
-});
-
-test("adjusted body weight bad weight", () => {
-    expect(() => adjustedBodyWeight(175, "male", 0)).toThrow();
 });
 
 test("driving pressure lung-protective", () => {
@@ -226,17 +193,9 @@ test("driving pressure lung-protective", () => {
     expect(drivingPressure(24, 10)).toBe(14.0);
 });
 
-test("driving pressure Pplat below PEEP", () => {
-    expect(() => drivingPressure(5, 10)).toThrow();
-});
-
 test("static compliance ARDS", () => {
     // 420 / (24 − 10) = 30
     expect(staticCompliance(420, 24, 10)).toBe(30.0);
-});
-
-test("static compliance zero driving pressure", () => {
-    expect(() => staticCompliance(420, 10, 10)).toThrow();
 });
 
 test("dynamic compliance bronchospasm", () => {
@@ -244,18 +203,9 @@ test("dynamic compliance bronchospasm", () => {
     expect(dynamicCompliance(450, 40, 10)).toBe(15.0);
 });
 
-test("dynamic compliance Ppeak not above PEEP", () => {
-    expect(() => dynamicCompliance(450, 10, 10)).toThrow();
-});
-
 test("airway resistance bronchospasm", () => {
     // (40 − 22) / 1.0 L/s = 18 cmH2O/L/s
     expect(airwayResistance(40, 22, 1.0)).toBe(18.0);
-});
-
-test("airway resistance bad inputs", () => {
-    expect(() => airwayResistance(30, 20, 0)).toThrow();
-    expect(() => airwayResistance(20, 25, 1)).toThrow();
 });
 
 test("respiratory time constant normal", () => {
@@ -275,17 +225,9 @@ test("mechanical power typical ARDS", () => {
     expect(mechanicalPower(20, 500, 25, 20, 10)).toBe(19.6);
 });
 
-test("mechanical power Ppeak below Pplat", () => {
-    expect(() => mechanicalPower(20, 500, 18, 20, 10)).toThrow();
-});
-
 test("ventilatory ratio elevated dead space", () => {
     // (10000 × 60) / (70 × 100 × 37.5) = 600000 / 262500 = 2.2857 → 2.29
     expect(ventilatoryRatio(10000, 60, 70)).toBe(2.29);
-});
-
-test("ventilatory ratio bad PBW", () => {
-    expect(() => ventilatoryRatio(10000, 60, 0)).toThrow();
 });
 
 test("dead space fraction ARDS", () => {
@@ -293,17 +235,9 @@ test("dead space fraction ARDS", () => {
     expect(deadSpaceFraction(50, 20)).toBe(0.6);
 });
 
-test("dead space fraction PECO2 above PaCO2", () => {
-    expect(() => deadSpaceFraction(40, 45)).toThrow();
-});
-
 test("arterial O2 content normal", () => {
     // 1.34 × 15 × 0.98 + 0.003 × 100 = 19.698 + 0.3 = 19.998 → 20.0
     expect(arterialOxygenContent(15, 98, 100)).toBe(20.0);
-});
-
-test("arterial O2 content bad SaO2", () => {
-    expect(() => arterialOxygenContent(15, 120, 100)).toThrow();
 });
 
 test("oxygen delivery normal", () => {
@@ -311,17 +245,9 @@ test("oxygen delivery normal", () => {
     expect(oxygenDelivery(15, 98, 100, 5)).toBe(1000);
 });
 
-test("oxygen delivery bad CO", () => {
-    expect(() => oxygenDelivery(15, 98, 100, 0)).toThrow();
-});
-
 test("O2 extraction ratio septic shock", () => {
     // (98 − 49) / 98 = 0.5
     expect(oxygenExtractionRatio(98, 49)).toBe(0.5);
-});
-
-test("O2 extraction ratio SvO2 above SaO2", () => {
-    expect(() => oxygenExtractionRatio(90, 95)).toThrow();
 });
 
 test("O2 consumption normal", () => {
@@ -329,17 +255,9 @@ test("O2 consumption normal", () => {
     expect(oxygenConsumption(15, 98, 73, 5)).toBe(251);
 });
 
-test("O2 consumption SvO2 above SaO2", () => {
-    expect(() => oxygenConsumption(15, 90, 95, 5)).toThrow();
-});
-
 test("BSA Mosteller 180 cm 80 kg", () => {
     // √(180 × 80 / 3600) = √4 = 2.0
     expect(bodySurfaceArea(180, 80)).toBe(2.0);
-});
-
-test("BSA Mosteller bad weight", () => {
-    expect(() => bodySurfaceArea(170, 0)).toThrow();
 });
 
 test("cardiac index normal", () => {
@@ -347,17 +265,9 @@ test("cardiac index normal", () => {
     expect(cardiacIndex(5, 180, 80)).toBe(2.5);
 });
 
-test("cardiac index bad CO", () => {
-    expect(() => cardiacIndex(0, 180, 80)).toThrow();
-});
-
 test("SVR normal", () => {
     // 80 × (93 − 8) / 5 = 1360
     expect(systemicVascularResistance(93, 8, 5)).toBe(1360);
-});
-
-test("SVR bad CO", () => {
-    expect(() => systemicVascularResistance(65, 8, 0)).toThrow();
 });
 
 test("PVR pulmonary hypertension", () => {
@@ -365,17 +275,9 @@ test("PVR pulmonary hypertension", () => {
     expect(pulmonaryVascularResistance(35, 10, 5)).toBe(400);
 });
 
-test("PVR PAWP above mPAP", () => {
-    expect(() => pulmonaryVascularResistance(15, 20, 5)).toThrow();
-});
-
 test("cardiac power output cardiogenic shock", () => {
     // 60 × 3 / 451 = 0.3991 → 0.4
     expect(cardiacPowerOutput(60, 3)).toBe(0.4);
-});
-
-test("cardiac power output bad CO", () => {
-    expect(() => cardiacPowerOutput(90, 0)).toThrow();
 });
 
 test("PAPi normal and RV failure", () => {
@@ -384,18 +286,9 @@ test("PAPi normal and RV failure", () => {
     expect(pulmonaryArteryPulsatilityIndex(30, 20, 15)).toBe(0.67);
 });
 
-test("PAPi invalid input", () => {
-    expect(() => pulmonaryArteryPulsatilityIndex(25, 10, 0)).toThrow();
-    expect(() => pulmonaryArteryPulsatilityIndex(10, 25, 5)).toThrow();
-});
-
 test("RSBI weaning failure risk", () => {
     // 30 / 0.25 = 120
     expect(rapidShallowBreathingIndex(30, 250)).toBe(120);
-});
-
-test("RSBI bad Vt", () => {
-    expect(() => rapidShallowBreathingIndex(20, 0)).toThrow();
 });
 
 test("bicarbonate deficit severe acidosis", () => {
@@ -403,17 +296,9 @@ test("bicarbonate deficit severe acidosis", () => {
     expect(bicarbonateDeficit(70, 10)).toBe(490);
 });
 
-test("bicarbonate deficit bad weight", () => {
-    expect(() => bicarbonateDeficit(0, 10)).toThrow();
-});
-
 test("sodium deficit male hyponatraemia", () => {
     // 70 × 0.6 × (130 − 120) = 420
     expect(sodiumDeficit(120, 70, "male")).toBe(420);
-});
-
-test("sodium deficit Na above target", () => {
-    expect(() => sodiumDeficit(135, 70, "male")).toThrow();
 });
 
 test("Parkland formula 70 kg 40% TBSA", () => {
@@ -421,17 +306,9 @@ test("Parkland formula 70 kg 40% TBSA", () => {
     expect(parklandFluid(70, 40)).toEqual({ total: 11200, first8h: 5600 });
 });
 
-test("Parkland formula bad TBSA", () => {
-    expect(() => parklandFluid(70, 120)).toThrow();
-});
-
 test("QTc Bazett HR 100", () => {
     // RR 0.6 s; 400 / √0.6 = 516.4 → 516
     expect(qtcBazett(400, 100)).toBe(516);
-});
-
-test("QTc Bazett bad HR", () => {
-    expect(() => qtcBazett(400, 0)).toThrow();
 });
 
 test("QTc Fridericia HR 100", () => {
@@ -439,17 +316,9 @@ test("QTc Fridericia HR 100", () => {
     expect(qtcFridericia(400, 100)).toBe(474);
 });
 
-test("QTc Fridericia bad HR", () => {
-    expect(() => qtcFridericia(400, -5)).toThrow();
-});
-
 test("FENa prerenal", () => {
     // (20 × 2) / (140 × 100) × 100 = 0.2857 → 0.29
     expect(fractionalExcretionSodium(20, 2, 140, 100)).toBe(0.29);
-});
-
-test("FENa bad UCr", () => {
-    expect(() => fractionalExcretionSodium(20, 2, 140, 0)).toThrow();
 });
 
 test("FEUrea prerenal on diuretics", () => {
@@ -457,17 +326,9 @@ test("FEUrea prerenal on diuretics", () => {
     expect(fractionalExcretionUrea(300, 2, 40, 100)).toBe(15);
 });
 
-test("FEUrea bad PUrea", () => {
-    expect(() => fractionalExcretionUrea(300, 2, 0, 100)).toThrow();
-});
-
 test("SIDa hyperchloraemic acidosis", () => {
     // (140 + 4) − (115 + 2) = 27
     expect(strongIonDifference(140, 4, 115, 2)).toBe(27.0);
-});
-
-test("SIDa negative ion", () => {
-    expect(() => strongIonDifference(140, -1, 104)).toThrow();
 });
 
 test("CPP intracranial hypertension", () => {
@@ -475,17 +336,9 @@ test("CPP intracranial hypertension", () => {
     expect(cerebralPerfusionPressure(85, 25)).toBe(60.0);
 });
 
-test("CPP ICP above MAP", () => {
-    expect(() => cerebralPerfusionPressure(50, 60)).toThrow();
-});
-
 test("lactate clearance sepsis resuscitation", () => {
     // (4.0 − 2.5) / 4.0 × 100 = 37.5
     expect(lactateClearance(4.0, 2.5)).toBe(37.5);
-});
-
-test("lactate clearance bad initial", () => {
-    expect(() => lactateClearance(0, 2)).toThrow();
 });
 
 test("urine output oliguria", () => {
@@ -493,17 +346,9 @@ test("urine output oliguria", () => {
     expect(urineOutputRate(210, 70, 6)).toBe(0.5);
 });
 
-test("urine output bad hours", () => {
-    expect(() => urineOutputRate(210, 70, 0)).toThrow();
-});
-
 test("PPV fluid responsive", () => {
     // (55 − 45) / 50 × 100 = 20
     expect(pulsePressureVariation(55, 45)).toBe(20.0);
-});
-
-test("PPV max below min", () => {
-    expect(() => pulsePressureVariation(40, 45)).toThrow();
 });
 
 test("stroke volume normal", () => {
@@ -511,17 +356,9 @@ test("stroke volume normal", () => {
     expect(strokeVolume(5.0, 70)).toBe(71.4);
 });
 
-test("stroke volume bad HR", () => {
-    expect(() => strokeVolume(5.0, 0)).toThrow();
-});
-
 test("transpulmonary pressure end-inspiratory", () => {
     // Pplat 28 − Pes 12.5 = 15.5 cmH2O
     expect(transpulmonaryPressure(28, 12.5)).toBe(15.5);
-});
-
-test("transpulmonary pressure bad input", () => {
-    expect(() => transpulmonaryPressure(28, NaN)).toThrow();
 });
 
 test("oxygen saturation index moderate", () => {
@@ -529,17 +366,9 @@ test("oxygen saturation index moderate", () => {
     expect(oxygenSaturationIndex(0.6, 15, 90)).toBe(10.0);
 });
 
-test("oxygen saturation index bad SpO2", () => {
-    expect(() => oxygenSaturationIndex(0.6, 15, 0)).toThrow();
-});
-
 test("PCO2 gap low-flow state", () => {
     // 52 − 43.5 = 8.5 mmHg
     expect(pco2Gap(52, 43.5)).toBe(8.5);
-});
-
-test("PCO2 gap negative input", () => {
-    expect(() => pco2Gap(-1, 40)).toThrow();
 });
 
 test("Henderson-Hasselbalch pH normal", () => {
@@ -558,10 +387,6 @@ test("alveolar oxygen room air", () => {
     expect(alveolarOxygen(0.21, 40)).toBe(99.7);
 });
 
-test("alveolar oxygen bad FiO2", () => {
-    expect(() => alveolarOxygen(0, 40)).toThrow();
-});
-
 test("a/A ratio room air", () => {
     // PAO2 = 0.21 × 713 − 40 / 0.8 = 99.7; 90 / 99.7 = 0.903 → 0.90
     expect(arterialAlveolarRatio(90, 0.21, 40)).toBe(0.9);
@@ -578,28 +403,15 @@ test("mean perfusion pressure septic shock", () => {
     expect(meanPerfusionPressure(65, 12.5)).toBe(52.5);
 });
 
-test("mean perfusion pressure negative input", () => {
-    expect(() => meanPerfusionPressure(65, -1)).toThrow();
-});
-
 test("corrected minute ventilation hypercapnia", () => {
     // 12 × 50 / 40 = 15.0 L/min
     expect(correctedMinuteVentilation(12, 50)).toBe(15.0);
     expect(correctedMinuteVentilation(8, 35)).toBe(7.0);
 });
 
-test("corrected minute ventilation negative input", () => {
-    expect(() => correctedMinuteVentilation(-1, 40)).toThrow();
-    expect(() => correctedMinuteVentilation(8, -1)).toThrow();
-});
-
 test("body mass index normal", () => {
     // 70 / 1.75² = 22.86 → 22.9
     expect(bodyMassIndex(175, 70)).toBe(22.9);
-});
-
-test("body mass index bad height", () => {
-    expect(() => bodyMassIndex(0, 70)).toThrow();
 });
 
 test("pulse pressure normal and narrow", () => {
@@ -608,19 +420,9 @@ test("pulse pressure normal and narrow", () => {
     expect(pulsePressure(90, 75)).toBe(15);
 });
 
-test("pulse pressure invalid input", () => {
-    expect(() => pulsePressure(80, 120)).toThrow();
-    expect(() => pulsePressure(120, -1)).toThrow();
-});
-
 test("Fick cardiac output normal", () => {
     // 250 / (1.34 × 15 × 25/100 × 10) = 250 / 50.25 = 4.975 → 4.98 L/min
     expect(fickCardiacOutput(250, 15, 98, 73)).toBe(4.98);
-});
-
-test("Fick cardiac output invalid input", () => {
-    expect(() => fickCardiacOutput(250, 15, 70, 70)).toThrow();
-    expect(() => fickCardiacOutput(0, 15, 98, 73)).toThrow();
 });
 
 test("electrolyte-free water clearance", () => {
@@ -628,19 +430,9 @@ test("electrolyte-free water clearance", () => {
     expect(electrolyteFreeWaterClearance(2, 50, 30, 160)).toBe(1.0);
 });
 
-test("electrolyte-free water clearance invalid input", () => {
-    expect(() => electrolyteFreeWaterClearance(2, 50, 30, 0)).toThrow();
-    expect(() => electrolyteFreeWaterClearance(-1, 50, 30, 140)).toThrow();
-});
-
 test("urine anion gap", () => {
     // 40 + 30 − 90 = −20 mEq/L (GI bicarbonate loss pattern)
     expect(urineAnionGap(40, 30, 90)).toBe(-20.0);
-});
-
-test("urine anion gap invalid input", () => {
-    expect(() => urineAnionGap(-1, 30, 90)).toThrow();
-    expect(() => urineAnionGap(40, 30, -5)).toThrow();
 });
 
 test("urine osmolal gap", () => {
@@ -648,19 +440,9 @@ test("urine osmolal gap", () => {
     expect(urineOsmolalGap(400, 40, 30, 280)).toBe(160.0);
 });
 
-test("urine osmolal gap invalid input", () => {
-    expect(() => urineOsmolalGap(-1, 40, 30, 280)).toThrow();
-    expect(() => urineOsmolalGap(400, 40, 30, 280, -5)).toThrow();
-});
-
 test("transtubular potassium gradient", () => {
     // (40 / 4) / (600 / 300) = 10 / 2 = 5.0
     expect(transtubularPotassiumGradient(40, 4, 600, 300)).toBe(5.0);
-});
-
-test("transtubular potassium gradient invalid input", () => {
-    expect(() => transtubularPotassiumGradient(40, 0, 600, 300)).toThrow();
-    expect(() => transtubularPotassiumGradient(-1, 4, 600, 300)).toThrow();
 });
 
 test("fractional excretion potassium", () => {
@@ -668,29 +450,14 @@ test("fractional excretion potassium", () => {
     expect(fractionalExcretionPotassium(40, 1.0, 4, 100)).toBe(10);
 });
 
-test("fractional excretion potassium invalid input", () => {
-    expect(() => fractionalExcretionPotassium(40, 1.0, 0, 100)).toThrow();
-    expect(() => fractionalExcretionPotassium(-1, 1.0, 4, 100)).toThrow();
-});
-
 test("serum-ascites albumin gradient", () => {
     // 3.5 − 1.2 = 2.3 g/dL (portal hypertension)
     expect(serumAscitesAlbuminGradient(3.5, 1.2)).toBe(2.3);
 });
 
-test("serum-ascites albumin gradient invalid input", () => {
-    expect(() => serumAscitesAlbuminGradient(-1, 1.2)).toThrow();
-    expect(() => serumAscitesAlbuminGradient(3.5, -0.1)).toThrow();
-});
-
 test("BUN:creatinine ratio", () => {
     // 40 / 1.5 = 26.67 → 26.7 (prerenal pattern)
     expect(bunCreatinineRatio(40, 1.5)).toBe(26.7);
-});
-
-test("BUN:creatinine ratio invalid input", () => {
-    expect(() => bunCreatinineRatio(20, 0)).toThrow();
-    expect(() => bunCreatinineRatio(-1, 1.0)).toThrow();
 });
 
 test("maintenance fluid rate 4-2-1", () => {
@@ -700,19 +467,10 @@ test("maintenance fluid rate 4-2-1", () => {
     expect(maintenanceFluidRate(15)).toBe(50);
 });
 
-test("maintenance fluid rate invalid weight", () => {
-    expect(() => maintenanceFluidRate(0)).toThrow();
-});
-
 test("effective osmolality typical", () => {
     // 2×140 + 180/18 = 290; 2×150 + 900/18 = 350
     expect(effectiveOsmolality(140, 180)).toBe(290);
     expect(effectiveOsmolality(150, 900)).toBe(350);
-});
-
-test("effective osmolality invalid input", () => {
-    expect(() => effectiveOsmolality(-1, 100)).toThrow();
-    expect(() => effectiveOsmolality(140, -5)).toThrow();
 });
 
 test("fluid overload percent typical", () => {
@@ -721,32 +479,16 @@ test("fluid overload percent typical", () => {
     expect(fluidOverloadPercent(2, 4, 80)).toBe(-2.5);
 });
 
-test("fluid overload percent invalid input", () => {
-    expect(() => fluidOverloadPercent(5, 2, 0)).toThrow();
-    expect(() => fluidOverloadPercent(-1, 2, 70)).toThrow();
-});
-
 test("P/FP ratio typical", () => {
     // 80 × 10 / (0.5 × 10) = 160; 90 × 10 / (0.6 × 15) = 100
     expect(pfpRatio(80, 0.5, 10)).toBe(160);
     expect(pfpRatio(90, 0.6, 15)).toBe(100);
 });
 
-test("P/FP ratio invalid input", () => {
-    expect(() => pfpRatio(80, 0, 10)).toThrow();
-    expect(() => pfpRatio(80, 0.5, 0)).toThrow();
-    expect(() => pfpRatio(-1, 0.5, 10)).toThrow();
-});
-
 test("alkalosis expected PaCO2 typical", () => {
     // 0.7 × 34 + 21 = 44.8; 0.7 × 40 + 21 = 49
     expect(alkalosisExpectedPco2(34)).toBe(44.8);
     expect(alkalosisExpectedPco2(40)).toBe(49);
-});
-
-test("alkalosis expected PaCO2 invalid input", () => {
-    expect(() => alkalosisExpectedPco2(0)).toThrow();
-    expect(() => alkalosisExpectedPco2(-5)).toThrow();
 });
 
 test("Adrogue-Madias sodium change typical", () => {
@@ -757,23 +499,12 @@ test("Adrogue-Madias sodium change typical", () => {
     expect(adrogueMadiasSodiumChange(160, 77, 60, "female", 20)).toBe(-2);
 });
 
-test("Adrogue-Madias sodium change invalid input", () => {
-    expect(() => adrogueMadiasSodiumChange(120, 513, 0, "male")).toThrow();
-    expect(() => adrogueMadiasSodiumChange(-1, 513, 70, "male")).toThrow();
-    expect(() => adrogueMadiasSodiumChange(120, 154, 70, "male", -5)).toThrow();
-});
-
 test("Respiratory acidosis expected HCO3", () => {
     // PaCO2 60 acute: 24 + 0.1 × 20 = 26; chronic: 24 + 0.35 × 20 = 31
     expect(respiratoryAcidosisExpectedHco3(60)).toBe(26);
     expect(respiratoryAcidosisExpectedHco3(60, true)).toBe(31);
     // PaCO2 75 chronic: 24 + 0.35 × 35 = 36.25 → 36.3
     expect(respiratoryAcidosisExpectedHco3(75, true)).toBe(36.3);
-});
-
-test("Respiratory acidosis expected HCO3 invalid input", () => {
-    expect(() => respiratoryAcidosisExpectedHco3(0)).toThrow();
-    expect(() => respiratoryAcidosisExpectedHco3(-10, true)).toThrow();
 });
 
 test("Respiratory alkalosis expected HCO3", () => {
@@ -784,22 +515,11 @@ test("Respiratory alkalosis expected HCO3", () => {
     expect(respiratoryAlkalosisExpectedHco3(25, true)).toBe(18);
 });
 
-test("Respiratory alkalosis expected HCO3 invalid input", () => {
-    expect(() => respiratoryAlkalosisExpectedHco3(0)).toThrow();
-    expect(() => respiratoryAlkalosisExpectedHco3(-5, true)).toThrow();
-});
-
 test("qSOFA score", () => {
     expect(qsofaScore(16, 120, 15)).toBe(0);
     // RR 22 and SBP 100 meet thresholds exactly → 2
     expect(qsofaScore(22, 100, 15)).toBe(2);
     expect(qsofaScore(30, 85, 13)).toBe(3);
-});
-
-test("qSOFA score invalid input", () => {
-    expect(() => qsofaScore(-1, 120, 15)).toThrow();
-    expect(() => qsofaScore(20, 120, 2)).toThrow();
-    expect(() => qsofaScore(20, 120, 16)).toThrow();
 });
 
 test("SIRS criteria", () => {
@@ -808,11 +528,6 @@ test("SIRS criteria", () => {
     expect(sirsCriteria(38, 90, 20, 12)).toBe(0);
     // RR normal but PaCO2 28 counts; temp 35.5, HR 110, WBC 3 → 4
     expect(sirsCriteria(35.5, 110, 18, 3, 28)).toBe(4);
-});
-
-test("SIRS criteria invalid input", () => {
-    expect(() => sirsCriteria(37, -1, 16, 8)).toThrow();
-    expect(() => sirsCriteria(37, 80, 16, -2)).toThrow();
 });
 
 test("Light's criteria", () => {
@@ -824,11 +539,6 @@ test("Light's criteria", () => {
     expect(lightsCriteria(2, 7, 150, 300)).toBe(true);
 });
 
-test("Light's criteria invalid input", () => {
-    expect(() => lightsCriteria(2, 0, 100, 200)).toThrow();
-    expect(() => lightsCriteria(-1, 7, 100, 200)).toThrow();
-});
-
 test("CURB-65 score", () => {
     // alert, BUN 15, RR 18, BP 120/80, age 40 → 0
     expect(curb65Score(false, 15, 18, 120, 80, 40)).toBe(0);
@@ -838,11 +548,6 @@ test("CURB-65 score", () => {
     expect(curb65Score(false, 19, 29, 120, 60, 65)).toBe(2);
 });
 
-test("CURB-65 invalid input", () => {
-    expect(() => curb65Score(false, -1, 18, 120, 80, 40)).toThrow();
-    expect(() => curb65Score(false, 15, 18, 120, 80, -5)).toThrow();
-});
-
 test("Berlin ARDS severity", () => {
     expect(ardsBerlinSeverity(350)).toBe("none");
     expect(ardsBerlinSeverity(300)).toBe("mild");
@@ -850,20 +555,10 @@ test("Berlin ARDS severity", () => {
     expect(ardsBerlinSeverity(100)).toBe("severe");
 });
 
-test("Berlin ARDS severity invalid input", () => {
-    expect(() => ardsBerlinSeverity(-1)).toThrow();
-});
-
 test("Glasgow Coma Scale", () => {
     expect(glasgowComaScale(4, 5, 6)).toBe(15);
     expect(glasgowComaScale(1, 1, 1)).toBe(3);
     expect(glasgowComaScale(2, 2, 4)).toBe(8);
-});
-
-test("Glasgow Coma Scale invalid input", () => {
-    expect(() => glasgowComaScale(5, 5, 6)).toThrow();
-    expect(() => glasgowComaScale(4, 0, 6)).toThrow();
-    expect(() => glasgowComaScale(4, 5, 2.5)).toThrow();
 });
 
 test("KDIGO AKI stage", () => {
@@ -879,11 +574,6 @@ test("KDIGO AKI stage exact thresholds despite float error", () => {
     expect(kdigoAkiStage(1.1, 1.4)).toBe(1);
     expect(kdigoAkiStage(1.1, 3.3)).toBe(3);
     expect(kdigoAkiStage(1.1, 1.39)).toBe(0);
-});
-
-test("KDIGO AKI stage invalid input", () => {
-    expect(() => kdigoAkiStage(0, 1.0)).toThrow();
-    expect(() => kdigoAkiStage(1.0, -1)).toThrow();
 });
 
 test("bedside scores reject missing values instead of scoring them as normal", () => {
@@ -907,10 +597,6 @@ test("SOFA respiratory score", () => {
     expect(sofaRespiratoryScore(80, false)).toBe(2);
 });
 
-test("SOFA respiratory score invalid input", () => {
-    expect(() => sofaRespiratoryScore(-1)).toThrow();
-});
-
 test("SOFA coagulation score", () => {
     expect(sofaCoagulationScore(200)).toBe(0);
     expect(sofaCoagulationScore(150)).toBe(0);
@@ -918,10 +604,6 @@ test("SOFA coagulation score", () => {
     expect(sofaCoagulationScore(75)).toBe(2);
     expect(sofaCoagulationScore(30)).toBe(3);
     expect(sofaCoagulationScore(10)).toBe(4);
-});
-
-test("SOFA coagulation score invalid input", () => {
-    expect(() => sofaCoagulationScore(-1)).toThrow();
 });
 
 test("SOFA liver score bands", () => {
@@ -932,10 +614,6 @@ test("SOFA liver score bands", () => {
     expect(sofaLiverScore(5.9)).toBe(2);
     expect(sofaLiverScore(6.0)).toBe(3);
     expect(sofaLiverScore(12)).toBe(4);
-});
-
-test("SOFA liver score invalid input", () => {
-    expect(() => sofaLiverScore(-0.1)).toThrow();
 });
 
 test("SOFA renal score thresholds", () => {
@@ -949,11 +627,6 @@ test("SOFA renal score thresholds", () => {
     expect(sofaRenalScore(3.6, 800)).toBe(3);
 });
 
-test("SOFA renal score invalid input", () => {
-    expect(() => sofaRenalScore(-0.1)).toThrow();
-    expect(() => sofaRenalScore(1.0, -1)).toThrow();
-});
-
 test("SOFA CNS score thresholds", () => {
     expect(sofaCnsScore(15)).toBe(0);
     expect(sofaCnsScore(13)).toBe(1);
@@ -965,12 +638,6 @@ test("SOFA CNS score thresholds", () => {
     expect(sofaCnsScore(3)).toBe(4);
 });
 
-test("SOFA CNS score invalid input", () => {
-    expect(() => sofaCnsScore(2)).toThrow();
-    expect(() => sofaCnsScore(16)).toThrow();
-    expect(() => sofaCnsScore(12.5)).toThrow();
-});
-
 test("SOFA cardiovascular score thresholds", () => {
     expect(sofaCardiovascularScore(75)).toBe(0);
     expect(sofaCardiovascularScore(65)).toBe(1);
@@ -980,11 +647,6 @@ test("SOFA cardiovascular score thresholds", () => {
     expect(sofaCardiovascularScore(65, { norepinephrine: 0.1 })).toBe(3);
     expect(sofaCardiovascularScore(65, { dopamine: 16 })).toBe(4);
     expect(sofaCardiovascularScore(65, { epinephrine: 0.2 })).toBe(4);
-});
-
-test("SOFA cardiovascular score invalid input", () => {
-    expect(() => sofaCardiovascularScore(-1)).toThrow();
-    expect(() => sofaCardiovascularScore(65, { norepinephrine: -0.1 })).toThrow();
 });
 
 test("SOFA subscores reject missing values instead of scoring them as normal", () => {
@@ -1004,11 +666,6 @@ test("SOFA total score sums subscores", () => {
     expect(sofaTotalScore({ respiratory: 4, coagulation: 4, liver: 4, cardiovascular: 4, cns: 4, renal: 4 })).toBe(24);
 });
 
-test("SOFA total score invalid input", () => {
-    expect(() => sofaTotalScore({ respiratory: 5, coagulation: 0, liver: 0, cardiovascular: 0, cns: 0, renal: 0 })).toThrow();
-    expect(() => sofaTotalScore({ respiratory: 1, coagulation: 0, liver: 0, cardiovascular: 0, cns: 0 })).toThrow();
-});
-
 test("MELD score typical and floors/caps", () => {
     expect(meldScore(1, 1, 1)).toBe(6);
     expect(meldScore(0.5, 0.9, 0.7)).toBe(6);
@@ -1018,11 +675,6 @@ test("MELD score typical and floors/caps", () => {
     expect(meldScore(1, 1, 1, true)).toBe(meldScore(1, 1, 4));
 });
 
-test("MELD score invalid input", () => {
-    expect(() => meldScore(0, 1, 1)).toThrow();
-    expect(() => meldScore(1, -1, 1)).toThrow();
-});
-
 test("MELD-Na typical and sodium bounds", () => {
     // MELD(i) 19.2; 19.2 + 1.32×7 − 0.033×19.2×7 = 24.0 → 24
     expect(meldNaScore(2, 1.5, 1.8, 130)).toBe(24);
@@ -1030,11 +682,6 @@ test("MELD-Na typical and sodium bounds", () => {
     expect(meldNaScore(2, 1.5, 1.8, 145)).toBe(19);
     // MELD(i) <= 11 → no sodium adjustment
     expect(meldNaScore(1, 1, 1, 125)).toBe(6);
-});
-
-test("MELD-Na invalid input", () => {
-    expect(() => meldNaScore(1, 1, 1, 0)).toThrow();
-    expect(() => meldNaScore(0, 1, 1, 135)).toThrow();
 });
 
 test("MELD and MELD-Na capped at 40", () => {
@@ -1049,11 +696,6 @@ test("Child-Pugh score and class", () => {
     // bili 2.5 →2, alb 3.0 →2, INR 1.8 →2, mild ascites →2, no HE →1 = 9 → B
     expect(childPughScore(2.5, 3.0, 1.8, 1, 0)).toEqual({ score: 9, class: "B" });
     expect(childPughScore(4, 2.5, 2.5, 2, 2)).toEqual({ score: 15, class: "C" });
-});
-
-test("Child-Pugh invalid input", () => {
-    expect(() => childPughScore(1, 4, 0, 0, 0)).toThrow();
-    expect(() => childPughScore(1, 4, 1, 3, 0)).toThrow();
 });
 
 test("Light's criteria and Child-Pugh reject missing values", () => {
@@ -1073,21 +715,11 @@ test("CKD-EPI 2021 eGFR male and female", () => {
     expect(ckdEpi2021Egfr(0.6, 60, "female")).toBe(102.7);
 });
 
-test("CKD-EPI 2021 eGFR invalid input", () => {
-    expect(() => ckdEpi2021Egfr(0, 50, "male")).toThrow();
-    expect(() => ckdEpi2021Egfr(1, -1, "female")).toThrow();
-});
-
 test("FIB-4 index typical values", () => {
     // 50 × 40 / (200 × √25) = 2.0
     expect(fib4Index(50, 40, 25, 200)).toBe(2);
     // 60 × 90 / (100 × √36) = 9.0
     expect(fib4Index(60, 90, 36, 100)).toBe(9);
-});
-
-test("FIB-4 index invalid input", () => {
-    expect(() => fib4Index(50, 40, 0, 200)).toThrow();
-    expect(() => fib4Index(50, 40, 25, 0)).toThrow();
 });
 
 test("APRI typical values", () => {
@@ -1097,23 +729,11 @@ test("APRI typical values", () => {
     expect(apriScore(60, 400, 30)).toBe(0.5);
 });
 
-test("APRI invalid input", () => {
-    expect(() => apriScore(-1, 200)).toThrow();
-    expect(() => apriScore(40, 0)).toThrow();
-    expect(() => apriScore(40, 200, 0)).toThrow();
-});
-
 test("GIR typical values", () => {
     // D10 at 42 mL/h, 7 kg: 10 × 42 × 10 / (7 × 60) = 10
     expect(glucoseInfusionRate(10, 42, 7)).toBe(10);
     // D5 at 100 mL/h, 70 kg: 5000 / 4200 = 1.19
     expect(glucoseInfusionRate(5, 100, 70)).toBe(1.19);
-});
-
-test("GIR invalid input", () => {
-    expect(() => glucoseInfusionRate(-1, 50, 70)).toThrow();
-    expect(() => glucoseInfusionRate(10, -1, 70)).toThrow();
-    expect(() => glucoseInfusionRate(10, 50, 0)).toThrow();
 });
 
 test("ANC with bands", () => {
@@ -1122,31 +742,16 @@ test("ANC with bands", () => {
     expect(absoluteNeutrophilCount(4000, 40)).toBe(1600);
 });
 
-test("ANC invalid input", () => {
-    expect(() => absoluteNeutrophilCount(-1, 40)).toThrow();
-    expect(() => absoluteNeutrophilCount(4000, 90, 20)).toThrow();
-});
-
 test("ABL typical values", () => {
     // 70 kg × 70 mL/kg = 4900 mL; Hct 40 → 30: 4900 × 10 / 40 = 1225; EBV 65: 4550 × 0.25 = 1137.5 → 1138
     expect(allowableBloodLoss(70, 40, 30)).toBe(1225);
     expect(allowableBloodLoss(70, 40, 30, 65)).toBe(1138);
 });
 
-test("ABL invalid input", () => {
-    expect(() => allowableBloodLoss(0, 40, 30)).toThrow();
-    expect(() => allowableBloodLoss(70, 30, 40)).toThrow();
-});
-
 test("corrected phenytoin typical", () => {
     // 10 / (0.2 × 2.0 + 0.1) = 20.0; ESRD: 10 / (0.1 × 2.0 + 0.1) = 33.3
     expect(correctedPhenytoin(10, 2.0)).toBe(20.0);
     expect(correctedPhenytoin(10, 2.0, true)).toBe(33.3);
-});
-
-test("corrected phenytoin invalid input", () => {
-    expect(() => correctedPhenytoin(10, 0)).toThrow();
-    expect(() => correctedPhenytoin(-1, 3.5)).toThrow();
 });
 
 test("SpO2 to PaO2 Severinghaus-Ellis", () => {
@@ -1156,22 +761,12 @@ test("SpO2 to PaO2 Severinghaus-Ellis", () => {
     expect(spo2ToPao2(95)).toBe(75.7);
 });
 
-test("SpO2 to PaO2 invalid input", () => {
-    expect(() => spo2ToPao2(100)).toThrow();
-    expect(() => spo2ToPao2(0)).toThrow();
-});
-
 test("Reticulocyte production index", () => {
     // 3% × 30/45 = 2.0 / 1.5 = 1.33; 2% × 40/45 = 1.78 / 1.0; 10% × 15/45 = 3.33 / 2.5 = 1.33
     expect(reticulocyteProductionIndex(3, 30)).toBe(1.33);
     expect(reticulocyteProductionIndex(2, 40)).toBe(1.78);
     expect(reticulocyteProductionIndex(10, 15)).toBe(1.33);
     expect(reticulocyteProductionIndex(6, 20)).toBe(1.33);
-});
-
-test("Reticulocyte production index invalid input", () => {
-    expect(() => reticulocyteProductionIndex(-1, 30)).toThrow();
-    expect(() => reticulocyteProductionIndex(3, 30, 0)).toThrow();
 });
 
 test("CrCl male", () => {
@@ -1184,8 +779,149 @@ test("CrCl female", () => {
     expect(creatinineClearance(50, 70, 1.0, "female")).toBe(74.4);
 });
 
-test("CrCl bad creatinine", () => {
-    expect(() => creatinineClearance(50, 70, 0, "male")).toThrow();
+// Out-of-range inputs that must throw; each call becomes its own test, named after its source
+test.each([
+    () => pfRatio(100, 0),
+    () => deltaRatio(140, 104, 24),
+    () => sfRatio(94, 1.5),
+    () => modifiedShockIndex(100, 0),
+    () => modifiedShockIndex(-1, 70),
+    () => oxygenationIndex(0.6, 15, 0),
+    () => protectiveTidalVolume(175, "male", 10),
+    () => tidalVolumePerKg(0, 175, "male"),
+    () => adjustedBodyWeight(175, "male", 0),
+    () => drivingPressure(5, 10),
+    () => staticCompliance(420, 10, 10),
+    () => dynamicCompliance(450, 10, 10),
+    () => airwayResistance(30, 20, 0),
+    () => airwayResistance(20, 25, 1),
+    () => mechanicalPower(20, 500, 18, 20, 10),
+    () => ventilatoryRatio(10000, 60, 0),
+    () => deadSpaceFraction(40, 45),
+    () => arterialOxygenContent(15, 120, 100),
+    () => oxygenDelivery(15, 98, 100, 0),
+    () => oxygenExtractionRatio(90, 95),
+    () => oxygenConsumption(15, 90, 95, 5),
+    () => bodySurfaceArea(170, 0),
+    () => cardiacIndex(0, 180, 80),
+    () => systemicVascularResistance(65, 8, 0),
+    () => pulmonaryVascularResistance(15, 20, 5),
+    () => cardiacPowerOutput(90, 0),
+    () => pulmonaryArteryPulsatilityIndex(25, 10, 0),
+    () => pulmonaryArteryPulsatilityIndex(10, 25, 5),
+    () => rapidShallowBreathingIndex(20, 0),
+    () => bicarbonateDeficit(0, 10),
+    () => sodiumDeficit(135, 70, "male"),
+    () => parklandFluid(70, 120),
+    () => qtcBazett(400, 0),
+    () => qtcFridericia(400, -5),
+    () => fractionalExcretionSodium(20, 2, 140, 0),
+    () => fractionalExcretionUrea(300, 2, 0, 100),
+    () => strongIonDifference(140, -1, 104),
+    () => cerebralPerfusionPressure(50, 60),
+    () => lactateClearance(0, 2),
+    () => urineOutputRate(210, 70, 0),
+    () => pulsePressureVariation(40, 45),
+    () => strokeVolume(5.0, 0),
+    () => transpulmonaryPressure(28, NaN),
+    () => oxygenSaturationIndex(0.6, 15, 0),
+    () => pco2Gap(-1, 40),
+    () => alveolarOxygen(0, 40),
+    () => meanPerfusionPressure(65, -1),
+    () => correctedMinuteVentilation(-1, 40),
+    () => correctedMinuteVentilation(8, -1),
+    () => bodyMassIndex(0, 70),
+    () => pulsePressure(80, 120),
+    () => pulsePressure(120, -1),
+    () => fickCardiacOutput(250, 15, 70, 70),
+    () => fickCardiacOutput(0, 15, 98, 73),
+    () => electrolyteFreeWaterClearance(2, 50, 30, 0),
+    () => electrolyteFreeWaterClearance(-1, 50, 30, 140),
+    () => urineAnionGap(-1, 30, 90),
+    () => urineAnionGap(40, 30, -5),
+    () => urineOsmolalGap(-1, 40, 30, 280),
+    () => urineOsmolalGap(400, 40, 30, 280, -5),
+    () => transtubularPotassiumGradient(40, 0, 600, 300),
+    () => transtubularPotassiumGradient(-1, 4, 600, 300),
+    () => fractionalExcretionPotassium(40, 1.0, 0, 100),
+    () => fractionalExcretionPotassium(-1, 1.0, 4, 100),
+    () => serumAscitesAlbuminGradient(-1, 1.2),
+    () => serumAscitesAlbuminGradient(3.5, -0.1),
+    () => bunCreatinineRatio(20, 0),
+    () => bunCreatinineRatio(-1, 1.0),
+    () => maintenanceFluidRate(0),
+    () => effectiveOsmolality(-1, 100),
+    () => effectiveOsmolality(140, -5),
+    () => fluidOverloadPercent(5, 2, 0),
+    () => fluidOverloadPercent(-1, 2, 70),
+    () => pfpRatio(80, 0, 10),
+    () => pfpRatio(80, 0.5, 0),
+    () => pfpRatio(-1, 0.5, 10),
+    () => alkalosisExpectedPco2(0),
+    () => alkalosisExpectedPco2(-5),
+    () => adrogueMadiasSodiumChange(120, 513, 0, "male"),
+    () => adrogueMadiasSodiumChange(-1, 513, 70, "male"),
+    () => adrogueMadiasSodiumChange(120, 154, 70, "male", -5),
+    () => respiratoryAcidosisExpectedHco3(0),
+    () => respiratoryAcidosisExpectedHco3(-10, true),
+    () => respiratoryAlkalosisExpectedHco3(0),
+    () => respiratoryAlkalosisExpectedHco3(-5, true),
+    () => qsofaScore(-1, 120, 15),
+    () => qsofaScore(20, 120, 2),
+    () => qsofaScore(20, 120, 16),
+    () => sirsCriteria(37, -1, 16, 8),
+    () => sirsCriteria(37, 80, 16, -2),
+    () => lightsCriteria(2, 0, 100, 200),
+    () => lightsCriteria(-1, 7, 100, 200),
+    () => curb65Score(false, -1, 18, 120, 80, 40),
+    () => curb65Score(false, 15, 18, 120, 80, -5),
+    () => ardsBerlinSeverity(-1),
+    () => glasgowComaScale(5, 5, 6),
+    () => glasgowComaScale(4, 0, 6),
+    () => glasgowComaScale(4, 5, 2.5),
+    () => kdigoAkiStage(0, 1.0),
+    () => kdigoAkiStage(1.0, -1),
+    () => sofaRespiratoryScore(-1),
+    () => sofaCoagulationScore(-1),
+    () => sofaLiverScore(-0.1),
+    () => sofaRenalScore(-0.1),
+    () => sofaRenalScore(1.0, -1),
+    () => sofaCnsScore(2),
+    () => sofaCnsScore(16),
+    () => sofaCnsScore(12.5),
+    () => sofaCardiovascularScore(-1),
+    () => sofaCardiovascularScore(65, { norepinephrine: -0.1 }),
+    () => sofaTotalScore({ respiratory: 5, coagulation: 0, liver: 0, cardiovascular: 0, cns: 0, renal: 0 }),
+    () => sofaTotalScore({ respiratory: 1, coagulation: 0, liver: 0, cardiovascular: 0, cns: 0 }),
+    () => meldScore(0, 1, 1),
+    () => meldScore(1, -1, 1),
+    () => meldNaScore(1, 1, 1, 0),
+    () => meldNaScore(0, 1, 1, 135),
+    () => childPughScore(1, 4, 0, 0, 0),
+    () => childPughScore(1, 4, 1, 3, 0),
+    () => ckdEpi2021Egfr(0, 50, "male"),
+    () => ckdEpi2021Egfr(1, -1, "female"),
+    () => fib4Index(50, 40, 0, 200),
+    () => fib4Index(50, 40, 25, 0),
+    () => apriScore(-1, 200),
+    () => apriScore(40, 0),
+    () => apriScore(40, 200, 0),
+    () => glucoseInfusionRate(-1, 50, 70),
+    () => glucoseInfusionRate(10, -1, 70),
+    () => glucoseInfusionRate(10, 50, 0),
+    () => absoluteNeutrophilCount(-1, 40),
+    () => absoluteNeutrophilCount(4000, 90, 20),
+    () => allowableBloodLoss(0, 40, 30),
+    () => allowableBloodLoss(70, 30, 40),
+    () => correctedPhenytoin(10, 0),
+    () => correctedPhenytoin(-1, 3.5),
+    () => spo2ToPao2(100),
+    () => spo2ToPao2(0),
+    () => reticulocyteProductionIndex(-1, 30),
+    () => reticulocyteProductionIndex(3, 30, 0),
+    () => creatinineClearance(50, 70, 0, "male"),
+].map((call) => [call.toString().replace("() => ", ""), call]))("rejects invalid input: %s", (_, call) => {
+    expect(call).toThrow();
 });
 
 test("disclaimer present", () => {

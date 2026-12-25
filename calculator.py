@@ -2617,3 +2617,27 @@ def abc2_haematoma_volume(a_cm: float, b_cm: float, slices: float, slice_thickne
     if slices * 2 != int(slices * 2):
         raise ValueError("Slice count must be a multiple of 0.5")
     return round(a_cm * b_cm * (slices * slice_thickness_mm / 10) / 2, 1)
+
+
+def abcd2_score(age: float, systolic: float, diastolic: float, clinical: str,
+                duration_min: float, diabetes: bool) -> tuple:
+    """
+    ABCD2 score for early stroke risk after transient ischaemic attack (Johnston 2007), 0–7.
+    Age ≥ 60 years 1; first BP ≥ 140 systolic or ≥ 90 diastolic 1; unilateral weakness 2, speech
+    disturbance without weakness 1; duration ≥ 60 min 2, 10–59 min 1; diabetes 1.
+    clinical: 'weakness' | 'speech' | 'other'.
+    2-day stroke risk: 0–3 = 1.0 %, 4–5 = 4.1 %, 6–7 = 8.1 %. A low score does not exclude high-risk
+    causes (carotid stenosis, atrial fibrillation), so it should not be used alone for triage.
+    Returns (score, 2-day stroke risk %).
+    """
+    points = {"weakness": 2, "speech": 1, "other": 0}
+    if clinical not in points:
+        raise ValueError("Clinical features must be 'weakness', 'speech' or 'other'")
+    if age < 0 or duration_min < 0:
+        raise ValueError("Age and duration must be non-negative")
+    if systolic <= 0 or diastolic <= 0:
+        raise ValueError("Blood pressures must be positive")
+    score = int(age >= 60) + int(systolic >= 140 or diastolic >= 90) + points[clinical]
+    score += 2 if duration_min >= 60 else 1 if duration_min >= 10 else 0
+    score += int(bool(diabetes))
+    return score, 1.0 if score <= 3 else 4.1 if score <= 5 else 8.1

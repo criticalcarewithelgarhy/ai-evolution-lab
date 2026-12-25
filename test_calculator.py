@@ -2892,3 +2892,36 @@ def test_abc2_bad_input():
     for args in ((0, 0, 8, 5), (5, -1, 8, 5), (5, 4, 0, 5), (5, 4, 8, 0), (4, 5, 8, 5), (5, 4, 2.3, 5)):
         with pytest.raises(ValueError):
             abc2_haematoma_volume(*args)
+
+
+from calculator import abcd2_score
+
+
+def test_abcd2_range():
+    assert abcd2_score(40, 120, 80, "other", 5, False) == (0, 1.0)
+    # age 1 + BP 1 + weakness 2 + duration 2 + diabetes 1 = 7
+    assert abcd2_score(75, 160, 95, "weakness", 90, True) == (7, 8.1)
+
+
+def test_abcd2_item_boundaries():
+    assert [abcd2_score(a, 120, 80, "other", 5, False)[0] for a in (59, 60)] == [0, 1]
+    # either pressure alone is enough, and both together still score 1
+    assert [abcd2_score(40, s, d, "other", 5, False)[0]
+            for s, d in ((139, 89), (140, 80), (120, 90), (140, 90))] == [0, 1, 1, 1]
+    assert [abcd2_score(40, 120, 80, "other", t, False)[0] for t in (9, 10, 59, 60)] == [0, 1, 1, 2]
+    assert abcd2_score(40, 120, 80, "speech", 5, False)[0] == 1
+
+
+def test_abcd2_risk_bands():
+    assert abcd2_score(60, 120, 80, "weakness", 5, False) == (3, 1.0)
+    assert abcd2_score(60, 140, 80, "weakness", 5, False) == (4, 4.1)
+    assert abcd2_score(60, 140, 80, "weakness", 10, False) == (5, 4.1)
+    assert abcd2_score(60, 140, 80, "weakness", 60, False) == (6, 8.1)
+
+
+def test_abcd2_bad_input():
+    for args in ((-1, 120, 80, "other", 5, False), (60, 0, 80, "other", 5, False),
+                 (60, 120, 0, "other", 5, False), (60, 120, 80, "numbness", 5, False),
+                 (60, 120, 80, "other", -1, False)):
+        with pytest.raises(ValueError):
+            abcd2_score(*args)

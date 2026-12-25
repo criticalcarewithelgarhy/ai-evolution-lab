@@ -1962,3 +1962,29 @@ def test_ag_negative_flags_abnormal_hco3(na, cl, hco3, disorder):
     # albumin 4.0 leaves the AG unchanged: the raw and corrected lines both carry the flag
     page = app.test_client().post("/", data={**data, "albumin": "4.0"}).get_data(as_text=True)
     assert page.count("AG unreliable, check pH/PaCO₂") == (0 if disorder is None else 2)
+
+
+@pytest.mark.parametrize("wt,height,sex,cr,cls,flag", [
+    ("45", "120", "female", "0.6", "warn", True),     # BMI 31.2, below the 45.5 kg floor: had no caveat
+    ("45", "120", "female", "0.4", "warn", True),
+    ("43.2", "120", "female", "0.6", "warn", True),   # BMI exactly 30
+    ("43.1", "120", "female", "0.6", "warn", False),  # BMI 29.9: unchanged
+    ("49", "125", "male", "0.6", "normal", None),     # BMI 31.4; at age 30 the band alone is green
+    ("40", "140", "female", "0.6", "warn", False),    # BMI 20.4: unchanged
+    ("49", "110", "male", "0.8", "warn", False),      # BMI 40.5 keeps its morbid-obesity caveat only
+    ("50", "120", "female", "0.6", "warn", False)])   # above the floor: "ideal" basis keeps its floor caveat
+def test_app_crcl_obese_below_ibw_floor_flagged(wt, height, sex, cr, cls, flag):
+    # Below 5 ft an obese patient can weigh less than the floored IBW, so actual weight was used silently
+    from app import app, _crcl_interp
+    age = 30 if flag is None else 60
+    v = creatinine_clearance(age, float(wt), float(cr), sex)
+    if flag is None:
+        assert _crcl_interp(v, float(cr), age)[1] == cls  # green before the caveat
+    html = app.test_client().post("/", data={"calc": "crcl", "age": str(age), "weight": wt, "creatinine": cr,
+        "sex": sex, "height": height}).get_data(as_text=True)
+    assert f'class="val">{v}<' in html  # numbers unchanged
+    raw, dosing = html.split('id="crcl"')[1].split("Using ")
+    assert ("no obesity adjustment applied" in dosing) is (flag is not False)
+    if flag is not False:
+        assert f"CrCl {v} mL/min" in dosing and "CG imprecise at this BMI" in raw
+        assert 'interp warn">' in raw and 'interp normal">' not in html

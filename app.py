@@ -693,6 +693,12 @@ def index():
                     if bmi < 12:
                         ai += " — BMI < 12: below the survivable range; verify weight and height entries"
                         ac = "crit"
+                # Below 5 ft the 50/45.5 kg IBW floor can exceed an obese patient's weight: age 60, 45 kg, 120 cm female
+                # (BMI 31), Cr 0.6 read "actual" 70.8 mL/min with no obesity or floor caveat; keep value, flag it
+                elif basis == "actual" and bmi >= 30:
+                    ai += (f" — BMI {int(bmi * 10) / 10:.1f} ≥ 30 but weight is below the Devine IBW floor (height < 152.4 cm): "
+                           "no obesity adjustment applied; CG may overestimate")
+                    ac = "crit" if ac == "crit" else "warn"
                 # Above IBW the raw actual-weight line overstates the dosing CrCl, and its band could
                 # contradict the weight-adjusted line (age 60, 140 kg, 165 cm female, Cr 1.2: raw 110.2
                 # green "Normal" vs dosing CrCl 70.9 "Mildly reduced"); flag the raw line then
@@ -705,7 +711,7 @@ def index():
                 # On the "actual" basis both lines are the same CrCl, yet the BMI caveat reached only the second:
                 # age 25, 45 kg, 175 cm male (BMI 14.7), Cr 0.7 -> 102.7 read green "Normal" above the identical
                 # 102.7 shown warn "underweight, CG imprecise"; give the raw line the same caution and class
-                elif basis == "actual" and (bmi < 18.5 or bmi >= 40):
+                elif basis == "actual" and (bmi < 18.5 or bmi >= 30):
                     results["crcl_interp"] = interp + " — CG imprecise at this BMI; see the BMI caveat below"
                     results["crcl_cls"] = ac
                 results.update(crcl_adj=a, crcl_adj_interp=ai, crcl_adj_cls=ac,

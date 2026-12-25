@@ -2966,3 +2966,29 @@ def test_nihss_bad_input():
             nihss(scores)
     with pytest.raises(ValueError):
         nihss([0] * 14)
+
+
+from calculator import revised_trauma_score
+
+
+def test_rts_range():
+    assert revised_trauma_score(15, 120, 16) == (7.8408, 12)
+    assert revised_trauma_score(3, 0, 0) == (0.0, 0)
+
+
+def test_rts_weighted_example():
+    # codes 1, 3, 3: 0.9368 + 2.1978 + 0.8724 = 4.007
+    assert revised_trauma_score(5, 80, 35) == (4.007, 7)
+
+
+def test_rts_code_boundaries():
+    # the other two variables stay at code 4, so the triage RTS is 8 + the code
+    assert [revised_trauma_score(g, 120, 16)[1] - 8 for g in (3, 4, 5, 6, 8, 9, 12, 13)] == [0, 1, 1, 2, 2, 3, 3, 4]
+    assert [revised_trauma_score(15, s, 16)[1] - 8 for s in (0, 1, 49, 50, 75, 76, 89, 90)] == [0, 1, 1, 2, 2, 3, 3, 4]
+    assert [revised_trauma_score(15, 120, r)[1] - 8 for r in (0, 1, 5, 6, 9, 10, 29, 30)] == [0, 1, 1, 2, 2, 4, 4, 3]
+
+
+def test_rts_bad_input():
+    for args in ((2, 120, 16), (16, 120, 16), (10.5, 120, 16), (15, -1, 16), (15, 120, -1)):
+        with pytest.raises(ValueError):
+            revised_trauma_score(*args)

@@ -2692,3 +2692,22 @@ def nihss(scores) -> tuple:
     severity = ("no symptoms" if total == 0 else "minor" if total <= 4 else "moderate" if total <= 15
                 else "moderate to severe" if total <= 20 else "severe")
     return total, severity, scores.count(None)
+
+
+def revised_trauma_score(gcs: int, systolic: float, resp_rate: float) -> tuple:
+    """
+    Revised Trauma Score (Champion 1989) from first physiological values after injury.
+    Coded 4 / 3 / 2 / 1 / 0: GCS 13-15 / 9-12 / 6-8 / 4-5 / 3; SBP > 89 / 76-89 / 50-75 / 1-49 / 0 mmHg;
+    respiratory rate 10-29 / > 29 / 6-9 / 1-5 / 0 per min (a rate > 29 codes 3, not 4).
+    RTS = 0.9368 x GCS code + 0.7326 x SBP code + 0.2908 x RR code, 0-7.8408; higher = better survival.
+    Triage RTS = unweighted sum of the codes, 0-12; <= 11 suggests trauma centre care.
+    Returns (RTS, triage RTS).
+    """
+    if gcs != int(gcs) or not 3 <= gcs <= 15:
+        raise ValueError("GCS must be an integer 3–15")
+    if systolic < 0 or resp_rate < 0:
+        raise ValueError("Systolic BP and respiratory rate must be non-negative")
+    g = 4 if gcs >= 13 else 3 if gcs >= 9 else 2 if gcs >= 6 else 1 if gcs >= 4 else 0
+    s = 4 if systolic > 89 else 3 if systolic > 75 else 2 if systolic >= 50 else 1 if systolic > 0 else 0
+    r = 3 if resp_rate > 29 else 4 if resp_rate >= 10 else 2 if resp_rate >= 6 else 1 if resp_rate > 0 else 0
+    return round(0.9368 * g + 0.7326 * s + 0.2908 * r, 4), g + s + r

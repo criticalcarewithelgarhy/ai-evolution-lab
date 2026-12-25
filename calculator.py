@@ -3,6 +3,8 @@ ICU Calculator — generation 0 seed.
 Four formulas: MAP, P/F ratio, anion gap, creatinine clearance (Cockcroft-Gault).
 """
 
+from math import log, log10
+
 DISCLAIMER = "EXPERIMENTAL — NOT FOR CLINICAL USE"
 
 
@@ -585,7 +587,6 @@ def meld_score(bilirubin: float, inr: float, creatinine: float) -> int:
     """MELD = 3.78 ln(bili) + 11.2 ln(INR) + 9.57 ln(Cr) + 6.43; values < 1 set to 1, Cr capped at 4, score at 40"""
     if bilirubin <= 0 or inr <= 0 or creatinine <= 0:
         raise ValueError("Bilirubin, INR and creatinine must be positive")
-    from math import log
     bili, inr, cr = max(bilirubin, 1.0), max(inr, 1.0), min(max(creatinine, 1.0), 4.0)
     return min(round(3.78 * log(bili) + 11.2 * log(inr) + 9.57 * log(cr) + 6.43), 40)
 
@@ -671,7 +672,6 @@ def gcs_pupils_score(eye: int, verbal: int, motor: int, unreactive_pupils: int) 
 def henderson_hasselbalch_ph(paco2: float, bicarbonate: float) -> float:
     """pH = 6.1 + log10(HCO3 / (0.03 * PaCO2)); ~7.40 at PaCO2 40, HCO3 24"""
     henderson_hydrogen_ion(paco2, bicarbonate)  # validates PaCO2 and HCO3
-    from math import log10
     return round(6.1 + log10(bicarbonate / (0.03 * paco2)), 2)
 
 

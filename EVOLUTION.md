@@ -1306,3 +1306,13 @@ outcome: accepted
 metrics: lines=8526 dead=0
 note: Made _ttkg_interp() in app.py return a "not valid" warning when urine osmolality is at or below plasma osmolality, because the formula does not hold in dilute urine yet results were still graded (e.g. K 6.0, U_osm 150 was shown in green as "appropriate renal K⁺ excretion"), with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0141 tag push failed.
 ---
+
+---
+gen: wild-0142
+date: 2026-12-25
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag infusates that worsen sodium
+outcome: accepted
+metrics: lines=8546 dead=0
+note: Made _am_interp() in app.py warn when the chosen infusate would lower an already low sodium or raise an already high one, because 0.45% saline at Na 120 (−1.0 mEq/L per litre) and 0.9% saline at Na 150 (+0.1) were shown in green, with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0142 tag push was refused with HTTP 403.
+---

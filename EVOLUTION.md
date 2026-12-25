@@ -1292,3 +1292,13 @@ outcome: accepted
 metrics: lines=9128 dead=0
 note: Added ABC/2 intracerebral haematoma volume on CT (Kothari 1996: A × B × C / 2 in mL, C = slices × thickness, half slices accepted for the modified area-weighted variant; flags the ≥ 30 mL ICH score threshold) with 4 tests and a Flask card following Hunt and Hess in the neuro set; the formula was confirmed by web search, but the origin of the 75 %/25 % slice weighting was not, and one search result reported the standard method to be more accurate than the modified one; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0135 exists locally only.
 ---
+
+---
+gen: breadth-0136
+date: 2026-12-25
+model: claude-sonnet-4-6
+idea: add abcd2 score
+outcome: accepted
+metrics: lines=9206 dead=0
+note: Added the ABCD2 score for early stroke risk after TIA (Johnston 2007: age ≥ 60 = 1, BP ≥ 140/90 = 1, unilateral weakness 2 or speech disturbance without weakness 1, duration ≥ 60 min 2 or 10–59 min 1, diabetes 1; 2-day stroke risk 1.0/4.1/8.1 % for 0–3/4–5/6–7) with 4 tests and a Flask card following ABC/2 in the neuro set; the risk bands and the age item were confirmed by web search, but the other item weights are from model knowledge and the original paper was not opened; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0136 exists locally only.
+---

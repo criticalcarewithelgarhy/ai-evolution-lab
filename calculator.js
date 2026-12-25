@@ -543,6 +543,7 @@ function sirsCriteria(tempC, hr, rr, wbc, paco2 = Infinity) {
 
 function lightsCriteria(pleuralProtein, serumProtein, pleuralLdh, serumLdh, ldhUln = 222) {
     // Light's criteria: exudate if pleural/serum protein > 0.5, pleural/serum LDH > 0.6, or pleural LDH > 2/3 × serum LDH ULN
+    if (![pleuralProtein, serumProtein, pleuralLdh, serumLdh, ldhUln].every(Number.isFinite)) throw new Error("Protein and LDH values must be finite numbers");
     if (pleuralProtein < 0 || pleuralLdh < 0) throw new Error("Pleural protein and LDH must be >= 0");
     if (serumProtein <= 0 || serumLdh <= 0 || ldhUln <= 0) throw new Error("Serum protein, serum LDH and LDH ULN must be > 0");
     return pleuralProtein / serumProtein > 0.5 || pleuralLdh / serumLdh > 0.6 || pleuralLdh > (2 / 3) * ldhUln;
@@ -655,7 +656,7 @@ function childPughScore(bilirubin, albumin, inr, ascites, encephalopathy) {
     // Child-Pugh: bilirubin mg/dL (<2 →1, 2-3 →2, >3 →3), albumin g/dL (>3.5 →1, 2.8-3.5 →2, <2.8 →3),
     // INR (<1.7 →1, 1.7-2.3 →2, >2.3 →3), ascites and encephalopathy grade 0/1/2 (none/mild/severe) → 1/2/3;
     // total 5-15, class A 5-6, B 7-9, C 10-15
-    if (bilirubin < 0 || albumin < 0 || inr <= 0) throw new Error("Bilirubin and albumin must be >= 0, INR > 0");
+    if (![bilirubin, albumin, inr].every(Number.isFinite) || bilirubin < 0 || albumin < 0 || inr <= 0) throw new Error("Bilirubin and albumin must be >= 0, INR > 0");
     if (![ascites, encephalopathy].every((g) => [0, 1, 2].includes(g))) throw new Error("Ascites and encephalopathy grades must be 0, 1 or 2");
     const score = (bilirubin < 2 ? 1 : bilirubin <= 3 ? 2 : 3) + (albumin > 3.5 ? 1 : albumin >= 2.8 ? 2 : 3)
         + (inr < 1.7 ? 1 : inr <= 2.3 ? 2 : 3) + ascites + 1 + encephalopathy + 1;

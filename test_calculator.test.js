@@ -1056,6 +1056,16 @@ test("Child-Pugh invalid input", () => {
     expect(() => childPughScore(1, 4, 1, 3, 0)).toThrow();
 });
 
+test("Light's criteria and Child-Pugh reject missing values", () => {
+    // a missing pleural LDH read as a transudate, null bilirubin scored 1 (normal) and undefined bilirubin scored 3
+    for (const [score, args, n] of [[lightsCriteria, [2, 7, 100, 200, 222], 5], [childPughScore, [1, 4, 1.1, 0, 0], 3]]) {
+        for (let i = 0; i < n; i++) {
+            // an undefined LDH ULN (index 4) legitimately falls back to its default
+            for (const missing of i === 4 ? [null, NaN] : [undefined, null, NaN]) expect(() => score(...args.with(i, missing))).toThrow();
+        }
+    }
+});
+
 test("CKD-EPI 2021 eGFR male and female", () => {
     // male 50y Cr 1.0: 142 × (1/0.9)^−1.2 × 0.9938^50 ≈ 91.7
     expect(ckdEpi2021Egfr(1.0, 50, "male")).toBe(91.7);

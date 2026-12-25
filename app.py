@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0140 · 2026-12-25 · Fixed: the rapid shallow breathing index no longer calls apnoea or a very low respiratory rate favourable for extubation</span>
+  <span>gen-wild-0141 · 2026-12-25 · Fixed: the transtubular K⁺ gradient is no longer graded when urine is too dilute for the formula to be valid</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -4128,15 +4128,17 @@ def _uog_interp(v):
 
 
 def _ttkg_interp(v, pk, uosm, posm):
-    note = " (U_osm ≤ P_osm — TTKG not valid)" if uosm <= posm else ""
+    # In dilute urine the formula does not hold: a grade such as "appropriate renal K⁺ excretion" was shown in green
+    if uosm <= posm:
+        return "U_osm ≤ P_osm — TTKG not valid in dilute urine; do not interpret, use urine K⁺/creatinine ratio instead", "warn"
     if pk < 3.5:
-        if v < 3: return "< 3 with hypokalaemia — appropriate renal K⁺ conservation; extrarenal loss" + note, "normal"
-        if v > 7: return "> 7 with hypokalaemia — renal K⁺ wasting (mineralocorticoid excess, diuretics)" + note, "crit"
-        return "3–7 with hypokalaemia — indeterminate" + note, "warn"
+        if v < 3: return "< 3 with hypokalaemia — appropriate renal K⁺ conservation; extrarenal loss", "normal"
+        if v > 7: return "> 7 with hypokalaemia — renal K⁺ wasting (mineralocorticoid excess, diuretics)", "crit"
+        return "3–7 with hypokalaemia — indeterminate", "warn"
     if pk > 5.0:
-        if v < 7: return "< 7 with hyperkalaemia — impaired K⁺ secretion; suspect hypoaldosteronism" + note, "crit"
-        return "≥ 7 with hyperkalaemia — appropriate renal K⁺ excretion" + note, "normal"
-    return "Normokalaemia — TTKG ≈ 8–9 on a normal diet" + note, "normal"
+        if v < 7: return "< 7 with hyperkalaemia — impaired K⁺ secretion; suspect hypoaldosteronism", "crit"
+        return "≥ 7 with hyperkalaemia — appropriate renal K⁺ excretion", "normal"
+    return "Normokalaemia — TTKG ≈ 8–9 on a normal diet", "normal"
 
 
 def _efwc_interp(v, pna):

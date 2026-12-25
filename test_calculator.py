@@ -2413,3 +2413,24 @@ def test_rsbi_low_rate_is_not_favourable(monkeypatch):
     assert rsbi("7", "50")["rsbi_cls"] == "crit"
     assert rsbi("8", "500")["rsbi_cls"] == "normal" and rsbi("20", "400")["rsbi_cls"] == "normal"
     assert rsbi("30", "330")["rsbi_cls"] == "warn" and rsbi("35", "250")["rsbi_cls"] == "crit"
+
+
+def test_ttkg_is_not_graded_in_dilute_urine(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def ttkg(uk, pk, uosm):
+        return client.post("/", data=dict(calc="ttkg", ttkg_uk=uk, ttkg_pk=pk, ttkg_uosm=uosm, ttkg_posm="290")).get_json()
+
+    # U_osm 150 with K 6.0 gave TTKG 9.7, shown in green as "appropriate renal K⁺ excretion"
+    for uk, pk in (("30", "6.0"), ("5", "3.0"), ("30", "3.0"), ("20", "4.0")):
+        dilute = ttkg(uk, pk, "150")
+        assert "not valid" in dilute["ttkg_interp"] and dilute["ttkg_cls"] == "warn"
+    assert ttkg("30", "6.0", "150")["ttkg"] == 9.7
+    assert "not valid" in ttkg("30", "6.0", "290")["ttkg_interp"]
+    # Concentrated urine keeps its grading
+    assert ttkg("100", "6.0", "600")["ttkg_cls"] == "normal"
+    assert ttkg("20", "6.0", "600")["ttkg_cls"] == "crit"
+    assert ttkg("10", "3.0", "600")["ttkg_cls"] == "normal"

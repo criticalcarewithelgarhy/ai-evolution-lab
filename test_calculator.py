@@ -1936,3 +1936,29 @@ def test_crcl_implausibly_high_names_weight_when_creatinine_ordinary(age, wt, cr
         "sex": "male"}).get_data(as_text=True)
     assert f'class="val">{v}<' in html and ("check weight (lb entered?" in html) is (weight_cause is True)
     assert creatinine_clearance(30, 200, 0.9, "male") == 339.5  # numbers unchanged
+
+
+@pytest.mark.parametrize("na,cl,hco3,disorder", [
+    (135.0, 122.0, 14.0, "acidosis (or compensated respiratory alkalosis)?"),
+    (130.0, 109.1, 21.9, "acidosis (or compensated respiratory alkalosis)?"),
+    (130.0, 109.0, 22.0, None),       # cut-offs themselves are not flagged
+    (130.0, 103.0, 28.0, None),
+    (130.0, 102.9, 28.1, "metabolic alkalosis (or compensated respiratory acidosis)?"),
+    (120.0, 90.0, 32.0, "metabolic alkalosis (or compensated respiratory acidosis)?")])
+def test_ag_negative_flags_abnormal_hco3(na, cl, hco3, disorder):
+    # Na 135, Cl 122, HCO3 14 -> AG -1 read only "recheck values", never mentioning the acidosis
+    # Float inputs, as the app converts them: integer inputs return -1 where the app shows -1.0
+    from app import _ag_interp, app
+    v = anion_gap(na, cl, hco3)
+    assert v < 0
+    text, c = _ag_interp(v, hco3=hco3)
+    assert text.startswith("Negative AG") and c == "crit"  # band and class unchanged
+    assert ("AG unreliable, check pH/PaCO₂" in text) is (disorder is not None)
+    assert disorder is None or disorder in text
+    data = {"calc": "ag", "na": str(na), "cl": str(cl), "hco3": str(hco3)}
+    page = app.test_client().post("/", data=data).get_data(as_text=True)
+    assert f'class="val">{v}<' in page  # numbers unchanged
+    assert page.count("AG unreliable, check pH/PaCO₂") == (0 if disorder is None else 1)
+    # albumin 4.0 leaves the AG unchanged: the raw and corrected lines both carry the flag
+    page = app.test_client().post("/", data={**data, "albumin": "4.0"}).get_data(as_text=True)
+    assert page.count("AG unreliable, check pH/PaCO₂") == (0 if disorder is None else 2)

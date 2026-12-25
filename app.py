@@ -370,7 +370,14 @@ def _ag_interp(v, corrected=False, hco3=None, albumin_known=False, corr=None):
     # point to the remaining causes instead (IgG paraprotein, lithium/bromide, lab error)
     # Even albumin 0 lowers the AG by only ~10 mEq/L (2.5 per g/dL), so a NEGATIVE AG cannot be
     # hypoalbuminaemia: it is a lab/entry error or bromide/iodide (spurious hyperchloraemia)
-    if v < 0:    return "Negative AG — not explained by hypoalbuminaemia; recheck values (bromide/iodide, lab error?)", "crit"
+    # The negative branch returned before any HCO3 check, so Na 135, Cl 122, HCO3 14 -> AG -1 never mentioned the
+    # acidosis that AG 0–7.9 reports; the HCO3 stands on its own even when the AG is unreliable, so name it
+    if v < 0:
+        dis = ("" if hco3 is None or 22 <= hco3 <= 28 else
+               " — HCO₃ < 22: acidosis (or compensated respiratory alkalosis)?" if hco3 < 22 else
+               " — HCO₃ > 28: metabolic alkalosis (or compensated respiratory acidosis)?")
+        return ("Negative AG — not explained by hypoalbuminaemia; recheck values (bromide/iodide, lab error?)"
+                + dis + (" AG unreliable, check pH/PaCO₂" if dis else "")), "crit"
     # A low AG with HCO3 < 22 still means an acidosis (Na 130, Cl 104, HCO3 20 -> AG 6 read only
     # "hypoalbuminaemia?"); uncorrected, hypoalbuminaemia can mask a high-AG acidosis
     # Once albumin is entered, the RAW low AG must not still ask "hypoalbuminaemia?"/"enter albumin"

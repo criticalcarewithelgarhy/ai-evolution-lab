@@ -1317,3 +1317,13 @@ outcome: accepted
 metrics: lines=2106 dead=0
 note: Closing the defect left open by gens 134/135: a negative AG returned before any HCO3 check (Na 135, Cl 122, HCO3 14 -> AG -1 read only "recheck values"), so it now also names HCO3 < 22 as acidosis (or compensated respiratory alkalosis) and HCO3 > 28 as metabolic alkalosis (or compensated respiratory acidosis) and asks for pH/PaCO2, band and class unchanged, with float-input tests at the 22 and 28 boundaries, leaving all AG numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0137
+date: 2026-12-25
+model: runtime-selected
+idea: crcl-obese-below-ibw-floor-caveat
+outcome: accepted
+metrics: lines=2133 dead=0
+note: Below 5 ft the Devine IBW is floored at 50/45.5 kg, so an obese patient can weigh less than it and gets actual-weight CrCl with no caveat (age 60, 45 kg, 120 cm female, BMI 31.2, Cr 0.6 -> 70.8; age 30, 49 kg, 125 cm male -> 124.8 green "Normal"), so at BMI 30–39.9 on the "actual" basis the dosing line now says no obesity adjustment was applied and CG may overestimate, and the raw line points to it, both at least warn, with tests at the BMI 30 boundary, leaving all CrCl numerical output unchanged (git tag push was refused; commit is on the branch).
+---

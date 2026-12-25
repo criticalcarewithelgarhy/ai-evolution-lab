@@ -576,3 +576,6 @@ def test_app_every_card_computes_its_placeholder_example():
         assert plan in client.post("/", data={"calc": "fwd", "fwd_na": na, "fwd_wt": "70", "fwd_sex": "male"}).get_data(as_text=True)
     for initial, repeat, text in (("1.2", "1.1", "Both lactates &lt; 2"), ("0.8", "1.0", "Both lactates &lt; 2"), ("1.5", "3.0", "Lactate rising")):  # clearance bands need a raised lactate
         assert text in client.post("/", data={"calc": "lac", "lac_init": initial, "lac_rep": repeat}).get_data(as_text=True)
+    for key, hco3, paco2, applies in (("win", "24", "40", False), ("malk", "24", "40", False), ("win", "12", "40", True), ("malk", "34", "60", True)):  # a normal gas has nothing to compensate
+        body = client.post("/", data={"calc": key, f"{key}_hco3": hco3, f"{key}_paco2": paco2}).get_data(as_text=True)
+        assert ("compensation formula does not apply" not in body) == applies and ("concomitant respiratory" in body) == applies, (key, hco3)

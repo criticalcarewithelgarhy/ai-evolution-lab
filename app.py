@@ -393,7 +393,8 @@ def _cna_interp(v, hillier=None, glucose=0):
     if v <= 150: return "Mild hypernatraemia" + note, "warn"
     return "Severe hypernatraemia (> 150 mEq/L)" + note, "crit"
 
-def _win_interp(expected, measured):
+def _win_interp(expected, measured, inapplicable=""):
+    if inapplicable: return f"{inapplicable} — compensation formula does not apply", "warn"
     rng = f"expected range {expected - 2:.1f}–{expected + 2:.1f} mmHg"
     if measured is None: return "E" + rng[1:], "normal"
     if measured > expected + 2: return f"PaCO₂ {measured:g} above {rng} — concomitant respiratory acidosis", "crit"
@@ -646,8 +647,10 @@ CALCS = {
             lambda f: anion_gap(_n(f, "cag_na"), _n(f, "cag_cl"), _n(f, "cag_hco3")), lambda f: _n(f, "cag_hco3")),
     "cna": (lambda f: corrected_sodium(_n(f, "cna_na"), _n(f, "glucose")), _cna_interp,
             lambda f: corrected_sodium(_n(f, "cna_na"), _n(f, "glucose"), 2.4), lambda f: _n(f, "glucose")),
-    "win": (lambda f: winters_formula(_n(f, "win_hco3")), _win_interp, lambda f: _opt(f, "win_paco2")),
-    "malk": (lambda f: alkalosis_expected_paco2(_n(f, "malk_hco3")), _win_interp, lambda f: _opt(f, "malk_paco2")),
+    "win": (lambda f: winters_formula(_n(f, "win_hco3")), _win_interp, lambda f: _opt(f, "win_paco2"),
+            lambda f: "HCO₃⁻ ≥ 22 mEq/L, no metabolic acidosis" if _n(f, "win_hco3") >= 22 else ""),
+    "malk": (lambda f: alkalosis_expected_paco2(_n(f, "malk_hco3")), _win_interp, lambda f: _opt(f, "malk_paco2"),
+             lambda f: "HCO₃⁻ ≤ 26 mEq/L, no metabolic alkalosis" if _n(f, "malk_hco3") <= 26 else ""),
     "dr": (lambda f: delta_ratio(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3")), _dr_interp,
            lambda f: anion_gap(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3")), lambda f: _n(f, "dr_hco3")),
     "aa": (lambda f: aa_gradient(_n(f, "aa_pao2"), _n(f, "aa_paco2"), _n(f, "aa_fio2"), _opt(f, "aa_patm") or 760), _aa_interp, lambda f: _opt(f, "aa_age"), lambda f: _n(f, "aa_pao2")),

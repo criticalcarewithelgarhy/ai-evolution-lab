@@ -2395,3 +2395,21 @@ def test_metabolic_compensation_needs_a_metabolic_disorder(monkeypatch):
     assert "respiratory acidosis" in comp("wf", "21.9", "50")["wf_interp"]
     assert comp("mac", "40", "49")["mac_cls"] == "normal"
     assert "wf_interp" not in comp("wf", "12") and "mac_interp" not in comp("mac", "40")
+
+
+def test_rsbi_low_rate_is_not_favourable(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def rsbi(rr, vt):
+        return client.post("/", data=dict(calc="rsbi", rsbi_rr=rr, rsbi_vt=vt)).get_json()
+
+    # Apnoea (index 0) and RR 4 (index 8) were both shown in green as "favourable for extubation"
+    assert rsbi("0", "400")["rsbi_cls"] == "crit" and "No spontaneous breaths" in rsbi("0", "400")["rsbi_interp"]
+    assert rsbi("4", "500")["rsbi"] == 8.0 and rsbi("4", "500")["rsbi_cls"] == "warn"
+    # A failing index stays failing at a low rate, and normal rates keep their grading
+    assert rsbi("7", "50")["rsbi_cls"] == "crit"
+    assert rsbi("8", "500")["rsbi_cls"] == "normal" and rsbi("20", "400")["rsbi_cls"] == "normal"
+    assert rsbi("30", "330")["rsbi_cls"] == "warn" and rsbi("35", "250")["rsbi_cls"] == "crit"

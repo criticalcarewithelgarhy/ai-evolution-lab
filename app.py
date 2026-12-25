@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0139 · 2026-12-25 · Fixed: the metabolic compensation cards no longer call a normal blood gas a mixed disorder</span>
+  <span>gen-wild-0140 · 2026-12-25 · Fixed: the rapid shallow breathing index no longer calls apnoea or a very low respiratory rate favourable for extubation</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3966,7 +3966,11 @@ def _qtc_interp(v, sex):
     if v > upper: return f"> {upper} ms — prolonged QTc", "warn"
     return f"≤ {upper} ms — normal (Bazett overcorrects at high HR)", "normal"
 
-def _rsbi_interp(v):
+def _rsbi_interp(v, rr):
+    # A low index from too few breaths is respiratory depression, not readiness: RR 0 was shown as favourable
+    if rr == 0:  return "No spontaneous breaths — RSBI not applicable; not ready for extubation", "crit"
+    if rr < 8 and v < 105:
+        return "RR < 8 — index is low because of bradypnoea (sedation, opioids, neurological), not weaning readiness; reassess drive", "warn"
     if v < 80:   return "< 80 — favourable for extubation", "normal"
     if v < 105:  return "80–105 — likely to wean; borderline", "warn"
     return "≥ 105 — predicts weaning failure", "crit"
@@ -5005,8 +5009,9 @@ def index():
 
     elif calc == "rsbi":
         try:
-            v = rapid_shallow_breathing_index(float(form["rsbi_rr"]), float(form["rsbi_vt"]))
-            interp, cls = _rsbi_interp(v)
+            rr = float(form["rsbi_rr"])
+            v = rapid_shallow_breathing_index(rr, float(form["rsbi_vt"]))
+            interp, cls = _rsbi_interp(v, rr)
             results.update(rsbi=v, rsbi_interp=interp, rsbi_cls=cls)
         except Exception as e:
             results["rsbi_error"] = _error_text(e)

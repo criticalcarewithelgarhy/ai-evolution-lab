@@ -588,7 +588,7 @@ def _hh_interp(v, measured, paco2=40):
     if measured is not None and round(abs(v - measured), 3) > 0.05:  # round: 7.40 − 7.35 is 0.0500…07 in floats
         return f"Differs from measured pH {measured:.2f} by > 0.05 — ABG internally inconsistent, recheck sample", "crit"
     if v < 7.35: return "< 7.35 — acidaemia" + note, "crit" if v < 7.2 else "warn"
-    if v <= 7.45: return "7.35–7.45 — normal pH" + (" (consistent with measured)" if measured is not None else "") + note, "normal"
+    if v <= 7.45: return "7.35–7.45 — normal pH" + (" (consistent with measured)" if measured is not None else "") + note + ("" if 35 <= paco2 <= 45 else "; compensated or mixed disorder, not a normal gas"), "normal" if 35 <= paco2 <= 45 else "warn"
     return "> 7.45 — alkalaemia" + note, "crit" if v > 7.55 else "warn"
 
 def _sid_interp(v, k=4):

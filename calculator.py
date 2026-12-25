@@ -2641,3 +2641,54 @@ def abcd2_score(age: float, systolic: float, diastolic: float, clinical: str,
     score += 2 if duration_min >= 60 else 1 if duration_min >= 10 else 0
     score += int(bool(diabetes))
     return score, 1.0 if score <= 3 else 4.1 if score <= 5 else 8.1
+
+
+_NIHSS_ARM = ("No drift for 10 s", "Drift before 10 s, does not hit support", "Some effort against gravity",
+              "No effort against gravity", "No movement")
+_NIHSS_LEG = ("No drift for 5 s", "Drift before 5 s, does not hit support", "Some effort against gravity",
+              "No effort against gravity", "No movement")
+
+# (item, level descriptors from 0 upwards, may be recorded as untestable)
+NIHSS_ITEMS = (
+    ("1a. Level of consciousness", ("Alert", "Arousable by minor stimulation", "Needs repeated or painful stimulation",
+                                    "Reflex responses only or unresponsive"), False),
+    ("1b. LOC questions (month, age)", ("Both correct", "One correct", "Neither correct"), False),
+    ("1c. LOC commands (eyes, grip)", ("Both performed", "One performed", "Neither performed"), False),
+    ("2. Best gaze", ("Normal", "Partial gaze palsy", "Forced deviation or total gaze paresis"), False),
+    ("3. Visual fields", ("No visual loss", "Partial hemianopia", "Complete hemianopia",
+                          "Bilateral hemianopia or blind"), False),
+    ("4. Facial palsy", ("Normal", "Minor", "Partial (lower face)", "Complete (upper and lower face)"), False),
+    ("5a. Left arm motor", _NIHSS_ARM, True),
+    ("5b. Right arm motor", _NIHSS_ARM, True),
+    ("6a. Left leg motor", _NIHSS_LEG, True),
+    ("6b. Right leg motor", _NIHSS_LEG, True),
+    ("7. Limb ataxia", ("Absent", "Present in one limb", "Present in two limbs"), True),
+    ("8. Sensory", ("Normal", "Mild to moderate loss", "Severe or total loss"), False),
+    ("9. Best language", ("No aphasia", "Mild to moderate aphasia", "Severe aphasia", "Mute or global aphasia"), False),
+    ("10. Dysarthria", ("Normal", "Mild to moderate", "Severe, unintelligible or mute"), True),
+    ("11. Extinction and inattention", ("None", "One modality", "Profound or more than one modality"), False),
+)
+
+
+def nihss(scores) -> tuple:
+    """
+    National Institutes of Health Stroke Scale, 0-42; higher = more severe deficit.
+    Takes 15 item scores in NIHSS_ITEMS order. None marks an untestable item (NIH code UN), allowed
+    only for limb motor, ataxia and dysarthria; it adds nothing, so the total may understate severity.
+    0 no symptoms, 1-4 minor, 5-15 moderate, 16-20 moderate to severe, 21-42 severe.
+    Weighted towards the dominant hemisphere; may be low in posterior circulation stroke.
+    Returns (total, severity string, number of untestable items).
+    """
+    scores = tuple(scores)
+    if len(scores) != len(NIHSS_ITEMS):
+        raise ValueError(f"NIHSS requires exactly {len(NIHSS_ITEMS)} item scores")
+    for s, (name, levels, untestable_ok) in zip(scores, NIHSS_ITEMS):
+        if s is None:
+            if not untestable_ok:
+                raise ValueError(f"{name} cannot be recorded as untestable")
+        elif s not in range(len(levels)):
+            raise ValueError(f"{name} must be an integer 0–{len(levels) - 1}")
+    total = int(sum(s for s in scores if s is not None))
+    severity = ("no symptoms" if total == 0 else "minor" if total <= 4 else "moderate" if total <= 15
+                else "moderate to severe" if total <= 20 else "severe")
+    return total, severity, scores.count(None)

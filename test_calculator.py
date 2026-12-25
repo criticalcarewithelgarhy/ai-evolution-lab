@@ -2925,3 +2925,44 @@ def test_abcd2_bad_input():
                  (60, 120, 80, "other", -1, False)):
         with pytest.raises(ValueError):
             abcd2_score(*args)
+
+
+from calculator import nihss, NIHSS_ITEMS
+
+
+def test_nihss_range():
+    assert nihss([0] * 15) == (0, "no symptoms", 0)
+    # published item maxima: 3+2+2+2+3+3+4+4+4+4+2+2+3+2+2 = 42
+    maxima = [3, 2, 2, 2, 3, 3, 4, 4, 4, 4, 2, 2, 3, 2, 2]
+    assert [len(levels) - 1 for _, levels, _ in NIHSS_ITEMS] == maxima
+    assert nihss(maxima) == (42, "severe", 0)
+
+
+def test_nihss_severity_bands():
+    def with_total(total):
+        scores = []
+        for _, levels, _ in NIHSS_ITEMS:
+            scores.append(min(total, len(levels) - 1))
+            total -= scores[-1]
+        return scores
+    assert [nihss(with_total(t))[:2] for t in (1, 4, 5, 15, 16, 20, 21)] == [
+        (1, "minor"), (4, "minor"), (5, "moderate"), (15, "moderate"),
+        (16, "moderate to severe"), (20, "moderate to severe"), (21, "severe")]
+
+
+def test_nihss_untestable_items():
+    # left arm amputated, intubated (dysarthria): both add 0 and are counted
+    scores = [0] * 15
+    scores[6] = scores[13] = None
+    scores[8] = 3
+    assert nihss(scores) == (3, "minor", 2)
+
+
+def test_nihss_bad_input():
+    for i, bad in ((0, 4), (1, 3), (6, 5), (12, -1), (3, 1.5), (0, None), (12, None)):
+        scores = [0] * 15
+        scores[i] = bad
+        with pytest.raises(ValueError):
+            nihss(scores)
+    with pytest.raises(ValueError):
+        nihss([0] * 14)

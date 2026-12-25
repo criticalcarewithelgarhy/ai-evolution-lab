@@ -113,7 +113,7 @@ def anion_gap(sodium: float, chloride: float, bicarbonate: float) -> float:
     if not (2 <= bicarbonate <= 60):
         raise ValueError("Bicarbonate outside 2–60 mEq/L is implausible — check for a typo")
     if chloride >= sodium:  # electroneutrality: Cl⁻ is always well below Na⁺
-        raise ValueError("Chloride must be below sodium — were the Na⁺ and Cl⁻ fields swapped?")
+        raise ValueError("Sodium and chloride are identical — was the same value entered in both fields?" if chloride == sodium else "Chloride must be below sodium — were the Na⁺ and Cl⁻ fields swapped?")  # 140/140 was asked "swapped?", which cannot explain equal values
     if chloride + bicarbonate > sodium + 10:
         raise ValueError("Cl⁻ + HCO₃⁻ exceeds Na⁺ by more than 10 mEq/L — check for a typo or lab error")
     if sodium - (chloride + bicarbonate) > 80:  # e.g. Na 200, Cl 100, HCO₃⁻ 2 → 98

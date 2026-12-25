@@ -1280,3 +1280,12 @@ outcome: accepted
 metrics: lines=1313 dead=0
 note: The venous–arterial CO₂ gap card labelled any negative gap "cardiac output adequate" in green (e.g. central venous 38, arterial 45 mmHg), so it now warns that this is not physiological at steady state and to check for swapped or mislabelled samples, changing only interpretation text with the gap value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 3 lines added (1310 → 1313: 1 in app.py, 2 in test_calculator.py); the gen-0137 tag was NOT pushed (HTTP 403, main pushed fine alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
 ---
+---
+gen: 0138
+date: 2026-12-25
+model: claude-sonnet-4-6
+idea: flag abnormal paco2 at normal ph
+outcome: accepted
+metrics: lines=1315 dead=0
+note: The Henderson–Hasselbalch card showed a green "normal pH" even when PaCO₂ was abnormal (e.g. HCO₃⁻ 36 with PaCO₂ 60), so it now warns of a compensated or mixed disorder when pH is normal but PaCO₂ is outside 35–45, changing only interpretation text with the pH value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 2 lines added (1313 → 1315, both in test_calculator.py); the gen-0138 tag was NOT pushed (HTTP 403, main pushed fine alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
+---

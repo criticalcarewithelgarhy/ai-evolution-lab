@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0138 · 2026-12-24 · Fixed: the lactate clearance card now also considers the repeat lactate level, not only the percentage change</span>
+  <span>gen-wild-0139 · 2026-12-25 · Fixed: the metabolic compensation cards no longer call a normal blood gas a mixed disorder</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3565,6 +3565,14 @@ def _ca_interp(v):
     if v < 8.5:  return "Low — hypocalcaemia", "warn"
     if v <= 10.5: return "Normal (8.5–10.5 mg/dL)", "normal"
     return "Elevated — hypercalcaemia", "warn"
+
+def _compensation_scope(hco3, acidosis):
+    """Note for a bicarbonate outside the disorder a formula describes: a normal ABG would be called a mixed disorder."""
+    if acidosis and hco3 >= 22:
+        return "HCO₃⁻ ≥ 22 — no low bicarbonate; Winter's formula applies only to metabolic acidosis", "warn"
+    if not acidosis and hco3 <= 26:
+        return "HCO₃⁻ ≤ 26 — no raised bicarbonate; this formula applies only to metabolic alkalosis", "warn"
+    return None
 
 def _wf_interp(paco2, low, high):
     if paco2 < low:  return "Below expected — concomitant respiratory alkalosis", "warn"
@@ -4440,22 +4448,26 @@ def index():
 
     elif calc == "wf":
         try:
-            low, high = winters_formula(float(form["wf_hco3"]))
+            hco3 = float(form["wf_hco3"])
+            low, high = winters_formula(hco3)
             results["wf"] = f"{low}–{high}"
             paco2_str = form.get("wf_paco2", "").strip()
-            if paco2_str:
-                interp, cls = _wf_interp(float(paco2_str), low, high)
+            scope = _compensation_scope(hco3, acidosis=True)
+            if scope or paco2_str:
+                interp, cls = scope or _wf_interp(float(paco2_str), low, high)
                 results.update(wf_interp=interp, wf_cls=cls)
         except Exception as e:
             results["wf_error"] = _error_text(e)
 
     elif calc == "mac":
         try:
-            low, high = expected_paco2_alkalosis(float(form["mac_hco3"]))
+            hco3 = float(form["mac_hco3"])
+            low, high = expected_paco2_alkalosis(hco3)
             results["mac"] = f"{low}–{high}"
             paco2_str = form.get("mac_paco2", "").strip()
-            if paco2_str:
-                interp, cls = _wf_interp(float(paco2_str), low, high)
+            scope = _compensation_scope(hco3, acidosis=False)
+            if scope or paco2_str:
+                interp, cls = scope or _wf_interp(float(paco2_str), low, high)
                 results.update(mac_interp=interp, mac_cls=cls)
         except Exception as e:
             results["mac_error"] = _error_text(e)

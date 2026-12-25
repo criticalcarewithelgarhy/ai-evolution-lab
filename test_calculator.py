@@ -2373,3 +2373,25 @@ def test_lactate_clearance_considers_repeat_level(monkeypatch):
     assert lc("4", "3")["lc_cls"] == "normal" and "adequate clearance" in lc("4", "3")["lc_interp"]
     assert lc("4", "3.8")["lc_cls"] == "warn"
     assert lc("1.8", "2.5")["lc_cls"] == "crit" and lc("5", "7")["lc_cls"] == "crit"
+
+
+def test_metabolic_compensation_needs_a_metabolic_disorder(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def comp(card, hco3, paco2=""):
+        return client.post("/", data={"calc": card, f"{card}_hco3": hco3, f"{card}_paco2": paco2}).get_json()
+
+    # A normal ABG (24 / 40) was called respiratory alkalosis by one card and respiratory acidosis by the other
+    for paco2 in ("40", ""):
+        assert "only to metabolic acidosis" in comp("wf", "24", paco2)["wf_interp"]
+        assert "only to metabolic alkalosis" in comp("mac", "24", paco2)["mac_interp"]
+    assert "applies only" in comp("wf", "22", "40")["wf_interp"]
+    assert "applies only" in comp("mac", "26", "40")["mac_interp"]
+    # Real metabolic disorders keep their expected range and interpretation
+    assert comp("wf", "12", "26") == {"wf": "24.0–28.0", "wf_interp": "Appropriate respiratory compensation", "wf_cls": "normal"}
+    assert "respiratory acidosis" in comp("wf", "21.9", "50")["wf_interp"]
+    assert comp("mac", "40", "49")["mac_cls"] == "normal"
+    assert "wf_interp" not in comp("wf", "12") and "mac_interp" not in comp("mac", "40")

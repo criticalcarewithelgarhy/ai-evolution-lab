@@ -1286,3 +1286,13 @@ outcome: accepted
 metrics: lines=8494 dead=0
 note: Made the Winter's formula and metabolic alkalosis compensation cards in app.py say the formula does not apply when HCO3 is ≥ 22 or ≤ 26 mEq/L respectively, because a normal blood gas (HCO3 24, PaCO2 40) was reported as concomitant respiratory alkalosis by one card and respiratory acidosis by the other, with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0139 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0140
+date: 2026-12-25
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag bradypnoea in rsbi
+outcome: accepted
+metrics: lines=8510 dead=0
+note: Made _rsbi_interp() in app.py report a respiratory rate of 0 as no spontaneous breaths and a rate below 8 as bradypnoea, because apnoea (index 0) and RR 4 with Vt 500 mL (index 8) were shown in green as "favourable for extubation", with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviation: a grep of idea: lines also showed slugs older than the last 20 entries; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0140 tag push was refused with HTTP 403.
+---

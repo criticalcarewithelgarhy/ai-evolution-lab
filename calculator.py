@@ -489,8 +489,8 @@ def electrolyte_free_water_clearance(
 
 def transtubular_potassium_gradient(urine_k: float, plasma_k: float, urine_osm: float, plasma_osm: float) -> float:
     """TTKG = (UK / PK) / (Uosm / Posm); < 3 in hypokalaemia suggests non-renal loss (valid if Uosm > Posm)"""
-    if urine_k < 0 or min(plasma_k, urine_osm, plasma_osm) <= 0:
-        raise ValueError("Urine K must be non-negative; plasma K and osmolalities positive")
+    if urine_k < 0 or min(plasma_k, plasma_osm) <= 0 or urine_osm <= plasma_osm:
+        raise ValueError("Need urine K >= 0, positive plasma K and osmolality, and Uosm > Posm")
     return round((urine_k / plasma_k) / (urine_osm / plasma_osm), 1)
 
 

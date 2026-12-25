@@ -693,6 +693,9 @@ def test_transtubular_potassium_gradient():
 def test_transtubular_potassium_gradient_bad_input():
     with pytest.raises(ValueError):
         transtubular_potassium_gradient(40, 0, 600, 300)
+    # Dilute urine (Uosm 150 < Posm 300) would give a falsely high 20.0
+    with pytest.raises(ValueError):
+        transtubular_potassium_gradient(40, 4, 150, 300)
 
 
 def test_vasoactive_inotropic_score():

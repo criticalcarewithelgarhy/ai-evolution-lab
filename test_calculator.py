@@ -2992,3 +2992,32 @@ def test_rts_bad_input():
     for args in ((2, 120, 16), (16, 120, 16), (10.5, 120, 16), (15, -1, 16), (15, 120, -1)):
         with pytest.raises(ValueError):
             revised_trauma_score(*args)
+
+
+from calculator import injury_severity_score, ISS_REGIONS
+
+
+def test_iss_three_highest_regions():
+    assert len(ISS_REGIONS) == 6
+    # 4^2 + 3^2 + 3^2 = 34; the AIS 2 and 1 regions are ignored
+    assert injury_severity_score([3, 1, 4, 2, 3, 0]) == 34
+    assert injury_severity_score([0, 3, 2, 4, 1, 3]) == 34
+
+
+def test_iss_range():
+    assert injury_severity_score([0] * 6) == 0
+    assert injury_severity_score([5, 0, 0, 0, 0, 0]) == 25
+    assert injury_severity_score([5] * 6) == 75
+
+
+def test_iss_ais_6_sets_maximum():
+    for i in range(6):
+        ais = [0] * 6
+        ais[i] = 6
+        assert injury_severity_score(ais) == 75
+
+
+def test_iss_bad_input():
+    for ais in ([0] * 5, [0] * 7, [7, 0, 0, 0, 0, 0], [0, -1, 0, 0, 0, 0], [6, 0, 0, 0, 0, 2.5], [None] + [0] * 5):
+        with pytest.raises(ValueError):
+            injury_severity_score(ais)

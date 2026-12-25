@@ -2711,3 +2711,28 @@ def revised_trauma_score(gcs: int, systolic: float, resp_rate: float) -> tuple:
     s = 4 if systolic > 89 else 3 if systolic > 75 else 2 if systolic >= 50 else 1 if systolic > 0 else 0
     r = 3 if resp_rate > 29 else 4 if resp_rate >= 10 else 2 if resp_rate >= 6 else 1 if resp_rate > 0 else 0
     return round(0.9368 * g + 0.7326 * s + 0.2908 * r, 4), g + s + r
+
+
+# Injury Severity Score body regions (not the same as the AIS chapters)
+ISS_REGIONS = ("Head or neck", "Face", "Chest", "Abdomen or pelvic contents",
+               "Extremities or pelvic girdle", "External")
+
+
+def injury_severity_score(ais) -> int:
+    """
+    Injury Severity Score (Baker 1974), 0-75; higher = more severe anatomical injury.
+    Takes the highest Abbreviated Injury Scale (AIS) code in each of the six ISS_REGIONS, in order:
+    0 none, 1 minor, 2 moderate, 3 serious, 4 severe, 5 critical, 6 maximal (currently untreatable).
+    ISS = sum of squares of the three highest regional codes; any AIS 6 sets ISS to 75.
+    > 15 is the usual definition of major trauma. Counts one injury per region, so it
+    underestimates multiple injuries within the same region.
+    """
+    ais = tuple(ais)
+    if len(ais) != len(ISS_REGIONS):
+        raise ValueError(f"ISS requires exactly {len(ISS_REGIONS)} regional AIS codes")
+    for code, region in zip(ais, ISS_REGIONS):
+        if code not in range(7):
+            raise ValueError(f"{region} AIS must be an integer 0–6")
+    if 6 in ais:
+        return 75
+    return int(sum(code ** 2 for code in sorted(ais)[-3:]))

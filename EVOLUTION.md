@@ -1337,3 +1337,13 @@ outcome: accepted
 metrics: lines=2156 dead=0
 note: Without albumin a normal AG with HCO3 ≥ 22 gave no hint that it was uncorrected (Na 140, Cl 104, HCO3 24 -> AG 12 green "Normal", yet 17.0 at albumin 2.0), although low AG and HCO3 < 22 already ask for albumin, so AG 8–12 with HCO3 ≥ 22 now shows a neutral line stating that low albumin can hide a raised AG (also when the albumin entered is rejected), band and class unchanged, with tests at the AG 8/12 and HCO3 22 boundaries, leaving all AG numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0139
+date: 2026-12-25
+model: runtime-selected
+idea: map-kpa-unit-slip-hint
+outcome: accepted
+metrics: lines=2185 dead=0
+note: BP entered in kPa had no unit hint although PaO2 has one (16/10.7 kPa = 120/80 mmHg -> MAP 12.5 read only "severe hypotension (peri-arrest?)", and 16/9.3 was rejected with a bare "at least 10 mmHg"), so SBP < 40 now adds "kPa entered? (× 7.5 = 120/80 mmHg)" with band and class unchanged and the DBP rejection names the fix when SBP is also < 40 and DBP ≥ 4, with boundary tests, leaving all MAP numerical output unchanged (git tag push was refused; commit is on the branch).
+---

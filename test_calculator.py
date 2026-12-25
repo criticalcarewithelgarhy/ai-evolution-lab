@@ -2434,3 +2434,24 @@ def test_ttkg_is_not_graded_in_dilute_urine(monkeypatch):
     assert ttkg("100", "6.0", "600")["ttkg_cls"] == "normal"
     assert ttkg("20", "6.0", "600")["ttkg_cls"] == "crit"
     assert ttkg("10", "3.0", "600")["ttkg_cls"] == "normal"
+
+
+def test_infusate_that_worsens_dysnatraemia_is_flagged(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def am(na, inf_na):
+        return client.post("/", data=dict(calc="am", am_na=na, am_inf_na=inf_na, am_weight="70", am_sex="male")).get_json()
+
+    # 0.45% saline at Na 120 (-1.0 per litre) and 0.9% saline at Na 150 (+0.1) were both shown in green
+    low, high = am("120", "77"), am("150", "154")
+    assert low["am"] == -1.0 and low["am_cls"] == "warn" and "worsen hyponatraemia" in low["am_interp"]
+    assert high["am"] == 0.1 and high["am_cls"] == "warn" and "worsen hypernatraemia" in high["am_interp"]
+    assert am("150", "513")["am_cls"] == "crit"
+    # Correction towards normal, changes from a normal sodium and no change keep their grading
+    assert am("120", "154")["am_cls"] == "normal" and am("160", "0")["am_cls"] == "normal"
+    assert am("120", "513")["am_cls"] == "crit"
+    assert am("140", "77")["am_cls"] == "normal" and "worsen" not in am("140", "77")["am_interp"]
+    assert "No expected change" in am("120", "120")["am_interp"]

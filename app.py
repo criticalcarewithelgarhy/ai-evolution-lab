@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0141 · 2026-12-25 · Fixed: the transtubular K⁺ gradient is no longer graded when urine is too dilute for the formula to be valid</span>
+  <span>gen-wild-0142 · 2026-12-25 · Fixed: the sodium change per litre card now warns when the chosen infusate would worsen hypo- or hypernatraemia</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3616,8 +3616,13 @@ def _fwd_interp(v):
     if v < 4:    return "Mild deficit — correct Na ≤ 10 mEq/L per 24 h", "warn"
     return "Significant deficit — correct Na ≤ 10 mEq/L per 24 h", "crit"
 
-def _am_interp(v):
+def _am_interp(v, na):
     if v == 0:   return "No expected change in serum Na", "normal"
+    # An infusate that moves Na away from normal is not a correction: 0.45% saline at Na 120 was shown in green
+    if v < 0 and na < 135:
+        return "Lowers Na further — this infusate would worsen hyponatraemia; appropriate only for deliberate re-lowering after overcorrection", "crit" if v < -4 else "warn"
+    if v > 0 and na > 145:
+        return "Raises Na further — this infusate would worsen hypernatraemia; choose a more hypotonic fluid", "crit" if v > 4 else "warn"
     litres = round(8 / abs(v), 1)
     msg = f"≈ {litres} L to change Na by 8 mEq/L — limit to ≤ 8–10 mEq/L per 24 h; recheck Na often"
     return msg, "crit" if abs(v) > 8 else "warn" if abs(v) > 4 else "normal"
@@ -4555,11 +4560,12 @@ def index():
     elif calc == "am":
         try:
             k_str = form.get("am_inf_k", "").strip()
+            na = float(form["am_na"])
             v = adrogue_madias(
-                float(form["am_na"]), float(form["am_inf_na"]), float(form["am_weight"]),
+                na, float(form["am_inf_na"]), float(form["am_weight"]),
                 form.get("am_sex", "male"), float(k_str) if k_str else 0,
             )
-            interp, cls = _am_interp(v)
+            interp, cls = _am_interp(v, na)
             results.update(am=v, am_interp=interp, am_cls=cls)
         except Exception as e:
             results["am_error"] = _error_text(e)

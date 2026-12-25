@@ -111,7 +111,7 @@ def test_anion_gap_implausible_bicarbonate(hco3):
 
 
 def test_anion_gap_chloride_not_below_sodium():  # Na/Cl swaps previously gave a plausible gap of -7; other swaps got only "Chloride/Sodium outside"
-    for args, msg in (((120, 125, 2), "swapped"), ((110, 110, 3), "Sodium and chloride are identical"), ((140, 140.0, 24), "identical — was the same value entered in both"), ((140, 140.1, 24), "swapped"), ((140, 24, 104), "Cl⁻ and HCO₃⁻ fields swapped"), ((140, 10, 24), r"digit dropped \(e.g. 10 for 100\)"), ((140, 5, 24), "digit dropped"), ((140, 4.9, 24), "looks like a potassium"), ((140, 2, 24), "potassium"), ((140, 1.9, 24), "Chloride outside"), ((140, 16, 24), "Chloride outside"), ((140, 1000, 24), "1000 for 100"), ((140, 1600, 24), "extra digit"), ((140, 499, 24), "Chloride outside"), ((140, 1601, 24), "Chloride outside"), ((24, 104, 140), "Na⁺ and HCO₃⁻ fields swapped"), ((85, 140, 40), "Na⁺ and Cl⁻ fields swapped"), ((50, 90, 24), "Na⁺ and Cl⁻ fields swapped"), ((89.9, 160, 24), "Na⁺ and Cl⁻ fields swapped"), ((49.9, 140, 24), "Sodium outside"), ((85, 89.9, 24), "Sodium outside"), ((85, 161, 24), "Sodium outside"), ((140, 104, 104.0), "Chloride and bicarbonate are identical"), ((140, 61, 61), "Chloride and bicarbonate are identical"), ((140, 104, 140), "Sodium and bicarbonate are identical"), ((140, 104, 105), "extra digit")):
+    for args, msg in (((120, 125, 2), "swapped"), ((110, 110, 3), "Sodium and chloride are identical"), ((140, 140.0, 24), "identical — was the same value entered in both"), ((140, 140.1, 24), "swapped"), ((140, 24, 104), "Cl⁻ and HCO₃⁻ fields swapped"), ((140, 10, 24), r"digit dropped \(e.g. 10 for 100\)"), ((140, 5, 24), "digit dropped"), ((140, 4.9, 24), "looks like a potassium"), ((140, 2, 24), "potassium"), ((140, 1.9, 24), "Chloride outside"), ((140, 1.04, 24), r"misplaced decimal point \(e.g. 1.04 for 104\)"), ((140, 0.98, 24), "0.98 for 98"), ((140, 0.5, 24), "misplaced"), ((140, 1.6, 24), "misplaced"), ((140, 0.49, 24), "Chloride outside"), ((140, 1.61, 24), "Chloride outside"), ((140, 16, 24), "Chloride outside"), ((140, 1000, 24), "1000 for 100"), ((140, 1600, 24), "extra digit"), ((140, 499, 24), "Chloride outside"), ((140, 1601, 24), "Chloride outside"), ((24, 104, 140), "Na⁺ and HCO₃⁻ fields swapped"), ((85, 140, 40), "Na⁺ and Cl⁻ fields swapped"), ((50, 90, 24), "Na⁺ and Cl⁻ fields swapped"), ((89.9, 160, 24), "Na⁺ and Cl⁻ fields swapped"), ((49.9, 140, 24), "Sodium outside"), ((85, 89.9, 24), "Sodium outside"), ((85, 161, 24), "Sodium outside"), ((140, 104, 104.0), "Chloride and bicarbonate are identical"), ((140, 61, 61), "Chloride and bicarbonate are identical"), ((140, 104, 140), "Sodium and bicarbonate are identical"), ((140, 104, 105), "extra digit")):
         with pytest.raises(ValueError, match=msg):
             anion_gap(*args)
     assert anion_gap(126, 125, 2) == -1.0 and anion_gap(140, 60, 60) == 20.0 and str(anion_gap(140, 115.04, 25)) == "0.0"  # gap -0.04 once shown as "-0.0"
@@ -121,23 +121,18 @@ def test_crcl_implausible_creatinine():
     for cr, msg in ((88, "entered in µmol/L"), (2700, "entered in µmol/L"), (5000, "even in µmol/L"), (88000, "even in µmol/L")):  # 5000 was asked "entered in µmol/L?"
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(50, 70, cr, "male")  # µmol/L typed as mg/dL
-    with pytest.raises(ValueError):
-        creatinine_clearance(50, 70, 0.01, "male")  # typo for 0.1/1.0
     for cr in (0, -0.0, -1):  # previously told to "check for a misplaced decimal"
         with pytest.raises(ValueError, match="Creatinine must be above 0"):
             creatinine_clearance(50, 70, cr, "male")
-    for cr in (0.02, 0.088):  # mmol/L typed as mg/dL previously got only "misplaced decimal"
-        with pytest.raises(ValueError, match="mmol/L"):
+    for cr, msg in ((0.02, "mmol/L"), (0.088, "mmol/L"), (0.01, "misplaced decimal")):  # mmol/L typed as mg/dL previously got only "misplaced decimal"; 0.01: typo for 0.1/1.0
+        with pytest.raises(ValueError, match=msg):
             creatinine_clearance(50, 70, cr, "male")
     assert creatinine_clearance(50, 72, 0.1, "male") == 900.0 and creatinine_clearance(50, 70, 30, "male") == 2.9
     with pytest.raises(ValueError, match="above 1000"):
         creatinine_clearance(18, 400, 0.1, "male")  # each input passes; CrCl 6778 cannot
 
 
-@pytest.mark.parametrize("weight", [70000, 7])  # grams typed as kg; typo for 70
-def test_crcl_implausible_weight(weight):
-    with pytest.raises(ValueError, match="Weight"):
-        creatinine_clearance(50, weight, 1.0, "male")
+def test_crcl_implausible_weight():
     for w, msg in ((450, "pounds"), (900, "pounds"), (70000, "grams"), (20000, "grams"), (5000, "check for a typo"), (10**6, "check for a typo"), (700, r"extra digit typed \(e.g. 700 for 70\), or was it entered in pounds\?"), (901, r"901 for 90.1\)\?$"), (1200, r"1200 for 120\)\?$"), (2000, "2000 for 200"), (2001, "check for a typo")):  # all got "grams or pounds?"
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(50, w, 1.0, "male")

@@ -1276,3 +1276,13 @@ outcome: accepted
 metrics: lines=8467 dead=0
 note: Made _lc_interp() in app.py consider the repeat lactate as well as the percentage, because 10 to 8 mmol/L was shown in green as "adequate clearance" and 0.8 to 1.0 mmol/L in red as "rising lactate" (now a warning while the repeat is ≥ 4, and normal when it is ≤ 2), with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviation: ran git diff --stat on the uncommitted change; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0138 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0139
+date: 2026-12-25
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: limit compensation formulas to scope
+outcome: accepted
+metrics: lines=8494 dead=0
+note: Made the Winter's formula and metabolic alkalosis compensation cards in app.py say the formula does not apply when HCO3 is ≥ 22 or ≤ 26 mEq/L respectively, because a normal blood gas (HCO3 24, PaCO2 40) was reported as concomitant respiratory alkalosis by one card and respiratory acidosis by the other, with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0139 tag push was refused with HTTP 403.
+---

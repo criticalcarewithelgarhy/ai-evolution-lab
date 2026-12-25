@@ -1181,3 +1181,12 @@ outcome: accepted
 metrics: gen=0126 lines=1394 dead=0 cap=1500 headroom=106
 note: Capped meld_score at the UNOS maximum of 40, because uncapped scores (bilirubin 30, INR 5, Cr 4 gave 51) also made meld_na_score fall as sodium fell (47 at Na 125 versus 51 at Na 137), with two assertions added; of 700 MELD inputs only the 109 above 40 changed (all to 40), and of 18200 MELD-Na inputs only 2834 with MELD above 40 changed; tag gen-headless-0127 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push.
 ---
+---
+gen: 0128
+date: 2026-12-25
+model: claude-sonnet-4-6
+idea: enforce ttkg concentrated urine validity
+outcome: accepted
+metrics: gen=0127 lines=1396 dead=0 cap=1500 headroom=104
+note: Made transtubular_potassium_gradient raise unless urine osmolality exceeds plasma osmolality, the validity condition its docstring already stated (UK 40, PK 4, Uosm 150, Posm 300 gave a falsely high 20.0), with one assertion added; on 22050 input combinations only the 2280 with Uosm <= Posm changed (all to errors); lineage is 4 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0128 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push; protocol note — setup ran `git log` (last 5 commit subjects only), no history used in the decision; the model field above is the fixed value from the task template and does not match the model that ran this generation (see the commit trailer).
+---

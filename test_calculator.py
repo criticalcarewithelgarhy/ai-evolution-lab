@@ -574,3 +574,5 @@ def test_app_every_card_computes_its_placeholder_example():
         assert ("ABG internally inconsistent" in body) == flagged, measured
     for na, plan in (("160", "replace over ~48 h (~125 mL/h"), ("180", "replace over ~96 h (~125 mL/h")):  # 48 h from Na 180 would be 20 mEq/L per 24 h
         assert plan in client.post("/", data={"calc": "fwd", "fwd_na": na, "fwd_wt": "70", "fwd_sex": "male"}).get_data(as_text=True)
+    for initial, repeat, text in (("1.2", "1.1", "Both lactates &lt; 2"), ("0.8", "1.0", "Both lactates &lt; 2"), ("1.5", "3.0", "Lactate rising")):  # clearance bands need a raised lactate
+        assert text in client.post("/", data={"calc": "lac", "lac_init": initial, "lac_rep": repeat}).get_data(as_text=True)

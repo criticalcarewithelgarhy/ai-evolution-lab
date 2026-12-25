@@ -570,6 +570,7 @@ def _uo_interp(v, hours):
     return "Oliguria (< 0.5 mL/kg/h) — KDIGO staging needs ≥ 6 h", "warn"
 
 def _lac_interp(v, repeat=0, initial=0):
+    if max(initial, repeat) < 2: return "Both lactates < 2 mmol/L — no hyperlactataemia; clearance not meaningful", "normal"
     note = (f" · repeat lactate {repeat:g} mmol/L still ≥ 2 — persistent hyperlactataemia, aim to normalise" if repeat >= 2 else "") + (f" · initial lactate {initial:g} ≥ 4 mmol/L — SSC: give 30 mL/kg crystalloid if hypoperfused" if initial >= 4 else "")
     if v < 0:   return "Lactate rising — reassess perfusion and source control" + note, "crit"
     if v < 10:  return "< 10% — inadequate clearance, associated with higher sepsis mortality" + note, "warn"

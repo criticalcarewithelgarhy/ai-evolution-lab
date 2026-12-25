@@ -1296,3 +1296,12 @@ outcome: accepted
 metrics: lines=718 dead=0
 note: Simplified first (lines were 721, above the 720 threshold) by folding the huge-integer test into the non-finite test (same eight calls, each now checked for its own message), then made anion_gap ask "were the Na⁺ and Cl⁻ fields swapped?" for sodium 50–90 (exclusive) with chloride 90–160 (e.g. Na 85, Cl 140, a low chloride typed into the sodium box), which previously got only "Sodium outside 90–200", with cases added at the edges of that range; 4,851 calls compared before and after showed no numerical change and only that message differing; lines are now 718, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, the token insteadOf rewrite was not applied, and the tag push was again refused with HTTP 403 (the branch pushed fine).
 ---
+---
+gen: robust-0136
+date: 2026-12-25
+model: claude-sonnet-4-6
+idea: explain-identical-sodium-chloride
+outcome: accepted
+metrics: lines=718 dead=0
+note: Lines were 718 (below the 720 threshold) so no deletion was needed; made anion_gap raise "Sodium and chloride are identical — was the same value entered in both fields?" when the two are equal (e.g. 140/140), which previously asked "were the Na⁺ and Cl⁻ fields swapped?" although a swap cannot explain equal values, with the 110/110 test case updated to the new message and 140/140 and 140/140.1 (still "swapped") cases added; 12,642 calls compared before and after showed no numerical change and only that message differing; lines still 718; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

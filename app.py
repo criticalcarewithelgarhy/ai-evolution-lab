@@ -147,6 +147,10 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.ag_cls }}">{{ results.ag_interp }}</div>
       {% if results.ag_corr is defined %}
       <div class="interp {{ results.ag_corr_cls }}">Albumin-corrected AG {{ results.ag_corr }} mEq/L — {{ results.ag_corr_interp }}</div>
+      {# AG 12 with no albumin read green "Normal" with no caveat, yet albumin 2.0 makes it 17 (raised). Neutral
+         line, band kept; low AG and HCO3 < 22 already ask for albumin. A rejected albumin counts as missing #}
+      {% elif results.ag_uncorrected_normal %}
+      <div class="interp">Not corrected for albumin: each 1 g/dL below 4.0 lowers the AG by 2.5 mEq/L, so low albumin can hide a raised AG</div>
       {% endif %}
     </div>
     {% endif %}
@@ -596,7 +600,8 @@ def index():
                 hco3_note += (f" — Cl {'< 80' if cl < 80 else '> 120'} mEq/L: critical chloride; "
                               "verify sample (IV-line contamination, bromide?)")
             interp, cls = interp + hco3_note, ("crit" if hco3_note else cls)
-            results.update(ag=v, ag_interp=interp, ag_cls=cls)
+            results.update(ag=v, ag_interp=interp, ag_cls=cls,
+                           ag_uncorrected_normal=8 <= v <= 12 and float(form["hco3"]) >= 22)
             if form.get("albumin", "").strip():
                 c = corrected_anion_gap(float(form["na"]), float(form["cl"]),
                                         float(form["hco3"]), float(form["albumin"]))

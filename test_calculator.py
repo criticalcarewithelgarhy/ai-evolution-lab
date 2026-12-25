@@ -1988,3 +1988,23 @@ def test_app_crcl_obese_below_ibw_floor_flagged(wt, height, sex, cr, cls, flag):
     if flag is not False:
         assert f"CrCl {v} mL/min" in dosing and "CG imprecise at this BMI" in raw
         assert 'interp warn">' in raw and 'interp normal">' not in html
+
+
+@pytest.mark.parametrize("na,cl,hco3,alb,flag", [
+    ("140", "104", "24", "", True),      # AG 12: green "Normal" with no hint, yet 17.0 at albumin 2.0
+    ("140", "110", "22", "", True),      # AG 8 and HCO3 22: both lower cut-offs
+    ("140", "98", "32", "", True),       # AG 10, HCO3 > 28 label did not mention albumin either
+    ("140", "104", "24", "40", True),    # albumin in g/L is rejected, so the AG is still uncorrected
+    ("140", "104", "24", "2.0", False),  # corrected line shown instead
+    ("140", "103.9", "24", "", False),   # AG 12.1: already flagged as raised
+    ("140", "110.1", "22", "", False),   # AG 7.9: already asks "hypoalbuminaemia?"
+    ("140", "108.1", "21.9", "", False)])  # AG 10, HCO3 < 22: already asks for albumin
+def test_app_normal_ag_without_albumin_states_uncorrected(na, cl, hco3, alb, flag):
+    from app import app, _ag_interp
+    v = anion_gap(float(na), float(cl), float(hco3))
+    html = app.test_client().post("/", data={"calc": "ag", "na": na, "cl": cl, "hco3": hco3,
+        "albumin": alb}).get_data(as_text=True)
+    assert f'class="val">{v}<' in html  # numbers unchanged
+    assert html.count("Not corrected for albumin") == int(flag)
+    if flag:
+        assert f'interp {_ag_interp(v, hco3=float(hco3))[1]}">' in html  # band class unchanged

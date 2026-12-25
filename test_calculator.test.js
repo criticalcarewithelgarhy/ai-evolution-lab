@@ -779,6 +779,15 @@ test("CrCl female", () => {
     expect(creatinineClearance(50, 70, 1.0, "female")).toBe(74.4);
 });
 
+test("sex-dependent formulas reject unrecognised sex instead of assuming male", () => {
+    // "F" or a missing sex previously used the male constants, e.g. IBW 160 cm gave 56.9 kg instead of 52.4
+    const calls = [(sex) => idealBodyWeight(160, sex), (sex) => freeWaterDeficit(154, 60, sex), (sex) => sodiumDeficit(120, 60, sex), (sex) => adrogueMadiasSodiumChange(120, 513, 60, sex), (sex) => ckdEpi2021Egfr(1.0, 50, sex)];
+    for (const call of calls) {
+        for (const sex of ["male", "female"]) expect(() => call(sex)).not.toThrow();
+        for (const sex of ["F", "Female", "", null, undefined]) expect(() => call(sex)).toThrow();
+    }
+});
+
 // Out-of-range inputs that must throw; each call becomes its own test, named after its source
 test.each([
     () => pfRatio(100, 0),

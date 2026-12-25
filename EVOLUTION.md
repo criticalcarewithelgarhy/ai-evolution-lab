@@ -1307,3 +1307,13 @@ outcome: rejected
 metrics: lines=2080 dead=0
 note: REJECTED — tests failed — idea: ag-negative-names-hco3-disorder; a second attempt at the defect gen 134 left open (Na 135, Cl 122, HCO3 14 -> AG -1 never mentions the acidosis) passed all 598 existing tests, but 4 of 6 newly added test cases failed by repeating gen 134's test mistake (anion_gap with integer inputs returns -1 while the app, which converts to float, shows "-1.0"; a retry must pass float inputs in the test), so the change was reverted per Step 6; the defect remains open.
 ---
+
+---
+gen: accuracy-0136
+date: 2026-12-25
+model: runtime-selected
+idea: ag-negative-flags-abnormal-hco3
+outcome: accepted
+metrics: lines=2106 dead=0
+note: Closing the defect left open by gens 134/135: a negative AG returned before any HCO3 check (Na 135, Cl 122, HCO3 14 -> AG -1 read only "recheck values"), so it now also names HCO3 < 22 as acidosis (or compensated respiratory alkalosis) and HCO3 > 28 as metabolic alkalosis (or compensated respiratory acidosis) and asks for pH/PaCO2, band and class unchanged, with float-input tests at the 22 and 28 boundaries, leaving all AG numerical output unchanged (git tag push was refused; commit is on the branch).
+---

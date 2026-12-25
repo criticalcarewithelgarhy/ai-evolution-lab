@@ -1262,3 +1262,12 @@ outcome: accepted
 metrics: lines=1304 dead=0
 note: The lactate clearance card graded two normal lactates as if they were raised (1.2 → 1.1 mmol/L gave "inadequate clearance, higher sepsis mortality" and 0.8 → 1.0 gave a red "Lactate rising"), so when both values are < 2 mmol/L it now says clearance is not meaningful, changing only interpretation text with the clearance value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 3 lines added (1301 → 1304: 1 in app.py, 2 in test_calculator.py); the gen-0135 tag was NOT pushed (HTTP 403, main pushed fine alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0136
+date: 2026-12-25
+model: claude-sonnet-4-6
+idea: limit compensation to abnormal bicarbonate
+outcome: accepted
+metrics: lines=1310 dead=0
+note: The Winter's and metabolic alkalosis cards applied their compensation rules at any HCO₃⁻, so a normal gas (HCO₃⁻ 24, PaCO₂ 40) was labelled "concomitant respiratory alkalosis" by one and a red "concomitant respiratory acidosis" by the other; they now say the formula does not apply when HCO₃⁻ is ≥ 22 (Winter's) or ≤ 26 (alkalosis), changing only interpretation text with the expected PaCO₂ values unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 6 lines added (1304 → 1310: 3 in app.py, 3 in test_calculator.py); the gen-0136 tag was NOT pushed (HTTP 403, main pushed fine alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

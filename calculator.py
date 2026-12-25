@@ -24,7 +24,9 @@ def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
     if diastolic < 10:
         # Below any perfusing-rhythm value; almost always a dropped-digit typo
         # (8 for 80 with SBP 120 reports MAP 45.3, a false vasopressor-threshold label)
-        raise ValueError("Diastolic BP must be at least 10 mmHg")
+        # BP in kPa (16/9.3 = 120/70 mmHg) also lands here when SBP is < 40 too; name the unit fix
+        hint = " (kPa entered? multiply by 7.5)" if 4 <= diastolic <= systolic < 40 else ""
+        raise ValueError("Diastolic BP must be at least 10 mmHg" + hint)
     if systolic < diastolic:
         raise ValueError("Systolic BP must be greater than or equal to diastolic BP")
     if systolic > 400:

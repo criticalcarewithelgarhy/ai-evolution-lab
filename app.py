@@ -250,6 +250,10 @@ def _map_interp(v, sbp=None, dbp=None):
             if sbp < 70:
                 text += " — SBP < 70 mmHg: severe hypotension (peri-arrest?)"
                 cls = "crit"
+                # BP in kPa lands below SBP 40 (16/10.7 kPa = 120/80 mmHg -> MAP 12.5 read only as
+                # peri-arrest hypotension); keep band and class (it may be genuine) but ask for the unit
+                if sbp < 40:
+                    text += f" — kPa entered? (× 7.5 = {sbp * 7.5:.0f}/{dbp * 7.5:.0f} mmHg)"
         # PP > 100 mmHg (SBP 170 / DBP 60 -> MAP 96.7 shown green "Normal") signals aortic
         # regurgitation, a hyperdynamic circulation or stiff arteries, and the fixed 1/3 form factor
         # of DBP + PP/3 is least reliable there; keep the band but flag it (measured MAP preferred)

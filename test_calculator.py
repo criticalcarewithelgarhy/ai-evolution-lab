@@ -2008,3 +2008,33 @@ def test_app_normal_ag_without_albumin_states_uncorrected(na, cl, hco3, alb, fla
     assert html.count("Not corrected for albumin") == int(flag)
     if flag:
         assert f'interp {_ag_interp(v, hco3=float(hco3))[1]}">' in html  # band class unchanged
+
+
+@pytest.mark.parametrize("sbp,dbp,shown", [
+    (16.0, 10.7, "120/80 mmHg"),   # MAP 12.5 read only as peri-arrest hypotension
+    (39.9, 20.0, "299/150 mmHg"),  # just below the cut-off
+    (40.0, 20.0, None),            # exactly 40: unchanged
+    (68.0, 40.0, None),
+    (120.0, 80.0, None)])
+def test_map_interp_kpa_hint_below_sbp_40(sbp, dbp, shown):
+    from app import _map_interp, app
+    v = mean_arterial_pressure(sbp, dbp)
+    text, c = _map_interp(v, sbp, dbp)
+    assert ("kPa entered?" in text) is (shown is not None) and (shown is None or shown in text)
+    assert c == ("normal" if sbp == 120 else "crit")  # class unchanged
+    html = app.test_client().post("/", data={"calc": "map", "sbp": sbp, "dbp": dbp}).get_data(as_text=True)
+    assert f'class="val">{v}<' in html and ("kPa entered?" in html) is (shown is not None)
+    assert mean_arterial_pressure(16.0, 10.7) == 12.5  # numbers unchanged
+
+
+@pytest.mark.parametrize("sbp,dbp,hint", [
+    (16, 9.3, True),     # 120/70 mmHg in kPa was rejected with no hint of the fix
+    (39.9, 4, True),
+    (120, 8, False),     # dropped digit in DBP alone, not a unit slip
+    (40, 9.3, False),
+    (16, 3.9, False),
+    (8, 9, False)])      # SBP < DBP: not a consistent kPa reading
+def test_map_dbp_rejection_kpa_hint(sbp, dbp, hint):
+    with pytest.raises(ValueError, match="at least 10 mmHg") as e:
+        mean_arterial_pressure(sbp, dbp)
+    assert ("kPa entered? multiply by 7.5" in str(e.value)) is hint

@@ -140,10 +140,11 @@ def corrected_calcium(calcium: float, albumin: float) -> float:
 
 def alveolar_oxygen(paco2: float, fio2: float) -> float:
     """Alveolar gas equation PAO2 (mmHg) = FiO2 * (760 - 47) - PaCO2 / 0.8, at sea level"""
-    if paco2 <= 0:
-        raise ValueError("PaCO2 must be positive")
     _check_fio2(fio2)
-    return round(fio2 * (760 - 47) - paco2 / 0.8, 1)
+    alveolar = round(fio2 * (760 - 47) - paco2 / 0.8, 1)
+    if paco2 <= 0 or alveolar <= 0:
+        raise ValueError("PaCO2 must be positive and low enough for a positive alveolar PO2")
+    return alveolar
 
 
 def aa_gradient(pao2: float, paco2: float, fio2: float) -> float:
@@ -827,7 +828,6 @@ def lean_body_weight(weight: float, height_cm: float, sex: str) -> float:
 
 def arterial_alveolar_ratio(pao2: float, paco2: float, fio2: float) -> float:
     """a/A ratio = PaO2 / PAO2 (sea level); normal > 0.75, less FiO2-dependent than the A-a gradient"""
-    alveolar = alveolar_oxygen(paco2, fio2)
-    if pao2 <= 0 or alveolar <= 0:
-        raise ValueError("PaO2 and alveolar PO2 must be positive")
-    return round(pao2 / alveolar, 2)
+    if pao2 <= 0:
+        raise ValueError("PaO2 must be positive")
+    return round(pao2 / alveolar_oxygen(paco2, fio2), 2)

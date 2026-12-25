@@ -1006,6 +1006,9 @@ def test_alveolar_oxygen():
 def test_alveolar_oxygen_bad_input():
     with pytest.raises(ValueError):
         alveolar_oxygen(0, 0.21)
+    # PaCO2 130 on room air → PAO2 −12.8 mmHg, physically impossible; A-a gradient must reject it too
+    with pytest.raises(ValueError):
+        aa_gradient(50, 130, 0.21)
 
 
 def test_cha2ds2_vasc_score():

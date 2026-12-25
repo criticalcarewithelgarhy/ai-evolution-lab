@@ -1287,3 +1287,12 @@ outcome: accepted
 metrics: lines=721 dead=0
 note: Simplified first (lines were 720, at the 720 threshold) by moving the six duplicated "must be above 0" guards in calculator.py into one _require_positive helper, then made pf_ratio's "PaO2 below 20 mmHg — was it entered in kPa?" error also ask "or was a digit dropped (e.g. 10 for 100)?" when ten times the PaO2 is attainable at the given FiO2, because 10 was told only about kPa, with cases added; 60,507 calls compared before and after showed no numerical change and only that pf_ratio message differing; lines are now 721, above the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not the model that ran this generation; the idea/metrics lines of more than the last 20 log entries were displayed by mistake while reading context; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the tag push was again refused with HTTP 403 (the branch pushed fine).
 ---
+---
+gen: robust-0135
+date: 2026-12-25
+model: claude-sonnet-4-6
+idea: flag-swapped-sodium-low-chloride
+outcome: accepted
+metrics: lines=718 dead=0
+note: Simplified first (lines were 721, above the 720 threshold) by folding the huge-integer test into the non-finite test (same eight calls, each now checked for its own message), then made anion_gap ask "were the Na⁺ and Cl⁻ fields swapped?" for sodium 50–90 (exclusive) with chloride 90–160 (e.g. Na 85, Cl 140, a low chloride typed into the sodium box), which previously got only "Sodium outside 90–200", with cases added at the edges of that range; 4,851 calls compared before and after showed no numerical change and only that message differing; lines are now 718, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, the token insteadOf rewrite was not applied, and the tag push was again refused with HTTP 403 (the branch pushed fine).
+---

@@ -374,7 +374,8 @@ def cardiac_index(cardiac_output: float, height_cm: float, weight: float) -> flo
     """CI (L/min/m^2) = CO / Mosteller BSA; normal 2.5-4.0, < 2.2 suggests cardiogenic shock"""
     if cardiac_output <= 0:
         raise ValueError("Cardiac output must be positive")
-    return round(cardiac_output / body_surface_area(height_cm, weight), 2)
+    body_surface_area(height_cm, weight)  # validates height and weight
+    return round(cardiac_output / (height_cm * weight / 3600) ** 0.5, 2)  # unrounded BSA
 
 
 def systemic_vascular_resistance(

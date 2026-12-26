@@ -528,6 +528,8 @@ def test_body_surface_area_bad_height():
 def test_cardiac_index():
     # CO 5 L/min, 180 cm, 80 kg → BSA 2.0 m²; 5 / 2.0 = 2.5 L/min/m²
     assert cardiac_index(5, 180, 80) == 2.5
+    # 180 cm, 60 kg → BSA 1.732 m²; 3.8 / 1.732 = 2.19 (BSA rounded to 1.73 gave 2.20, missing < 2.2)
+    assert cardiac_index(3.8, 180, 60) == 2.19
 
 
 def test_cardiac_index_bad_cardiac_output():

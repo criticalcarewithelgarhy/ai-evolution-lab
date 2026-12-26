@@ -156,12 +156,13 @@ def creatinine_clearance(
         raise ValueError("Cockcroft-Gault is validated only for adults (age ≥ 18) — use a paediatric formula")
     if 1900 <= age <= 2100:  # e.g. 1975 typed into the age box got only "above 120 years"
         raise ValueError("Age looks like a birth year — enter age in years (e.g. 50), not 1975")
-    if 19000101 <= age <= 21001231:  # e.g. 19750315 (YYYYMMDD date of birth) got only "above 120 years — check for a typo"
-        raise ValueError("Age looks like a date of birth (YYYYMMDD) — enter age in years (e.g. 50)")
+    first, second = divmod(age // 10000, 100)  # 15031975 → 15, 3 (day and month in either order)
+    if 19000101 <= age <= 21001231 or (1900 <= age % 10000 <= 2100 and 1 <= min(first, second) <= 12 and max(first, second) <= 31):  # e.g. 19750315, 15031975 or 03151975 got only "check for a typo"
+        raise ValueError("Age looks like a date of birth — enter age in years (e.g. 50)")
     unit = "months" if 216 <= age <= 1440 else "days" if 6570 <= age <= 43830 else None  # 18–120 years, e.g. 600 / 18250 for a 50-year-old
     if unit:
         raise ValueError(f"Age above 120 years is implausible — it looks like age in {unit}; enter age in years")
-    if age > 120:  # e.g. age 150, weight 60: values in each other's box; 2500 or 15031975 (DDMMYYYY) cannot be a weight, so is no swap
+    if age > 120:  # e.g. age 150, weight 60: values in each other's box; 2500 cannot be a weight, so is no swap
         raise ValueError("Age above 120 years is implausible — " + ("were the age and weight fields swapped?" if age <= 400 and weight <= 120 else "check for a typo"))
     sex_key = sex.strip().lower() if isinstance(sex, str) else ""
     if sex_key not in ("m", "male", "f", "female"):

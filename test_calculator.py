@@ -589,3 +589,5 @@ def test_app_every_card_computes_its_placeholder_example():
     for hco3, acidosis in (("14", True), ("24", False)):  # AG 6 either way; a low gap must not hide a low bicarbonate
         body = client.post("/", data={"calc": "ag", "na": "135", "cl": str(129 - int(hco3)), "hco3": hco3}).get_data(as_text=True)
         assert "Low (&lt; 8) — check albumin" in body and ("normal-AG (hyperchloraemic) metabolic acidosis" in body) == acidosis, hco3
+    apnoea = client.post("/", data={"calc": "rsbi", "rsbi_rr": "0", "rsbi_vt": "400"}).get_data(as_text=True)
+    assert '<div class="interp crit">No spontaneous breaths' in apnoea and "success likely" not in apnoea  # RSBI 0 must not read as weanable

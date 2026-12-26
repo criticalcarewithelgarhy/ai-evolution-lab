@@ -488,7 +488,8 @@ def _cst_interp(v, dp=0):
     if v < 40: return "20–40 — reduced compliance (e.g. ARDS, oedema, fibrosis)" + note, "crit" if dp > 15 else "warn"
     return "≥ 40 — normal or near-normal compliance" + note, "crit" if dp > 15 else "normal"
 
-def _rsbi_interp(v, rr=0):
+def _rsbi_interp(v, rr=20):
+    if rr == 0: return "No spontaneous breaths (RR 0) — apnoea; RSBI not interpretable, not ready for a breathing trial", "crit"
     note = f" · RR {rr:g} > 35 breaths/min — tachypnoea is itself an SBT failure criterion" if rr > 35 else ""
     if v < 105: return "< 105 — weaning/extubation success likely" + note, "crit" if note else "normal"
     return "≥ 105 — high risk of weaning failure" + note, "crit"

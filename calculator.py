@@ -29,10 +29,8 @@ def _check_fio2(fio2: float) -> None:
 
 def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
     """MAP = DBP + 1/3 (SBP - DBP)"""
-    if systolic <= 0 or diastolic <= 0:
-        raise ValueError("Pressures must be positive")
-    if systolic < diastolic:
-        raise ValueError("Systolic must be >= diastolic")
+    if not (0 < diastolic <= systolic):
+        raise ValueError("Pressures must be positive with systolic >= diastolic")
     return round(diastolic + (systolic - diastolic) / 3, 1)
 
 

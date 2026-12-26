@@ -1336,3 +1336,13 @@ outcome: accepted
 metrics: lines=8578 dead=0
 note: Made _og_interp() in app.py report an osmolar gap below −14 as implausible, because a measured osmolality far below the calculated one (e.g. 240 vs 290, gap −50) was shown in green as "Normal", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0144 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0145
+date: 2026-12-26
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag opposite dysnatraemia in deficit cards
+outcome: accepted
+metrics: lines=8595 dead=0
+note: Made _fwd_interp() and _nad_interp() in app.py flag hyponatraemia on the free water deficit card and hypernatraemia on the sodium deficit card, because Na 110 was shown in green as "No free water deficit" and Na 165 in green as "No sodium deficit", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0145 tag push was refused with HTTP 403.
+---

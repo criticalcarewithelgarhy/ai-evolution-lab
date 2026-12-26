@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0145 · 2026-12-26 · Fixed: the water and sodium deficit cards no longer show the opposite sodium disorder as normal</span>
+  <span>gen-wild-0146 · 2026-12-26 · Fixed: the corrected QT card no longer shows a short QTc as normal</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3974,7 +3974,9 @@ def _qtc_interp(v, sex):
     upper = 470 if sex == "female" else 450
     if v > 500:   return "> 500 ms — high risk of torsades; review QT-prolonging drugs, K⁺, Mg²⁺", "crit"
     if v > upper: return f"> {upper} ms — prolonged QTc", "warn"
-    return f"≤ {upper} ms — normal (Bazett overcorrects at high HR)", "normal"
+    # "Not prolonged" is not the same as normal: QT 280 at HR 60 was shown in green
+    if v < 350:   return "< 350 ms — short QTc; check Ca²⁺, K⁺, digoxin and the QT measurement (Bazett undercorrects at low HR)", "warn"
+    return f"350–{upper} ms — normal (Bazett overcorrects at high HR)", "normal"
 
 def _rsbi_interp(v, rr):
     # A low index from too few breaths is respiratory depression, not readiness: RR 0 was shown as favourable

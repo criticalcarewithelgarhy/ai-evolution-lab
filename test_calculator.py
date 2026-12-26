@@ -2516,3 +2516,23 @@ def test_deficit_cards_flag_the_opposite_sodium_disorder(monkeypatch):
     assert deficit("fwd", "135")[2] == "normal" and deficit("nad", "145")[2] == "normal"
     assert deficit("fwd", "160")[2] == "crit" and deficit("fwd", "150")[2] == "warn"
     assert deficit("nad", "118")[2] == "crit" and deficit("nad", "128")[2] == "warn"
+
+
+def test_short_qtc_is_not_normal(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def qtc(qt, sex="male"):
+        # HR 60 makes RR 1 s, so QTc equals the QT entered
+        return client.post("/", data=dict(calc="qtc", qtc_qt=qt, qtc_hr="60", qtc_sex=sex)).get_json()
+
+    # QT 280 at HR 60 was shown in green as "normal"
+    for sex in ("male", "female"):
+        assert qtc("280", sex)["qtc"] == 280.0
+        assert "short QTc" in qtc("280", sex)["qtc_interp"] and qtc("280", sex)["qtc_cls"] == "warn"
+    assert qtc("349")["qtc_cls"] == "warn" and qtc("350")["qtc_cls"] == "normal"
+    # The upper limits are unchanged
+    assert qtc("450")["qtc_cls"] == "normal" and qtc("451")["qtc_cls"] == "warn"
+    assert qtc("470", "female")["qtc_cls"] == "normal" and qtc("501")["qtc_cls"] == "crit"

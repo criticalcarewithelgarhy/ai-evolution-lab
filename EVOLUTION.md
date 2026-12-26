@@ -1341,3 +1341,12 @@ outcome: accepted
 metrics: lines=719 dead=0
 note: Lines were 719 (below the 720 threshold) so no deletion was needed; limited creatinine_clearance's "were the age and weight fields swapped?" hint to ages up to 400, because ages such as 2500 or 15031975 (a DDMMYYYY date of birth) with a normal weight were also asked about a swap although no such number can be a weight, and now get "check for a typo", with cases added; 4,158 calls compared before and after showed no numerical change and only that message differing; lines still 719; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo had to be attached with push access before pushing, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0141
+date: 2026-12-26
+model: claude-sonnet-4-6
+idea: report-missing-sex-with-blanks
+outcome: accepted
+metrics: lines=721 dead=0
+note: Lines were 719 (below the 720 threshold) so no deletion was needed; the app's CrCl form now lists an unselected sex together with blank number fields (e.g. "Missing values for creatinine, sex"), which previously was reported only after the numbers had been filled in, with a case added; 391 form posts compared before and after showed no change in any calculated value and 84 differing, all in the error message; lines are now 721, above the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

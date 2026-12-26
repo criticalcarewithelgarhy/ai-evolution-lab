@@ -559,6 +559,7 @@ function lightsCriteria(pleuralProtein, serumProtein, pleuralLdh, serumLdh, ldhU
 
 function curb65Score(confusion, bun, rr, sbp, dbp, age) {
     // CURB-65 (0-5): +1 each for confusion, BUN > 19 mg/dL (urea > 7 mmol/L), RR >= 30, SBP < 90 or DBP <= 60 mmHg, age >= 65 — >= 3 suggests severe CAP
+    if (typeof confusion !== "boolean") throw new Error("Confusion must be true or false");
     if (![bun, rr, sbp, dbp, age].every((v) => Number.isFinite(v) && v >= 0)) throw new Error("BUN, RR, BP and age must be >= 0");
     return (confusion ? 1 : 0) + (bun > 19 ? 1 : 0) + (rr >= 30 ? 1 : 0) + (sbp < 90 || dbp <= 60 ? 1 : 0) + (age >= 65 ? 1 : 0);
 }

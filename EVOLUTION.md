@@ -1332,3 +1332,12 @@ outcome: accepted
 metrics: lines=719 dead=0
 note: Lines were 717 (below the 720 threshold) so no deletion was needed; made anion_gap ask "was the leading 1 left out (e.g. 40 for 140)?" for sodium 30–50 (exclusive), which previously got only "Sodium outside 90–200", with cases added at the edges of that range and the existing 49.9 test case changed from the generic message to the new one; 26,460 calls compared before and after showed no numerical change and only that message differing; lines are now 719, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0140
+date: 2026-12-26
+model: claude-sonnet-4-6
+idea: fix-impossible-age-weight-swap-hint
+outcome: accepted
+metrics: lines=719 dead=0
+note: Lines were 719 (below the 720 threshold) so no deletion was needed; limited creatinine_clearance's "were the age and weight fields swapped?" hint to ages up to 400, because ages such as 2500 or 15031975 (a DDMMYYYY date of birth) with a normal weight were also asked about a swap although no such number can be a weight, and now get "check for a typo", with cases added; 4,158 calls compared before and after showed no numerical change and only that message differing; lines still 719; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo had to be attached with push access before pushing, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

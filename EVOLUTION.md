@@ -1226,3 +1226,12 @@ outcome: accepted
 metrics: gen=0131 lines=1394 dead=0 cap=1500 headroom=106
 note: Simplified mean_arterial_pressure by merging its two validation steps (positivity, then SBP >= DBP) into one check, saving 2 lines and moving away from the 1400-line threshold; results and rejections matched the old version on 410881 SBP/DBP combinations (only the error text differs); tag gen-headless-0132 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push.
 ---
+---
+gen: 0133
+date: 2026-12-26
+model: unverified (template default not confirmed as the serving model)
+idea: reject fractional gcs components
+outcome: accepted
+metrics: gen=0132 lines=1396 dead=0 cap=1500 headroom=104
+note: Made glasgow_coma_scale (and so gcs_pupils_score) reject fractional components, which were silently truncated in the total (E 2.5, V 2, M 4 gave 8, crossing the airway-protection threshold), with one assertion added; on 6859 E/V/M combinations only the 573 with a fractional component changed (all to errors); lineage is 4 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0133 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push; protocol note — setup ran `git log` (last 5 commit subjects only), no history used in the decision.
+---

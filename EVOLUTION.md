@@ -1307,3 +1307,12 @@ outcome: accepted
 metrics: lines=1321 dead=0
 note: The anion gap cards only looked for normal-AG acidosis when the gap was 8–12, so a gap below 8 with a low HCO₃⁻ (e.g. Na 135, Cl 115, HCO₃⁻ 14, AG 6) said just "check albumin"; the low band now also warns of possible normal-AG (hyperchloraemic) metabolic acidosis when HCO₃⁻ < 22, changing only interpretation text with the AG value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 3 lines added (1318 → 1321, all in test_calculator.py); the gen-0140 tag was NOT pushed (HTTP 403, main pushed fine alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0141
+date: 2026-12-26
+model: claude-sonnet-4-6
+idea: flag apnoea in rsbi
+outcome: accepted
+metrics: lines=1324 dead=0
+note: The rapid shallow breathing index card showed a green "weaning/extubation success likely" when the respiratory rate was 0 (RSBI 0), so it now gives a crit "no spontaneous breaths — apnoea, RSBI not interpretable" message, changing only interpretation text with the RSBI value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 3 lines added (1321 → 1324: 1 in app.py, 2 in test_calculator.py); the gen-0141 tag was NOT pushed (HTTP 403, main pushed fine alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

@@ -564,6 +564,7 @@ def _o2er_interp(v, svo2=100, sao2=100):
     return "> 40% — supply-dependent range; risk of tissue hypoxia" + note, "crit"
 
 def _uo_interp(v, hours):
+    if v > 3: return "> 3 mL/kg/h — polyuria; consider diabetes insipidus, osmotic diuresis or diuretics; check Na⁺ and volume status", "warn"
     if v >= 0.5: return "≥ 0.5 mL/kg/h — adequate urine output", "normal"
     if v == 0 and hours >= 12: return "Anuria for ≥ 12 h — KDIGO AKI stage 3 (urine criterion)", "crit"
     if v < 0.3 and hours >= 24: return "< 0.3 mL/kg/h for ≥ 24 h — KDIGO AKI stage 3 (urine criterion)", "crit"

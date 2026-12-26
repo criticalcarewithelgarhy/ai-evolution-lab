@@ -591,3 +591,5 @@ def test_app_every_card_computes_its_placeholder_example():
         assert "Low (&lt; 8) — check albumin" in body and ("normal-AG (hyperchloraemic) metabolic acidosis" in body) == acidosis, hco3
     apnoea = client.post("/", data={"calc": "rsbi", "rsbi_rr": "0", "rsbi_vt": "400"}).get_data(as_text=True)
     assert '<div class="interp crit">No spontaneous breaths' in apnoea and "success likely" not in apnoea  # RSBI 0 must not read as weanable
+    for vol, cls, text in (("1260", "normal", "adequate urine output"), ("1800", "warn", "polyuria")):  # 70 kg over 6 h: 3.0 and 4.29 mL/kg/h
+        assert re.search(f'<div class="interp {cls}">[^<]*{text}', client.post("/", data={"calc": "uo", "uo_vol": vol, "uo_wt": "70", "uo_hr": "6"}).get_data(as_text=True)), vol

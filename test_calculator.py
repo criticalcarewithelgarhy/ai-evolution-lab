@@ -3075,3 +3075,33 @@ def test_abc_transfusion_bad_input():
     for args in ((False, -1, 80, False), (False, 120, -1, False)):
         with pytest.raises(ValueError):
             abc_transfusion_score(*args)
+
+
+from calculator import vasoactive_inotropic_score
+
+
+def test_vis_single_drugs():
+    assert vasoactive_inotropic_score() == 0
+    assert vasoactive_inotropic_score(dopamine=5) == 5
+    assert vasoactive_inotropic_score(dobutamine=7.5) == 7.5
+    assert vasoactive_inotropic_score(epinephrine=0.05) == 5
+    assert vasoactive_inotropic_score(norepinephrine=0.2) == 20
+    assert vasoactive_inotropic_score(milrinone=0.5) == 5
+
+
+def test_vis_vasopressin_uses_weight():
+    # 0.04 U/min / 80 kg = 0.0005 U/kg/min x 10 000 = 5
+    assert vasoactive_inotropic_score(vasopressin_u_min=0.04, weight_kg=80) == 5
+    assert vasoactive_inotropic_score(vasopressin_u_min=0.04, weight_kg=40) == 10
+
+
+def test_vis_combined():
+    # 3 + 5 + 10 + 30 + 2.5 + 5 = 55.5
+    assert vasoactive_inotropic_score(3, 5, 0.1, 0.3, 0.25, 0.04, 80) == 55.5
+
+
+def test_vis_bad_input():
+    for kw in ({"dopamine": -1}, {"norepinephrine": -0.1}, {"vasopressin_u_min": -0.01, "weight_kg": 80},
+               {"vasopressin_u_min": 0.04}, {"dopamine": 5, "weight_kg": 0}):
+        with pytest.raises(ValueError):
+            vasoactive_inotropic_score(**kw)

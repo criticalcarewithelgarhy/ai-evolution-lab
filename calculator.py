@@ -2776,3 +2776,25 @@ def abc_transfusion_score(penetrating: bool, systolic: float, heart_rate: float,
     if systolic < 0 or heart_rate < 0:
         raise ValueError("Systolic BP and heart rate must be non-negative")
     return int(bool(penetrating)) + int(systolic <= 90) + int(heart_rate >= 120) + int(bool(fast_positive))
+
+
+def vasoactive_inotropic_score(dopamine: float = 0, dobutamine: float = 0, epinephrine: float = 0,
+                               norepinephrine: float = 0, milrinone: float = 0,
+                               vasopressin_u_min: float = 0, weight_kg: float = None) -> float:
+    """
+    Vasoactive-Inotropic Score (Gaies 2010); higher = more cardiovascular drug support.
+    VIS = dopamine + dobutamine + 100 x epinephrine + 100 x norepinephrine + 10 x milrinone
+          + 10 000 x vasopressin (U/kg/min). All other doses in mcg/kg/min.
+    Vasopressin is taken in U/min, as prescribed in adults, and divided by weight_kg (needed only then).
+    Validated in infants after cardiac surgery. Adult cardiac surgery bands for the highest score in
+    the first 24 h (Koponen 2019): 0-5, > 5-15, > 15-30, > 30-45, > 45.
+    """
+    if min(dopamine, dobutamine, epinephrine, norepinephrine, milrinone, vasopressin_u_min) < 0:
+        raise ValueError("Doses must be non-negative")
+    if weight_kg is not None and weight_kg <= 0:
+        raise ValueError("Weight must be positive")
+    if vasopressin_u_min > 0 and weight_kg is None:
+        raise ValueError("Weight is required when vasopressin is given")
+    vasopressin = vasopressin_u_min / weight_kg if vasopressin_u_min > 0 else 0
+    return round(dopamine + dobutamine + 100 * (epinephrine + norepinephrine) + 10 * milrinone
+                 + 10000 * vasopressin, 1)

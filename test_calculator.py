@@ -2494,3 +2494,25 @@ def test_strongly_negative_osmolar_gap_is_not_normal(monkeypatch):
     # Mildly negative gaps are common, and the other grades are unchanged
     assert og("276")["og_cls"] == "normal" and og("285")["og_cls"] == "normal"
     assert og("299")["og_cls"] == "normal" and og("300")["og_cls"] == "warn" and og("310")["og_cls"] == "crit"
+
+
+def test_deficit_cards_flag_the_opposite_sodium_disorder(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def deficit(card, na):
+        r = client.post("/", data={"calc": card, f"{card}_na": na, f"{card}_weight": "70", f"{card}_sex": "male"}).get_json()
+        return r[card], r[f"{card}_interp"], r[f"{card}_cls"]
+
+    # Na 110 was green "No free water deficit" and Na 165 was green "No sodium deficit"
+    assert deficit("fwd", "110")[0] == -9.0
+    assert "hyponatraemia" in deficit("fwd", "110")[1] and deficit("fwd", "110")[2] == "crit"
+    assert deficit("fwd", "134")[2] == "warn"
+    assert "hypernatraemia" in deficit("nad", "165")[1] and deficit("nad", "165")[2] == "crit"
+    assert deficit("nad", "146")[2] == "warn"
+    # A normal sodium and the disorder each formula is meant for keep their grading
+    assert deficit("fwd", "135")[2] == "normal" and deficit("nad", "145")[2] == "normal"
+    assert deficit("fwd", "160")[2] == "crit" and deficit("fwd", "150")[2] == "warn"
+    assert deficit("nad", "118")[2] == "crit" and deficit("nad", "128")[2] == "warn"

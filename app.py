@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0144 · 2026-12-26 · Fixed: the osmolar gap card no longer calls a strongly negative gap normal</span>
+  <span>gen-wild-0145 · 2026-12-26 · Fixed: the water and sodium deficit cards no longer show the opposite sodium disorder as normal</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3613,7 +3613,9 @@ def _cna_interp(v):
     if v <= 145: return "Normal (135–145 mEq/L)", "normal"
     return "Elevated — hypernatraemia / free water deficit", "warn"
 
-def _fwd_interp(v):
+def _fwd_interp(v, na):
+    # "No deficit" must not make the opposite sodium disorder look normal: Na 110 was shown in green
+    if na < 135: return "Na < 135 — hyponatraemia: relative water excess, not a deficit; this formula applies only to hypernatraemia", "crit" if na < 120 else "warn"
     if v <= 0:   return "No free water deficit (Na ≤ 140)", "normal"
     if v < 4:    return "Mild deficit — correct Na ≤ 10 mEq/L per 24 h", "warn"
     return "Significant deficit — correct Na ≤ 10 mEq/L per 24 h", "crit"
@@ -3630,6 +3632,7 @@ def _am_interp(v, na):
     return msg, "crit" if abs(v) > 8 else "warn" if abs(v) > 4 else "normal"
 
 def _nad_interp(v, na, target):
+    if na > 145: return "Na > 145 — hypernatraemia: this formula applies only to hyponatraemia; use the free water deficit instead", "crit" if na > 160 else "warn"
     if v <= 0:   return "No sodium deficit (Na at or above target)", "normal"
     ml = round(v / 513 * 1000)
     msg = f"≈ {ml} mL of 3% saline (513 mEq/L) to replace — correct ≤ 8–10 mEq/L per 24 h; recheck Na often"
@@ -4546,10 +4549,9 @@ def index():
 
     elif calc == "fwd":
         try:
-            v = free_water_deficit(
-                float(form["fwd_na"]), float(form["fwd_weight"]), form.get("fwd_sex", "male"),
-            )
-            interp, cls = _fwd_interp(v)
+            na = float(form["fwd_na"])
+            v = free_water_deficit(na, float(form["fwd_weight"]), form.get("fwd_sex", "male"))
+            interp, cls = _fwd_interp(v, na)
             results.update(fwd=v, fwd_interp=interp, fwd_cls=cls)
         except Exception as e:
             results["fwd_error"] = _error_text(e)

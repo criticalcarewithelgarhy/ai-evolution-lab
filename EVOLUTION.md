@@ -1350,3 +1350,12 @@ outcome: accepted
 metrics: lines=721 dead=0
 note: Lines were 719 (below the 720 threshold) so no deletion was needed; the app's CrCl form now lists an unselected sex together with blank number fields (e.g. "Missing values for creatinine, sex"), which previously was reported only after the numbers had been filled in, with a case added; 391 form posts compared before and after showed no change in any calculated value and 84 differing, all in the error message; lines are now 721, above the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0142
+date: 2026-12-26
+model: claude-sonnet-4-6
+idea: recognise-day-first-birth-date
+outcome: accepted
+metrics: lines=719 dead=0
+note: Simplified first (lines were 721, above the 720 threshold) by folding a loop of five message-less anion gap cases in test_calculator.py into the existing message-checked loops (Na 14 and Cl 1040 were already covered in kind and were dropped; the other three now also check their message), then made creatinine_clearance recognise a day-first or month-first date of birth in the age box (e.g. 15031975 or 03151975) as a date of birth, which previously got only "check for a typo" although YYYYMMDD was already recognised; the existing 15031975 test case changed from the typo message to the new one, and the YYYYMMDD message no longer names its format; 4,851 calls compared before and after showed no numerical change and 450 differing, all now the date-of-birth message; lines are now 719, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

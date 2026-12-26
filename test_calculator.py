@@ -2455,3 +2455,25 @@ def test_infusate_that_worsens_dysnatraemia_is_flagged(monkeypatch):
     assert am("120", "513")["am_cls"] == "crit"
     assert am("140", "77")["am_cls"] == "normal" and "worsen" not in am("140", "77")["am_interp"]
     assert "No expected change" in am("120", "120")["am_interp"]
+
+
+def test_urine_output_is_staged_by_collection_period(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def uo(rate, hours):
+        r = client.post("/", data=dict(calc="uo", uo_vol=str(rate * 100 * hours), uo_weight="100", uo_hours=str(hours))).get_json()
+        return r["uo_interp"], r["uo_cls"]
+
+    # 0.4 mL/kg/h over 14 h was only a warning naming both stage 1 and stage 2
+    assert "stage 2" in uo(0.4, 14)[0] and uo(0.4, 14)[1] == "crit"
+    assert "stage 1" in uo(0.4, 6)[0] and uo(0.4, 6)[1] == "warn"
+    assert "too short" in uo(0.4, 2)[0] and uo(0.4, 2)[1] == "warn"
+    # Below 0.3 is stage 3 only from 24 h, but stays red before that
+    assert "stage 3" in uo(0.2, 24)[0] and "stage 2" in uo(0.2, 12)[0]
+    assert "stage 1" in uo(0.2, 6)[0] and uo(0.2, 6)[1] == "crit"
+    assert "too short" in uo(0, 2)[0] and uo(0, 2)[1] == "crit"
+    assert "Anuria" in uo(0, 12)[0]
+    assert "stage 2" in uo(0.4, 30)[0] and uo(0.5, 24)[1] == "normal"

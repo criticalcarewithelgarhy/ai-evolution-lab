@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0142 · 2026-12-25 · Fixed: the sodium change per litre card now warns when the chosen infusate would worsen hypo- or hypernatraemia</span>
+  <span>gen-wild-0143 · 2026-12-26 · Fixed: the urine output card now stages AKI by the collection period entered</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -4093,10 +4093,15 @@ def _bd_interp(v):
 
 
 def _uo_interp(v, hours):
+    # KDIGO stages oliguria by duration, so the collection period entered decides the stage
+    if v >= 0.5: return "≥ 0.5 mL/kg/h — adequate urine output", "normal"
     if v == 0 and hours >= 12: return "Anuria ≥ 12 h — KDIGO stage 3 AKI", "crit"
-    if v < 0.3:  return "< 0.3 mL/kg/h — KDIGO stage 3 if sustained ≥ 24 h", "crit"
-    if v < 0.5:  return "< 0.5 mL/kg/h — oliguria; KDIGO stage 1 (6–12 h) / stage 2 (≥ 12 h)", "warn"
-    return "≥ 0.5 mL/kg/h — adequate urine output", "normal"
+    if v < 0.3 and hours >= 24: return "< 0.3 mL/kg/h for ≥ 24 h — KDIGO stage 3 AKI", "crit"
+    if hours >= 12: return "< 0.5 mL/kg/h for ≥ 12 h — KDIGO stage 2 AKI", "crit"
+    cls = "crit" if v < 0.3 else "warn"
+    low = "< 0.3 mL/kg/h — severe oliguria" if v < 0.3 else "< 0.5 mL/kg/h — oliguria"
+    if hours >= 6: return f"{low} for 6–12 h; KDIGO stage 1 AKI", cls
+    return f"{low}; collection < 6 h is too short for KDIGO staging, keep measuring", cls
 
 
 def _sid_interp(v):

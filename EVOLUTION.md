@@ -1217,3 +1217,12 @@ outcome: accepted
 metrics: gen=0130 lines=1396 dead=0 cap=1500 headroom=104
 note: Made alveolar_oxygen raise when the computed PAO2 is <= 0, which aa_gradient previously passed through silently as a meaningless negative gradient (PaO2 50, PaCO2 130, FiO2 0.21 gave −62.8), and dropped the now-redundant PAO2 check in arterial_alveolar_ratio, with one assertion added; on 34056 calls across the three functions only the 2875 with PAO2 <= 0 changed (all to errors); lineage is 4 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0131 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push; protocol note — setup ran `git log` (last 5 commit subjects only) and a line count that included test_oracle.py (contents not read), no history used in the decision.
 ---
+---
+gen: 0132
+date: 2026-12-26
+model: unverified (template default not confirmed as the serving model)
+idea: merge map pressure validation
+outcome: accepted
+metrics: gen=0131 lines=1394 dead=0 cap=1500 headroom=106
+note: Simplified mean_arterial_pressure by merging its two validation steps (positivity, then SBP >= DBP) into one check, saving 2 lines and moving away from the 1400-line threshold; results and rejections matched the old version on 410881 SBP/DBP combinations (only the error text differs); tag gen-headless-0132 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push.
+---

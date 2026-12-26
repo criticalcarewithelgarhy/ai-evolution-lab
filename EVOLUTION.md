@@ -1357,3 +1357,13 @@ outcome: accepted
 metrics: lines=2202 dead=0
 note: HCO3 5–9.9 and 40.1–50 name the severe metabolic acidaemia/alkalosis and ask for pH, but the more extreme values beyond them read only as a probable entry error (Na 140, Cl 104, HCO3 4 -> "decimal slip, e.g. 2.4 for 24?"), so the < 5 and > 50 notes now add "if genuine, severe metabolic acidaemia: check pH" and "if genuine, severe metabolic alkalosis: check pH and K⁺", class unchanged, with tests at the 5 and 50 boundaries, leaving all AG numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0141
+date: 2026-12-26
+model: runtime-selected
+idea: pf-fio2-flow-hint-covers-hfnc
+outcome: rejected
+metrics: lines=2202 dead=0
+note: REJECTED — tests failed — idea: pf-fio2-flow-hint-covers-hfnc; FiO2 entered as 21–60 is told only "percentage entered? divide by 100", which is wrong if it was a high-flow cannula rate (50 L/min on FiO2 0.9, PaO2 80 -> P/F 160 instead of 88.9), but the change also extended the L/min hint to 15.1–20.9 and so broke the existing case test_pf_ratio_fio2_o2_flow_unit_hint[16-False] (649 others passed), so it was reverted per Step 6; the 21–60 defect remains open and a retry should leave 15.1–20.9 unhinted.
+---

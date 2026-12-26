@@ -211,8 +211,8 @@ def index():
             upload = next((k for k in fields if k in request.files), None)  # a file-upload field got "Missing value for sbp"; an uploaded sex got "none was given"
             if upload:
                 raise ValueError(f"Value for {upload} was sent as a file upload — type the number into the form field")
-            missing = [k for k in keys if not (form.get(k) or "").strip()]
-            if len(missing) > 1:  # an empty form reported only the first blank field, e.g. "Missing value for sbp"
+            missing = [k for k in fields if not (form.get(k) or "").strip()]
+            if len(missing) > 1:  # an empty form reported only the first blank field, e.g. "Missing value for sbp"; an unselected sex was left out of the list
                 raise ValueError(f"Missing values for {', '.join(missing)} — fill in every field")
             args = [_num(form, k) for k in keys] + ([form.get("sex")] if calc == "crcl" else [])
             v = fn(*args)

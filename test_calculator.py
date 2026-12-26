@@ -247,6 +247,8 @@ def test_app_rejects_oversized_post(client):
 def test_app_decimal_comma_gets_specific_error(client):
     html = client.post("/", data={"calc": "crcl", "age": "50", "weight": " ", "sex": "male"}).get_data(as_text=True)
     assert "Missing values for weight, creatinine" in html  # previously named only the first blank field
+    html = client.post("/", data={"calc": "crcl", "age": "50", "weight": "70", "creatinine": "", "sex": " "}).get_data(as_text=True)
+    assert "Missing values for creatinine, sex" in html  # the unselected sex was only reported after creatinine was filled in
     html = client.post("/", data={"calc": "map", "sbp": "120"}).get_data(as_text=True)
     assert "Missing value for dbp" in html
 

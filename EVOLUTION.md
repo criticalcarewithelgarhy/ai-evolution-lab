@@ -1347,3 +1347,13 @@ outcome: accepted
 metrics: lines=2185 dead=0
 note: BP entered in kPa had no unit hint although PaO2 has one (16/10.7 kPa = 120/80 mmHg -> MAP 12.5 read only "severe hypotension (peri-arrest?)", and 16/9.3 was rejected with a bare "at least 10 mmHg"), so SBP < 40 now adds "kPa entered? (× 7.5 = 120/80 mmHg)" with band and class unchanged and the DBP rejection names the fix when SBP is also < 40 and DBP ≥ 4, with boundary tests, leaving all MAP numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0140
+date: 2026-12-26
+model: runtime-selected
+idea: ag-extreme-hco3-names-severe-disorder
+outcome: accepted
+metrics: lines=2202 dead=0
+note: HCO3 5–9.9 and 40.1–50 name the severe metabolic acidaemia/alkalosis and ask for pH, but the more extreme values beyond them read only as a probable entry error (Na 140, Cl 104, HCO3 4 -> "decimal slip, e.g. 2.4 for 24?"), so the < 5 and > 50 notes now add "if genuine, severe metabolic acidaemia: check pH" and "if genuine, severe metabolic alkalosis: check pH and K⁺", class unchanged, with tests at the 5 and 50 boundaries, leaving all AG numerical output unchanged (git tag push was refused; commit is on the branch).
+---

@@ -42,7 +42,10 @@ def pf_ratio(pao2: float, fio2: float) -> float:
         if 21 <= fio2 <= 100:
             # FiO2 as a percentage (40 for 0.40) is the most common unit slip; the bare range
             # message gave no hint of the fix (and 40 would otherwise imply P/F ÷ 100)
-            raise ValueError("FiO2 must be between 0.21 and 1.0 (percentage entered? divide by 100)")
+            # 21-60 is also a high-flow nasal cannula rate: 50 L/min on FiO2 0.9, PaO2 80, "divided by 100"
+            # gives P/F 160 (moderate) instead of 88.9 (severe); name both readings there
+            hfnc = "; if high-flow O2 in L/min, enter the set FiO2 instead" if fio2 <= 60 else ""
+            raise ValueError(f"FiO2 must be between 0.21 and 1.0 (percentage entered? divide by 100{hfnc})")
         if 1 < fio2 <= 15:
             # O2 flow in L/min (2 L nasal cannula, 10 L mask) is the other common slip; bare
             # range message gave no hint, and flow -> FiO2 is device-dependent, so ask for FiO2

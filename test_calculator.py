@@ -2057,3 +2057,14 @@ def test_app_extreme_hco3_names_disorder_if_genuine(cl, hco3, alb, acid, alk):
     assert html.count("if genuine, severe metabolic alkalosis: check pH and K⁺") == int(alk)
     if acid or alk:
         assert 'interp crit">' in html.split('id="ag"')[1].split("if genuine")[0]
+
+
+@pytest.mark.parametrize("fio2, flow", [(21, True), (50, True), (60, True), (60.1, False), (100, False)])
+def test_pf_ratio_fio2_percentage_hint_names_high_flow(fio2, flow):
+    # A high-flow cannula rate (50 L/min on FiO2 0.9, PaO2 80) was told only to "divide by 100",
+    # giving P/F 160 instead of 88.9; 21-60 now names both readings, above 60 only the percentage
+    from app import app
+    html = app.test_client().post("/", data={"calc": "pf", "pao2": "80", "fio2": str(fio2)}).get_data(as_text=True)
+    assert "percentage entered? divide by 100" in html
+    assert ("high-flow O2 in L/min, enter the set FiO2" in html) is flow
+    assert pf_ratio(80, 0.5) == 160.0 and pf_ratio(80, 0.9) == 88.9  # numbers unchanged

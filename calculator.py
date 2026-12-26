@@ -2736,3 +2736,31 @@ def injury_severity_score(ais) -> int:
     if 6 in ais:
         return 75
     return int(sum(code ** 2 for code in sorted(ais)[-3:]))
+
+
+# TRISS coefficients (MTOS, 1995 revision): intercept, RTS, ISS, age index
+TRISS_COEFFICIENTS = {
+    "blunt": (-0.4499, 0.8085, -0.0835, -1.7430),
+    "penetrating": (-2.5355, 0.9934, -0.0651, -1.1360),
+}
+
+
+def triss_survival(rts: float, iss: int, age: float, mechanism: str) -> float:
+    """
+    TRISS probability of survival after trauma (Boyd 1987; MTOS coefficients, 1995 revision), in %.
+    Ps = 1 / (1 + e^-b), b = b0 + b1 x RTS + b2 x ISS + b3 x age index (1 if age >= 55 years, else 0).
+    rts: weighted Revised Trauma Score 0-7.8408 (not the 0-12 triage RTS); iss: 0-75.
+    mechanism: 'blunt' | 'penetrating'; under 15 years the blunt coefficients are used for both.
+    Meant for audit and benchmarking of groups, not for decisions in an individual patient.
+    """
+    if mechanism not in TRISS_COEFFICIENTS:
+        raise ValueError("Mechanism must be 'blunt' or 'penetrating'")
+    if not 0 <= rts <= 7.8408:
+        raise ValueError("RTS must be between 0 and 7.8408")
+    if iss not in range(76):
+        raise ValueError("ISS must be an integer 0–75")
+    if age < 0:
+        raise ValueError("Age must be non-negative")
+    b0, b_rts, b_iss, b_age = TRISS_COEFFICIENTS["blunt" if age < 15 else mechanism]
+    b = b0 + b_rts * rts + b_iss * iss + b_age * (age >= 55)
+    return round(100 / (1 + math.exp(-b)), 1)

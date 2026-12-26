@@ -3021,3 +3021,33 @@ def test_iss_bad_input():
     for ais in ([0] * 5, [0] * 7, [7, 0, 0, 0, 0, 0], [0, -1, 0, 0, 0, 0], [6, 0, 0, 0, 0, 2.5], [None] + [0] * 5):
         with pytest.raises(ValueError):
             injury_severity_score(ais)
+
+
+from calculator import triss_survival
+
+
+def test_triss_blunt():
+    # b = -0.4499 + 0.8085 x 7.8408 - 0.0835 x 25 = 3.8019 -> 97.8 %
+    assert triss_survival(7.8408, 25, 30, "blunt") == 97.8
+    # RTS 0, ISS 75, age index 1: b = -0.4499 - 6.2625 - 1.743 = -8.4554 -> 0.0 %
+    assert triss_survival(0, 75, 80, "blunt") == 0.0
+
+
+def test_triss_penetrating():
+    # b = -2.5355 + 0.9934 x 4.007 - 0.0651 x 25 = -0.1824 -> 45.5 %
+    assert triss_survival(4.007, 25, 30, "penetrating") == 45.5
+
+
+def test_triss_age_boundaries():
+    # age index switches at 55: b = 0.7023 -> 66.9 %, minus 1.743 = -1.0407 -> 26.1 %
+    assert [triss_survival(4.007, 25, a, "blunt") for a in (54, 55)] == [66.9, 26.1]
+    # under 15 the blunt coefficients apply whatever the mechanism
+    assert triss_survival(4.007, 25, 14, "penetrating") == 66.9
+    assert triss_survival(4.007, 25, 15, "penetrating") == 45.5
+
+
+def test_triss_bad_input():
+    for args in ((-0.1, 25, 30, "blunt"), (12, 25, 30, "blunt"), (7, -1, 30, "blunt"), (7, 76, 30, "blunt"),
+                 (7, 10.5, 30, "blunt"), (7, 25, -1, "blunt"), (7, 25, 30, "burn")):
+        with pytest.raises(ValueError):
+            triss_survival(*args)

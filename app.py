@@ -571,8 +571,10 @@ def index():
             # HCO3 < 5 is below most analysers' reportable range ("< 5"), and a decimal slip
             # (2.4 for 24: Na 140, Cl 104 -> AG 33.6 "Markedly elevated") invents a high-AG
             # acidosis; it still computes (oracle/extreme DKA), but the raw line now asks to verify
+            # Both verify-notes read only as an entry error, so a genuine HCO3 4 never got the "severe metabolic
+            # acidaemia; check pH" that HCO3 5–9.9 gets (likewise > 50 vs 40.1–50); name the disorder if genuine
             hco3_note = (" — HCO₃ < 5 mEq/L: below most labs' reportable range; verify "
-                         "(decimal slip, e.g. 2.4 for 24?)") if float(form["hco3"]) < 5 else ""
+                         "(decimal slip, e.g. 2.4 for 24?); if genuine, severe metabolic acidaemia: check pH") if float(form["hco3"]) < 5 else ""
             # HCO3 > 50 passes validation (≤ 100) but is above most analysers' reportable range and
             # rarely survivable; it is where a transposed/extra digit lands (Na 140, Cl 78, HCO3 52 for
             # 25 -> AG 10 read only warn "metabolic alkalosis?"), so the mirror of < 5 asks to verify
@@ -588,7 +590,7 @@ def index():
                 hco3_note = " — HCO₃ > 40 mEq/L: critical bicarbonate (severe metabolic alkalosis); check pH and K⁺"
             if float(form["hco3"]) > 50:
                 hco3_note = (" — HCO₃ > 50 mEq/L: above most labs' reportable range; verify "
-                             "(transposed digits, e.g. 52 for 25?)")
+                             "(transposed digits, e.g. 52 for 25?); if genuine, severe metabolic alkalosis: check pH and K⁺")
             # Na < 120 or > 160 is a critical value (seizure/osmotic-demyelination risk) that the AG
             # panel hid behind its AG label (Na 180, Cl 140, HCO3 28 -> AG 12 shown green "Normal");
             # it is also where a mislabelled sample or entry slip lands, so flag it crit

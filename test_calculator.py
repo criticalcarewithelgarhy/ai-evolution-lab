@@ -2038,3 +2038,22 @@ def test_map_dbp_rejection_kpa_hint(sbp, dbp, hint):
     with pytest.raises(ValueError, match="at least 10 mmHg") as e:
         mean_arterial_pressure(sbp, dbp)
     assert ("kPa entered? multiply by 7.5" in str(e.value)) is hint
+
+
+@pytest.mark.parametrize("cl,hco3,alb,acid,alk", [
+    ("104", "4", "", True, False),       # HCO3 5–9.9 named the acidaemia, the more extreme 4 did not
+    ("104", "4.9", "3.0", True, False),  # kept when the raw line defers to the corrected AG
+    ("104", "5", "", False, False),      # 5 and 50 keep their critical-bicarbonate notes
+    ("80", "50", "", False, False),
+    ("80", "50.1", "", False, True),
+    ("78", "52", "4.0", False, True),
+    ("104", "24", "", False, False)])
+def test_app_extreme_hco3_names_disorder_if_genuine(cl, hco3, alb, acid, alk):
+    from app import app
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": cl, "hco3": hco3,
+        "albumin": alb}).get_data(as_text=True)
+    assert f'class="val">{anion_gap(140.0, float(cl), float(hco3))}<' in html  # numbers unchanged
+    assert html.count("if genuine, severe metabolic acidaemia: check pH") == int(acid)
+    assert html.count("if genuine, severe metabolic alkalosis: check pH and K⁺") == int(alk)
+    if acid or alk:
+        assert 'interp crit">' in html.split('id="ag"')[1].split("if genuine")[0]

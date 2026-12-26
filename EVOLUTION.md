@@ -1332,3 +1332,13 @@ outcome: accepted
 metrics: lines=9449 dead=0
 note: Added the Injury Severity Score (Baker 1974: sum of squares of the three highest regional AIS codes over six body regions, 0–75, any AIS 6 = 75, > 15 major trauma) with 4 tests and a Flask card following RTS in the trauma set; the formula, regions and threshold are from model knowledge and were not checked against a source; this run read calculator.py, test_calculator.py and app.py only in part; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0139 exists locally only.
 ---
+
+---
+gen: breadth-0140
+date: 2026-12-26
+model: claude-sonnet-4-6
+idea: add triss survival probability
+outcome: accepted
+metrics: lines=9521 dead=0
+note: Added the TRISS probability of survival (Boyd 1987, MTOS 1995 coefficients: Ps = 1 / (1 + e^-b), b = b0 + b1 × RTS + b2 × ISS + b3 × age index, index 1 if age ≥ 55; blunt −0.4499/0.8085/−0.0835/−1.7430, penetrating −2.5355/0.9934/−0.0651/−1.1360, blunt set for all under 15 years) with 4 tests and a Flask card following ISS in the trauma set; both coefficient sets, the age cut-off and the under-15 rule were confirmed by web search summaries but the original papers were not opened, a 2009 revision with newer coefficients exists and was not used, and the < 50 % and < 90 % colour bands are display choices; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0140 exists locally only.
+---

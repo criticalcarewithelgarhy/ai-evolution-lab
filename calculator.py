@@ -2798,3 +2798,22 @@ def vasoactive_inotropic_score(dopamine: float = 0, dobutamine: float = 0, epine
     vasopressin = vasopressin_u_min / weight_kg if vasopressin_u_min > 0 else 0
     return round(dopamine + dobutamine + 100 * (epinephrine + norepinephrine) + 10 * milrinone
                  + 10000 * vasopressin, 1)
+
+
+def lrinec_score(crp_mg_l: float, wbc: float, hemoglobin: float, sodium: float,
+                 creatinine: float, glucose: float) -> int:
+    """
+    LRINEC score (Laboratory Risk Indicator for Necrotizing Fasciitis, Wong 2004), 0-13.
+    CRP >= 150 mg/L 4; WBC 15-25 x10^9/L 1, > 25 2; Hb 11-13.5 g/dL 1, < 11 2; Na < 135 mmol/L 2;
+    creatinine > 1.6 mg/dL 2; glucose > 180 mg/dL 1.
+    < 6 low, 6-7 intermediate, >= 8 high risk. Sensitivity at >= 6 was much lower in later cohorts
+    than in the original, so a low score must not delay surgical exploration when suspicion is high.
+    """
+    if min(crp_mg_l, wbc) < 0:
+        raise ValueError("CRP and WBC must be non-negative")
+    if min(hemoglobin, sodium, creatinine, glucose) <= 0:
+        raise ValueError("Haemoglobin, sodium, creatinine and glucose must be positive")
+    score = 4 if crp_mg_l >= 150 else 0
+    score += 2 if wbc > 25 else 1 if wbc >= 15 else 0
+    score += 2 if hemoglobin < 11 else 1 if hemoglobin <= 13.5 else 0
+    return score + 2 * (sodium < 135) + 2 * (creatinine > 1.6) + int(glucose > 180)

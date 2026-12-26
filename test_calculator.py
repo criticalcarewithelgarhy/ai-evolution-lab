@@ -3105,3 +3105,33 @@ def test_vis_bad_input():
                {"vasopressin_u_min": 0.04}, {"dopamine": 5, "weight_kg": 0}):
         with pytest.raises(ValueError):
             vasoactive_inotropic_score(**kw)
+
+
+from calculator import lrinec_score
+
+
+def test_lrinec_range():
+    assert lrinec_score(10, 8, 14, 140, 1.0, 100) == 0
+    # 4 + 2 + 2 + 2 + 2 + 1 = 13
+    assert lrinec_score(300, 30, 9, 128, 2.5, 250) == 13
+
+
+def test_lrinec_banded_items():
+    assert [lrinec_score(10, w, 14, 140, 1.0, 100) for w in (14.9, 15, 25, 25.1)] == [0, 1, 1, 2]
+    assert [lrinec_score(10, 8, h, 140, 1.0, 100) for h in (13.6, 13.5, 11, 10.9)] == [0, 1, 1, 2]
+
+
+def test_lrinec_single_thresholds():
+    assert [lrinec_score(c, 8, 14, 140, 1.0, 100) for c in (149.9, 150)] == [0, 4]
+    assert [lrinec_score(10, 8, 14, n, 1.0, 100) for n in (135, 134.9)] == [0, 2]
+    assert [lrinec_score(10, 8, 14, 140, c, 100) for c in (1.6, 1.61)] == [0, 2]
+    assert [lrinec_score(10, 8, 14, 140, 1.0, g) for g in (180, 181)] == [0, 1]
+
+
+def test_lrinec_bad_input():
+    good = [10, 8, 14, 140, 1.0, 100]
+    for i, bad in ((0, -1), (1, -1), (2, 0), (3, 0), (4, 0), (5, 0)):
+        args = list(good)
+        args[i] = bad
+        with pytest.raises(ValueError):
+            lrinec_score(*args)

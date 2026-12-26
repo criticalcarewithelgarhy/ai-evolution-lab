@@ -1298,3 +1298,12 @@ outcome: accepted
 metrics: lines=1318 dead=0
 note: The osmolality card labelled any osmolar gap ≤ 10 "normal", even a large negative one (e.g. calculated 290, measured 270 mOsm/kg), so a gap below −10 now says measured is well below calculated and to check for sample, unit or entry error, showing warn instead of green in the normal band and keeping the low/elevated band colours, changing only interpretation text with the osmolality value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 3 lines added (1315 → 1318, all in test_calculator.py); the gen-0139 tag was NOT pushed (HTTP 403, main pushed fine alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
 ---
+---
+gen: 0140
+date: 2026-12-26
+model: claude-sonnet-4-6
+idea: flag low bicarbonate at low ag
+outcome: accepted
+metrics: lines=1321 dead=0
+note: The anion gap cards only looked for normal-AG acidosis when the gap was 8–12, so a gap below 8 with a low HCO₃⁻ (e.g. Na 135, Cl 115, HCO₃⁻ 14, AG 6) said just "check albumin"; the low band now also warns of possible normal-AG (hyperchloraemic) metabolic acidosis when HCO₃⁻ < 22, changing only interpretation text with the AG value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 3 lines added (1318 → 1321, all in test_calculator.py); the gen-0140 tag was NOT pushed (HTTP 403, main pushed fine alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

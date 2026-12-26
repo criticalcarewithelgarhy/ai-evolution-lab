@@ -1324,5 +1324,5 @@ model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
 idea: stage oliguria by duration
 outcome: accepted
 metrics: lines=8566 dead=0
-note: Made _uo_interp() in app.py use the collection period to pick the KDIGO stage, because 0.4 mL/kg/h over 14 h (stage 2) was shown as the same warning as over 2 h (too short to stage), with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0143 tag push was refused with HTTP 403.
+note: Made _uo_interp() in app.py use the collection period to pick the KDIGO stage, because 0.4 mL/kg/h over 14 h (stage 2) was shown as the same warning as over 2 h (too short to stage), with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviation: ran git diff --stat on calculator.py after the commit; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0143 tag push was refused with HTTP 403.
 ---

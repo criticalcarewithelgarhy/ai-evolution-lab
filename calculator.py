@@ -2764,3 +2764,15 @@ def triss_survival(rts: float, iss: int, age: float, mechanism: str) -> float:
     b0, b_rts, b_iss, b_age = TRISS_COEFFICIENTS["blunt" if age < 15 else mechanism]
     b = b0 + b_rts * rts + b_iss * iss + b_age * (age >= 55)
     return round(100 / (1 + math.exp(-b)), 1)
+
+
+def abc_transfusion_score(penetrating: bool, systolic: float, heart_rate: float, fast_positive: bool) -> int:
+    """
+    ABC score (Assessment of Blood Consumption, Nunez 2009) for massive transfusion in trauma, 0-4.
+    1 point each: penetrating mechanism, arrival SBP <= 90 mmHg, arrival HR >= 120 /min, positive FAST.
+    >= 2 predicts massive transfusion (derivation cohort: sensitivity 75 %, specificity 86 %).
+    Needs no laboratory values. A score below 2 does not exclude massive transfusion.
+    """
+    if systolic < 0 or heart_rate < 0:
+        raise ValueError("Systolic BP and heart rate must be non-negative")
+    return int(bool(penetrating)) + int(systolic <= 90) + int(heart_rate >= 120) + int(bool(fast_positive))

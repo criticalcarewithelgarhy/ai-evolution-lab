@@ -3051,3 +3051,27 @@ def test_triss_bad_input():
                  (7, 10.5, 30, "blunt"), (7, 25, -1, "blunt"), (7, 25, 30, "burn")):
         with pytest.raises(ValueError):
             triss_survival(*args)
+
+
+from calculator import abc_transfusion_score
+
+
+def test_abc_transfusion_range():
+    assert abc_transfusion_score(False, 120, 80, False) == 0
+    assert abc_transfusion_score(True, 70, 140, True) == 4
+
+
+def test_abc_transfusion_single_items():
+    assert abc_transfusion_score(True, 120, 80, False) == 1
+    assert abc_transfusion_score(False, 120, 80, True) == 1
+
+
+def test_abc_transfusion_boundaries():
+    assert [abc_transfusion_score(False, s, 80, False) for s in (0, 90, 91)] == [1, 1, 0]
+    assert [abc_transfusion_score(False, 120, h, False) for h in (119, 120)] == [0, 1]
+
+
+def test_abc_transfusion_bad_input():
+    for args in ((False, -1, 80, False), (False, 120, -1, False)):
+        with pytest.raises(ValueError):
+            abc_transfusion_score(*args)

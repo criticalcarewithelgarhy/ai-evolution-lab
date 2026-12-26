@@ -361,8 +361,8 @@ function meanPerfusionPressure(map, cvp) {
 
 function lactateClearance(initial, repeat) {
     // Lactate clearance (%): (initial − repeat) / initial × 100 — ≥ 10% at 2–6 h associated with improved sepsis survival
-    if (initial <= 0) throw new Error("Initial lactate must be > 0");
-    if (repeat < 0) throw new Error("Repeat lactate must be >= 0");
+    if (!Number.isFinite(initial) || initial <= 0) throw new Error("Initial lactate must be > 0");
+    if (!Number.isFinite(repeat) || repeat < 0) throw new Error("Repeat lactate must be >= 0");
     return Math.round(((initial - repeat) / initial) * 100 * 10) / 10;
 }
 

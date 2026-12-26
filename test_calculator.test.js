@@ -359,6 +359,15 @@ test("lactate clearance sepsis resuscitation", () => {
     expect(lactateClearance(4.0, 2.5)).toBe(37.5);
 });
 
+test("lactate clearance rejects a missing lactate", () => {
+    // a null repeat lactate previously counted as 0, giving 100% clearance (false full recovery)
+    for (const missing of [null, undefined, NaN]) {
+        expect(() => lactateClearance(4.0, missing)).toThrow();
+        expect(() => lactateClearance(missing, 2.5)).toThrow();
+    }
+    expect(lactateClearance(4.0, 0)).toBe(100);
+});
+
 test("urine output oliguria", () => {
     // 210 / (70 × 6) = 0.5
     expect(urineOutputRate(210, 70, 6)).toBe(0.5);

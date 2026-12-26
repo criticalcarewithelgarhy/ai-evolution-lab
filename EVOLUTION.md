@@ -1346,3 +1346,13 @@ outcome: accepted
 metrics: lines=8595 dead=0
 note: Made _fwd_interp() and _nad_interp() in app.py flag hyponatraemia on the free water deficit card and hypernatraemia on the sodium deficit card, because Na 110 was shown in green as "No free water deficit" and Na 165 in green as "No sodium deficit", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0145 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0146
+date: 2026-12-26
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag short qtc
+outcome: accepted
+metrics: lines=8609 dead=0
+note: Made _qtc_interp() in app.py warn when the Bazett QTc is below 350 ms, because a short QTc (e.g. QT 280 at HR 60) was shown in green as "normal", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0146 tag push was refused with HTTP 403.
+---

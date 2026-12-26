@@ -1377,3 +1377,13 @@ outcome: accepted
 metrics: lines=2210 dead=0
 note: Closing the defect left open by gen 141: FiO2 entered as 21–60 was told only "percentage entered? divide by 100", wrong if it was a high-flow cannula rate (50 L/min on FiO2 0.9, PaO2 80 -> P/F 160 instead of 88.9), so the message now also says "if high-flow O2 in L/min, enter the set FiO2 instead", with > 60 and 15.1–20.9 unchanged and tests at the 21 and 60 boundaries, leaving all P/F numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0143
+date: 2026-12-26
+model: runtime-selected
+idea: ag-albumin-above-5-5-total-protein-check
+outcome: accepted
+metrics: lines=2229 dead=0
+note: Total protein (often 5.5–6 g/dL in ICU) entered as albumin passes the ≤ 6.0 check and silently hid a raised AG (Na 140, Cl 100, HCO3 24, "albumin" 5.8 -> AG 16 corrected to a green "Normal" 11.5, versus 21.0 at albumin 2.0), so above 5.5 g/dL the corrected line now asks to verify the albumin and is at least warn, with tests at the 5.5 boundary, leaving all AG numerical output unchanged (git tag push was refused; commit is on the branch).
+---

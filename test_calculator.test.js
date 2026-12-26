@@ -149,6 +149,16 @@ test("ROX index HFNC failure risk", () => {
     expect(roxIndex(88, 0.8, 30)).toBe(3.67);
 });
 
+test("S/F ratio and ROX index reject impossible or missing SpO2", () => {
+    // a mistyped SpO2 of 920 previously gave ROX 92, i.e. strongly favourable
+    for (const spo2 of [920, 100.1, 0, -5, undefined, null, NaN]) {
+        expect(() => sfRatio(spo2, 0.5)).toThrow();
+        expect(() => roxIndex(spo2, 0.5, 20)).toThrow();
+    }
+    expect(sfRatio(100, 0.5)).toBe(200);
+    expect(roxIndex(100, 0.5, 20)).toBe(10);
+});
+
 test("oxygenation index moderate", () => {
     // (0.6 × 100 × 15) / 60 = 15.0
     expect(oxygenationIndex(0.6, 15, 60)).toBe(15.0);

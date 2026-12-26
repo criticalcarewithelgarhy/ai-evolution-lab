@@ -53,6 +53,7 @@ function correctedSodium(na, glucose) {
 function sfRatio(spo2, fio2) {
     // SpO2/FiO2 ratio — non-invasive P/F surrogate (S/F 315 ≈ P/F 300; valid only when SpO2 ≤ 97%)
     if (fio2 <= 0 || fio2 > 1) throw new Error("FiO2 must be in (0, 1]");
+    if (!(spo2 > 0 && spo2 <= 100)) throw new Error("SpO2 must be in (0, 100]");
     return Math.round((spo2 / fio2) * 10) / 10;
 }
 
@@ -97,6 +98,7 @@ function roxIndex(spo2, fio2, rr) {
     // ROX index: (SpO2 / FiO2) / RR — HFNC success predictor (≥ 4.88 favourable)
     if (fio2 <= 0 || fio2 > 1) throw new Error("FiO2 must be in (0, 1]");
     if (rr <= 0) throw new Error("RR must be > 0");
+    if (!(spo2 > 0 && spo2 <= 100)) throw new Error("SpO2 must be in (0, 100]");
     return Math.round((spo2 / fio2 / rr) * 100) / 100;
 }
 

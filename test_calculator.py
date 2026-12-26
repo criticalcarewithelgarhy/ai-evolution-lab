@@ -2477,3 +2477,20 @@ def test_urine_output_is_staged_by_collection_period(monkeypatch):
     assert "too short" in uo(0, 2)[0] and uo(0, 2)[1] == "crit"
     assert "Anuria" in uo(0, 12)[0]
     assert "stage 2" in uo(0.4, 30)[0] and uo(0.5, 24)[1] == "normal"
+
+
+def test_strongly_negative_osmolar_gap_is_not_normal(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def og(osm):
+        return client.post("/", data=dict(calc="og", osm=osm, og_na="140", og_glucose="90", og_bun="14")).get_json()
+
+    # Calculated osmolality is 290: a measured 240 (gap -50) was shown in green as "Normal"
+    assert og("240")["og"] == -50.0
+    assert "implausible" in og("240")["og_interp"] and og("240")["og_cls"] == "warn"
+    # Mildly negative gaps are common, and the other grades are unchanged
+    assert og("276")["og_cls"] == "normal" and og("285")["og_cls"] == "normal"
+    assert og("299")["og_cls"] == "normal" and og("300")["og_cls"] == "warn" and og("310")["og_cls"] == "crit"

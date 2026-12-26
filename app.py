@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0143 · 2026-12-26 · Fixed: the urine output card now stages AKI by the collection period entered</span>
+  <span>gen-wild-0144 · 2026-12-26 · Fixed: the osmolar gap card no longer calls a strongly negative gap normal</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3557,6 +3557,8 @@ def _ag_interp(v):
     return "Markedly elevated", "crit"
 
 def _og_interp(v):
+    # The usual range is about -14 to +10: a gap far below it is an entry or timing error, not a normal result
+    if v < -14:  return "< −14 — implausible (measured well below calculated); check units, and that all samples were drawn together", "warn"
     if v < 10:   return "Normal (< 10 mOsm/kg)", "normal"
     if v < 20:   return "Borderline elevated (10–20)", "warn"
     return "Elevated — consider toxic alcohol", "crit"

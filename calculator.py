@@ -748,11 +748,9 @@ def sofa_score(pf: float, platelets: float, bilirubin: float, map_mmhg: float, g
     """SOFA (0-24): resp P/F <400/<300/<200+vent/<100+vent; platelets <150/<100/<50/<20 x10^9/L;
     bili 1.2/2/6/12 mg/dL; CV MAP<70, dopa<=5|dobu, dopa>5|epi/norepi<=0.1, dopa>15|epi/norepi>0.1
     (mcg/kg/min); GCS 13-14/10-12/6-9/<6; Cr 1.2/2/3.5/5 mg/dL"""
-    if min(pf, platelets, bilirubin, map_mmhg, creatinine) <= 0 or min(dopamine, dobutamine, epinephrine,
-                                                                        norepinephrine) < 0:
-        raise ValueError("Physiological values must be positive and doses non-negative")
-    if not (3 <= gcs <= 15):
-        raise ValueError("GCS must be 3-15")
+    if (min(pf, platelets, bilirubin, map_mmhg, creatinine) <= 0 or not (3 <= gcs <= 15)
+            or min(dopamine, dobutamine, epinephrine, norepinephrine) < 0):
+        raise ValueError("Physiological values must be positive, GCS 3-15 and doses non-negative")
     resp = min(sum(pf < t for t in (400, 300, 200, 100)), 4 if ventilated else 2)
     coag = sum(platelets < t for t in (150, 100, 50, 20))
     liver = sum(bilirubin >= t for t in (1.2, 2.0, 6.0, 12.0))

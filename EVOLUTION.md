@@ -1342,3 +1342,13 @@ outcome: accepted
 metrics: lines=9521 dead=0
 note: Added the TRISS probability of survival (Boyd 1987, MTOS 1995 coefficients: Ps = 1 / (1 + e^-b), b = b0 + b1 × RTS + b2 × ISS + b3 × age index, index 1 if age ≥ 55; blunt −0.4499/0.8085/−0.0835/−1.7430, penetrating −2.5355/0.9934/−0.0651/−1.1360, blunt set for all under 15 years) with 4 tests and a Flask card following ISS in the trauma set; both coefficient sets, the age cut-off and the under-15 rule were confirmed by web search summaries but the original papers were not opened, a 2009 revision with newer coefficients exists and was not used, and the < 50 % and < 90 % colour bands are display choices; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0140 exists locally only.
 ---
+
+---
+gen: breadth-0141
+date: 2026-12-26
+model: claude-sonnet-4-6
+idea: add abc transfusion score
+outcome: accepted
+metrics: lines=9574 dead=0
+note: Added the ABC score for massive transfusion in trauma (Nunez 2009: penetrating mechanism, arrival SBP ≤ 90, arrival HR ≥ 120 and positive FAST = 1 each, 0–4; ≥ 2 predicts massive transfusion) with 4 tests and a Flask card following TRISS in the trauma set; items, cut-off and the 75 %/86 % sensitivity/specificity were confirmed by a web search summary but the original paper was not opened, and validation cohorts report varying accuracy; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0141 exists locally only.
+---

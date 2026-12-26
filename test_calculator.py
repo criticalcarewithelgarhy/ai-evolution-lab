@@ -2068,3 +2068,20 @@ def test_pf_ratio_fio2_percentage_hint_names_high_flow(fio2, flow):
     assert "percentage entered? divide by 100" in html
     assert ("high-flow O2 in L/min, enter the set FiO2" in html) is flow
     assert pf_ratio(80, 0.5) == 160.0 and pf_ratio(80, 0.9) == 88.9  # numbers unchanged
+
+
+@pytest.mark.parametrize("cl,alb,corr,flag,cls", [
+    ("100", "5.8", 11.5, True, "warn"),     # total protein as albumin: AG 16 read green "Normal" 11.5
+    ("100", "5.6", 12.0, True, "warn"),     # just above the cut-off
+    ("100", "5.5", 12.3, False, "warn"),    # exactly 5.5: unchanged
+    ("104", "5.5", 8.3, False, "normal"),
+    ("100", "4.0", 16.0, False, "warn"),
+    ("80", "6.0", 31.0, True, "crit")])     # a crit band stays crit
+def test_app_corrected_ag_flags_albumin_above_5_5(cl, alb, corr, flag, cls):
+    from app import app
+    from calculator import corrected_anion_gap
+    assert corrected_anion_gap(140.0, float(cl), 24.0, float(alb)) == corr  # numbers unchanged
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": cl, "hco3": "24",
+        "albumin": alb}).get_data(as_text=True)
+    assert f'interp {cls}">Albumin-corrected AG {corr} mEq/L' in html
+    assert html.count("total protein entered?") == int(flag)

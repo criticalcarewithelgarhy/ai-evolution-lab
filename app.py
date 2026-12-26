@@ -612,6 +612,12 @@ def index():
                 c = corrected_anion_gap(float(form["na"]), float(form["cl"]),
                                         float(form["hco3"]), float(form["albumin"]))
                 ci, cc = _ag_interp(c, corrected=True, hco3=float(form["hco3"]))
+                # Total protein (often 5.5–6 g/dL in ICU) passes the ≤ 6.0 check: Na 140, Cl 100, HCO3 24, "albumin" 5.8
+                # -> AG 16 corrected to a green "Normal" 11.5 (true albumin 2.0: 21.0); keep the value, ask to verify
+                if float(form["albumin"]) > 5.5:
+                    ci += (" — albumin > 5.5 g/dL: above the reference range (total protein entered?); "
+                           "verify, a falsely high albumin hides a raised AG")
+                    cc = "crit" if cc == "crit" else "warn"
                 interp, cls = _ag_interp(v, hco3=float(form["hco3"]), albumin_known=True, corr=c)
                 if hco3_note:
                     interp, cls = interp + hco3_note, "crit"

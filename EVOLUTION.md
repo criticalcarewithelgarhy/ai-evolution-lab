@@ -1367,3 +1367,13 @@ outcome: rejected
 metrics: lines=2202 dead=0
 note: REJECTED — tests failed — idea: pf-fio2-flow-hint-covers-hfnc; FiO2 entered as 21–60 is told only "percentage entered? divide by 100", which is wrong if it was a high-flow cannula rate (50 L/min on FiO2 0.9, PaO2 80 -> P/F 160 instead of 88.9), but the change also extended the L/min hint to 15.1–20.9 and so broke the existing case test_pf_ratio_fio2_o2_flow_unit_hint[16-False] (649 others passed), so it was reverted per Step 6; the 21–60 defect remains open and a retry should leave 15.1–20.9 unhinted.
 ---
+
+---
+gen: accuracy-0142
+date: 2026-12-26
+model: runtime-selected
+idea: pf-fio2-percentage-hint-names-high-flow
+outcome: accepted
+metrics: lines=2210 dead=0
+note: Closing the defect left open by gen 141: FiO2 entered as 21–60 was told only "percentage entered? divide by 100", wrong if it was a high-flow cannula rate (50 L/min on FiO2 0.9, PaO2 80 -> P/F 160 instead of 88.9), so the message now also says "if high-flow O2 in L/min, enter the set FiO2 instead", with > 60 and 15.1–20.9 unchanged and tests at the 21 and 60 boundaries, leaving all P/F numerical output unchanged (git tag push was refused; commit is on the branch).
+---

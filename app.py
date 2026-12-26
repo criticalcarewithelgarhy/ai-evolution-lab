@@ -380,7 +380,7 @@ def _pf_interp(v, peep=None):
 
 def _ag_interp(v, raw=None, hco3=24):
     note = "" if raw is None else f" · uncorrected AG {raw:.1f}"
-    if v < 8:    return "Low (< 8) — check albumin" + note, "warn"
+    if v < 8:    return "Low (< 8) — check albumin" + (f"; HCO₃⁻ {hco3:g} < 22 — possible normal-AG (hyperchloraemic) metabolic acidosis: GI loss, RTA, saline" if hco3 < 22 else "") + note, "warn"
     if v <= 12:  return ("Normal (8–12 mEq/L)" + note, "normal") if hco3 >= 22 else (f"Normal AG with HCO₃⁻ {hco3:g} < 22 — normal-AG (hyperchloraemic) metabolic acidosis: GI loss, RTA, saline" + note, "warn")
     if v <= 20:  return "Elevated — high AG acidosis" + note, "warn"
     return "Markedly elevated" + note, "crit"

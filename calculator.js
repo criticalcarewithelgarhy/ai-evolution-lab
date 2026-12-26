@@ -20,6 +20,7 @@ function anionGap(na, cl, hco3) {
 
 function correctedAnionGap(na, cl, hco3, albumin) {
     // Figge correction: AG + 2.5 × (4.0 − albumin[g/dL])
+    if (!(albumin > 0)) throw new Error("Albumin must be > 0");
     return Math.round((na - cl - hco3 + 2.5 * (4.0 - albumin)) * 10) / 10;
 }
 
@@ -78,6 +79,7 @@ function modifiedShockIndex(hr, map) {
 
 function correctedCalcium(calcium, albumin) {
     // Payne correction: Ca[mg/dL] + 0.8 × (4.0 − albumin[g/dL])
+    if (!(albumin > 0)) throw new Error("Albumin must be > 0");
     return Math.round((calcium + 0.8 * (4.0 - albumin)) * 10) / 10;
 }
 

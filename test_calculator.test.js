@@ -129,6 +129,14 @@ test("corrected calcium normal albumin", () => {
     expect(correctedCalcium(9.5, 4.0)).toBe(9.5);
 });
 
+test("albumin corrections reject a missing or non-positive albumin", () => {
+    // null previously counted as albumin 0, giving corrected Ca 8.0 → 11.2 (false hypercalcaemia) and AG 12 → 22
+    for (const albumin of [null, undefined, NaN, 0, -1]) {
+        expect(() => correctedCalcium(8.0, albumin)).toThrow();
+        expect(() => correctedAnionGap(140, 104, 24, albumin)).toThrow();
+    }
+});
+
 test("free water deficit male hypernatremia", () => {
     // 70 × 0.6 × (160/140 − 1) = 42 × 0.142857 = 6.0
     expect(freeWaterDeficit(160, 70, "male")).toBe(6.0);

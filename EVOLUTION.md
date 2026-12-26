@@ -1244,3 +1244,12 @@ outcome: accepted
 metrics: gen=0133 lines=1394 dead=0 cap=1500 headroom=106
 note: Simplified sofa_score by merging its two validation steps (positive values/doses, then GCS 3-15) into one check, saving 2 lines and moving away from the 1400-line threshold; results and rejections matched the old version on 209952 input combinations, of which 2048 were valid and the rest rejected (only the error text differs); tag gen-headless-0134 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push; protocol note — setup ran `git log` (last 5 commit subjects only), no history used in the decision.
 ---
+---
+gen: 0135
+date: 2026-12-26
+model: unverified (template default not confirmed as the serving model)
+idea: use unrounded bsa for cardiac index
+outcome: accepted
+metrics: gen=0134 lines=1396 dead=0 cap=1500 headroom=104
+note: Made cardiac_index divide by the unrounded Mosteller BSA instead of the value already rounded to 2 decimals, because the double rounding shifted results by up to 0.02 and could cross the 2.2 shock threshold (CO 3.8, 180 cm, 60 kg gave 2.20 instead of 2.19), with one assertion added; on 8556 CO/height/weight combinations 2711 changed, 5 of them across 2.2; lineage is 4 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0135 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push.
+---

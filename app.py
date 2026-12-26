@@ -420,9 +420,9 @@ def _osm_interp(v, measured, eff=None):
     if measured is not None:
         gap = measured - v
         if gap > 10: return f"Osmolar gap {gap:.1f} (> 10) — consider toxic alcohols" + note, "crit"
-        note = f" · osmolar gap {gap:.1f} — normal (≤ 10)" + note
+        note = f" · osmolar gap {gap:.1f} — " + ("normal (≤ 10)" if gap >= -10 else "measured well below calculated (< −10), not physiological; check for sample, unit or entry error") + note
     if v < 275:  return "Low (< 275 mOsm/kg)" + note, "warn"
-    if v <= 295: return "Normal (275–295 mOsm/kg)" + note, "normal"
+    if v <= 295: return "Normal (275–295 mOsm/kg)" + note, "warn" if "not physiological" in note else "normal"
     if v <= 320: return "Elevated (> 295 mOsm/kg)" + note, "crit" if eff and eff > 320 else "warn"
     return "Markedly elevated (> 320) — hyperosmolar state" + note, "crit"
 

@@ -583,3 +583,6 @@ def test_app_every_card_computes_its_placeholder_example():
     assert "Negative — arterial PCO₂ exceeds" in negative_gap and "cardiac output adequate" not in negative_gap  # swapped samples must not reassure
     for hco3, paco2, cls in (("36", "60", "warn"), ("15", "25", "warn"), ("24", "40", "normal")):  # a normal pH with abnormal PaCO2 is not a normal gas
         assert f'<div class="interp {cls}">7.35–7.45 — normal pH' in client.post("/", data={"calc": "hh", "hh_hco3": hco3, "hh_paco2": paco2}).get_data(as_text=True), paco2
+    for na, measured, cls, text in (("140", "270", "warn", "measured well below"), ("140", "280", "normal", "normal (≤ 10)"), ("165", "300", "crit", "measured well below")):  # a gap below -10 is an error, and must not hide the band
+        body = client.post("/", data={**example, "calc": "osm", "osm_na": na, "osm_meas": measured}).get_data(as_text=True)
+        assert re.search(f'<div class="interp {cls}">[^<]*{re.escape(text)}', body), (na, measured)

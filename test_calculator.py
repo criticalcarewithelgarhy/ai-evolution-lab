@@ -161,7 +161,7 @@ def test_crcl_implausible_age():
     for age, msg in ((1975, "birth year"), (150, "above 120"), (216, "months"), (1440, "months"), (6570, "days"), (18250, "days"), (43830, "days"), (19750315, "date of birth"), (20011231, "date of birth")):
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(age, 70, 1.0, "male")
-    for age, w, msg in ((150, 60, "age and weight fields swapped"), (121, 120, "swapped"), (215, 20, "swapped"), (150, 121, "above 120 years is implausible — check for a typo"), (300, 60, "months")):  # swap got only "check for a typo"
+    for age, w, msg in ((150, 60, "age and weight fields swapped"), (121, 120, "swapped"), (215, 20, "swapped"), (150, 121, "above 120 years is implausible — check for a typo"), (300, 60, "months"), (1441, 60, "check for a typo"), (2500, 60, "check for a typo"), (15031975, 60, "check for a typo")):  # swap got only "check for a typo"
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(age, w, 1.0, "male")
     for age, cr, msg in ((1.2, 65, "age and creatinine fields swapped"), (17.9, 18, "swapped"), (5, 121, "µmol/L"), (25, 70, "µmol/L")):  # swaps got "was it entered in µmol/L?"

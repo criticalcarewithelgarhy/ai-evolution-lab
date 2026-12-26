@@ -429,6 +429,9 @@ def test_glasgow_coma_scale():
 def test_glasgow_coma_scale_bad_input():
     with pytest.raises(ValueError):
         glasgow_coma_scale(5, 5, 6)
+    # A fractional component (total 8.5) was silently truncated to GCS 8
+    with pytest.raises(ValueError):
+        glasgow_coma_scale(2.5, 2, 4)
 
 
 def test_parkland_formula_burn():

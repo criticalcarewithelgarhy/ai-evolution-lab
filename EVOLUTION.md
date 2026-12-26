@@ -1289,3 +1289,12 @@ outcome: accepted
 metrics: lines=1315 dead=0
 note: The Henderson–Hasselbalch card showed a green "normal pH" even when PaCO₂ was abnormal (e.g. HCO₃⁻ 36 with PaCO₂ 60), so it now warns of a compensated or mixed disorder when pH is normal but PaCO₂ is outside 35–45, changing only interpretation text with the pH value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 2 lines added (1313 → 1315, both in test_calculator.py); the gen-0138 tag was NOT pushed (HTTP 403, main pushed fine alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
 ---
+---
+gen: 0139
+date: 2026-12-26
+model: claude-sonnet-4-6
+idea: flag large negative osmolar gap
+outcome: accepted
+metrics: lines=1318 dead=0
+note: The osmolality card labelled any osmolar gap ≤ 10 "normal", even a large negative one (e.g. calculated 290, measured 270 mOsm/kg), so a gap below −10 now says measured is well below calculated and to check for sample, unit or entry error, showing warn instead of green in the normal band and keeping the low/elevated band colours, changing only interpretation text with the osmolality value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 3 lines added (1315 → 1318, all in test_calculator.py); the gen-0139 tag was NOT pushed (HTTP 403, main pushed fine alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
+---

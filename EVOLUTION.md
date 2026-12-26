@@ -1323,3 +1323,12 @@ outcome: accepted
 metrics: lines=717 dead=0
 note: Simplified first (lines were 720, at the 720 threshold) by removing two test blocks in test_calculator.py that repeated cases covered elsewhere (creatinine 0.01 moved into the mmol/L loop, now with its message checked; weights 7 and 70000 were already in that test's loops, so the test count drops from 51 to 50), then made anion_gap raise "Chloride below 50 mEq/L is implausible — check for a misplaced decimal point (e.g. 1.04 for 104)" for chloride 0.5–1.6, which previously got only "Chloride outside 50–160" although sodium 1.4 already had this hint, with cases added at the edges of that range; 2,310 calls compared before and after showed no numerical change and only that message differing; lines are now 717, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, the token insteadOf rewrite was not applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0139
+date: 2026-12-26
+model: claude-sonnet-4-6
+idea: explain-sodium-missing-leading-one
+outcome: accepted
+metrics: lines=719 dead=0
+note: Lines were 717 (below the 720 threshold) so no deletion was needed; made anion_gap ask "was the leading 1 left out (e.g. 40 for 140)?" for sodium 30–50 (exclusive), which previously got only "Sodium outside 90–200", with cases added at the edges of that range and the existing 49.9 test case changed from the generic message to the new one; 26,460 calls compared before and after showed no numerical change and only that message differing; lines are now 719, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

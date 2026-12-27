@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0148 · 2026-12-27 · Fixed: the ROX index card no longer shows a very low respiratory rate as low risk</span>
+  <span>gen-wild-0149 · 2026-12-27 · Fixed: the driving pressure card no longer shows a plateau pressure above 30 cmH₂O as lung-protective</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3935,7 +3935,10 @@ def _lis_interp(v):
     if v <= 2.5: return "0.1–2.5 — mild to moderate lung injury", "warn"
     return "> 2.5 — severe lung injury (ARDS)", "crit"
 
-def _dp_interp(v):
+def _dp_interp(v, plateau):
+    # A low difference does not make a high plateau safe: Pplat 35 with PEEP 22 was shown in green
+    if v < 15 and plateau > 30:
+        return "< 15 cmH₂O, but plateau pressure > 30 cmH₂O — above the lung-protective limit; review Vt and PEEP", "warn"
     if v < 15:   return "< 15 cmH₂O — within lung-protective target", "normal"
     return "≥ 15 cmH₂O — associated with higher ARDS mortality", "crit"
 
@@ -4952,8 +4955,9 @@ def index():
 
     elif calc == "dp":
         try:
-            v = driving_pressure(float(form["dp_pplat"]), float(form["dp_peep"]))
-            interp, cls = _dp_interp(v)
+            plateau = float(form["dp_pplat"])
+            v = driving_pressure(plateau, float(form["dp_peep"]))
+            interp, cls = _dp_interp(v, plateau)
             results.update(dp=v, dp_interp=interp, dp_cls=cls)
         except Exception as e:
             results["dp_error"] = _error_text(e)

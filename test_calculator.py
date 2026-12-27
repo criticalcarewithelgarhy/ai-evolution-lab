@@ -2577,3 +2577,20 @@ def test_rox_bradypnoea_is_not_low_risk(monkeypatch):
     assert rox("8")["rox_cls"] == "normal" and rox("20")["rox_cls"] == "normal"
     assert rox("28")["rox_cls"] == "warn"
     assert "high risk" in rox("32")["rox_interp"] and rox("32")["rox_cls"] == "crit"
+
+
+def test_high_plateau_is_not_lung_protective(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def dp(pplat, peep):
+        return client.post("/", data=dict(calc="dp", dp_pplat=pplat, dp_peep=peep)).get_json()
+
+    # Pplat 35 with PEEP 22 (difference 13) was shown in green as "within lung-protective target"
+    high = dp("35", "22")
+    assert high["dp"] == 13.0 and high["dp_cls"] == "warn" and "plateau pressure > 30" in high["dp_interp"]
+    # A plateau of exactly 30 is within the limit, and the driving pressure grades are unchanged
+    assert dp("30", "16")["dp_cls"] == "normal" and dp("25", "12")["dp_cls"] == "normal"
+    assert dp("25", "10")["dp_cls"] == "crit" and dp("40", "20")["dp_cls"] == "crit"

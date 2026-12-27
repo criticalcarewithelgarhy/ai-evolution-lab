@@ -1334,3 +1334,12 @@ outcome: accepted
 metrics: lines=1332 dead=0
 note: The shock index card showed green at very slow heart rates (e.g. HR 35, SBP 120, SI 0.29), so HR < 50 bpm now warns that bradycardia lowers SI and a low value does not exclude shock, changing only interpretation text with the SI value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 5 lines added (1327 → 1332: 2 in app.py, 3 in test_calculator.py); the gen-0143 tag was NOT pushed (HTTP 403, main pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0144
+date: 2026-12-27
+model: claude-sonnet-4-6
+idea: flag short qt interval
+outcome: accepted
+metrics: lines=1336 dead=0
+note: The QTc card showed a green "normal" for any value ≤ 450 ms however short (e.g. QT 280 at HR 60), so it now warns of short QT (hypercalcaemia, digoxin, short QT syndrome) when both Bazett and Fridericia are < 340 ms, changing only interpretation text with the QTc values unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 4 lines added (1332 → 1336: 1 in app.py, 3 in test_calculator.py); the gen-0144 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
+---

@@ -1417,3 +1417,13 @@ outcome: accepted
 metrics: lines=2162 dead=0
 note: Cl and HCO3 typed into each other's field was never suspected (Na 140, Cl 24, HCO3 98 for Cl 98, HCO3 24 -> AG 18 read "metabolic alkalosis?" and "transposed digits", and HCO3 104 was rejected with no cause), so Cl ≤ 50 with HCO3 ≥ 80 now asks "Cl and HCO₃ swapped?" on the raw line and in the rejection messages, class unchanged, with tests at both cut-offs, after first deleting 129 repeated function-local test imports (now one top-level import, no assertion changed) because lines were ≥ 2250, leaving all AG numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0147
+date: 2026-12-27
+model: runtime-selected
+idea: html-bounds-hide-kpa-swap-hints
+outcome: accepted
+metrics: lines=2177 dead=0
+note: The form's min="10" on DBP and min="20"/max="200" on Cl made the browser block DBP 9.3 (BP 16/9.3 kPa = 120/70 mmHg) and Cl 14 (swapped with HCO3 110) with a generic range message, so the server's "kPa entered?" (gen 139) and "Cl and HCO3 swapped?" (gen 146) hints could never appear, so those HTML bounds are removed as already done for PaO2 and albumin while the server still rejects the values, with tests, leaving all numerical output unchanged (git tag push was refused; commit is on the branch).
+---

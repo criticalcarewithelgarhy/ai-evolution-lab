@@ -2817,3 +2817,22 @@ def lrinec_score(crp_mg_l: float, wbc: float, hemoglobin: float, sodium: float,
     score += 2 if wbc > 25 else 1 if wbc >= 15 else 0
     score += 2 if hemoglobin < 11 else 1 if hemoglobin <= 13.5 else 0
     return score + 2 * (sodium < 135) + 2 * (creatinine > 1.6) + int(glucose > 180)
+
+
+def scorten(age: float, malignancy: bool, heart_rate: float, detachment_pct: float,
+            urea_mmol_l: float, glucose_mmol_l: float, bicarbonate: float) -> tuple:
+    """
+    SCORTEN (Bastuji-Garin 2000) for Stevens-Johnson syndrome / toxic epidermal necrolysis, 0-7.
+    1 point each: age > 40 years, malignancy, heart rate > 120 /min, epidermal detachment > 10 % BSA,
+    serum urea > 10 mmol/L (BUN > 28 mg/dL), glucose > 14 mmol/L (252 mg/dL), bicarbonate < 20 mmol/L.
+    Predicted mortality: 0-1 3.2 %, 2 12.1 %, 3 35.3 %, 4 58.3 %, >= 5 90 %.
+    Some references use >= for age and heart rate. Score within the first 24 h of admission.
+    Returns (score, predicted mortality %).
+    """
+    if min(age, heart_rate, urea_mmol_l, glucose_mmol_l, bicarbonate) < 0:
+        raise ValueError("Age, heart rate, urea, glucose and bicarbonate must be non-negative")
+    if not 0 <= detachment_pct <= 100:
+        raise ValueError("Epidermal detachment must be between 0 and 100 % BSA")
+    score = sum((age > 40, bool(malignancy), heart_rate > 120, detachment_pct > 10,
+                 urea_mmol_l > 10, glucose_mmol_l > 14, bicarbonate < 20))
+    return score, (3.2, 3.2, 12.1, 35.3, 58.3, 90.0)[min(score, 5)]

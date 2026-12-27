@@ -3135,3 +3135,37 @@ def test_lrinec_bad_input():
         args[i] = bad
         with pytest.raises(ValueError):
             lrinec_score(*args)
+
+
+from calculator import scorten
+
+
+def test_scorten_mortality_bands():
+    args = [30, False, 80, 5, 5, 6, 24]
+    expected = [3.2, 3.2, 12.1, 35.3, 58.3, 90.0, 90.0, 90.0]
+    assert scorten(*args) == (0, 3.2)
+    for i, abnormal in enumerate((60, True, 130, 40, 15, 20, 15)):
+        args[i] = abnormal
+        assert scorten(*args) == (i + 1, expected[i + 1])
+
+
+def test_scorten_single_items():
+    base = [30, False, 80, 5, 5, 6, 24]
+    for i, abnormal in enumerate((60, True, 130, 40, 15, 20, 15)):
+        args = list(base)
+        args[i] = abnormal
+        assert scorten(*args)[0] == 1
+
+
+def test_scorten_boundaries_do_not_score():
+    assert scorten(40, False, 120, 10, 10, 14, 20) == (0, 3.2)
+    assert scorten(40.1, False, 121, 10.1, 10.1, 14.1, 19.9)[0] == 6
+
+
+def test_scorten_bad_input():
+    base = [30, False, 80, 5, 5, 6, 24]
+    for i, bad in ((0, -1), (2, -1), (3, -1), (3, 101), (4, -1), (5, -1), (6, -1)):
+        args = list(base)
+        args[i] = bad
+        with pytest.raises(ValueError):
+            scorten(*args)

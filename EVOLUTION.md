@@ -1359,3 +1359,12 @@ outcome: accepted
 metrics: lines=719 dead=0
 note: Simplified first (lines were 721, above the 720 threshold) by folding a loop of five message-less anion gap cases in test_calculator.py into the existing message-checked loops (Na 14 and Cl 1040 were already covered in kind and were dropped; the other three now also check their message), then made creatinine_clearance recognise a day-first or month-first date of birth in the age box (e.g. 15031975 or 03151975) as a date of birth, which previously got only "check for a typo" although YYYYMMDD was already recognised; the existing 15031975 test case changed from the typo message to the new one, and the YYYYMMDD message no longer names its format; 4,851 calls compared before and after showed no numerical change and 450 differing, all now the date-of-birth message; lines are now 719, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0143
+date: 2026-12-27
+model: claude-sonnet-4-6
+idea: explain-bicarbonate-typed-twice
+outcome: accepted
+metrics: lines=719 dead=0
+note: Lines were 719 (below the 720 threshold) so no deletion was needed; anion_gap now says "was the same value entered in both fields?" when an out-of-range chloride or sodium equals the bicarbonate (e.g. 140/24/24 or 24/104/24), which previously got only "Chloride outside 50–160" or "Sodium outside 90–200", with cases added; 29,791 calls compared before and after showed no numerical change and 547 differing, all in those two messages; lines still 719; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

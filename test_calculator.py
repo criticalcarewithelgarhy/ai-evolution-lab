@@ -602,3 +602,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for mpaw, pao2, cls, grade in (("10", "75", "crit", "severe"), ("10", "150", "warn", "moderate"), ("10", "350", "normal", "")):  # OI < 15 throughout; low mPaw must not hide a low P/F
         body = client.post("/", data={"calc": "oi", "oi_fio2": "1.0", "oi_mpaw": mpaw, "oi_pao2": pao2}).get_data(as_text=True)
         assert f'<div class="interp {cls}">&lt; 15' in body and ("hypoxaemia despite low OI" in body) == bool(grade) and grade in body, pao2
+    for co, hb, cls in (("12", "6.5", "warn"), ("5", "15", "normal")):  # a high CO can mask severe anaemia: DO2 is >= 900 in both
+        body = client.post("/", data={"calc": "do2", "do2_co": co, "do2_hb": hb, "do2_sao2": "98", "do2_pao2": "100"}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">≥ 900 mL/min' in body and ("anaemia limiting" in body) == (cls == "warn"), hb

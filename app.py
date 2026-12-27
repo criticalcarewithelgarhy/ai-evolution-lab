@@ -540,7 +540,7 @@ def _do2_interp(v, co=None, hb=12):
     note = ("" if not co else f" · CaO₂ {v / (co * 10):.1f} mL O₂/dL (normal ~20)") + (f" · Hb {hb:g} < 7 g/dL — anaemia limiting DO₂ (restrictive transfusion threshold)" if hb < 7 else "")
     if v < 500: return "< 500 mL/min — critically low; risk of anaerobic metabolism" + note, "crit"
     if v < 900: return "500–900 mL/min — reduced; optimise CO, Hb and oxygenation" + note, "warn"
-    return "≥ 900 mL/min — normal range" + note, "normal"
+    return "≥ 900 mL/min — normal range" + note, "warn" if hb < 7 else "normal"
 
 def _mp_interp(v, dp=0):
     note = f" · ΔP {dp:g} cmH₂O" + (" (> 15 — above lung-protective target)" if dp > 15 else "")

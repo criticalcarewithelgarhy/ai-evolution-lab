@@ -651,8 +651,12 @@ def index():
             # 120% = 96.6 kg) puts the female cut at 97 kg: a 105 kg woman, age 50, Cr 1.0 got
             # 111.6 green "Normal" with no hint although at 160 cm the dosing CrCl is ~78
             obese_kg = 97 if str(form.get("sex", "")).strip().lower() in ("f", "female") else 120
+            # A weight in pounds lands here too (154 lb = 69.8 kg: age 50 male, Cr 1.0 -> 192.5 "Augmented" instead of
+            # ~87, a 2.2-fold overdose) but only CrCl > 250 asked about lb; ask at every obesity caveat, once per line
+            lb = f" — lb entered? (÷ 2.205 = {float(form['weight']) / 2.205:.1f} kg)"
             if float(form["weight"]) > obese_kg and dosing is None:
-                interp += f" — weight > {obese_kg} kg: actual-weight CG overestimates in obesity; enter height"
+                interp += f" — weight > {obese_kg} kg: actual-weight CG overestimates in obesity; enter height" + (
+                    "" if "lb entered?" in interp else lb)
                 cls = "crit" if cls == "crit" else "warn"
             # Mirror at the low extreme: < 40 kg is BMI < 18.5 at any adult height ≥ 147 cm, where CG is
             # imprecise (low muscle mass), yet without height age 70, 35 kg female, Cr 0.7 got a confident
@@ -693,7 +697,8 @@ def index():
                     # Shown to 0 dp, BMI 80.0–80.49 (135.3 kg, 130 cm -> 80.06) printed "BMI 80 ≥ 40" beside
                     # "BMI > 80", a self-contradiction; above 80 show 1 dp clamped to ≥ 80.1 (mirror of gen 91)
                     shown = f"{bmi:.0f}" if bmi <= 80 else f"{max(bmi, 80.1):.1f}"
-                    ai += f" — BMI {shown} ≥ 40: CG imprecise in morbid obesity; consider measured urine CrCl"
+                    ai += f" — BMI {shown} ≥ 40: CG imprecise in morbid obesity; consider measured urine CrCl" + (
+                        "" if "lb entered?" in ai else lb)
                     ac = "crit" if ac == "crit" else "warn"
                     # BMI > 80 is beyond almost any recorded patient (super-super obesity is ≥ 60) and is
                     # where a height slip lands (130 cm for 180: age 50, 150 kg male, Cr 1.0 -> BMI 89 read

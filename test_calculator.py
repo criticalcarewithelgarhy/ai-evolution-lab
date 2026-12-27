@@ -2104,3 +2104,21 @@ def test_app_raised_ag_high_hco3_offers_chronic_respiratory_acidosis(cl, hco3, a
     assert f'class="val">{anion_gap(140.0, float(cl), float(hco3))}<' in html  # numbers unchanged
     assert html.count("metabolic alkalosis? (or chronic respiratory acidosis with raised baseline") == flag
     assert f'interp {cls}">' in html.split('id="ag"')[1]  # class unchanged
+
+
+@pytest.mark.parametrize("wt,height,sex,cr,hint", [
+    ("154", "", "male", "1.0", "69.8"),       # 70 kg patient in lb: 192.5 "Augmented" had no unit hint
+    ("154", "175", "male", "1.0", "69.8"),    # BMI 50.3: on the weight-adjusted line instead
+    ("120", "", "male", "1.0", None),         # exactly at the male cut-off: unchanged
+    ("97.1", "", "female", "1.0", "44.0"),    # just above the female cut-off
+    ("102.4", "160", "male", "1.0", "46.4"),  # BMI exactly 40
+    ("102.3", "160", "male", "1.0", None),    # BMI 39.96
+    ("250", "", "male", "1.0", ""),           # 312.5: the > 250 label already asks, not repeated
+    ("70", "175", "male", "1.0", None)])
+def test_app_crcl_obese_weight_asks_pounds(wt, height, sex, cr, hint):
+    from app import app
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "50", "weight": wt, "creatinine": cr,
+        "sex": sex, "height": height}).get_data(as_text=True)
+    assert f'class="val">{creatinine_clearance(50, float(wt), float(cr), sex)}<' in html  # numbers unchanged
+    assert html.count("lb entered?") == (0 if hint is None else 1)
+    assert not hint or f"lb entered? (÷ 2.205 = {hint} kg)" in html

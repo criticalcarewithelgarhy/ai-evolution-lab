@@ -1377,3 +1377,12 @@ outcome: accepted
 metrics: lines=720 dead=0
 note: Lines were 719 (below the 720 threshold) so no deletion was needed first; made pf_ratio's "values of 1–21 look like an O₂ flow in L/min, not FiO2" error also ask "or was the decimal point misplaced (e.g. 5 for 0.5)?" for FiO2 2.1–10, because 5 (typo for 0.5) and 2.1 (for 0.21) were told only about a flow rate, with cases added at the edges of that range; 34,340 pf_ratio calls compared before and after showed no numerical change and 7,920 differing, all in that message; lines are now 720, at the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0145
+date: 2026-12-27
+model: claude-sonnet-4-6
+idea: explain-systolic-missing-leading-one
+outcome: accepted
+metrics: lines=720 dead=0
+note: Simplified first (lines were 720, at the 720 threshold) by dropping the message-less 400/80 case from test_calculator.py (already covered by a message-checked case; the test keeps its known-value asserts and is renamed test_map_known_values), then made mean_arterial_pressure's "were the SBP and DBP fields swapped?" error also ask "or was the leading 1 left out of the systolic (e.g. 40 for 140)?" when systolic is below 100 and adding 100 would give a pulse pressure of at least 20, because 40/80 (typo for 140/80) was told only about a swap, with cases added at the edges; 145,152 calls compared before and after showed no numerical change and 11,200 differing, all in that message; lines are still 720, at the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

@@ -773,15 +773,13 @@ def harris_benedict_bee(weight: float, height_cm: float, age: float, sex: str) -
     """Basal energy expenditure (kcal/day), original Harris-Benedict equations"""
     if weight <= 0 or height_cm <= 0 or age <= 0:
         raise ValueError("Weight, height, and age must be positive")
-    if _is_female(sex):
-        return round(655.1 + 9.563 * weight + 1.850 * height_cm - 4.676 * age)
-    return round(66.5 + 13.75 * weight + 5.003 * height_cm - 6.755 * age)
+    base, kg, cm, yr = (655.1, 9.563, 1.850, 4.676) if _is_female(sex) else (66.5, 13.75, 5.003, 6.755)
+    return round(base + kg * weight + cm * height_cm - yr * age)
 
 
 def mifflin_st_jeor(weight: float, height_cm: float, age: float, sex: str) -> int:
     """Resting energy expenditure (kcal/day), Mifflin-St Jeor equation"""
-    if weight <= 0 or height_cm <= 0 or age <= 0:
-        raise ValueError("Weight, height, and age must be positive")
+    harris_benedict_bee(weight, height_cm, age, sex)  # validates all inputs
     offset = -161 if _is_female(sex) else 5
     return round(10 * weight + 6.25 * height_cm - 5 * age + offset)
 

@@ -1280,3 +1280,12 @@ outcome: accepted
 metrics: gen=0137 lines=1395 dead=0 cap=1500 headroom=105
 note: Simplified the two energy expenditure formulas by selecting the Harris-Benedict coefficients in one lookup and reusing its input validation in mifflin_st_jeor, saving 2 lines and moving away from the 1400-line threshold; results and rejections (including error text) matched the old version on 214200 calls, of which 96992 were rejected; tag gen-headless-0138 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push; protocol note — setup ran `git log` (last 5 commit subjects only) and a line count that included test_oracle.py (contents not read), no history used in the decision.
 ---
+---
+gen: 0139
+date: 2026-12-27
+model: unverified (template default not confirmed as the serving model)
+idea: use unrounded cao2 for do2
+outcome: accepted
+metrics: gen=0138 lines=1397 dead=0 cap=1500 headroom=103
+note: Made oxygen_delivery multiply the unrounded arterial oxygen content instead of the value already rounded to 0.1 mL/dL, because the double rounding shifted DO2 by up to 6 mL/min (Hb 7, SaO2 95, PaO2 80, CO 8 gave 736 instead of 732), with one assertion added; on 88704 input combinations (25200 rejected) 51995 changed, with no change in rejections; lineage is 3 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0139 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push.
+---

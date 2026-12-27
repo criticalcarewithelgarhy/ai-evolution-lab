@@ -1397,3 +1397,13 @@ outcome: accepted
 metrics: lines=2246 dead=0
 note: A raised AG with HCO3 above that predicted by the AG rise read only "metabolic alkalosis?" (Na 140, Cl 90, HCO3 30 -> AG 20; also AG > 20 with HCO3 ≥ 22 and delta ratio > 2), although chronic respiratory acidosis with a raised baseline HCO3 (COPD with lactic acidosis) gives the same picture and the AG ≤ 12 bands already offer it, so all three labels now add it and ask for pH/PaCO2, bands and classes unchanged, with tests including the bicarbonate gap 26 boundary, leaving all AG numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0145
+date: 2026-12-27
+model: runtime-selected
+idea: crcl-high-weight-asks-pounds
+outcome: accepted
+metrics: lines=2265 dead=0
+note: A weight typed in lb was only queried when CrCl exceeded 250 (age 50 male, 154 lb = 69.8 kg, Cr 1.0 -> 192.5 "Augmented" instead of about 87), so the obesity caveats (weight > 120/97 kg without height, BMI ≥ 40 with height) now also ask "lb entered? (÷ 2.205 = 69.8 kg)", at most once per line, class unchanged, with tests at the 120 kg, 97 kg and BMI 40 boundaries, leaving all CrCl numerical output unchanged (git tag push was refused; commit is on the branch).
+---

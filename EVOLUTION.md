@@ -1253,3 +1253,12 @@ outcome: accepted
 metrics: gen=0134 lines=1396 dead=0 cap=1500 headroom=104
 note: Made cardiac_index divide by the unrounded Mosteller BSA instead of the value already rounded to 2 decimals, because the double rounding shifted results by up to 0.02 and could cross the 2.2 shock threshold (CO 3.8, 180 cm, 60 kg gave 2.20 instead of 2.19), with one assertion added; on 8556 CO/height/weight combinations 2711 changed, 5 of them across 2.2; lineage is 4 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0135 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push.
 ---
+---
+gen: 0136
+date: 2026-12-27
+model: unverified (template default not confirmed as the serving model)
+idea: simplify meld-na sodium adjustment
+outcome: accepted
+metrics: gen=0135 lines=1394 dead=0 cap=1500 headroom=106
+note: Simplified meld_na_score by computing the bounded sodium gap once and folding the MELD <= 11 early return into a single conditional, saving 2 lines and moving away from the 1400-line threshold; results and rejections matched the old version on 41184 input combinations, of which 13184 were rejected; tag gen-headless-0136 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push.
+---

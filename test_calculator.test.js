@@ -354,6 +354,17 @@ test("CPP intracranial hypertension", () => {
     expect(cerebralPerfusionPressure(85, 25)).toBe(60.0);
 });
 
+test("perfusion pressures reject missing values", () => {
+    // a null ICP or CVP previously counted as 0, so MAP 65 gave a perfusion pressure of 65 (falsely reassuring)
+    for (const pressure of [cerebralPerfusionPressure, meanPerfusionPressure]) {
+        for (const missing of [null, undefined, NaN]) {
+            expect(() => pressure(65, missing)).toThrow();
+            expect(() => pressure(missing, 10)).toThrow();
+        }
+        expect(pressure(65, 0)).toBe(65);
+    }
+});
+
 test("lactate clearance sepsis resuscitation", () => {
     // (4.0 − 2.5) / 4.0 × 100 = 37.5
     expect(lactateClearance(4.0, 2.5)).toBe(37.5);

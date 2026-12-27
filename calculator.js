@@ -348,14 +348,14 @@ function strongIonDifference(na, k, cl, lactate = 0) {
 
 function cerebralPerfusionPressure(map, icp) {
     // Cerebral perfusion pressure (mmHg): MAP − ICP — Brain Trauma Foundation target 60–70 in severe TBI
-    if (map < 0 || icp < 0) throw new Error("MAP and ICP must be >= 0");
+    if (![map, icp].every((v) => Number.isFinite(v) && v >= 0)) throw new Error("MAP and ICP must be >= 0");
     if (icp > map) throw new Error("ICP must be <= MAP");
     return Math.round((map - icp) * 10) / 10;
 }
 
 function meanPerfusionPressure(map, cvp) {
     // Mean perfusion pressure (mmHg): MAP − CVP — < 60 associated with progression of AKI in septic shock
-    if (map < 0 || cvp < 0) throw new Error("MAP and CVP must be >= 0");
+    if (![map, cvp].every((v) => Number.isFinite(v) && v >= 0)) throw new Error("MAP and CVP must be >= 0");
     return Math.round((map - cvp) * 10) / 10;
 }
 

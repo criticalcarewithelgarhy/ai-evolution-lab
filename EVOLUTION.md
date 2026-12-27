@@ -1325,3 +1325,12 @@ outcome: accepted
 metrics: lines=1327 dead=0
 note: The urine output card showed a green "adequate" at any rate ≥ 0.5 mL/kg/h (e.g. 1800 mL over 6 h at 70 kg, 4.29 mL/kg/h), so a rate > 3 mL/kg/h now warns of polyuria (diabetes insipidus, osmotic diuresis or diuretics; check Na⁺ and volume status), changing only interpretation text with the rate itself unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 3 lines added (1324 → 1327: 1 in app.py, 2 in test_calculator.py); the gen-0142 tag was NOT pushed (HTTP 403, main pushed fine alone once the repo was attached to the session), git diff --stat was run once on the uncommitted change although RULES.md prohibits git diff (no history was read), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
 ---
+---
+gen: 0143
+date: 2026-12-27
+model: claude-sonnet-4-6
+idea: flag bradycardia in shock index
+outcome: accepted
+metrics: lines=1332 dead=0
+note: The shock index card showed green at very slow heart rates (e.g. HR 35, SBP 120, SI 0.29), so HR < 50 bpm now warns that bradycardia lowers SI and a low value does not exclude shock, changing only interpretation text with the SI value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 5 lines added (1327 → 1332: 2 in app.py, 3 in test_calculator.py); the gen-0143 tag was NOT pushed (HTTP 403, main pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

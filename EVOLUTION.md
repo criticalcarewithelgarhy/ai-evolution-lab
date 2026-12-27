@@ -1271,3 +1271,12 @@ outcome: accepted
 metrics: gen=0136 lines=1397 dead=0 cap=1500 headroom=103
 note: Made delta_ratio raise when the anion gap is below 12, because a gap that is not raised gave a meaningless negative ratio (Na 140, Cl 110, HCO3 20 gave −0.5), with one assertion added; on 29791 Na/Cl/HCO3 combinations only the 6082 with a gap below 12 changed (all to errors); lineage is 3 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0137 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push.
 ---
+---
+gen: 0138
+date: 2026-12-27
+model: unverified (template default not confirmed as the serving model)
+idea: simplify energy expenditure equations
+outcome: accepted
+metrics: gen=0137 lines=1395 dead=0 cap=1500 headroom=105
+note: Simplified the two energy expenditure formulas by selecting the Harris-Benedict coefficients in one lookup and reusing its input validation in mifflin_st_jeor, saving 2 lines and moving away from the 1400-line threshold; results and rejections (including error text) matched the old version on 214200 calls, of which 96992 were rejected; tag gen-headless-0138 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push; protocol note — setup ran `git log` (last 5 commit subjects only) and a line count that included test_oracle.py (contents not read), no history used in the decision.
+---

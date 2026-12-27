@@ -2558,3 +2558,22 @@ def test_delta_ratio_is_not_graded_without_acidosis(monkeypatch):
     assert "hyperchloraemic" in dr("140", "112", "16")["dr_interp"]
     assert dr("138", "98", "10")["dr_cls"] == "normal"
     assert "mixed" in dr("140", "110", "12")["dr_interp"]
+
+
+def test_rox_bradypnoea_is_not_low_risk(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def rox(rr, spo2="92", fio2="0.8"):
+        return client.post("/", data=dict(calc="rox", rox_spo2=spo2, rox_fio2=fio2, rox_rr=rr)).get_json()
+
+    # RR 4 gave ROX 28.75, shown in green as "low risk of HFNC failure"
+    for rr in ("4", "7"):
+        assert "bradypnoea" in rox(rr)["rox_interp"] and rox(rr)["rox_cls"] == "crit"
+    assert rox("4")["rox"] == 28.75
+    # Grading at RR >= 8 is unchanged
+    assert rox("8")["rox_cls"] == "normal" and rox("20")["rox_cls"] == "normal"
+    assert rox("28")["rox_cls"] == "warn"
+    assert "high risk" in rox("32")["rox_interp"] and rox("32")["rox_cls"] == "crit"

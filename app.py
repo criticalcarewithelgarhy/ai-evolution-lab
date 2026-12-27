@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0147 · 2026-12-27 · Fixed: the delta ratio card no longer grades near-normal blood results as a mixed disorder</span>
+  <span>gen-wild-0148 · 2026-12-27 · Fixed: the ROX index card no longer shows a very low respiratory rate as low risk</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3918,7 +3918,10 @@ def _mfisher_interp(v):
     return f"Grade {v} — symptomatic vasospasm risk ≈ {risk}", cls
 
 
-def _rox_interp(v):
+def _rox_interp(v, rr):
+    # Few breaths raise the index: respiratory depression at RR 4 was shown in green as low risk
+    if rr < 8 and v >= 3.85:
+        return "RR < 8 — index is high because of bradypnoea (sedation, opioids, fatigue), not low risk; assess ventilation and PaCO₂ now", "crit"
     if v >= 4.88: return "≥ 4.88 — low risk of HFNC failure", "normal"
     if v >= 3.85: return "3.85–4.88 — intermediate, reassess in 1–2 h", "warn"
     return "< 3.85 — high risk of HFNC failure / intubation", "crit"
@@ -4921,8 +4924,9 @@ def index():
 
     elif calc == "rox":
         try:
-            v = rox_index(float(form["rox_spo2"]), float(form["rox_fio2"]), float(form["rox_rr"]))
-            interp, cls = _rox_interp(v)
+            rr = float(form["rox_rr"])
+            v = rox_index(float(form["rox_spo2"]), float(form["rox_fio2"]), rr)
+            interp, cls = _rox_interp(v, rr)
             results.update(rox=v, rox_interp=interp, rox_cls=cls)
         except Exception as e:
             results["rox_error"] = _error_text(e)

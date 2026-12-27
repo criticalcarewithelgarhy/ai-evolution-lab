@@ -481,6 +481,8 @@ def test_arterial_oxygen_content_bad_sao2():
 def test_oxygen_delivery():
     # CaO2 20.0 (Hb 15, SaO2 98, PaO2 100), CO 5 L/min → 20.0 × 5 × 10 = 1000 mL/min
     assert oxygen_delivery(15, 98, 100, 5) == 1000
+    # Hb 7, SaO2 95, PaO2 80 → CaO2 9.151; × 8 × 10 = 732 (CaO2 rounded to 9.2 gave 736)
+    assert oxygen_delivery(7, 95, 80, 8) == 732
 
 
 def test_oxygen_delivery_bad_cardiac_output():

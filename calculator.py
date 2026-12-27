@@ -340,7 +340,8 @@ def oxygen_delivery(hemoglobin: float, sao2: float, pao2: float, cardiac_output:
     """DO2 (mL O2/min) = CaO2 * CO (L/min) * 10; normal ~1000 mL/min"""
     if cardiac_output <= 0:
         raise ValueError("Cardiac output must be positive")
-    return round(arterial_oxygen_content(hemoglobin, sao2, pao2) * cardiac_output * 10)
+    arterial_oxygen_content(hemoglobin, sao2, pao2)  # validates Hb, SaO2 and PaO2
+    return round((1.34 * hemoglobin * sao2 / 100 + 0.003 * pao2) * cardiac_output * 10)  # unrounded CaO2
 
 
 def urine_output_rate(volume_ml: float, weight: float, hours: float) -> float:

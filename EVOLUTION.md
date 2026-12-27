@@ -1387,3 +1387,13 @@ outcome: accepted
 metrics: lines=2229 dead=0
 note: Total protein (often 5.5–6 g/dL in ICU) entered as albumin passes the ≤ 6.0 check and silently hid a raised AG (Na 140, Cl 100, HCO3 24, "albumin" 5.8 -> AG 16 corrected to a green "Normal" 11.5, versus 21.0 at albumin 2.0), so above 5.5 g/dL the corrected line now asks to verify the albumin and is at least warn, with tests at the 5.5 boundary, leaving all AG numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0144
+date: 2026-12-27
+model: runtime-selected
+idea: ag-raised-high-hco3-offers-respiratory-acidosis
+outcome: accepted
+metrics: lines=2246 dead=0
+note: A raised AG with HCO3 above that predicted by the AG rise read only "metabolic alkalosis?" (Na 140, Cl 90, HCO3 30 -> AG 20; also AG > 20 with HCO3 ≥ 22 and delta ratio > 2), although chronic respiratory acidosis with a raised baseline HCO3 (COPD with lactic acidosis) gives the same picture and the AG ≤ 12 bands already offer it, so all three labels now add it and ask for pH/PaCO2, bands and classes unchanged, with tests including the bicarbonate gap 26 boundary, leaving all AG numerical output unchanged (git tag push was refused; commit is on the branch).
+---

@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0146 · 2026-12-26 · Fixed: the corrected QT card no longer shows a short QTc as normal</span>
+  <span>gen-wild-0147 · 2026-12-27 · Fixed: the delta ratio card no longer grades near-normal blood results as a mixed disorder</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3595,7 +3595,11 @@ def _ralk_interp(hco3, acute, chronic):
     if hco3 >= chronic - 2: return "Consistent with chronic (compensated) respiratory alkalosis", "normal"
     return "Below chronic expected — concomitant metabolic acidosis", "crit"
 
-def _dr_interp(v):
+def _dr_interp(v, ag, hco3):
+    # Near-normal values divide one small number by another: a normal chemistry was graded as a mixed disorder.
+    # A clearly raised gap is still graded at HCO₃⁻ ≥ 22, since a coexisting alkalosis can hide the acidosis
+    if hco3 >= 22 and ag <= 16:
+        return "HCO₃⁻ ≥ 22 with anion gap ≤ 16 — no clear high AG acidosis; ratio not meaningful, do not interpret", "warn"
     if v < 0.4:  return "< 0.4 — hyperchloraemic normal AG acidosis", "warn"
     if v < 0.8:  return "0.4–0.8 — mixed high AG + normal AG acidosis", "warn"
     if v <= 2:   return "0.8–2 — pure high AG acidosis", "normal"
@@ -4519,8 +4523,9 @@ def index():
 
     elif calc == "dr":
         try:
-            v = delta_ratio(float(form["dr_na"]), float(form["dr_cl"]), float(form["dr_hco3"]))
-            interp, cls = _dr_interp(v)
+            na, cl, hco3 = float(form["dr_na"]), float(form["dr_cl"]), float(form["dr_hco3"])
+            v = delta_ratio(na, cl, hco3)
+            interp, cls = _dr_interp(v, anion_gap(na, cl, hco3), hco3)
             results.update(dr=v, dr_interp=interp, dr_cls=cls)
         except Exception as e:
             results["dr_error"] = _error_text(e)

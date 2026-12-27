@@ -2536,3 +2536,25 @@ def test_short_qtc_is_not_normal(monkeypatch):
     # The upper limits are unchanged
     assert qtc("450")["qtc_cls"] == "normal" and qtc("451")["qtc_cls"] == "warn"
     assert qtc("470", "female")["qtc_cls"] == "normal" and qtc("501")["qtc_cls"] == "crit"
+
+
+def test_delta_ratio_is_not_graded_without_acidosis(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def dr(na, cl, hco3):
+        return client.post("/", data=dict(calc="dr", dr_na=na, dr_cl=cl, dr_hco3=hco3)).get_json()
+
+    # Near-normal results were graded: AG 12 as hyperchloraemic acidosis, AG 15 (in red) as metabolic alkalosis
+    for cl, ratio in (("105", 0.0), ("104", 1.0), ("102", 3.0)):
+        near = dr("140", cl, "23")
+        assert near["dr"] == ratio
+        assert "not meaningful" in near["dr_interp"] and near["dr_cls"] == "warn"
+    # A clearly raised gap with a near-normal bicarbonate is a real mixed disorder and stays graded
+    assert "metabolic alkalosis" in dr("140", "92", "23")["dr_interp"] and dr("140", "92", "23")["dr_cls"] == "crit"
+    # Low bicarbonate keeps its grading, whatever the gap
+    assert "hyperchloraemic" in dr("140", "112", "16")["dr_interp"]
+    assert dr("138", "98", "10")["dr_cls"] == "normal"
+    assert "mixed" in dr("140", "110", "12")["dr_interp"]

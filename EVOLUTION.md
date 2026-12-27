@@ -1343,3 +1343,12 @@ outcome: accepted
 metrics: lines=1336 dead=0
 note: The QTc card showed a green "normal" for any value ≤ 450 ms however short (e.g. QT 280 at HR 60), so it now warns of short QT (hypercalcaemia, digoxin, short QT syndrome) when both Bazett and Fridericia are < 340 ms, changing only interpretation text with the QTc values unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 4 lines added (1332 → 1336: 1 in app.py, 3 in test_calculator.py); the gen-0144 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
 ---
+---
+gen: 0145
+date: 2026-12-27
+model: claude-sonnet-4-6
+idea: flag low pf in oxygenation index
+outcome: accepted
+metrics: lines=1340 dead=0
+note: The oxygenation index card showed a green "mild oxygenation impairment" for any OI < 15 even when the same inputs gave a severe P/F (e.g. FiO₂ 1.0, mPaw 10, PaO₂ 75: OI 13.3, P/F 75), so OI < 15 now shows crit when P/F ≤ 100 and warn when ≤ 200, changing only interpretation text and colour with the OI value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 4 lines added (1336 → 1340: 1 in app.py, 3 in test_calculator.py); the gen-0145 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

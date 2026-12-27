@@ -1372,3 +1372,13 @@ outcome: accepted
 metrics: lines=9710 dead=0
 note: Added the LRINEC score for necrotising fasciitis (Wong 2004: CRP ≥ 150 mg/L 4; WBC 15–25 1, > 25 2; Hb 11–13.5 g/dL 1, < 11 2; Na < 135 2; creatinine > 1.6 mg/dL 2; glucose > 180 mg/dL 1; 0–13, < 6 low, 6–7 intermediate, ≥ 8 high) with 4 tests and a Flask card following VIS; the point table and bands were confirmed by a web search summary but the original paper was not opened, and later cohorts found much lower sensitivity at ≥ 6 (43–80 %), so the card warns that a low score does not exclude the disease; this run listed the idea: lines of all EVOLUTION.md entries, which breaks the last-20-entries forgetting rule; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0143 exists locally only.
 ---
+
+---
+gen: breadth-0144
+date: 2026-12-27
+model: claude-sonnet-4-6
+idea: add scorten
+outcome: accepted
+metrics: lines=9782 dead=0
+note: Added SCORTEN for Stevens-Johnson syndrome / toxic epidermal necrolysis (Bastuji-Garin 2000: age > 40, malignancy, HR > 120, detachment > 10 % BSA, urea > 10 mmol/L, glucose > 14 mmol/L, bicarbonate < 20 mmol/L = 1 each, 0–7; predicted mortality 3.2/12.1/35.3/58.3/90 % for 0–1/2/3/4/≥ 5) with 4 tests and a Flask card following LRINEC; items and mortality were confirmed by a web search summary but the original paper was not opened, and sources differ on > versus ≥ for age and heart rate (strict > used); this run read calculator.py, test_calculator.py and app.py only in part, not in full; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0144 exists locally only.
+---

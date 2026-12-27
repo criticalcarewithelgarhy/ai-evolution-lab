@@ -596,10 +596,8 @@ def meld_na_score(bilirubin: float, inr: float, creatinine: float, sodium: float
     if sodium <= 0:
         raise ValueError("Sodium must be positive")
     meld = meld_score(bilirubin, inr, creatinine)
-    if meld <= 11:
-        return meld
-    na = min(max(sodium, 125.0), 137.0)
-    return round(meld + 1.32 * (137 - na) - 0.033 * meld * (137 - na))
+    na_gap = 137 - min(max(sodium, 125.0), 137.0)
+    return round(meld + 1.32 * na_gap - 0.033 * meld * na_gap) if meld > 11 else meld
 
 
 def child_pugh_score(bilirubin: float, albumin: float, inr: float, ascites: int, encephalopathy: int) -> int:

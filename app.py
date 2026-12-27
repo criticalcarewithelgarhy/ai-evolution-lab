@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0149 · 2026-12-27 · Fixed: the driving pressure card no longer shows a plateau pressure above 30 cmH₂O as lung-protective</span>
+  <span>gen-wild-0150 · 2026-12-27 · Fixed: the pulmonary vascular resistance card no longer shows pulmonary hypertension as normal when resistance is ≤ 2 WU</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -4070,7 +4070,12 @@ def _svr_interp(v):
     return "> 1200 dyn·s/cm⁵ — high; vasoconstriction (cardiogenic / hypovolaemic shock)", "warn"
 
 
-def _pvr_interp(v):
+def _pvr_interp(v, mpap, pawp):
+    # A normal resistance does not mean normal pressures: mPAP 40 with PAWP 35 was shown in green
+    if v <= 2 and mpap > 20:
+        if pawp > 15:
+            return "≤ 2 WU, but mPAP > 20 and PAWP > 15 mmHg — isolated post-capillary PH; look for left heart disease", "warn"
+        return "≤ 2 WU, but mPAP > 20 mmHg with PAWP ≤ 15 — unclassified PH; consider high pulmonary blood flow", "warn"
     if v <= 2:  return "≤ 2 WU — normal", "normal"
     if v <= 3:  return "2–3 WU — mildly elevated; pre-capillary PH if mPAP > 20 mmHg", "warn"
     return "> 3 WU — elevated; significant pre-capillary pulmonary vascular disease", "crit"
@@ -5176,10 +5181,9 @@ def index():
 
     elif calc == "pvr":
         try:
-            v = pulmonary_vascular_resistance(
-                float(form["pvr_mpap"]), float(form["pvr_pawp"]), float(form["pvr_co"]),
-            )
-            interp, cls = _pvr_interp(v)
+            mpap, pawp = float(form["pvr_mpap"]), float(form["pvr_pawp"])
+            v = pulmonary_vascular_resistance(mpap, pawp, float(form["pvr_co"]))
+            interp, cls = _pvr_interp(v, mpap, pawp)
             results.update(pvr=v, pvr_dyn=round(v * 80), pvr_interp=interp, pvr_cls=cls)
         except Exception as e:
             results["pvr_error"] = _error_text(e)

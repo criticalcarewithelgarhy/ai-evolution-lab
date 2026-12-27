@@ -2594,3 +2594,22 @@ def test_high_plateau_is_not_lung_protective(monkeypatch):
     # A plateau of exactly 30 is within the limit, and the driving pressure grades are unchanged
     assert dp("30", "16")["dp_cls"] == "normal" and dp("25", "12")["dp_cls"] == "normal"
     assert dp("25", "10")["dp_cls"] == "crit" and dp("40", "20")["dp_cls"] == "crit"
+
+
+def test_normal_pvr_does_not_hide_pulmonary_hypertension(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def pvr(mpap, pawp, co="5"):
+        return client.post("/", data=dict(calc="pvr", pvr_mpap=mpap, pvr_pawp=pawp, pvr_co=co)).get_json()
+
+    # mPAP 40 with PAWP 35 (PVR 1.0) was shown in green as "normal"
+    post = pvr("40", "35")
+    assert post["pvr"] == 1.0 and post["pvr_cls"] == "warn" and "post-capillary" in post["pvr_interp"]
+    assert "unclassified" in pvr("25", "15")["pvr_interp"] and pvr("25", "15")["pvr_cls"] == "warn"
+    # mPAP of exactly 20 is not pulmonary hypertension, and grades above 2 WU are unchanged
+    assert pvr("20", "10")["pvr_cls"] == "normal" and pvr("18", "10")["pvr_cls"] == "normal"
+    assert pvr("25", "12")["pvr_cls"] == "warn" and "2–3 WU" in pvr("25", "12")["pvr_interp"]
+    assert pvr("40", "12", "4")["pvr_cls"] == "crit"

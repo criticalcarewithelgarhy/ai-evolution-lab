@@ -145,8 +145,6 @@ def test_crcl_implausible_weight():
 
 
 def test_crcl_implausible_age():
-    with pytest.raises(ValueError):
-        creatinine_clearance(5, 20, 0.4, "male")  # child: CG not validated
     assert creatinine_clearance(18, 72, 1.0, "male") == 122.0
     assert creatinine_clearance(50, 70, 1.0, " Female ") == 74.4 and creatinine_clearance(50, 70, 1.0, "M") == 87.5  # sex case/whitespace
     for age in (0, -0.0, -5):  # previously told to "use a paediatric formula"
@@ -157,7 +155,7 @@ def test_crcl_implausible_age():
     for age, msg in ((1975, "birth year"), (150, "above 120"), (216, "months"), (1440, "months"), (6570, "days"), (18250, "days"), (43830, "days"), (19750315, "date of birth"), (20011231, "date of birth"), (15031975, "date of birth"), (3151975, "date of birth"), (31122100, "date of birth"), (1011900, "date of birth"), (15131975, "check for a typo"), (32011975, "check for a typo"), (15001975, "check for a typo"), (15031899, "check for a typo")):
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(age, 70, 1.0, "male")
-    for age, w, msg in ((150, 60, "age and weight fields swapped"), (121, 120, "swapped"), (215, 20, "swapped"), (150, 121, "above 120 years is implausible — check for a typo"), (300, 60, "months"), (1441, 60, "check for a typo"), (2500, 60, "check for a typo")):  # swap got only "check for a typo"
+    for age, w, msg in ((150, 60, "age and weight fields swapped"), (121, 120, "swapped"), (215, 20, "swapped"), (150, 121, "above 120 years is implausible — check for a typo"), (300, 60, "months"), (1441, 60, "check for a typo"), (2500, 60, "check for a typo"), (5, 20, r"paediatric formula, or was a digit dropped \(e.g. 5 for 50\)\?$"), (1.8, 70, "1.8 for 18"), (12, 70, "12 for 120"), (1.7, 70, "paediatric formula$"), (12.1, 70, "paediatric formula$"), (17.9, 70, "paediatric formula$")):  # swap got only "check for a typo"; 5 (typo for 50) only "use a paediatric formula"
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(age, w, 1.0, "male")
     for age, cr, msg in ((1.2, 65, "age and creatinine fields swapped"), (17.9, 18, "swapped"), (5, 121, "µmol/L"), (25, 70, "µmol/L")):  # swaps got "was it entered in µmol/L?"

@@ -756,6 +756,16 @@ test("APRI typical values", () => {
     expect(apriScore(60, 400, 30)).toBe(0.5);
 });
 
+test("FIB-4 and APRI reject missing values", () => {
+    // a null AST previously counted as 0, giving a score of 0 (fibrosis falsely ruled out)
+    for (const [score, args] of [[fib4Index, [50, 40, 25, 200]], [apriScore, [80, 200]]]) {
+        for (let i = 0; i < args.length; i++) {
+            for (const missing of [undefined, null, NaN]) expect(() => score(...args.with(i, missing))).toThrow();
+        }
+    }
+    expect(() => apriScore(80, 200, NaN)).toThrow();
+});
+
 test("GIR typical values", () => {
     // D10 at 42 mL/h, 7 kg: 10 × 42 × 10 / (7 × 60) = 10
     expect(glucoseInfusionRate(10, 42, 7)).toBe(10);

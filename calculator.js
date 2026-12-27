@@ -685,13 +685,13 @@ function ckdEpi2021Egfr(creatinine, age, sex) {
 
 function fib4Index(age, ast, alt, platelets) {
     // FIB-4 = age (y) × AST (U/L) / (platelets (10^9/L) × √ALT (U/L)); rounded to 2 dp
-    if (age < 0 || ast < 0 || alt <= 0 || platelets <= 0) throw new Error("Age and AST must be >= 0, ALT and platelets > 0");
+    if (![age, ast, alt, platelets].every(Number.isFinite) || age < 0 || ast < 0 || alt <= 0 || platelets <= 0) throw new Error("Age and AST must be >= 0, ALT and platelets > 0");
     return Math.round((age * ast) / (platelets * Math.sqrt(alt)) * 100) / 100;
 }
 
 function apriScore(ast, platelets, astUln = 40) {
     // APRI = (AST / AST ULN) / platelets (10^9/L) × 100; rounded to 2 dp (> 1.0 suggests cirrhosis, < 0.5 rules out significant fibrosis)
-    if (ast < 0 || platelets <= 0 || astUln <= 0) throw new Error("AST must be >= 0, platelets and AST ULN > 0");
+    if (![ast, platelets, astUln].every(Number.isFinite) || ast < 0 || platelets <= 0 || astUln <= 0) throw new Error("AST must be >= 0, platelets and AST ULN > 0");
     return Math.round((ast / astUln) / platelets * 100 * 100) / 100;
 }
 

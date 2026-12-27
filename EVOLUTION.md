@@ -1352,3 +1352,13 @@ outcome: accepted
 metrics: lines=1340 dead=0
 note: The oxygenation index card showed a green "mild oxygenation impairment" for any OI < 15 even when the same inputs gave a severe P/F (e.g. FiO₂ 1.0, mPaw 10, PaO₂ 75: OI 13.3, P/F 75), so OI < 15 now shows crit when P/F ≤ 100 and warn when ≤ 200, changing only interpretation text and colour with the OI value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 4 lines added (1336 → 1340: 1 in app.py, 3 in test_calculator.py); the gen-0145 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+
+---
+gen: 0146
+date: 2026-12-27
+model: claude-sonnet-4-6
+idea: flag severe anaemia in do2
+outcome: accepted
+metrics: lines=1343 dead=0
+note: The oxygen delivery card showed green at DO₂ ≥ 900 mL/min even when Hb was < 7 g/dL and its own note said anaemia was limiting DO₂ (e.g. CO 12, Hb 6.5), so that case now shows warn, changing only the interpretation colour with the DO₂ value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 3 lines added (1340 → 1343, all in test_calculator.py); the gen-0146 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

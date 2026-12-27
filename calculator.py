@@ -2850,3 +2850,27 @@ def revised_baux_score(age: float, tbsa_pct: float, inhalation_injury: bool) -> 
     if not 0 < tbsa_pct <= 100:
         raise ValueError("TBSA burned must be above 0 and at most 100 %")
     return round(age + tbsa_pct + (17 if inhalation_injury else 0), 1)
+
+
+def abbreviated_burn_severity_index(age: float, sex: str, tbsa_pct: float, inhalation_injury: bool,
+                                    full_thickness: bool) -> tuple:
+    """
+    Abbreviated Burn Severity Index (ABSI, Tobiasen 1982), 2-18; higher = lower survival.
+    Female sex 1; age 0-20 1, 21-40 2, 41-60 3, 61-80 4, > 80 5; inhalation injury 1; any full-thickness burn 1;
+    TBSA burned 1 point per started 10 % (1-10 % = 1 ... 91-100 % = 10).
+    Survival: 2-3 >= 99 %, 4-5 98 %, 6-7 80-90 %, 8-9 50-70 %, 10-11 20-40 %, >= 12 <= 10 %.
+    Bands date from 1982 and may underestimate survival with modern burn care.
+    Returns (score, survival band as text).
+    """
+    if age < 0:
+        raise ValueError("Age must be non-negative")
+    if sex.lower() not in ("m", "male", "f", "female"):
+        raise ValueError("Sex must be 'male' or 'female'")
+    if not 0 < tbsa_pct <= 100:
+        raise ValueError("TBSA burned must be above 0 and at most 100 %")
+    years = int(age)  # completed years, so 20.9 stays in the 0-20 band
+    score = 1 if years <= 20 else 2 if years <= 40 else 3 if years <= 60 else 4 if years <= 80 else 5
+    score += int(sex.lower() in ("f", "female")) + int(bool(inhalation_injury)) + int(bool(full_thickness))
+    score += math.ceil(tbsa_pct / 10)
+    bands = ((3, "≥ 99 %"), (5, "98 %"), (7, "80–90 %"), (9, "50–70 %"), (11, "20–40 %"))
+    return score, next((text for top, text in bands if score <= top), "≤ 10 %")

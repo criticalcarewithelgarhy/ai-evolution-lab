@@ -3194,3 +3194,36 @@ def test_revised_baux_tbsa_limits():
 def test_revised_baux_negative_age():
     with pytest.raises(ValueError):
         revised_baux_score(-1, 20, False)
+
+
+from calculator import abbreviated_burn_severity_index
+
+
+def test_absi_range():
+    assert abbreviated_burn_severity_index(10, "male", 5, False, False) == (2, "≥ 99 %")
+    # 1 + 5 + 1 + 1 + 10 = 18
+    assert abbreviated_burn_severity_index(90, "female", 100, True, True) == (18, "≤ 10 %")
+
+
+def test_absi_age_and_tbsa_bands():
+    ages = (0, 20, 20.9, 21, 40, 41, 60, 61, 80, 81, 101)
+    assert [abbreviated_burn_severity_index(a, "male", 5, False, False)[0] - 1 for a in ages] == [
+        1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5]
+    sizes = (0.5, 10, 10.5, 20, 21, 90, 91, 100)
+    assert [abbreviated_burn_severity_index(10, "male", t, False, False)[0] - 1 for t in sizes] == [
+        1, 1, 2, 2, 3, 9, 10, 10]
+
+
+def test_absi_single_items_and_survival_bands():
+    for args in (("female", 5, False, False), ("male", 5, True, False), ("male", 5, False, True)):
+        assert abbreviated_burn_severity_index(10, *args)[0] == 3
+    # age 10, male: score = 1 + TBSA points, plus 1 each for inhalation and full thickness
+    got = [abbreviated_burn_severity_index(10, "male", t, True, True) for t in (10, 20, 30, 40, 50, 60, 70, 80, 90)]
+    assert got == [(4, "98 %"), (5, "98 %"), (6, "80–90 %"), (7, "80–90 %"), (8, "50–70 %"), (9, "50–70 %"),
+                   (10, "20–40 %"), (11, "20–40 %"), (12, "≤ 10 %")]
+
+
+def test_absi_bad_input():
+    for args in ((-1, "male", 20), (30, "x", 20), (30, "male", 0), (30, "male", 100.1)):
+        with pytest.raises(ValueError):
+            abbreviated_burn_severity_index(*args, False, False)

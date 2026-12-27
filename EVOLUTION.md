@@ -1368,3 +1368,12 @@ outcome: accepted
 metrics: lines=719 dead=0
 note: Lines were 719 (below the 720 threshold) so no deletion was needed; anion_gap now says "was the same value entered in both fields?" when an out-of-range chloride or sodium equals the bicarbonate (e.g. 140/24/24 or 24/104/24), which previously got only "Chloride outside 50–160" or "Sodium outside 90–200", with cases added; 29,791 calls compared before and after showed no numerical change and 547 differing, all in those two messages; lines still 719; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0144
+date: 2026-12-27
+model: claude-sonnet-4-6
+idea: explain-fio2-misplaced-decimal
+outcome: accepted
+metrics: lines=720 dead=0
+note: Lines were 719 (below the 720 threshold) so no deletion was needed first; made pf_ratio's "values of 1–21 look like an O₂ flow in L/min, not FiO2" error also ask "or was the decimal point misplaced (e.g. 5 for 0.5)?" for FiO2 2.1–10, because 5 (typo for 0.5) and 2.1 (for 0.21) were told only about a flow rate, with cases added at the edges of that range; 34,340 pf_ratio calls compared before and after showed no numerical change and 7,920 differing, all in that message; lines are now 720, at the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

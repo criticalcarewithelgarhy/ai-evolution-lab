@@ -2021,3 +2021,20 @@ def test_anion_gap_rejection_names_swapped_fields(cl, hco3, hint):
     with pytest.raises(ValueError) as e:
         anion_gap(140, cl, hco3)
     assert ("Cl and HCO3 swapped?" in str(e.value)) is hint
+
+
+@pytest.mark.parametrize("data,hint", [
+    ({"calc": "map", "sbp": "16", "dbp": "9.3"}, "kPa entered? multiply by 7.5"),
+    ({"calc": "map", "sbp": "120", "dbp": "8"}, "at least 10 mmHg"),
+    ({"calc": "ag", "na": "140", "cl": "14", "hco3": "110"}, "Cl and HCO3 swapped?"),
+    ({"calc": "ag", "na": "140", "cl": "1040", "hco3": "24"}, "Chloride must not exceed 200")])
+def test_app_html_bounds_do_not_hide_dbp_and_chloride_hints(data, hint):
+    # min="10" on DBP and min="20" on Cl made the browser block the entry with a generic range message,
+    # so the server's kPa and swapped-field hints (BP 16/9.3 kPa = 120/70 mmHg) were never shown
+    import re
+    html = app.test_client().post("/", data=data).get_data(as_text=True)
+    for name in ("sbp", "dbp", "na", "cl", "hco3"):
+        tag = re.search(rf'<input type="number"[^>]*name="{name}"[^>]*>', html).group()
+        assert "min=" not in tag and "max=" not in tag
+    assert 'class="error"' in html and hint in html  # still rejected by the server
+    assert 'class="val"' not in html

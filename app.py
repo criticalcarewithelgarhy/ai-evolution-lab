@@ -87,10 +87,12 @@ TEMPLATE = """<!DOCTYPE html>
     <div class="formula">MAP = DBP + (SBP − DBP) / 3</div>
     <form method="POST" action="/#map">
       <input type="hidden" name="calc" value="map">
+      {# no HTML min/max on DBP or Cl: the browser blocked DBP 9.3 (kPa) and Cl 14 (swapped with HCO3) before
+         the server's "kPa entered?" / "Cl and HCO3 swapped?" hints could be shown; the server still rejects them #}
       <div class="field"><label>Systolic BP (mmHg)</label>
         <input type="number" step="any" name="sbp" value="{{ form.sbp or '' }}" placeholder="120"></div>
       <div class="field"><label>Diastolic BP (mmHg)</label>
-        <input type="number" step="any" name="dbp" value="{{ form.dbp or '' }}" placeholder="80" min="10"></div>
+        <input type="number" step="any" name="dbp" value="{{ form.dbp or '' }}" placeholder="80"></div>
       <button class="btn" type="submit">Calculate</button>
     </form>
     {% if results.map is defined %}
@@ -134,7 +136,7 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="field"><label>Sodium Na⁺ (mEq/L)</label>
         <input type="number" step="any" name="na" value="{{ form.na or '' }}" placeholder="140"></div>
       <div class="field"><label>Chloride Cl⁻ (mEq/L)</label>
-        <input type="number" step="any" name="cl" value="{{ form.cl or '' }}" placeholder="104" min="20" max="200"></div>
+        <input type="number" step="any" name="cl" value="{{ form.cl or '' }}" placeholder="104"></div>
       <div class="field"><label>Bicarbonate HCO₃⁻ (mEq/L)</label>
         <input type="number" step="any" name="hco3" value="{{ form.hco3 or '' }}" placeholder="24"></div>
       <div class="field"><label>Albumin (g/dL, optional — corrects AG)</label>

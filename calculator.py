@@ -99,7 +99,7 @@ def anion_gap(sodium: float, chloride: float, bicarbonate: float) -> float:
     if 30 <= sodium < 50:  # e.g. 40 (leading 1 missed for 140) got only "Sodium outside 90–200"
         raise ValueError(f"Sodium below 90 mEq/L is implausible — was the leading 1 left out (e.g. {sodium:g} for {sodium + 100:g})?")
     if not (90 <= sodium <= 200):
-        raise ValueError("Sodium outside 90–200 mEq/L is implausible — check for a typo")
+        raise ValueError("Sodium and bicarbonate are identical — was the same value entered in both fields?" if sodium == bicarbonate else "Sodium outside 90–200 mEq/L is implausible — check for a typo")  # 24/104/24: HCO₃⁻ typed in the Na⁺ box too
     if chloride < 50 <= bicarbonate:  # e.g. Cl 24, HCO₃⁻ 104: values typed in each other's box
         raise ValueError("Chloride below 50 with bicarbonate ≥ 50 — were the Cl⁻ and HCO₃⁻ fields swapped?")
     if 500 <= chloride <= 1600:  # e.g. 1000 (extra digit for 100) got only "Chloride outside 50–160"
@@ -109,7 +109,7 @@ def anion_gap(sodium: float, chloride: float, bicarbonate: float) -> float:
     if 0.5 <= chloride <= 1.6:  # e.g. 1.04 (misplaced decimal for 104) got only "Chloride outside 50–160"
         raise ValueError(f"Chloride below 50 mEq/L is implausible — check for a misplaced decimal point (e.g. {chloride:g} for {chloride * 100:g})")
     if not (50 <= chloride <= 160):
-        raise ValueError("Chloride outside 50–160 mEq/L is implausible — check for a typo")
+        raise ValueError("Chloride and bicarbonate are identical — was the same value entered in both fields?" if chloride == bicarbonate else "Chloride outside 50–160 mEq/L is implausible — check for a typo")  # 140/24/24: HCO₃⁻ typed in the Cl⁻ box too
     if bicarbonate > 60 and bicarbonate in (chloride, sodium):  # e.g. 140/104/104: the Cl⁻ value retyped as HCO₃⁻ was asked "extra digit (104 for 10.4)?"
         raise ValueError(f"{'Chloride' if bicarbonate == chloride else 'Sodium'} and bicarbonate are identical — was the same value entered in both fields?")
     if 100 <= bicarbonate <= 600:  # e.g. 240 (extra digit for 24) got only "Bicarbonate outside 2–60"

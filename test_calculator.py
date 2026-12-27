@@ -596,3 +596,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for hr, sbp, cls, flagged in (("35", "120", "warn", True), ("35", "80", "crit", True), ("70", "120", "normal", False)):  # a slow rate lowers SI without meaning perfusion is good
         body = client.post("/", data={"calc": "si", "si_hr": hr, "si_sbp": sbp}).get_data(as_text=True)
         assert f'<div class="interp {cls}">' in body and ("bradycardia" in body) == flagged, (hr, sbp)
+    for qt, hr, cls, short in (("280", "60", "warn", True), ("400", "75", "normal", False), ("400", "40", "normal", False)):  # HR 40: Bazett 326 but Fridericia 349, so not short
+        body = client.post("/", data={"calc": "qtc", "qtc_qt": qt, "qtc_hr": hr}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">' in body and ("short QT" in body) == short, (qt, hr)

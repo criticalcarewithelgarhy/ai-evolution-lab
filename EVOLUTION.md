@@ -1356,3 +1356,13 @@ outcome: accepted
 metrics: lines=8609 dead=0
 note: Made _qtc_interp() in app.py warn when the Bazett QTc is below 350 ms, because a short QTc (e.g. QT 280 at HR 60) was shown in green as "normal", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0146 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0147
+date: 2026-12-27
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: limit delta ratio to acidosis
+outcome: accepted
+metrics: lines=8627 dead=0
+note: Made _dr_interp() in app.py decline to grade the delta ratio when HCO3 is ≥ 22 and the anion gap is ≤ 16, because near-normal results were graded as disorders (Na 140, HCO3 23: Cl 105 gave "hyperchloraemic acidosis" and Cl 102 gave "metabolic alkalosis" in red), with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0147 tag push was refused with HTTP 403.
+---

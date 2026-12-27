@@ -120,6 +120,17 @@ test("modified shock index", () => {
     expect(modifiedShockIndex(80, 93.3)).toBe(0.86);
 });
 
+test("shock indices reject missing or negative values", () => {
+    // a null HR previously counted as 0, giving a shock index of 0 (shock falsely ruled out)
+    for (const index of [shockIndex, modifiedShockIndex]) {
+        for (const bad of [null, undefined, NaN, -1]) {
+            expect(() => index(bad, 80)).toThrow();
+            expect(() => index(100, bad)).toThrow();
+        }
+        expect(index(100, 80)).toBe(1.25);
+    }
+});
+
 test("corrected calcium low albumin", () => {
     // 7.6 + 0.8 × (4.0 − 2.0) = 9.2
     expect(correctedCalcium(7.6, 2.0)).toBe(9.2);

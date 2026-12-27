@@ -66,14 +66,15 @@ function aaGradient(pao2, paco2, fio2, patm = 760) {
 
 function shockIndex(hr, sbp) {
     // Shock index: HR / SBP (normal 0.5–0.7; > 1.0 suggests shock)
-    if (sbp <= 0) throw new Error("SBP must be > 0");
+    if (!Number.isFinite(sbp) || sbp <= 0) throw new Error("SBP must be > 0");
+    if (!Number.isFinite(hr) || hr < 0) throw new Error("HR must be >= 0");
     return Math.round((hr / sbp) * 100) / 100;
 }
 
 function modifiedShockIndex(hr, map) {
     // Modified shock index: HR / MAP (normal 0.7–1.3; > 1.3 associated with increased mortality)
-    if (map <= 0) throw new Error("MAP must be > 0");
-    if (hr < 0) throw new Error("HR must be >= 0");
+    if (!Number.isFinite(map) || map <= 0) throw new Error("MAP must be > 0");
+    if (!Number.isFinite(hr) || hr < 0) throw new Error("HR must be >= 0");
     return Math.round((hr / map) * 100) / 100;
 }
 

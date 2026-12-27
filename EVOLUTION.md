@@ -1376,3 +1376,13 @@ outcome: accepted
 metrics: lines=8643 dead=0
 note: Made _rox_interp() in app.py flag a respiratory rate below 8 as bradypnoea, because few breaths raise the index and RR 4 (ROX 28.75) was shown in green as "low risk of HFNC failure", with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviations: a grep of idea: lines also showed slugs older than the last 20 entries, and app.py, calculator.py and test_calculator.py were read in part, not in full; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before the branch push, and the gen-wild-0148 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0149
+date: 2026-12-27
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag high plateau pressure
+outcome: accepted
+metrics: lines=8657 dead=0
+note: Made _dp_interp() in app.py warn when plateau pressure is above 30 cmH2O despite a driving pressure below 15, because Pplat 35 with PEEP 22 (difference 13) was shown in green as "within lung-protective target", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before the branch push, and the gen-wild-0149 tag push was refused with HTTP 403.
+---

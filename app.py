@@ -373,6 +373,11 @@ def _pf_interp(v, pao2=None, fio2=None):
         return "Normal (> 300) — PaO₂ > 200 mmHg: above usual target; wean FiO₂ to SpO₂ target", "warn"
     return "Normal (> 300)", "normal"
 
+# A raised AG whose HCO3 is higher than the AG rise predicts read only "metabolic alkalosis?", but renal
+# compensation for chronic respiratory acidosis raises the baseline HCO3 too (COPD + lactic acidosis: Na 140,
+# Cl 90, HCO3 30 -> AG 20), as the AG ≤ 12 bands already say; the two need opposite management, so ask for PaCO2
+CRA = " (or chronic respiratory acidosis with raised baseline HCO₃ — check pH/PaCO₂)"
+
 def _ag_interp(v, corrected=False, hco3=None, albumin_known=False, corr=None):
     # A low albumin-CORRECTED AG cannot be hypoalbuminaemia (already corrected for);
     # point to the remaining causes instead (IgG paraprotein, lithium/bromide, lab error)
@@ -458,7 +463,7 @@ def _ag_interp(v, corrected=False, hco3=None, albumin_known=False, corr=None):
         return ("Mildly elevated AG, HCO₃ + ΔAG ≤ 26 (no alkalosis evident) — early AG-raising process "
                 "(lactate, ketones?) or lab variation; recheck"), "warn"
     if v <= 20 and hco3 is not None and hco3 >= 22:
-        return "Elevated AG but HCO₃ ≥ 22 — not a simple acidosis; mixed metabolic alkalosis?", "warn"
+        return "Elevated AG but HCO₃ ≥ 22 — not a simple acidosis; mixed metabolic alkalosis?" + CRA, "warn"
     # With albumin entered, the RAW AG's delta ratio is misleading (Na 140, Cl 114, HCO3 10, albumin
     # 2.0: raw AG 16 -> 0.29 "co-existing NAGMA?" while corrected AG 21 -> 0.64, a simple high-AG
     # acidosis); only the albumin-corrected AG carries the delta ratio then
@@ -468,7 +473,7 @@ def _ag_interp(v, corrected=False, hco3=None, albumin_known=False, corr=None):
     # elevated": the AG rise (~13 above 12) should have consumed ~13 of HCO3, so a normal/high HCO3
     # means a high-AG acidosis with a concurrent metabolic alkalosis (vomiting, NG suction, diuretics)
     if hco3 is not None and hco3 >= 22:
-        return "Markedly elevated AG but HCO₃ ≥ 22 — high-AG acidosis + concurrent metabolic alkalosis?", "crit"
+        return "Markedly elevated AG but HCO₃ ≥ 22 — high-AG acidosis + concurrent metabolic alkalosis?" + CRA, "crit"
     return "Markedly elevated" + dr, "crit"
 
 def _delta_ratio_note(v, hco3, uncorrected=False):
@@ -492,7 +497,7 @@ def _delta_ratio_note(v, hco3, uncorrected=False):
     # acidosis), yet the standard reading of this band is a combined high-AG + normal-AG acidosis
     # (or the acidosis of renal failure); a pure high-AG acidosis gives ~0.8–2
     if r < 0.8:  return f" — delta ratio {min(r, 0.79):.2f} (0.4–0.8): possible combined high-AG + normal-AG acidosis (or renal failure)" + alb
-    if r > 2:    return f" — delta ratio {max(r, 2.01):.2f} > 2: co-existing metabolic alkalosis?"
+    if r > 2:    return f" — delta ratio {max(r, 2.01):.2f} > 2: co-existing metabolic alkalosis?" + CRA
     return ""
 
 def _crcl_interp(v, creatinine=None, age=None):

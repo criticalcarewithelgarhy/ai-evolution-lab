@@ -2085,3 +2085,22 @@ def test_app_corrected_ag_flags_albumin_above_5_5(cl, alb, corr, flag, cls):
         "albumin": alb}).get_data(as_text=True)
     assert f'interp {cls}">Albumin-corrected AG {corr} mEq/L' in html
     assert html.count("total protein entered?") == int(flag)
+
+
+@pytest.mark.parametrize("cl,hco3,alb,flag,cls", [
+    ("90", "30", "", 1, "warn"),       # AG 20, bicarbonate gap 38: read only "mixed metabolic alkalosis?"
+    ("85", "30", "", 1, "crit"),       # AG 25, HCO3 >= 22
+    ("97", "18", "", 1, "crit"),       # AG 25, delta ratio 2.17
+    ("98", "26", "", 1, "warn"),       # AG 16, bicarbonate gap 30
+    ("104", "22", "2.0", 1, "warn"),   # only the corrected AG 19 (gap 29) carries it, not the raw line
+    ("102", "24", "", 0, "warn"),      # AG 14, bicarbonate gap exactly 26: no alkalosis evident
+    ("102", "18", "", 0, "warn"),      # AG 20, delta ratio 1.33: simple high-AG acidosis
+    ("104", "24", "", 0, "normal")])
+def test_app_raised_ag_high_hco3_offers_chronic_respiratory_acidosis(cl, hco3, alb, flag, cls):
+    # A baseline HCO3 raised by chronic CO2 retention gives the same picture as a metabolic alkalosis
+    from app import app
+    html = app.test_client().post("/", data={"calc": "ag", "na": "140", "cl": cl, "hco3": hco3,
+        "albumin": alb}).get_data(as_text=True)
+    assert f'class="val">{anion_gap(140.0, float(cl), float(hco3))}<' in html  # numbers unchanged
+    assert html.count("metabolic alkalosis? (or chronic respiratory acidosis with raised baseline") == flag
+    assert f'interp {cls}">' in html.split('id="ag"')[1]  # class unchanged

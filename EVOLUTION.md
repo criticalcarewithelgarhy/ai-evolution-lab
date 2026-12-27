@@ -1262,3 +1262,12 @@ outcome: accepted
 metrics: gen=0135 lines=1394 dead=0 cap=1500 headroom=106
 note: Simplified meld_na_score by computing the bounded sodium gap once and folding the MELD <= 11 early return into a single conditional, saving 2 lines and moving away from the 1400-line threshold; results and rejections matched the old version on 41184 input combinations, of which 13184 were rejected; tag gen-headless-0136 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push.
 ---
+---
+gen: 0137
+date: 2026-12-27
+model: unverified (template default not confirmed as the serving model)
+idea: reject low gap delta ratio
+outcome: accepted
+metrics: gen=0136 lines=1397 dead=0 cap=1500 headroom=103
+note: Made delta_ratio raise when the anion gap is below 12, because a gap that is not raised gave a meaningless negative ratio (Na 140, Cl 110, HCO3 20 gave −0.5), with one assertion added; on 29791 Na/Cl/HCO3 combinations only the 6082 with a gap below 12 changed (all to errors); lineage is 3 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0137 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push.
+---

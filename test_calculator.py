@@ -303,6 +303,7 @@ def test_app_stray_symbol_in_value_named(client):
 
 def test_pf_ratio_oxygen_flow_rate_explained():
     flows = [(f, "O₂ flow in L/min") for f in (2, 15, 20.5)] + [(p, "percentage") for p in (21, 50)]  # L/min flow or 50% typed as FiO2
+    flows += [(5, r"flow in L/min, not FiO2; or was the decimal point misplaced \(e.g. 5 for 0.5\)\?$"), (2.1, "2.1 for 0.21"), (10, "10 for 1"), (2.09, "not FiO2$"), (10.1, "not FiO2$")]  # 0.209 is below room air, 1.01 above 1
     for fio2, msg in flows + [(0.05, r"less than room air — check for a misplaced decimal \(e.g. 0.05 for 0.5\)"), (0.12, r"less than room air — check for a typo \(room air"), (0.001, "check for a typo"), (0, "above 0"), (-0.0, "above 0"), (-0.5, "above 0"), (150, "above 100"), (1000, "above 100")]:  # 0.05: typo for 0.5; 150/1000 got the generic range message
         with pytest.raises(ValueError, match=msg):
             pf_ratio(100, fio2)

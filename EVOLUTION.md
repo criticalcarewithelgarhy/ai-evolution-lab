@@ -1392,3 +1392,13 @@ outcome: accepted
 metrics: lines=9835 dead=0
 note: Added the revised Baux score for burn mortality (Osler 2010: age + % TBSA burned + 17 if inhalation injury) with 4 tests and a Flask card following SCORTEN; the formula was confirmed by a web search summary but the original paper was not opened, the logistic mortality equation was left out because its coefficients could not be confirmed, and the colour bands (< 70, 70–109, ≥ 110) are display choices, the upper one near the 50 % mortality score of 109.6 reported by Roberts 2012; this run read calculator.py, test_calculator.py and app.py only in part, not in full, and listed the idea: lines of all EVOLUTION.md entries, which breaks the last-20-entries forgetting rule; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0145 exists locally only.
 ---
+
+---
+gen: breadth-0146
+date: 2026-12-27
+model: claude-sonnet-4-6
+idea: add abbreviated burn severity index
+outcome: accepted
+metrics: lines=9911 dead=0
+note: Added the Abbreviated Burn Severity Index (Tobiasen 1982: female 1; age 0–20/21–40/41–60/61–80/> 80 = 1–5; inhalation injury 1; full-thickness burn 1; TBSA 1 per started 10 %; 2–18, survival bands ≥ 99 % at 2–3 down to ≤ 10 % at ≥ 12) with 4 tests and a Flask card following the revised Baux score; most items and all survival bands were confirmed by a web search summary, but the age bands above 40 are from model knowledge and the original paper was not opened, and treating fractional ages as completed years is an implementation choice; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0146 exists locally only.
+---

@@ -50,7 +50,8 @@ def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
     if diastolic < 15 and systolic >= 90:  # e.g. 120/10.7: DBP typed in kPa (= 80 mmHg) gave MAP 46.8
         raise ValueError("Diastolic below 15 mmHg with systolic ≥ 90 — was the diastolic entered in kPa? Enter mmHg (1 kPa ≈ 7.5 mmHg)")
     if systolic < diastolic:  # e.g. 80/120; after range checks so SBP 0 / -0 is not called a swap
-        raise ValueError("Diastolic exceeds systolic — were the SBP and DBP fields swapped?")
+        missed = f", or was the leading 1 left out of the systolic (e.g. {systolic:g} for {systolic + 100:g})" if systolic < 100 and systolic + 100 - diastolic >= 20 else ""  # 40/80 (typo for 140/80) was told only about a swap
+        raise ValueError(f"Diastolic exceeds systolic — were the SBP and DBP fields swapped{missed}?")
     if systolic - diastolic < 5:
         raise ValueError("Systolic and diastolic are identical — was the same value entered in both fields?" if systolic == diastolic else "Pulse pressure below 5 mmHg is implausible — check for a typo")  # 120/120 got only "below 5"
     if systolic - diastolic > 200:  # e.g. 280/20, likely a typo for 180/20 or 280/120

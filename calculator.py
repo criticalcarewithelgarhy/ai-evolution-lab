@@ -2874,3 +2874,20 @@ def abbreviated_burn_severity_index(age: float, sex: str, tbsa_pct: float, inhal
     score += math.ceil(tbsa_pct / 10)
     bands = ((3, "≥ 99 %"), (5, "98 %"), (7, "80–90 %"), (9, "50–70 %"), (11, "20–40 %"))
     return score, next((text for top, text in bands if score <= top), "≤ 10 %")
+
+
+def mgap_score(penetrating: bool, gcs: int, age: float, systolic: float) -> tuple:
+    """
+    MGAP score (Sartorius 2010) for prehospital trauma triage, 3-29; higher = better survival.
+    Mechanism blunt 4, penetrating 0; GCS 3-15 as is; Age < 60 years 5;
+    arterial Pressure (systolic) > 120 mmHg 5, 60-120 3, < 60 0.
+    In-hospital mortality in the derivation cohort: 23-29 low risk 2.8 %, 18-22 intermediate 15 %,
+    < 18 high 48 %. Returns (score, risk group, mortality %).
+    """
+    if gcs not in range(3, 16):
+        raise ValueError("GCS must be an integer 3–15")
+    if not (age >= 0 and systolic >= 0):
+        raise ValueError("Age and systolic BP must be non-negative")
+    score = int(gcs) + (0 if penetrating else 4) + (5 if age < 60 else 0)
+    score += 5 if systolic > 120 else 3 if systolic >= 60 else 0
+    return (score, *(("low", 2.8) if score >= 23 else ("intermediate", 15.0) if score >= 18 else ("high", 48.0)))

@@ -3227,3 +3227,29 @@ def test_absi_bad_input():
     for args in ((-1, "male", 20), (30, "x", 20), (30, "male", 0), (30, "male", 100.1)):
         with pytest.raises(ValueError):
             abbreviated_burn_severity_index(*args, False, False)
+
+
+from calculator import mgap_score
+
+
+def test_mgap_range():
+    assert mgap_score(False, 15, 30, 130) == (29, "low", 2.8)
+    assert mgap_score(True, 3, 70, 40) == (3, "high", 48.0)
+
+
+def test_mgap_items_and_boundaries():
+    assert mgap_score(True, 15, 30, 130)[0] == 25
+    assert [mgap_score(False, 15, a, 130)[0] for a in (59.9, 60)] == [29, 24]
+    assert [mgap_score(False, 15, 30, s)[0] for s in (0, 59, 60, 120, 121)] == [24, 24, 27, 27, 29]
+
+
+def test_mgap_risk_groups():
+    # blunt, age < 60, SBP > 120: score = GCS + 14
+    assert [mgap_score(False, g, 30, 130)[:2] for g in (3, 4, 8, 9)] == [
+        (17, "high"), (18, "intermediate"), (22, "intermediate"), (23, "low")]
+
+
+def test_mgap_bad_input():
+    for args in ((2, 30, 120), (16, 30, 120), (14.5, 30, 120), (15, -1, 120), (15, 30, -1)):
+        with pytest.raises(ValueError):
+            mgap_score(False, *args)

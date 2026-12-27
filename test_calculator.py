@@ -593,3 +593,6 @@ def test_app_every_card_computes_its_placeholder_example():
     assert '<div class="interp crit">No spontaneous breaths' in apnoea and "success likely" not in apnoea  # RSBI 0 must not read as weanable
     for vol, cls, text in (("1260", "normal", "adequate urine output"), ("1800", "warn", "polyuria")):  # 70 kg over 6 h: 3.0 and 4.29 mL/kg/h
         assert re.search(f'<div class="interp {cls}">[^<]*{text}', client.post("/", data={"calc": "uo", "uo_vol": vol, "uo_wt": "70", "uo_hr": "6"}).get_data(as_text=True)), vol
+    for hr, sbp, cls, flagged in (("35", "120", "warn", True), ("35", "80", "crit", True), ("70", "120", "normal", False)):  # a slow rate lowers SI without meaning perfusion is good
+        body = client.post("/", data={"calc": "si", "si_hr": hr, "si_sbp": sbp}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">' in body and ("bradycardia" in body) == flagged, (hr, sbp)

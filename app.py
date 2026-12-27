@@ -438,12 +438,14 @@ def _pbw_interp(v, ht=170):
     note = f" · height {ht:g} < 152.4 cm — Devine formula extrapolated below 5 ft; PBW less reliable, check VT against compliance" if ht < 152.4 else ""
     return f"Lung-protective VT: {6 * v:.0f} mL (6 mL/kg) – {8 * v:.0f} mL (8 mL/kg)" + note, "warn" if note else "normal"
 
-def _si_interp(v, sbp=120):
+def _si_interp(v, sbp=120, hr=80):
     note = f" · SBP {sbp:g} < 90 mmHg — overt hypotension regardless of SI" if sbp < 90 else ""
-    if v < 0.5:  return "Low (< 0.5)" + note, "crit" if note else "normal"
-    if v <= 0.7: return "Normal (0.5–0.7)" + note, "crit" if note else "normal"
-    if v <= 0.9: return "Borderline (0.7–0.9) — reassess" + note, "crit" if note else "warn"
-    return "Elevated (> 0.9) — possible occult shock" + note, "crit"
+    slow = f" · HR {hr:g} < 50 bpm — bradycardia lowers SI; a low value does not exclude shock (heart block, β-blockade)" if hr < 50 else ""
+    ok = "crit" if note else "warn" if slow else "normal"
+    if v < 0.5:  return "Low (< 0.5)" + note + slow, ok
+    if v <= 0.7: return "Normal (0.5–0.7)" + note + slow, ok
+    if v <= 0.9: return "Borderline (0.7–0.9) — reassess" + note + slow, "crit" if note else "warn"
+    return "Elevated (> 0.9) — possible occult shock" + note + slow, "crit"
 
 def _fwd_interp(v, na=140):
     if na < 135: return f"Na {na:g} < 135 — hyponatraemia: free water excess ~{-v:.1f} L, not a deficit; see Adrogué–Madias card", "warn"
@@ -661,7 +663,7 @@ CALCS = {
             lambda f: 2 * _n(f, "osm_na") + _n(f, "osm_glu") / 18),
     "cca": (lambda f: corrected_calcium(_n(f, "cca_ca"), _n(f, "cca_alb")), _cca_interp, lambda f: _n(f, "cca_alb")),
     "pbw": (lambda f: predicted_body_weight(_n(f, "pbw_ht"), f.get("pbw_sex", "male")), _pbw_interp, lambda f: _n(f, "pbw_ht")),
-    "si": (lambda f: shock_index(_n(f, "si_hr"), _n(f, "si_sbp")), _si_interp, lambda f: _n(f, "si_sbp")),
+    "si": (lambda f: shock_index(_n(f, "si_hr"), _n(f, "si_sbp")), _si_interp, lambda f: _n(f, "si_sbp"), lambda f: _n(f, "si_hr")),
     "fwd": (lambda f: free_water_deficit(_n(f, "fwd_na"), _n(f, "fwd_wt"), f.get("fwd_sex", "male")), _fwd_interp, lambda f: _n(f, "fwd_na")),
     "rox": (lambda f: rox_index(_n(f, "rox_spo2"), _n(f, "rox_fio2"), _n(f, "rox_rr")), _rox_interp, lambda f: _opt(f, "rox_h")),
     "qsofa": (lambda f: qsofa_score(_n(f, "qs_rr"), _n(f, "qs_sbp"), f.get("qs_ams") == "yes"), _qsofa_interp,

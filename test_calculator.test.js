@@ -232,6 +232,16 @@ test("dynamic compliance bronchospasm", () => {
     expect(dynamicCompliance(450, 40, 10)).toBe(15.0);
 });
 
+test("driving pressure and compliances reject missing values", () => {
+    // a null PEEP previously counted as 0, so Pplat 24 gave a driving pressure of 24 and an underestimated compliance
+    for (const [formula, args] of [[drivingPressure, [24, 10]], [staticCompliance, [420, 24, 10]], [dynamicCompliance, [450, 40, 10]]]) {
+        for (let i = 0; i < args.length; i++) {
+            for (const missing of [undefined, null, NaN]) expect(() => formula(...args.with(i, missing))).toThrow();
+        }
+    }
+    expect(drivingPressure(24, 0)).toBe(24);
+});
+
 test("airway resistance bronchospasm", () => {
     // (40 − 22) / 1.0 L/s = 18 cmH2O/L/s
     expect(airwayResistance(40, 22, 1.0)).toBe(18.0);

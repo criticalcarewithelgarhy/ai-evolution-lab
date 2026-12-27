@@ -142,18 +142,21 @@ function adjustedBodyWeight(heightCm, sex, weightKg) {
 
 function drivingPressure(pplat, peep) {
     // Driving pressure (cmH2O): Pplat − PEEP — target < 15 in ARDS
+    if (![pplat, peep].every(Number.isFinite)) throw new Error("Pplat and PEEP must be finite numbers");
     if (pplat < peep) throw new Error("Pplat must be >= PEEP");
     return Math.round((pplat - peep) * 10) / 10;
 }
 
 function staticCompliance(vt, pplat, peep) {
     // Static respiratory compliance (mL/cmH2O): Vt[mL] / (Pplat − PEEP) — normal ~50–100
+    if (![vt, pplat, peep].every(Number.isFinite)) throw new Error("Vt, Pplat and PEEP must be finite numbers");
     if (pplat <= peep) throw new Error("Pplat must be > PEEP");
     return Math.round((vt / (pplat - peep)) * 10) / 10;
 }
 
 function dynamicCompliance(vt, ppeak, peep) {
     // Dynamic compliance (mL/cmH2O): Vt[mL] / (Ppeak − PEEP) — includes airway resistance; falling Cdyn with stable Cstat suggests rising airway resistance
+    if (![vt, ppeak, peep].every(Number.isFinite)) throw new Error("Vt, Ppeak and PEEP must be finite numbers");
     if (ppeak <= peep) throw new Error("Ppeak must be > PEEP");
     return Math.round((vt / (ppeak - peep)) * 10) / 10;
 }

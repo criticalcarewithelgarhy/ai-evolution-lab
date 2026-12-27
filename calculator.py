@@ -88,14 +88,17 @@ def anion_gap(sodium: float, chloride: float, bicarbonate: float) -> float:
         raise ValueError("Sodium must not exceed 250 mEq/L")
     if chloride < 0 or bicarbonate < 0:
         raise ValueError("Chloride and bicarbonate cannot be negative")
+    # Cl and HCO3 typed into each other's field (Cl 24, HCO3 104) was rejected with no hint of the cause;
+    # Cl <= 50 with HCO3 >= 80 is not survivable, but reversed it is an ordinary pair
+    hint = " (Cl and HCO3 swapped?)" if chloride <= 50 and 80 <= bicarbonate <= 200 else ""
     if chloride < 20:
         # Far below any survivable recorded value (~30s); almost always a dropped-digit typo
         # (10 for 104 reports a false AG of 106, inventing a high-AG acidosis)
-        raise ValueError("Chloride must be at least 20 mEq/L")
+        raise ValueError("Chloride must be at least 20 mEq/L" + hint)
     if chloride > 200 or bicarbonate > 100:
         # Far beyond any survivable recorded value; almost always an extra-digit typo
         # (1040 for 104 reports a false AG of -928, masking a real high-AG acidosis)
-        raise ValueError("Chloride must not exceed 200 and bicarbonate 100 mEq/L")
+        raise ValueError("Chloride must not exceed 200 and bicarbonate 100 mEq/L" + hint)
     return round(sodium - (chloride + bicarbonate), 1)
 
 

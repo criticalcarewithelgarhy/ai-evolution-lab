@@ -610,6 +610,10 @@ def index():
             if cl < 80 or cl > 120:
                 hco3_note += (f" — Cl {'< 80' if cl < 80 else '> 120'} mEq/L: critical chloride; "
                               "verify sample (IV-line contamination, bromide?)")
+            # Swapped fields keep the AG right but reverse the disorder: Na 140, Cl 24, HCO3 98 (true Cl 98, HCO3 24)
+            # -> AG 18 read "metabolic alkalosis?" and "transposed digits"; name the swap, value unchanged
+            if cl <= 50 and float(form["hco3"]) >= 80:
+                hco3_note += " — Cl and HCO₃ swapped? AG is unaffected, but the HCO₃-based reading is wrong if so; re-enter"
             interp, cls = interp + hco3_note, ("crit" if hco3_note else cls)
             results.update(ag=v, ag_interp=interp, ag_cls=cls,
                            ag_uncorrected_normal=8 <= v <= 12 and float(form["hco3"]) >= 22)

@@ -1386,3 +1386,12 @@ outcome: accepted
 metrics: lines=720 dead=0
 note: Simplified first (lines were 720, at the 720 threshold) by dropping the message-less 400/80 case from test_calculator.py (already covered by a message-checked case; the test keeps its known-value asserts and is renamed test_map_known_values), then made mean_arterial_pressure's "were the SBP and DBP fields swapped?" error also ask "or was the leading 1 left out of the systolic (e.g. 40 for 140)?" when systolic is below 100 and adding 100 would give a pulse pressure of at least 20, because 40/80 (typo for 140/80) was told only about a swap, with cases added at the edges; 145,152 calls compared before and after showed no numerical change and 11,200 differing, all in that message; lines are still 720, at the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0146
+date: 2026-12-27
+model: claude-sonnet-4-6
+idea: explain-age-dropped-digit
+outcome: accepted
+metrics: lines=718 dead=0
+note: Simplified first (lines were 720, at the 720 threshold) by folding the message-less child-age case (5 years, 20 kg) in test_calculator.py into the existing message-checked loop (now with creatinine 1.0 instead of 0.4), then made creatinine_clearance's "use a paediatric formula" error also ask "or was a digit dropped (e.g. 7 for 70)?" for ages 1.8–12, where ten times the age is a valid adult age, because 7 (typo for 70) was told only about a paediatric formula, with cases added at the edges; 222,411 calls compared before and after showed no numerical change and 2,472 differing, all in that message; lines are now 718, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

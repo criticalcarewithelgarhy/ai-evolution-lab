@@ -473,6 +473,7 @@ def _dp_interp(v, pplat=0):
 
 def _oi_interp(v, pf=None):
     note = "" if pf is None else f" · P/F {pf:.0f} mmHg (same FiO₂/PaO₂)"
+    if v < 15 and pf is not None and pf <= 200: return "< 15 — but P/F in " + ("severe (≤ 100)" if pf <= 100 else "moderate (≤ 200)") + " range; hypoxaemia despite low OI" + note, "crit" if pf <= 100 else "warn"
     if v < 15:  return "< 15 — mild oxygenation impairment" + note, "normal"
     if v <= 25: return "15–25 — moderate impairment" + note, "warn"
     if v <= 40: return "25–40 — severe impairment" + note, "crit"

@@ -599,3 +599,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for qt, hr, cls, short in (("280", "60", "warn", True), ("400", "75", "normal", False), ("400", "40", "normal", False)):  # HR 40: Bazett 326 but Fridericia 349, so not short
         body = client.post("/", data={"calc": "qtc", "qtc_qt": qt, "qtc_hr": hr}).get_data(as_text=True)
         assert f'<div class="interp {cls}">' in body and ("short QT" in body) == short, (qt, hr)
+    for mpaw, pao2, cls, grade in (("10", "75", "crit", "severe"), ("10", "150", "warn", "moderate"), ("10", "350", "normal", "")):  # OI < 15 throughout; low mPaw must not hide a low P/F
+        body = client.post("/", data={"calc": "oi", "oi_fio2": "1.0", "oi_mpaw": mpaw, "oi_pao2": pao2}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">&lt; 15' in body and ("hypoxaemia despite low OI" in body) == bool(grade) and grade in body, pao2

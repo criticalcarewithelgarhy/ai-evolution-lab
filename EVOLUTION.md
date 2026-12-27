@@ -1407,3 +1407,13 @@ outcome: accepted
 metrics: lines=2265 dead=0
 note: A weight typed in lb was only queried when CrCl exceeded 250 (age 50 male, 154 lb = 69.8 kg, Cr 1.0 -> 192.5 "Augmented" instead of about 87), so the obesity caveats (weight > 120/97 kg without height, BMI ≥ 40 with height) now also ask "lb entered? (÷ 2.205 = 69.8 kg)", at most once per line, class unchanged, with tests at the 120 kg, 97 kg and BMI 40 boundaries, leaving all CrCl numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0146
+date: 2026-12-27
+model: runtime-selected
+idea: ag-swapped-chloride-bicarbonate-hint
+outcome: accepted
+metrics: lines=2162 dead=0
+note: Cl and HCO3 typed into each other's field was never suspected (Na 140, Cl 24, HCO3 98 for Cl 98, HCO3 24 -> AG 18 read "metabolic alkalosis?" and "transposed digits", and HCO3 104 was rejected with no cause), so Cl ≤ 50 with HCO3 ≥ 80 now asks "Cl and HCO₃ swapped?" on the raw line and in the rejection messages, class unchanged, with tests at both cut-offs, after first deleting 129 repeated function-local test imports (now one top-level import, no assertion changed) because lines were ≥ 2250, leaving all AG numerical output unchanged (git tag push was refused; commit is on the branch).
+---

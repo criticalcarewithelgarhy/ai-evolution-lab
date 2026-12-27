@@ -103,9 +103,10 @@ def metabolic_alkalosis_paco2(bicarbonate: float) -> tuple:
 
 def delta_ratio(sodium: float, chloride: float, bicarbonate: float) -> float:
     """Delta ratio = (AG - 12) / (24 - HCO3); <1 mixed NAGMA, >2 concurrent met. alkalosis"""
-    if bicarbonate >= 24:
-        raise ValueError("Bicarbonate must be below 24 for a delta ratio")
-    return round((anion_gap(sodium, chloride, bicarbonate) - 12) / (24 - bicarbonate), 2)
+    delta_gap = anion_gap(sodium, chloride, bicarbonate) - 12
+    if bicarbonate >= 24 or delta_gap < 0:
+        raise ValueError("Need bicarbonate below 24 and anion gap >= 12 for a delta ratio")
+    return round(delta_gap / (24 - bicarbonate), 2)
 
 
 def corrected_sodium(sodium: float, glucose: float) -> float:

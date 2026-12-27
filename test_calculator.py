@@ -219,6 +219,9 @@ def test_delta_ratio_pure_hagma():
 def test_delta_ratio_bad_bicarbonate():
     with pytest.raises(ValueError):
         delta_ratio(140, 104, 24)
+    # AG 10 is not raised: would give a meaningless negative ratio of -0.5
+    with pytest.raises(ValueError):
+        delta_ratio(140, 110, 20)
 
 
 def test_corrected_sodium_hyperglycaemia():

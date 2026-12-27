@@ -2836,3 +2836,17 @@ def scorten(age: float, malignancy: bool, heart_rate: float, detachment_pct: flo
     score = sum((age > 40, bool(malignancy), heart_rate > 120, detachment_pct > 10,
                  urea_mmol_l > 10, glucose_mmol_l > 14, bicarbonate < 20))
     return score, (3.2, 3.2, 12.1, 35.3, 58.3, 90.0)[min(score, 5)]
+
+
+def revised_baux_score(age: float, tbsa_pct: float, inhalation_injury: bool) -> float:
+    """
+    Revised Baux score for burn mortality (Osler 2010) = age (years) + % TBSA burned + 17 if inhalation injury.
+    tbsa_pct counts partial- and full-thickness burns only, not superficial erythema.
+    Higher = higher mortality; without inhalation injury it equals the original Baux score (1961).
+    Not a stand-alone basis for limiting treatment.
+    """
+    if age < 0:
+        raise ValueError("Age must be non-negative")
+    if not 0 < tbsa_pct <= 100:
+        raise ValueError("TBSA burned must be above 0 and at most 100 %")
+    return round(age + tbsa_pct + (17 if inhalation_injury else 0), 1)

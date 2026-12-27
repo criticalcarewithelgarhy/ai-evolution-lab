@@ -3169,3 +3169,28 @@ def test_scorten_bad_input():
         args[i] = bad
         with pytest.raises(ValueError):
             scorten(*args)
+
+
+from calculator import revised_baux_score
+
+
+def test_revised_baux_without_inhalation_is_original_baux():
+    assert revised_baux_score(40, 30, False) == 70
+    assert revised_baux_score(0, 12.5, False) == 12.5
+
+
+def test_revised_baux_inhalation_adds_17():
+    assert revised_baux_score(40, 30, True) == 87
+    assert revised_baux_score(70, 55, True) == 142
+
+
+def test_revised_baux_tbsa_limits():
+    assert revised_baux_score(20, 100, False) == 120
+    for tbsa in (0, -1, 100.1):
+        with pytest.raises(ValueError):
+            revised_baux_score(20, tbsa, False)
+
+
+def test_revised_baux_negative_age():
+    with pytest.raises(ValueError):
+        revised_baux_score(-1, 20, False)

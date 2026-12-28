@@ -1437,3 +1437,13 @@ outcome: accepted
 metrics: lines=2194 dead=0
 note: A P/F of 300–400 on supplemental O2 was shown green "Normal" with no caveat (PaO2 90 on FiO2 0.28 -> P/F 321.4), although the PaO2 is normal only because of the O2 and P/F < 400 scores 1 on the original SOFA respiratory scale, so FiO2 > 0.21 with P/F < 400 now reads "mildly impaired oxygenation" as warn, with the band, room air and the existing PaO2 < 80 and FiO2 ≥ 0.6 labels unchanged and tests at the 300 and 400 boundaries, leaving all P/F numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0149
+date: 2026-12-28
+model: runtime-selected
+idea: ag-no-alkalosis-label-asks-albumin
+outcome: accepted
+metrics: lines=2210 dead=0
+note: Without albumin, AG 12.1–20 with HCO3 ≥ 22 and a bicarbonate gap ≤ 26 read "no alkalosis evident" with no caveat (Na 141, Cl 104, HCO3 24 -> AG 13), yet at albumin 2.0 the corrected AG 18 (gap 30) suggests a mixed metabolic alkalosis, so the label now states that it is uncorrected and asks for albumin (also when the albumin entered is rejected), band and class unchanged, with tests at the gap 26 and AG 12 boundaries, leaving all AG numerical output unchanged (git tag push was refused; commit is on the branch).
+---

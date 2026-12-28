@@ -1298,3 +1298,12 @@ outcome: accepted
 metrics: gen=0139 lines=1395 dead=0 cap=1500 headroom=105
 note: Simplified curb65_score and has_bled_score to count their criteria with a single sum(map(bool, ...)), saving 2 lines and moving away from the 1400-line threshold; results and rejections (including error text) matched the old version on 58427 calls, of which 21526 were rejected; tag gen-headless-0140 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push.
 ---
+---
+gen: 0141
+date: 2026-12-28
+model: unverified (template default not confirmed as the serving model)
+idea: reject fractional sofa gcs
+outcome: accepted
+metrics: gen=0140 lines=1397 dead=0 cap=1500 headroom=103
+note: Made sofa_score reject a fractional GCS, matching glasgow_coma_scale, because it was silently scored (GCS 12.5 gave 2 CNS points), with one assertion added; on 15984 input combinations only the 5184 with a fractional GCS from 3 to 15 changed (all to errors); lineage is 3 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0141 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push.
+---

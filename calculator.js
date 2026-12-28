@@ -406,7 +406,7 @@ function oxygenSaturationIndex(fio2, mpaw, spo2) {
 
 function pco2Gap(pvco2, paco2) {
     // Venous-arterial PCO2 gap (mmHg): central venous PCO2 − arterial PCO2 — > 6 suggests inadequate cardiac output despite normal ScvO2
-    if (pvco2 < 0 || paco2 < 0) throw new Error("PCO2 values must be >= 0");
+    if (![pvco2, paco2].every((v) => Number.isFinite(v) && v >= 0)) throw new Error("PCO2 values must be >= 0");
     return Math.round((pvco2 - paco2) * 10) / 10;
 }
 
@@ -475,7 +475,7 @@ function transtubularPotassiumGradient(uk, pk, uosm, posm) {
 
 function serumAscitesAlbuminGradient(serumAlb, ascitesAlb) {
     // SAAG (g/dL): serum albumin − ascitic albumin — >= 1.1 suggests portal hypertension, < 1.1 non-portal causes
-    if (serumAlb < 0 || ascitesAlb < 0) throw new Error("Serum and ascitic albumin must be >= 0");
+    if (![serumAlb, ascitesAlb].every((v) => Number.isFinite(v) && v >= 0)) throw new Error("Serum and ascitic albumin must be >= 0");
     return Math.round((serumAlb - ascitesAlb) * 10) / 10;
 }
 

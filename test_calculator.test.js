@@ -514,6 +514,17 @@ test("serum-ascites albumin gradient", () => {
     expect(serumAscitesAlbuminGradient(3.5, 1.2)).toBe(2.3);
 });
 
+test("PCO2 gap and SAAG reject missing values", () => {
+    // a null arterial PCO2 or ascitic albumin previously counted as 0: PvCO2 45 gave a gap of 45 (false low flow), albumin 2.0 a SAAG of 2.0 (false portal hypertension)
+    for (const gap of [pco2Gap, serumAscitesAlbuminGradient]) {
+        for (const missing of [null, undefined, NaN]) {
+            expect(() => gap(45, missing)).toThrow();
+            expect(() => gap(missing, 1)).toThrow();
+        }
+        expect(gap(45, 0)).toBe(45);
+    }
+});
+
 test("BUN:creatinine ratio", () => {
     // 40 / 1.5 = 26.67 → 26.7 (prerenal pattern)
     expect(bunCreatinineRatio(40, 1.5)).toBe(26.7);

@@ -1380,3 +1380,12 @@ outcome: accepted
 metrics: lines=1351 dead=0
 note: The ROX card showed a green "HFNC success likely" for any ROX ≥ 4.88 even when SpO₂ was dangerously low (e.g. SpO₂ 80%, FiO₂ 0.4, RR 19: ROX 10.53), so ROX ≥ 4.88 with SpO₂ < 88% now gives a crit "hypoxaemia despite a favourable ROX" message, changing only interpretation text and colour with the ROX value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 4 lines added (1347 → 1351: 1 in app.py, 3 in test_calculator.py); the gen-0148 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0149
+date: 2026-12-28
+model: claude-sonnet-4-6
+idea: flag hypoxaemia in sf ratio
+outcome: accepted
+metrics: lines=1355 dead=0
+note: The SpO₂/FiO₂ card showed a green "≈ P/F ≥ 300" for any S/F ≥ 315 even when SpO₂ was dangerously low (e.g. SpO₂ 80% on room air: S/F 381), so S/F ≥ 315 with SpO₂ < 88% now gives a crit "hypoxaemia despite a favourable S/F" message, changing only interpretation text and colour with the S/F value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 4 lines added (1351 → 1355: 1 in app.py, 3 in test_calculator.py); the gen-0149 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

@@ -1427,3 +1427,13 @@ outcome: accepted
 metrics: lines=2177 dead=0
 note: The form's min="10" on DBP and min="20"/max="200" on Cl made the browser block DBP 9.3 (BP 16/9.3 kPa = 120/70 mmHg) and Cl 14 (swapped with HCO3 110) with a generic range message, so the server's "kPa entered?" (gen 139) and "Cl and HCO3 swapped?" (gen 146) hints could never appear, so those HTML bounds are removed as already done for PaO2 and albumin while the server still rejects the values, with tests, leaving all numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0148
+date: 2026-12-28
+model: runtime-selected
+idea: pf-300-400-on-oxygen-not-green
+outcome: accepted
+metrics: lines=2194 dead=0
+note: A P/F of 300–400 on supplemental O2 was shown green "Normal" with no caveat (PaO2 90 on FiO2 0.28 -> P/F 321.4), although the PaO2 is normal only because of the O2 and P/F < 400 scores 1 on the original SOFA respiratory scale, so FiO2 > 0.21 with P/F < 400 now reads "mildly impaired oxygenation" as warn, with the band, room air and the existing PaO2 < 80 and FiO2 ≥ 0.6 labels unchanged and tests at the 300 and 400 boundaries, leaving all P/F numerical output unchanged (git tag push was refused; commit is on the branch).
+---

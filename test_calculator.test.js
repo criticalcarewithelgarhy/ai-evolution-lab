@@ -506,6 +506,17 @@ test("Fick cardiac output normal", () => {
     expect(fickCardiacOutput(250, 15, 98, 73)).toBe(4.98);
 });
 
+test("O2 extraction, consumption and Fick output reject missing values", () => {
+    // a null SvO2 previously counted as 0, giving an extraction ratio of 1 (false critical O2 debt) and a Fick output of 1.27 instead of 4.98
+    for (const [formula, args] of [[oxygenExtractionRatio, [98, 73]], [oxygenConsumption, [15, 98, 73, 5]], [fickCardiacOutput, [250, 15, 98, 73]]]) {
+        expect(() => formula(...args)).not.toThrow();
+        for (let i = 0; i < args.length; i++) {
+            for (const missing of [undefined, null, NaN]) expect(() => formula(...args.with(i, missing))).toThrow();
+        }
+    }
+    expect(oxygenExtractionRatio(98, 0)).toBe(1);
+});
+
 test("electrolyte-free water clearance", () => {
     // 2 × (1 − (50 + 30) / 160) = 2 × 0.5 = 1.0 L
     expect(electrolyteFreeWaterClearance(2, 50, 30, 160)).toBe(1.0);

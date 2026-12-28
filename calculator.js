@@ -212,6 +212,7 @@ function oxygenDelivery(hb, sao2, pao2, co) {
 
 function oxygenExtractionRatio(sao2, svo2) {
     // O2 extraction ratio (simplified, ignoring dissolved O2): (SaO2 − SvO2) / SaO2 — normal ~0.25–0.30, > 0.5 inadequate DO2
+    if (![sao2, svo2].every(Number.isFinite)) throw new Error("SaO2 and SvO2 must be finite numbers");
     if (sao2 <= 0 || sao2 > 100) throw new Error("SaO2 must be in (0, 100]");
     if (svo2 < 0 || svo2 > sao2) throw new Error("SvO2 must be in [0, SaO2]");
     return Math.round(((sao2 - svo2) / sao2) * 100) / 100;
@@ -219,6 +220,7 @@ function oxygenExtractionRatio(sao2, svo2) {
 
 function oxygenConsumption(hb, sao2, svo2, co) {
     // Fick VO2 (mL O2/min), dissolved O2 ignored: CO[L/min] × 1.34 × Hb[g/dL] × (SaO2 − SvO2)[%]/100 × 10 — normal ~200–250
+    if (![hb, sao2, svo2, co].every(Number.isFinite)) throw new Error("Hb, SaO2, SvO2 and CO must be finite numbers");
     if (co <= 0) throw new Error("CO must be > 0");
     if (sao2 < 0 || sao2 > 100) throw new Error("SaO2 must be in [0, 100]");
     if (svo2 < 0 || svo2 > sao2) throw new Error("SvO2 must be in [0, SaO2]");
@@ -227,6 +229,7 @@ function oxygenConsumption(hb, sao2, svo2, co) {
 
 function fickCardiacOutput(vo2, hb, sao2, svo2) {
     // Fick cardiac output (L/min), dissolved O2 ignored: VO2[mL/min] / (1.34 × Hb[g/dL] × (SaO2 − SvO2)[%]/100 × 10) — inverse of oxygenConsumption
+    if (![vo2, hb, sao2, svo2].every(Number.isFinite)) throw new Error("VO2, Hb, SaO2 and SvO2 must be finite numbers");
     if (vo2 <= 0) throw new Error("VO2 must be > 0");
     if (hb <= 0) throw new Error("Hb must be > 0");
     if (sao2 < 0 || sao2 > 100) throw new Error("SaO2 must be in [0, 100]");

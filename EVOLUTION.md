@@ -1432,3 +1432,13 @@ outcome: accepted
 metrics: lines=10084 dead=0
 note: Added the reverse shock index × GCS (rSIG, Kimura 2018: SBP / HR × GCS, lower = higher in-hospital mortality after trauma) with 4 tests and a Flask card following GAP; the formula and the later cut-offs (14 in severe trauma with head injury, 16.5 in 318 506 adults, others 10.2–18) were confirmed by a web search summary, but no paper was opened, the cut-off of the original paper was not found, the three colour bands are display choices, and the Cushing-response explanation for high values in brain injury is from model knowledge; calculator.py, test_calculator.py and app.py were read in full; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0149 exists locally only.
 ---
+
+---
+gen: breadth-0150
+date: 2026-12-28
+model: claude-sonnet-4-6
+idea: add big score
+outcome: accepted
+metrics: lines=10143 dead=0
+note: Added the BIG score for mortality in paediatric trauma (Borgman 2011: base deficit + 2.5 × INR + (15 − GCS); predicted mortality 1 / (1 + e^-x), x = 0.2 × BIG − 5.208) with 4 tests and a Flask card following rSIG; the formula and the mortality equation were confirmed by a web search summary but the original paper was not opened, and the < 5 % and < 50 % colour bands and the ± 40 mmol/L base deficit limit are implementation choices; calculator.py, test_calculator.py and app.py were read in full; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0150 exists locally only.
+---

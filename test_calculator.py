@@ -3305,3 +3305,32 @@ def test_rsig_bad_input():
     for args in ((-1, 80, 15), (120, 0, 15), (120, -5, 15), (120, 80, 2), (120, 80, 16), (120, 80, 14.5)):
         with pytest.raises(ValueError):
             reverse_shock_index_gcs(*args)
+
+
+from calculator import big_score
+
+
+def test_big_worked_examples():
+    # 10 + 2.5 x 3.6 + 9 = 28; x = 0.392 -> 59.7 %
+    assert big_score(10, 3.6, 6) == (28.0, 59.7)
+    # score 26: x = -0.008 -> 49.8 %
+    assert big_score(12, 2, 6) == (26.0, 49.8)
+
+
+def test_big_mild_injury():
+    # 0 + 2.5 + 0 = 2.5; x = -4.708 -> 0.9 %
+    assert big_score(0, 1, 15) == (2.5, 0.9)
+
+
+def test_big_item_weights_and_negative_deficit():
+    base = big_score(5, 1, 10)[0]
+    assert big_score(6, 1, 10)[0] - base == 1
+    assert big_score(5, 2, 10)[0] - base == 2.5
+    assert big_score(5, 1, 9)[0] - base == 1
+    assert big_score(-3, 1, 15)[0] == -0.5
+
+
+def test_big_bad_input():
+    for args in ((5, 0, 15), (5, -1, 15), (5, 1, 2), (5, 1, 16), (5, 1, 14.5), (41, 1, 15), (float("nan"), 1, 15)):
+        with pytest.raises(ValueError):
+            big_score(*args)

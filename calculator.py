@@ -2923,3 +2923,22 @@ def reverse_shock_index_gcs(systolic: float, heart_rate: float, gcs: int) -> flo
     if not heart_rate > 0:
         raise ValueError("Heart rate must be positive")
     return round(systolic / heart_rate * gcs, 2)
+
+
+def big_score(base_deficit: float, inr: float, gcs: int) -> tuple:
+    """
+    BIG score (Borgman 2011) for mortality in paediatric trauma; higher = worse.
+    BIG = admission Base deficit (mmol/L) + 2.5 x INR + (15 - GCS).
+    Predicted mortality = 1 / (1 + e^-x), x = 0.2 x BIG - 5.208 (50 % at a score of about 26).
+    Base deficit is the negative of base excess: base excess -8 is entered as 8. A base excess
+    above 0 gives a negative deficit, which is used as is.
+    Returns (score, predicted mortality %).
+    """
+    if gcs not in range(3, 16):
+        raise ValueError("GCS must be an integer 3–15")
+    if not inr > 0:
+        raise ValueError("INR must be positive")
+    if not -40 <= base_deficit <= 40:
+        raise ValueError("Base deficit must be between -40 and 40 mmol/L")
+    score = base_deficit + 2.5 * inr + (15 - int(gcs))
+    return round(score, 1), round(100 / (1 + math.exp(5.208 - 0.2 * score)), 1)

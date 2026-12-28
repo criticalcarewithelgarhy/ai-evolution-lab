@@ -605,3 +605,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for co, hb, cls in (("12", "6.5", "warn"), ("5", "15", "normal")):  # a high CO can mask severe anaemia: DO2 is >= 900 in both
         body = client.post("/", data={"calc": "do2", "do2_co": co, "do2_hb": hb, "do2_sao2": "98", "do2_pao2": "100"}).get_data(as_text=True)
         assert f'<div class="interp {cls}">≥ 900 mL/min' in body and ("anaemia limiting" in body) == (cls == "warn"), hb
+    for ht, cls, valid in (("1.7", "crit", False), ("67", "crit", False), ("150", "warn", True), ("170", "normal", True)):  # metres or inches typed as cm give a negative PBW
+        body = client.post("/", data={"calc": "pbw", "pbw_ht": ht, "pbw_sex": "male"}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">' in body and ("Lung-protective VT" in body) == valid, ht

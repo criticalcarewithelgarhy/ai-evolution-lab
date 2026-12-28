@@ -1447,3 +1447,13 @@ outcome: accepted
 metrics: lines=2210 dead=0
 note: Without albumin, AG 12.1–20 with HCO3 ≥ 22 and a bicarbonate gap ≤ 26 read "no alkalosis evident" with no caveat (Na 141, Cl 104, HCO3 24 -> AG 13), yet at albumin 2.0 the corrected AG 18 (gap 30) suggests a mixed metabolic alkalosis, so the label now states that it is uncorrected and asks for albumin (also when the albumin entered is rejected), band and class unchanged, with tests at the gap 26 and AG 12 boundaries, leaving all AG numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0150
+date: 2026-12-28
+model: runtime-selected
+idea: crcl-height-hint-names-swapped-weight
+outcome: accepted
+metrics: lines=2228 dead=0
+note: Weight and height typed into each other's field (weight 170, height 70) was told only "inches entered? multiply by 2.54", and following it (177.8 cm at 170 kg) gives a dosing CrCl of 139.8 instead of 82.4 (age 50 male, Cr 1.0), so a rejected height of 40–99.9 with weight 140–250 kg now also asks "weight and height swapped?", with tests at all four cut-offs, leaving all CrCl numerical output unchanged (git tag push was refused; commit is on the branch).
+---

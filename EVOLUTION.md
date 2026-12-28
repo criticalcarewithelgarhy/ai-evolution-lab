@@ -1406,3 +1406,13 @@ outcome: accepted
 metrics: lines=8689 dead=0
 note: Made _si_interp() in app.py flag a systolic BP below 90 mmHg when the index is 1.0 or less, because hypotension without tachycardia (e.g. HR 40 with SBP 70, index 0.57) was shown in green as "Normal", with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviation: a grep of idea: lines also showed slugs older than the last 20 entries; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0151 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0152
+date: 2026-12-28
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag hypotension with normal svr
+outcome: accepted
+metrics: lines=8702 dead=0
+note: Made _svr_interp() in app.py flag a MAP below 65 mmHg when the resistance is within 800–1200 dyn·s/cm⁵, because MAP 50 with CVP 10 and CO 4 (SVR 800) was shown in green as "normal", with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviations: a grep of idea: lines also showed slugs older than the last 20 entries, and app.py, calculator.py and test_calculator.py were read in part, not in full; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before cloning, and the gen-wild-0152 tag push was refused with HTTP 403.
+---

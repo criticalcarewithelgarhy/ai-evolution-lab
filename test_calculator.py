@@ -2669,3 +2669,21 @@ def test_normal_o2er_does_not_hide_hypoxaemia(monkeypatch):
     assert "low extraction" in o2er("80", "70")["o2er_interp"]
     assert "increased extraction" in o2er("80", "52")["o2er_interp"]
     assert o2er("80", "40")["o2er_cls"] == "crit"
+
+
+def test_adequate_cpo_does_not_hide_hypotension(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def cpo(map_mmhg, co):
+        return client.post("/", data=dict(calc="cpo", cpo_map=map_mmhg, cpo_co=co)).get_json()
+
+    # MAP 50 with CO 8 (0.89 W) was shown in green as "adequate cardiac power"
+    low = cpo("50", "8")
+    assert low["cpo"] == 0.89 and low["cpo_cls"] == "crit" and "MAP < 65" in low["cpo_interp"]
+    # A MAP of 65 or more keeps its grading, and so does a power below 0.8 W
+    assert cpo("65", "6")["cpo_cls"] == "normal" and cpo("90", "5")["cpo_cls"] == "normal"
+    assert "reduced cardiac power" in cpo("60", "5")["cpo_interp"]
+    assert "critically low" in cpo("60", "3")["cpo_interp"]

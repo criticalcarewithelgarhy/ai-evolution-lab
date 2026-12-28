@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0153 · 2026-12-28 · Fixed: the O₂ extraction card no longer shows arterial hypoxaemia with a normal ratio as normal</span>
+  <span>gen-wild-0154 · 2026-12-28 · Fixed: the cardiac power card no longer shows hypotension with high cardiac output as adequate</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -4090,7 +4090,10 @@ def _pvr_interp(v, mpap, pawp):
     return "> 3 WU — elevated; significant pre-capillary pulmonary vascular disease", "crit"
 
 
-def _cpo_interp(v):
+def _cpo_interp(v, map_mmhg):
+    # High flow makes up for low pressure in the product: MAP 50 with CO 8 (0.89 W) was shown in green
+    if v >= 0.8 and map_mmhg < 65:
+        return "≥ 0.8 W, but MAP < 65 mmHg — hypotension despite high flow; suggests vasodilatory shock, assess SVR and perfusion", "crit"
     if v < 0.6:  return "< 0.6 W — critically low; strongest predictor of mortality in cardiogenic shock", "crit"
     if v < 0.8:  return "0.6–0.8 W — reduced cardiac power", "warn"
     return "≥ 0.8 W — adequate cardiac power (normal ≈ 1 W at rest)", "normal"
@@ -5200,8 +5203,9 @@ def index():
 
     elif calc == "cpo":
         try:
-            v = cardiac_power_output(float(form["cpo_map"]), float(form["cpo_co"]))
-            interp, cls = _cpo_interp(v)
+            map_mmhg = float(form["cpo_map"])
+            v = cardiac_power_output(map_mmhg, float(form["cpo_co"]))
+            interp, cls = _cpo_interp(v, map_mmhg)
             results.update(cpo=v, cpo_interp=interp, cpo_cls=cls)
         except Exception as e:
             results["cpo_error"] = _error_text(e)

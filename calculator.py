@@ -112,7 +112,8 @@ def anion_gap(sodium: float, chloride: float, bicarbonate: float) -> float:
     if 0.5 <= chloride <= 1.6:  # e.g. 1.04 (misplaced decimal for 104) got only "Chloride outside 50–160"
         raise ValueError(f"Chloride below 50 mEq/L is implausible — check for a misplaced decimal point (e.g. {chloride:g} for {chloride * 100:g})")
     if not (50 <= chloride <= 160):
-        raise ValueError("Chloride and bicarbonate are identical — was the same value entered in both fields?" if chloride == bicarbonate else "Chloride outside 50–160 mEq/L is implausible — check for a typo")  # 140/24/24: HCO₃⁻ typed in the Cl⁻ box too
+        missed = f", or was the leading 1 left out (e.g. {chloride:g} for {chloride + 100:g})?" if 16 <= chloride < 50 and chloride + 100 < sodium and chloride + 100 + bicarbonate <= sodium + 10 else ""  # 20 (typo for 120) got only "check for a typo"
+        raise ValueError("Chloride and bicarbonate are identical — was the same value entered in both fields?" if chloride == bicarbonate else f"Chloride outside 50–160 mEq/L is implausible — check for a typo{missed}")  # 140/24/24: HCO₃⁻ typed in the Cl⁻ box too
     if bicarbonate > 60 and bicarbonate in (chloride, sodium):  # e.g. 140/104/104: the Cl⁻ value retyped as HCO₃⁻ was asked "extra digit (104 for 10.4)?"
         raise ValueError(f"{'Chloride' if bicarbonate == chloride else 'Sodium'} and bicarbonate are identical — was the same value entered in both fields?")
     if 100 <= bicarbonate <= 600:  # e.g. 240 (extra digit for 24) got only "Bicarbonate outside 2–60"

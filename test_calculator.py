@@ -608,3 +608,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for ht, cls, valid in (("1.7", "crit", False), ("67", "crit", False), ("150", "warn", True), ("170", "normal", True)):  # metres or inches typed as cm give a negative PBW
         body = client.post("/", data={"calc": "pbw", "pbw_ht": ht, "pbw_sex": "male"}).get_data(as_text=True)
         assert f'<div class="interp {cls}">' in body and ("Lung-protective VT" in body) == valid, ht
+    for spo2, fio2, cls, flagged in (("80", "0.4", "crit", True), ("88", "0.4", "normal", False), ("95", "0.5", "normal", False)):  # ROX >= 4.88 throughout; a low SpO2 must not read as success
+        body = client.post("/", data={"calc": "rox", "rox_spo2": spo2, "rox_fio2": fio2, "rox_rr": "19"}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">≥ 4.88' in body and ("hypoxaemia despite" in body) == flagged and ("success likely" in body) != flagged, spo2

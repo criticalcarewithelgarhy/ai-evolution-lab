@@ -1457,3 +1457,13 @@ outcome: accepted
 metrics: lines=2228 dead=0
 note: Weight and height typed into each other's field (weight 170, height 70) was told only "inches entered? multiply by 2.54", and following it (177.8 cm at 170 kg) gives a dosing CrCl of 139.8 instead of 82.4 (age 50 male, Cr 1.0), so a rejected height of 40–99.9 with weight 140–250 kg now also asks "weight and height swapped?", with tests at all four cut-offs, leaving all CrCl numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0151
+date: 2026-12-28
+model: runtime-selected
+idea: crcl-no-height-states-actual-weight
+outcome: rejected
+metrics: lines=2228 dead=0
+note: REJECTED — tests failed — idea: crcl-no-height-states-actual-weight; without height a weight at or below the 97/120 kg cut-offs gives no hint that actual-weight CrCl may overestimate (age 40, 90 kg female, Cr 0.9 -> 118.1 green "Normal", but 88.4 at 160 cm), and the new neutral line passed its own 9 cases but broke 4 existing ones (710 others passed) because its wording contained "; enter height", the phrase those tests use to detect the > 97/120 kg caveat, so it was reverted per Step 6; the defect remains open and a retry should word the line without "; enter height".
+---

@@ -611,3 +611,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for spo2, fio2, cls, flagged in (("80", "0.4", "crit", True), ("88", "0.4", "normal", False), ("95", "0.5", "normal", False)):  # ROX >= 4.88 throughout; a low SpO2 must not read as success
         body = client.post("/", data={"calc": "rox", "rox_spo2": spo2, "rox_fio2": fio2, "rox_rr": "19"}).get_data(as_text=True)
         assert f'<div class="interp {cls}">≥ 4.88' in body and ("hypoxaemia despite" in body) == flagged and ("success likely" in body) != flagged, spo2
+    for spo2, fio2, cls, flagged in (("80", "0.21", "crit", True), ("88", "0.21", "normal", False), ("99", "0.21", "warn", False)):  # S/F >= 315 throughout; a low SpO2 on room air must not read as normal
+        body = client.post("/", data={"calc": "sf", "sf_spo2": spo2, "sf_fio2": fio2}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">≥ 315' in body and ("hypoxaemia despite" in body) == flagged, spo2

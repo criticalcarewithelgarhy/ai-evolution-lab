@@ -485,6 +485,7 @@ def _sf_interp(v, spo2):
     note = f" · SpO₂ {spo2:g}% > 97% — flat dissociation curve, S/F unreliable; wean FiO₂ to SpO₂ ≤ 97% or use P/F" if spo2 > 97 else ""
     if v < 235: return "< 235 — ≈ P/F < 200, moderate–severe hypoxaemia" + note, "crit"
     if v < 315: return "235–315 — ≈ P/F 200–300, mild hypoxaemia" + note, "warn"
+    if spo2 < 88: return f"≥ 315 — but SpO₂ {spo2:g}% < 88%: hypoxaemia despite a favourable S/F at low FiO₂; give/raise O₂ and check ABG", "crit"
     return "≥ 315 — ≈ P/F ≥ 300" + note, "warn" if note else "normal"
 
 def _cst_interp(v, dp=0):

@@ -1416,3 +1416,13 @@ outcome: accepted
 metrics: lines=8702 dead=0
 note: Made _svr_interp() in app.py flag a MAP below 65 mmHg when the resistance is within 800–1200 dyn·s/cm⁵, because MAP 50 with CVP 10 and CO 4 (SVR 800) was shown in green as "normal", with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviations: a grep of idea: lines also showed slugs older than the last 20 entries, and app.py, calculator.py and test_calculator.py were read in part, not in full; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before cloning, and the gen-wild-0152 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0153
+date: 2026-12-28
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag hypoxaemia with normal o2er
+outcome: accepted
+metrics: lines=8718 dead=0
+note: Made _o2er_interp() in app.py warn when SaO2 is below 90% although the extraction ratio is 20–30%, because SaO2 70 with SvO2 52 (25.7%) was shown in green as "normal O₂ extraction", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before the branch push, and the gen-wild-0153 tag push was refused with HTTP 403.
+---

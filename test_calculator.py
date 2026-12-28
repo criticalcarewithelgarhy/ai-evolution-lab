@@ -117,6 +117,9 @@ def test_crcl_implausible_creatinine():
     for cr, msg in ((88, "entered in µmol/L"), (2700, "entered in µmol/L"), (5000, "even in µmol/L"), (88000, "even in µmol/L")):  # 5000 was asked "entered in µmol/L?"
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(50, 70, cr, "male")  # µmol/L typed as mg/dL
+    for age, w, cr, msg in ((50, 70, 70.0, r"µmol/L, or was the weight value typed again as creatinine\?$"), (50, 70, 50, "the age value typed again"), (70, 70, 70, "the age and weight value typed again"), (50, 70, 71, r"in µmol/L\?$"), (50, 5000, 5000, "even in µmol/L")):  # 70/70 was told only about µmol/L
+        with pytest.raises(ValueError, match=msg):
+            creatinine_clearance(age, w, cr, "male")
     for cr in (0, -0.0, -1):  # previously told to "check for a misplaced decimal"
         with pytest.raises(ValueError, match="Creatinine must be above 0"):
             creatinine_clearance(50, 70, cr, "male")

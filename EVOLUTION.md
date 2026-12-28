@@ -1396,3 +1396,13 @@ outcome: accepted
 metrics: lines=8673 dead=0
 note: Made _pvr_interp() in app.py warn when mean PA pressure is above 20 mmHg despite a resistance of 2 WU or less, because mPAP 40 with PAWP 35 (PVR 1.0) was shown in green as "normal" (now isolated post-capillary PH, or unclassified PH when PAWP is ≤ 15), with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0150 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0151
+date: 2026-12-28
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag hypotension in shock index
+outcome: accepted
+metrics: lines=8689 dead=0
+note: Made _si_interp() in app.py flag a systolic BP below 90 mmHg when the index is 1.0 or less, because hypotension without tachycardia (e.g. HR 40 with SBP 70, index 0.57) was shown in green as "Normal", with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviation: a grep of idea: lines also showed slugs older than the last 20 entries; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0151 tag push was refused with HTTP 403.
+---

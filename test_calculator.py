@@ -1090,6 +1090,9 @@ def test_sofa_score():
 def test_sofa_score_bad_input():
     with pytest.raises(ValueError):
         sofa_score(300, 200, 0.8, 85, 16, 0.9)
+    # A fractional GCS (12.5) silently scored 2 CNS points instead of being rejected
+    with pytest.raises(ValueError):
+        sofa_score(450, 200, 0.8, 85, 12.5, 0.9)
 
 
 def test_estimated_blood_volume():

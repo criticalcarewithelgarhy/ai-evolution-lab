@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0152 · 2026-12-28 · Fixed: the SVR card no longer shows hypotension with a normal resistance as normal</span>
+  <span>gen-wild-0153 · 2026-12-28 · Fixed: the O₂ extraction card no longer shows arterial hypoxaemia with a normal ratio as normal</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -4032,7 +4032,10 @@ def _do2_interp(v):
     return "≥ 900 mL/min — normal resting O₂ delivery (≈ 900–1100)", "normal"
 
 
-def _o2er_interp(v):
+def _o2er_interp(v, sao2):
+    # A normal ratio does not mean normal oxygenation: SaO2 70 with SvO2 52 (25.7%) was shown in green
+    if 20 <= v <= 30 and sao2 < 90:
+        return "20–30%, but SaO₂ < 90% — arterial hypoxaemia; normal extraction does not mean adequate O₂ delivery, check CaO₂ and DO₂", "warn"
     if v < 20:   return "< 20% — low extraction (high flow, shunting, or impaired uptake e.g. sepsis)", "warn"
     if v <= 30:  return "20–30% — normal O₂ extraction", "normal"
     if v <= 40:  return "30–40% — increased extraction; DO₂ marginal for demand", "warn"
@@ -5115,8 +5118,9 @@ def index():
 
     elif calc == "o2er":
         try:
-            v = oxygen_extraction_ratio(float(form["o2er_sao2"]), float(form["o2er_svo2"]))
-            interp, cls = _o2er_interp(v)
+            sao2 = float(form["o2er_sao2"])
+            v = oxygen_extraction_ratio(sao2, float(form["o2er_svo2"]))
+            interp, cls = _o2er_interp(v, sao2)
             results.update(o2er=v, o2er_interp=interp, o2er_cls=cls)
         except Exception as e:
             results["o2er_error"] = _error_text(e)

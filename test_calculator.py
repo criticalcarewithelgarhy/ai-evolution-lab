@@ -2650,3 +2650,22 @@ def test_normal_svr_does_not_hide_hypotension(monkeypatch):
     assert svr("65", "5", "5")["svr_cls"] == "normal" and svr("85", "8", "6.5")["svr_cls"] == "normal"
     assert "low; vasodilatory" in svr("50", "10", "8")["svr_interp"]
     assert "high; vasoconstriction" in svr("60", "15", "2")["svr_interp"]
+
+
+def test_normal_o2er_does_not_hide_hypoxaemia(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def o2er(sao2, svo2):
+        return client.post("/", data=dict(calc="o2er", o2er_sao2=sao2, o2er_svo2=svo2)).get_json()
+
+    # SaO2 70 with SvO2 52 (25.7%) was shown in green as "normal O2 extraction"
+    low = o2er("70", "52")
+    assert low["o2er"] == 25.7 and low["o2er_cls"] == "warn" and "SaO₂ < 90%" in low["o2er_interp"]
+    # An SaO2 of 90 or more keeps its grading, and so does a ratio outside 20-30%
+    assert o2er("90", "68")["o2er_cls"] == "normal" and o2er("98", "73")["o2er_cls"] == "normal"
+    assert "low extraction" in o2er("80", "70")["o2er_interp"]
+    assert "increased extraction" in o2er("80", "52")["o2er_interp"]
+    assert o2er("80", "40")["o2er_cls"] == "crit"

@@ -467,9 +467,12 @@ def _ag_interp(v, corrected=False, hco3=None, albumin_known=False, corr=None):
     if v <= 20 and hco3 is not None and hco3 >= 22 and albumin_known and not corrected:
         return ("Elevated AG but HCO₃ ≥ 22 — not a simple acidosis; bicarbonate gap: "
                 "see albumin-corrected AG"), "warn"
+    # Without albumin that gap is a minimum: Na 141, Cl 104, HCO3 24 -> AG 13 read "no alkalosis evident", yet at
+    # albumin 2.0 the corrected AG 18 (gap 30) suggests one; ask for albumin as the other uncorrected labels do
     if v <= 20 and hco3 is not None and hco3 >= 22 and hco3 + (v - 12) <= 26:
         return ("Mildly elevated AG, HCO₃ + ΔAG ≤ 26 (no alkalosis evident) — early AG-raising process "
-                "(lactate, ketones?) or lab variation; recheck"), "warn"
+                "(lactate, ketones?) or lab variation; recheck" + ("" if corrected else
+                "; uncorrected for albumin (low albumin hides a larger AG rise and an alkalosis) — check albumin")), "warn"
     if v <= 20 and hco3 is not None and hco3 >= 22:
         return "Elevated AG but HCO₃ ≥ 22 — not a simple acidosis; mixed metabolic alkalosis?" + CRA, "warn"
     # With albumin entered, the RAW AG's delta ratio is misleading (Na 140, Cl 114, HCO3 10, albumin

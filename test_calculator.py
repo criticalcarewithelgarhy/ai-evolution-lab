@@ -2054,3 +2054,20 @@ def test_pf_interp_flags_300_to_400_on_supplemental_oxygen(pao2, fio2, flag, cls
     assert ("mildly impaired oxygenation" in text) is flag and c == cls
     html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
     assert f'class="val">{v}<' in html and ("mildly impaired oxygenation" in html) is flag  # numbers unchanged
+
+
+@pytest.mark.parametrize("na,cl,hco3,alb,flag", [
+    ("141", "104", "24", "", True),      # AG 13, gap 25: read "no alkalosis evident" with no albumin caveat
+    ("140", "102", "24", "", True),      # AG 14, gap exactly 26
+    ("140", "101.9", "24", "", False),   # AG 14.1, gap 26.1: alkalosis label, no reassurance to qualify
+    ("140", "104", "24", "", False),     # AG 12: has its own uncorrected line
+    ("141", "104", "24", "40", True),    # rejected albumin counts as missing
+    ("141", "104", "24", "4.0", False),  # corrected AG 13: already corrected
+    ("141", "104", "24", "2.0", False)])
+def test_app_mild_ag_no_alkalosis_label_asks_for_albumin(na, cl, hco3, alb, flag):
+    html = app.test_client().post("/", data={"calc": "ag", "na": na, "cl": cl, "hco3": hco3,
+        "albumin": alb}).get_data(as_text=True)
+    assert f'class="val">{anion_gap(float(na), float(cl), float(hco3))}<' in html  # numbers unchanged
+    assert ("low albumin hides a larger AG rise" in html) is flag
+    if alb == "2.0":  # the case the caveat warns about
+        assert "Albumin-corrected AG 18.0 mEq/L" in html and "mixed metabolic alkalosis?" in html

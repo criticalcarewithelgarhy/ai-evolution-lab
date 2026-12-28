@@ -688,8 +688,7 @@ def curb65_score(
     """CURB-65 (0-5): confusion, urea > 7 mmol/L, RR >= 30, SBP < 90 or DBP <= 60, age >= 65"""
     if urea_mmol < 0 or min(respiratory_rate, systolic, diastolic, age) <= 0:
         raise ValueError("Urea must be non-negative; RR, pressures and age positive")
-    return (int(bool(confused)) + int(urea_mmol > 7) + int(respiratory_rate >= 30)
-            + int(systolic < 90 or diastolic <= 60) + int(age >= 65))
+    return sum(map(bool, (confused, urea_mmol > 7, respiratory_rate >= 30, systolic < 90 or diastolic <= 60, age >= 65)))
 
 
 def sirs_criteria(temp_c: float, heart_rate: float, respiratory_rate: float, wbc: float, paco2: float = None) -> int:
@@ -715,8 +714,7 @@ def has_bled_score(age: float, hypertension: bool, renal: bool, liver: bool, str
     labile INR, age > 65, antiplatelet/NSAID drugs, alcohol — 1 point each; >= 3 high risk"""
     if age <= 0:
         raise ValueError("Age must be positive")
-    return int(age > 65) + sum(int(bool(x)) for x in
-                               (hypertension, renal, liver, stroke, bleeding, labile_inr, drugs, alcohol))
+    return sum(map(bool, (age > 65, hypertension, renal, liver, stroke, bleeding, labile_inr, drugs, alcohol)))
 
 
 def wells_pe_score(heart_rate: float, dvt_signs: bool, pe_most_likely: bool, immobilised: bool,

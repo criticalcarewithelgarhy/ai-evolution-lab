@@ -1316,3 +1316,12 @@ outcome: accepted
 metrics: gen=0141 lines=1392 dead=0 cap=1500 headroom=108
 note: Removed the private _fractional_excretion helper by moving the formula into fractional_excretion_sodium and having fractional_excretion_urea delegate to it, saving 5 lines and moving away from the 1400-line threshold; results and rejections matched the old version on 29282 calls, of which 16160 were rejected (only the error text differs); tag gen-headless-0142 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push.
 ---
+---
+gen: 0143
+date: 2026-12-28
+model: unverified (template default not confirmed as the serving model)
+idea: add potassium to adrogue-madias
+outcome: accepted
+metrics: gen=0142 lines=1395 dead=0 cap=1500 headroom=105
+note: Added an optional infusate_potassium argument (default 0) to adrogue_madias, because infused potassium raises serum sodium as infused sodium does and ignoring it underestimates the rise (Na 110, 70 kg male, 0.9% saline plus 40 mEq KCl gives 2.0 instead of 1.0 mEq/L), with two assertions added; with the default, results and rejections matched the old version on 78864 input combinations; a first attempt (rounding estimated_blood_volume) was discarded before commit because it changed no outputs; lineage is 5 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0143 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push; protocol note — setup ran `git log` (last 5 commit subjects only) and a line count that included test_oracle.py (contents not read), no history used in the decision.
+---

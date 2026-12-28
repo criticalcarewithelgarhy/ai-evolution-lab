@@ -2038,3 +2038,19 @@ def test_app_html_bounds_do_not_hide_dbp_and_chloride_hints(data, hint):
         assert "min=" not in tag and "max=" not in tag
     assert 'class="error"' in html and hint in html  # still rejected by the server
     assert 'class="val"' not in html
+
+
+@pytest.mark.parametrize("pao2,fio2,flag,cls", [
+    (90, 0.28, True, "warn"),       # P/F 321.4 was green "Normal" although PaO2 is normal only on O2
+    (199.9, 0.5, True, "warn"),     # P/F 399.8, just below the cut-off
+    (120, 0.3, False, "normal"),    # P/F exactly 400: unchanged
+    (80, 0.21, False, "normal"),    # P/F 381 on room air: unchanged
+    (90, 0.3, False, "warn"),       # P/F exactly 300 keeps its mild band
+    (79, 0.25, False, "warn"),      # PaO2 < 80 keeps its hypoxaemia label
+    (200, 0.6, False, "warn")])     # FiO2 >= 0.6 keeps its weaning prompt
+def test_pf_interp_flags_300_to_400_on_supplemental_oxygen(pao2, fio2, flag, cls):
+    v = pf_ratio(pao2, fio2)
+    text, c = _pf_interp(v, pao2, fio2)
+    assert ("mildly impaired oxygenation" in text) is flag and c == cls
+    html = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2}).get_data(as_text=True)
+    assert f'class="val">{v}<' in html and ("mildly impaired oxygenation" in html) is flag  # numbers unchanged

@@ -373,6 +373,12 @@ def _pf_interp(v, pao2=None, fio2=None):
     # although it is ~2x the usual ICU target and FiO2 can be reduced; keep the band but prompt weaning
     if pao2 is not None and fio2 is not None and pao2 > 200:
         return "Normal (> 300) — PaO₂ > 200 mmHg: above usual target; wean FiO₂ to SpO₂ target", "warn"
+    # A P/F of 300–400 on supplemental O2 (PaO2 90 on FiO2 0.28 -> P/F 321) was shown green "Normal": the PaO2 is
+    # normal only because of the O2 (healthy P/F > 400; original SOFA respiratory score 1); keep the band, flag it.
+    # Room air is left alone: PaO2 80–84 there is P/F 381–400 without any support
+    if pao2 is not None and fio2 is not None and fio2 > 0.21 and v < 400:
+        return ("Normal (> 300) — above ARDS range, but P/F < 400 on supplemental O₂: mildly impaired oxygenation "
+                "(SOFA respiratory score 1)"), "warn"
     return "Normal (> 300)", "normal"
 
 # A raised AG whose HCO3 is higher than the AG rise predicts read only "metabolic alkalosis?", but renal

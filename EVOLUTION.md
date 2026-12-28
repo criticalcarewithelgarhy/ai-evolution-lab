@@ -1422,3 +1422,12 @@ outcome: accepted
 metrics: lines=715 dead=0
 note: Simplified first (lines were 723, above the 720 threshold) by folding the three zero/negative loops for creatinine, weight and age in test_calculator.py into the neighbouring message-checked loops (no case dropped), then made mean_arterial_pressure's "was the diastolic entered in kPa?" error also ask "or was a digit dropped (e.g. 10 for 100)?" when ten times the diastolic is at least 5 below the systolic, because 180/10 (typo for 180/100) was told only about kPa, with cases added at the edges; 768,000 calls compared before and after showed no numerical change and 6,870 differing, all in that message; lines are now 715, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, the token insteadOf rewrite was not applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0150
+date: 2026-12-28
+model: claude-sonnet-4-6
+idea: explain-chloride-missing-leading-one
+outcome: accepted
+metrics: lines=716 dead=0
+note: Lines were 715 (below the 720 threshold) so no deletion was needed; made anion_gap's "Chloride outside 50–160" error also ask "or was the leading 1 left out (e.g. 20 for 120)?" for chlorides of 16 to under 50 when adding 100 stays below sodium and keeps the gap at -10 or above, because 20 (typo for 120) got only "check for a typo", with cases added at the edges; 1,346,400 calls compared before and after showed no numerical change and 76,785 differing, all in that message; lines are now 716, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, the token insteadOf rewrite was not applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

@@ -2906,3 +2906,20 @@ def gap_score(gcs: int, age: float, systolic: float) -> tuple:
         raise ValueError("Age and systolic BP must be non-negative")
     score = int(gcs) + (3 if age < 60 else 0) + (6 if systolic > 120 else 4 if systolic >= 60 else 0)
     return score, "low" if score >= 19 else "moderate" if score >= 11 else "high"
+
+
+def reverse_shock_index_gcs(systolic: float, heart_rate: float, gcs: int) -> float:
+    """
+    Reverse shock index x GCS (rSIG, Kimura 2018) for in-hospital mortality after trauma; lower = worse.
+    rSIG = (systolic BP / heart rate) x GCS. No fixed cut-off: later cohorts proposed values from
+    10.2 to 18, including 14 (severe trauma with head injury) and 16.5 (318 506 adults).
+    A high value does not exclude risk in traumatic brain injury, where hypertension with
+    bradycardia (Cushing response) raises the score.
+    """
+    if gcs not in range(3, 16):
+        raise ValueError("GCS must be an integer 3–15")
+    if not systolic >= 0:
+        raise ValueError("Systolic BP must be non-negative")
+    if not heart_rate > 0:
+        raise ValueError("Heart rate must be positive")
+    return round(systolic / heart_rate * gcs, 2)

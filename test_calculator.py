@@ -3278,3 +3278,30 @@ def test_gap_bad_input():
     for args in ((2, 30, 120), (16, 30, 120), (14.5, 30, 120), (15, -1, 120), (15, 30, -1)):
         with pytest.raises(ValueError):
             gap_score(*args)
+
+
+from calculator import reverse_shock_index_gcs
+
+
+def test_rsig_typical():
+    # 120 / 80 x 15 = 22.5
+    assert reverse_shock_index_gcs(120, 80, 15) == 22.5
+    # 90 / 120 x 8 = 6.0
+    assert reverse_shock_index_gcs(90, 120, 8) == 6.0
+
+
+def test_rsig_rounding_and_zero_pressure():
+    # 100 / 90 x 13 = 14.444
+    assert reverse_shock_index_gcs(100, 90, 13) == 14.44
+    assert reverse_shock_index_gcs(0, 100, 3) == 0
+
+
+def test_rsig_scales_with_each_input():
+    assert reverse_shock_index_gcs(120, 60, 10) == 2 * reverse_shock_index_gcs(120, 120, 10)
+    assert reverse_shock_index_gcs(120, 60, 12) == 2 * reverse_shock_index_gcs(120, 60, 6)
+
+
+def test_rsig_bad_input():
+    for args in ((-1, 80, 15), (120, 0, 15), (120, -5, 15), (120, 80, 2), (120, 80, 16), (120, 80, 14.5)):
+        with pytest.raises(ValueError):
+            reverse_shock_index_gcs(*args)

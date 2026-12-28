@@ -1395,3 +1395,12 @@ outcome: accepted
 metrics: lines=718 dead=0
 note: Simplified first (lines were 720, at the 720 threshold) by folding the message-less child-age case (5 years, 20 kg) in test_calculator.py into the existing message-checked loop (now with creatinine 1.0 instead of 0.4), then made creatinine_clearance's "use a paediatric formula" error also ask "or was a digit dropped (e.g. 7 for 70)?" for ages 1.8–12, where ten times the age is a valid adult age, because 7 (typo for 70) was told only about a paediatric formula, with cases added at the edges; 222,411 calls compared before and after showed no numerical change and 2,472 differing, all in that message; lines are now 718, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0147
+date: 2026-12-28
+model: claude-sonnet-4-6
+idea: explain-both-pressures-dropped-digit
+outcome: accepted
+metrics: lines=719 dead=0
+note: Lines were 718 per the previous entry (below the 720 threshold) so no deletion was needed; made mean_arterial_pressure's "were the values entered in kPa?" error also ask "or was a digit dropped from both (e.g. 12/8 for 120/80)?" when ten times both values would be an accepted pair, because 12/8 (typo for 120/80) was told only about kPa, with cases added; 390,000 calls compared before and after showed no numerical change and 5,028 differing, all in that message; lines are now 719, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip could not upgrade the system blinker so a virtual environment was used, the repo had to be attached with push access and the token insteadOf rewrite removed before pushing, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

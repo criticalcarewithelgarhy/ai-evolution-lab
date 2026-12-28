@@ -3253,3 +3253,28 @@ def test_mgap_bad_input():
     for args in ((2, 30, 120), (16, 30, 120), (14.5, 30, 120), (15, -1, 120), (15, 30, -1)):
         with pytest.raises(ValueError):
             mgap_score(False, *args)
+
+
+from calculator import gap_score
+
+
+def test_gap_range():
+    assert gap_score(15, 30, 130) == (24, "low")
+    assert gap_score(3, 70, 40) == (3, "high")
+
+
+def test_gap_items_and_boundaries():
+    assert [gap_score(15, a, 130)[0] for a in (59.9, 60)] == [24, 21]
+    assert [gap_score(15, 30, s)[0] for s in (0, 59, 60, 120, 121)] == [18, 18, 22, 22, 24]
+
+
+def test_gap_risk_groups():
+    # age >= 60, SBP 60-120: score = GCS + 4
+    assert [gap_score(g, 70, 100) for g in (6, 7, 14, 15)] == [
+        (10, "high"), (11, "moderate"), (18, "moderate"), (19, "low")]
+
+
+def test_gap_bad_input():
+    for args in ((2, 30, 120), (16, 30, 120), (14.5, 30, 120), (15, -1, 120), (15, 30, -1)):
+        with pytest.raises(ValueError):
+            gap_score(*args)

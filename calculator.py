@@ -2891,3 +2891,18 @@ def mgap_score(penetrating: bool, gcs: int, age: float, systolic: float) -> tupl
     score = int(gcs) + (0 if penetrating else 4) + (5 if age < 60 else 0)
     score += 5 if systolic > 120 else 3 if systolic >= 60 else 0
     return (score, *(("low", 2.8) if score >= 23 else ("intermediate", 15.0) if score >= 18 else ("high", 48.0)))
+
+
+def gap_score(gcs: int, age: float, systolic: float) -> tuple:
+    """
+    GAP score (Kondo 2011) for in-hospital mortality after trauma, 3-24; higher = better survival.
+    GCS 3-15 as is; Age < 60 years 3; arterial Pressure (systolic) > 120 mmHg 6, 60-120 4, < 60 0.
+    MGAP without the mechanism item, so it can be used when the mechanism is unknown.
+    19-24 low (mortality < 5 %), 11-18 moderate, 3-10 high risk (> 50 %). Returns (score, risk group).
+    """
+    if gcs not in range(3, 16):
+        raise ValueError("GCS must be an integer 3–15")
+    if not (age >= 0 and systolic >= 0):
+        raise ValueError("Age and systolic BP must be non-negative")
+    score = int(gcs) + (3 if age < 60 else 0) + (6 if systolic > 120 else 4 if systolic >= 60 else 0)
+    return score, "low" if score >= 19 else "moderate" if score >= 11 else "high"

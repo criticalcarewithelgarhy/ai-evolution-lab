@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0151 · 2026-12-28 · Fixed: the shock index card no longer shows hypotension without tachycardia as normal</span>
+  <span>gen-wild-0152 · 2026-12-28 · Fixed: the SVR card no longer shows hypotension with a normal resistance as normal</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -4067,7 +4067,10 @@ def _ci_interp(v):
     return "> 4.0 L/min/m² — high output (sepsis, anaemia, thyrotoxicosis)", "warn"
 
 
-def _svr_interp(v):
+def _svr_interp(v, map_mmhg):
+    # A normal resistance does not mean normal pressure: MAP 50 with CVP 10 and CO 4 (SVR 800) was shown in green
+    if 800 <= v <= 1200 and map_mmhg < 65:
+        return "800–1200 dyn·s/cm⁵, but MAP < 65 mmHg — hypotension not explained by low resistance; assess cardiac output and preload", "crit"
     if v < 800:   return "< 800 dyn·s/cm⁵ — low; vasodilatory state (sepsis, anaphylaxis)", "warn"
     if v <= 1200: return "800–1200 dyn·s/cm⁵ — normal", "normal"
     return "> 1200 dyn·s/cm⁵ — high; vasoconstriction (cardiogenic / hypovolaemic shock)", "warn"
@@ -5175,10 +5178,9 @@ def index():
 
     elif calc == "svr":
         try:
-            v = systemic_vascular_resistance(
-                float(form["svr_map"]), float(form["svr_cvp"]), float(form["svr_co"]),
-            )
-            interp, cls = _svr_interp(v)
+            map_mmhg = float(form["svr_map"])
+            v = systemic_vascular_resistance(map_mmhg, float(form["svr_cvp"]), float(form["svr_co"]))
+            interp, cls = _svr_interp(v, map_mmhg)
             results.update(svr=v, svr_interp=interp, svr_cls=cls)
         except Exception as e:
             results["svr_error"] = _error_text(e)

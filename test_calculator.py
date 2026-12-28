@@ -2632,3 +2632,21 @@ def test_shock_index_does_not_hide_hypotension(monkeypatch):
     assert si("54", "90")["si_cls"] == "normal" and si("72", "120")["si_cls"] == "normal"
     assert si("50", "120")["si_cls"] == "warn" and si("90", "100")["si_cls"] == "warn"
     assert "> 1.0" in si("130", "80")["si_interp"] and si("130", "80")["si_cls"] == "crit"
+
+
+def test_normal_svr_does_not_hide_hypotension(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def svr(map_mmhg, cvp, co):
+        return client.post("/", data=dict(calc="svr", svr_map=map_mmhg, svr_cvp=cvp, svr_co=co)).get_json()
+
+    # MAP 50 with CVP 10 and CO 4 (SVR 800) was shown in green as "normal"
+    low = svr("50", "10", "4")
+    assert low["svr"] == 800 and low["svr_cls"] == "crit" and "MAP < 65" in low["svr_interp"]
+    # A MAP of 65 or more keeps its grading, and so does a resistance outside the normal range
+    assert svr("65", "5", "5")["svr_cls"] == "normal" and svr("85", "8", "6.5")["svr_cls"] == "normal"
+    assert "low; vasodilatory" in svr("50", "10", "8")["svr_interp"]
+    assert "high; vasoconstriction" in svr("60", "15", "2")["svr_interp"]

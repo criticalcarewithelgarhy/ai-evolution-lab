@@ -468,6 +468,17 @@ test("a/A ratio shunt on FiO2 1.0", () => {
     expect(() => arterialAlveolarRatio(-1, 0.21, 40)).toThrow();
 });
 
+test("alveolar gas formulas reject missing values", () => {
+    // a null PaCO2 previously counted as 0, so PaO2 90 on room air gave an A–a gradient of 59.7 instead of 9.7 (false diffusion defect or shunt)
+    for (const [formula, args] of [[aaGradient, [90, 40, 0.21, 760]], [alveolarOxygen, [0.21, 40, 760, 0.8]], [arterialAlveolarRatio, [90, 0.21, 40, 760, 0.8]]]) {
+        expect(() => formula(...args)).not.toThrow();
+        for (let i = 0; i < args.length; i++) {
+            for (const missing of [null, NaN]) expect(() => formula(...args.with(i, missing))).toThrow();
+        }
+    }
+    expect(() => aaGradient(90, undefined, 0.21)).toThrow();
+});
+
 test("mean perfusion pressure septic shock", () => {
     // 65 − 12.5 = 52.5 mmHg
     expect(meanPerfusionPressure(65, 12.5)).toBe(52.5);

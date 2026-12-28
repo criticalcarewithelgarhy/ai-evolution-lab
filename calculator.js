@@ -60,6 +60,7 @@ function sfRatio(spo2, fio2) {
 
 function aaGradient(pao2, paco2, fio2, patm = 760) {
     // A–a gradient: PAO2 − PaO2, where PAO2 = FiO2 × (Patm − 47) − PaCO2 / 0.8
+    if (![pao2, paco2, fio2, patm].every(Number.isFinite)) throw new Error("PaO2, PaCO2, FiO2 and Patm must be finite numbers");
     if (fio2 <= 0 || fio2 > 1) throw new Error("FiO2 must be in (0, 1]");
     return Math.round((fio2 * (patm - 47) - paco2 / 0.8 - pao2) * 10) / 10;
 }
@@ -420,6 +421,7 @@ function hendersonHasselbalchPh(hco3, paco2) {
 
 function alveolarOxygen(fio2, paco2, patm = 760, rq = 0.8) {
     // Alveolar gas equation PAO2 (mmHg): FiO2 × (Patm − 47) − PaCO2 / RQ — ~100 on room air at sea level
+    if (![fio2, paco2, patm, rq].every(Number.isFinite)) throw new Error("FiO2, PaCO2, Patm and RQ must be finite numbers");
     if (fio2 <= 0 || fio2 > 1) throw new Error("FiO2 must be in (0, 1]");
     if (paco2 < 0) throw new Error("PaCO2 must be >= 0");
     if (rq <= 0) throw new Error("RQ must be > 0");
@@ -428,7 +430,7 @@ function alveolarOxygen(fio2, paco2, patm = 760, rq = 0.8) {
 
 function arterialAlveolarRatio(pao2, fio2, paco2, patm = 760, rq = 0.8) {
     // a/A ratio: PaO2 / PAO2 (alveolar gas equation) — normal > 0.75; less FiO2-dependent than the A–a gradient
-    if (pao2 < 0) throw new Error("PaO2 must be >= 0");
+    if (!Number.isFinite(pao2) || pao2 < 0) throw new Error("PaO2 must be >= 0");
     const pAO2 = alveolarOxygen(fio2, paco2, patm, rq);
     if (pAO2 <= 0) throw new Error("PAO2 must be > 0");
     return Math.round((pao2 / pAO2) * 100) / 100;

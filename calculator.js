@@ -253,6 +253,7 @@ function cardiacIndex(co, heightCm, weightKg) {
 
 function systemicVascularResistance(map, cvp, co) {
     // SVR (dyn·s/cm⁵): 80 × (MAP − CVP) / CO[L/min] — normal 800–1200; low in distributive shock
+    if (![map, cvp, co].every(Number.isFinite)) throw new Error("MAP, CVP and CO must be finite numbers");
     if (co <= 0) throw new Error("CO must be > 0");
     if (cvp > map) throw new Error("CVP must be <= MAP");
     return Math.round(80 * (map - cvp) / co);
@@ -260,6 +261,7 @@ function systemicVascularResistance(map, cvp, co) {
 
 function pulmonaryVascularResistance(mpap, pawp, co) {
     // PVR (dyn·s/cm⁵): 80 × (mPAP − PAWP) / CO[L/min] — normal 100–250; > 240 (≈ 3 Wood units) suggests pre-capillary PH
+    if (![mpap, pawp, co].every(Number.isFinite)) throw new Error("mPAP, PAWP and CO must be finite numbers");
     if (co <= 0) throw new Error("CO must be > 0");
     if (pawp > mpap) throw new Error("PAWP must be <= mPAP");
     return Math.round(80 * (mpap - pawp) / co);

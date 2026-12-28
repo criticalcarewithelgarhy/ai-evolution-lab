@@ -314,6 +314,17 @@ test("PVR pulmonary hypertension", () => {
     expect(pulmonaryVascularResistance(35, 10, 5)).toBe(400);
 });
 
+test("SVR and PVR reject missing values", () => {
+    // a null PAWP previously counted as 0, so mPAP 35 at CO 5 gave a PVR of 560 instead of 400; a null CVP likewise overestimated SVR
+    for (const resistance of [systemicVascularResistance, pulmonaryVascularResistance]) {
+        const args = [35, 10, 5];
+        for (let i = 0; i < args.length; i++) {
+            for (const missing of [undefined, null, NaN]) expect(() => resistance(...args.with(i, missing))).toThrow();
+        }
+        expect(resistance(35, 0, 5)).toBe(560);
+    }
+});
+
 test("cardiac power output cardiogenic shock", () => {
     // 60 × 3 / 451 = 0.3991 → 0.4
     expect(cardiacPowerOutput(60, 3)).toBe(0.4);

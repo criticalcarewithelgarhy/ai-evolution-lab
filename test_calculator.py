@@ -503,11 +503,15 @@ def test_urine_output_rate_bad_hours():
 def test_adrogue_madias_hypernatraemia():
     # Na 160, 70 kg male, 1 L D5W (Na 0) → TBW 42; (0 − 160) / 43 = −3.7 mEq/L
     assert adrogue_madias(160, 0, 70, "male") == -3.7
+    # Na 110, 1 L 0.9 % saline (Na 154) + 40 mEq KCl → (154 + 40 − 110) / 43 = 2.0, vs 1.0 if K is ignored
+    assert adrogue_madias(110, 154, 70, "male", infusate_potassium=40) == 2.0
 
 
 def test_adrogue_madias_bad_weight():
     with pytest.raises(ValueError):
         adrogue_madias(160, 0, 0, "male")
+    with pytest.raises(ValueError):
+        adrogue_madias(160, 0, 70, "male", infusate_potassium=-1)
 
 
 def test_oxygen_extraction_ratio():

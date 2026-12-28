@@ -344,11 +344,11 @@ def urine_output_rate(volume_ml: float, weight: float, hours: float) -> float:
     return round(volume_ml / weight / hours, 2)
 
 
-def adrogue_madias(sodium: float, infusate_sodium: float, weight: float, sex: str) -> float:
-    """Change in serum Na (mEq/L) per 1 L infusate = (infusate Na - Na) / (TBW + 1)"""
-    if sodium <= 0 or infusate_sodium < 0 or weight <= 0:
-        raise ValueError("Sodium and weight must be positive and infusate Na non-negative")
-    return round((infusate_sodium - sodium) / (_total_body_water(weight, sex) + 1), 1)
+def adrogue_madias(sodium: float, infusate_sodium: float, weight: float, sex: str, infusate_potassium: float = 0) -> float:
+    """Change in serum Na (mEq/L) per 1 L infusate = (infusate Na + infusate K - Na) / (TBW + 1)"""
+    if sodium <= 0 or min(infusate_sodium, infusate_potassium) < 0 or weight <= 0:
+        raise ValueError("Sodium and weight must be positive and infusate Na and K non-negative")
+    return round((infusate_sodium + infusate_potassium - sodium) / (_total_body_water(weight, sex) + 1), 1)
 
 
 def oxygen_extraction_ratio(sao2: float, svo2: float) -> float:

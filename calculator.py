@@ -194,6 +194,10 @@ def crcl_dosing_weight(weight: float, height_cm: float, sex: str, ndigits=1) -> 
         hint = (" (metres entered? multiply by 100)" if 1.0 <= height_cm <= 2.5 else
                 " (feet entered? cm = ft × 30.48 + in × 2.54)" if 3 <= height_cm <= 8 else
                 " (inches entered? multiply by 2.54)" if 40 <= height_cm < 100 else "")
+        # Weight and height typed into each other's field (weight 170, height 70) got only the inches hint, whose
+        # fix (177.8 cm at 170 kg) gives CrCl 139.8 for a true 82.4 (age 50 male, Cr 1.0); name the swap too
+        if 140 <= weight <= 250 and 40 <= height_cm < 100:
+            hint = hint[:-1] + "; or weight and height swapped?)"
         raise ValueError("Height must be between 100 and 250 cm" + hint)
     sex_key = str(sex).strip().lower()
     if sex_key not in ("m", "male", "f", "female"):

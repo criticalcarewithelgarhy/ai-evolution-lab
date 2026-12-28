@@ -2071,3 +2071,21 @@ def test_app_mild_ag_no_alkalosis_label_asks_for_albumin(na, cl, hco3, alb, flag
     assert ("low albumin hides a larger AG rise" in html) is flag
     if alb == "2.0":  # the case the caveat warns about
         assert "Albumin-corrected AG 18.0 mEq/L" in html and "mixed metabolic alkalosis?" in html
+
+
+@pytest.mark.parametrize("wt,height,flag", [
+    ("170", "70", True),      # true 70 kg, 170 cm: "multiply by 2.54" kept 170 kg as the weight
+    ("140", "40", True),      # both lower cut-offs
+    ("139.9", "70", False),
+    ("250", "99.9", True),    # both upper cut-offs
+    ("250.1", "70", False),
+    ("170", "39.9", False),   # no unit hint below 40 either
+    ("170", "1.75", False),   # metres hint unchanged
+    ("170", "100", False),    # accepted height
+    ("70", "69", False)])     # ordinary weight: inches is the only reading
+def test_app_crcl_height_rejection_names_swapped_weight(wt, height, flag):
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "50", "weight": wt, "creatinine": "1.0",
+        "sex": "male", "height": height}).get_data(as_text=True)
+    assert f'class="val">{creatinine_clearance(50, float(wt), 1.0, "male")}<' in html  # numbers unchanged
+    assert ("weight and height swapped?" in html) is flag
+    assert ("inches entered? multiply by 2.54" in html) is (40 <= float(height) < 100)

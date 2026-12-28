@@ -2613,3 +2613,22 @@ def test_normal_pvr_does_not_hide_pulmonary_hypertension(monkeypatch):
     assert pvr("20", "10")["pvr_cls"] == "normal" and pvr("18", "10")["pvr_cls"] == "normal"
     assert pvr("25", "12")["pvr_cls"] == "warn" and "2–3 WU" in pvr("25", "12")["pvr_interp"]
     assert pvr("40", "12", "4")["pvr_cls"] == "crit"
+
+
+def test_shock_index_does_not_hide_hypotension(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def si(hr, sbp):
+        return client.post("/", data=dict(calc="si", si_hr=hr, si_sbp=sbp)).get_json()
+
+    # HR 40 with SBP 70 (index 0.57) was shown in green as "Normal"
+    slow = si("40", "70")
+    assert slow["si"] == 0.57 and slow["si_cls"] == "crit" and "SBP < 90" in slow["si_interp"]
+    assert si("85", "89")["si_cls"] == "crit"
+    # An SBP of 90 or more keeps its grading, and so does an index above 1.0
+    assert si("54", "90")["si_cls"] == "normal" and si("72", "120")["si_cls"] == "normal"
+    assert si("50", "120")["si_cls"] == "warn" and si("90", "100")["si_cls"] == "warn"
+    assert "> 1.0" in si("130", "80")["si_interp"] and si("130", "80")["si_cls"] == "crit"

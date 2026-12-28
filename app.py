@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0150 · 2026-12-27 · Fixed: the pulmonary vascular resistance card no longer shows pulmonary hypertension as normal when resistance is ≤ 2 WU</span>
+  <span>gen-wild-0151 · 2026-12-28 · Fixed: the shock index card no longer shows hypotension without tachycardia as normal</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3653,7 +3653,10 @@ def _adjbw_interp(weight, ibw):
     if pct <= 120: return f"Actual weight {pct}% of IBW ({ibw} kg) — ≤ 120%, AdjBW usually not needed", "normal"
     return f"Actual weight {pct}% of IBW ({ibw} kg) — obese; consider AdjBW for aminoglycoside / CrCl dosing", "warn"
 
-def _si_interp(v):
+def _si_interp(v, systolic):
+    # A slow heart rate hides shock in the ratio: HR 40 with SBP 70 (0.57) was shown in green as normal
+    if systolic < 90 and v <= 1.0:
+        return "≤ 1.0, but SBP < 90 mmHg — hypotension without tachycardia; index not reassuring (beta-blockade, bradyarrhythmia, neurogenic shock)", "crit"
     if v < 0.5:  return "Low (< 0.5)", "warn"
     if v <= 0.7: return "Normal (0.5–0.7)", "normal"
     if v <= 1.0: return "Elevated (0.7–1.0) — monitor closely", "warn"
@@ -4616,8 +4619,9 @@ def index():
 
     elif calc == "si":
         try:
-            v = shock_index(float(form["si_hr"]), float(form["si_sbp"]))
-            interp, cls = _si_interp(v)
+            sbp = float(form["si_sbp"])
+            v = shock_index(float(form["si_hr"]), sbp)
+            interp, cls = _si_interp(v, sbp)
             results.update(si=v, si_interp=interp, si_cls=cls)
         except Exception as e:
             results["si_error"] = _error_text(e)

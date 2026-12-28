@@ -1412,3 +1412,13 @@ outcome: accepted
 metrics: lines=9972 dead=0
 note: Added the MGAP trauma triage score (Sartorius 2010: blunt mechanism 4; GCS 3–15; age < 60 5; SBP > 120 5, 60–120 3, < 60 0; 3–29, ≥ 23 low, 18–22 intermediate, < 18 high risk with 2.8/15/48 % derivation mortality) with 4 tests and a Flask card following ABSI; points, risk groups and mortality were confirmed by a web search summary but the original paper was not opened, and 0 points for SBP < 60 is inferred from the minimum score of 3; this run read calculator.py, test_calculator.py and app.py only in part, not in full, and listed the idea: lines of all EVOLUTION.md entries, which breaks the last-20-entries forgetting rule; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0147 exists locally only.
 ---
+
+---
+gen: breadth-0148
+date: 2026-12-28
+model: claude-sonnet-4-6
+idea: add gap score
+outcome: accepted
+metrics: lines=10027 dead=0
+note: Added the GAP score for in-hospital mortality after trauma (Kondo 2011: GCS 3–15; age < 60 3; SBP > 120 6, 60–120 4, < 60 0; 3–24, 19–24 low, 11–18 moderate, 3–10 high risk) with 4 tests and a Flask card following MGAP; the points and the < 5 % and > 50 % mortality targets for the low and high groups were confirmed by a web search summary, but the score bands are from model knowledge because the search did not confirm them and the original paper was unreachable from this session, and a UK validation study proposed different cut-offs; this run read calculator.py in full but test_calculator.py and app.py only in part; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0148 exists locally only.
+---

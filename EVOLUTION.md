@@ -1389,3 +1389,12 @@ outcome: accepted
 metrics: lines=1355 dead=0
 note: The SpO₂/FiO₂ card showed a green "≈ P/F ≥ 300" for any S/F ≥ 315 even when SpO₂ was dangerously low (e.g. SpO₂ 80% on room air: S/F 381), so S/F ≥ 315 with SpO₂ < 88% now gives a crit "hypoxaemia despite a favourable S/F" message, changing only interpretation text and colour with the S/F value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 4 lines added (1351 → 1355: 1 in app.py, 3 in test_calculator.py); the gen-0149 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0150
+date: 2026-12-28
+model: claude-sonnet-4-6
+idea: grade slow-rate qtc by fridericia
+outcome: accepted
+metrics: lines=1359 dead=0
+note: The QTc card set its band from Bazett even at HR < 60 while its own note said Bazett under-corrects there (e.g. QT 540 at HR 40: Bazett 441 showed a green "normal" although Fridericia was 472, and QT 600 showed only warn although Fridericia was 524), so below 60 bpm the band now uses Fridericia and the note says so, changing only interpretation text and colour with the QTc values unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 4 lines added (1355 → 1359: 1 in app.py, 3 in test_calculator.py); the gen-0150 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

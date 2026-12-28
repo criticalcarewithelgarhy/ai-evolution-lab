@@ -1371,3 +1371,12 @@ outcome: accepted
 metrics: lines=1347 dead=0
 note: The predicted body weight card gave a negative PBW and a negative "lung-protective VT" when height was typed in metres or inches (e.g. 1.7 or 67 instead of 170 cm), so a PBW ≤ 0 now gives a crit "not interpretable, check height is in cm" message with no VT, changing only interpretation text with the PBW value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 4 lines added (1343 → 1347: 1 in app.py, 3 in test_calculator.py); the gen-0147 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), the idea lines of about 40 entries older than the last 20 were read by mistake before the change was chosen, contrary to RULES.md, and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0148
+date: 2026-12-28
+model: claude-sonnet-4-6
+idea: flag hypoxaemia in rox index
+outcome: accepted
+metrics: lines=1351 dead=0
+note: The ROX card showed a green "HFNC success likely" for any ROX ≥ 4.88 even when SpO₂ was dangerously low (e.g. SpO₂ 80%, FiO₂ 0.4, RR 19: ROX 10.53), so ROX ≥ 4.88 with SpO₂ < 88% now gives a crit "hypoxaemia despite a favourable ROX" message, changing only interpretation text and colour with the ROX value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 4 lines added (1347 → 1351: 1 in app.py, 3 in test_calculator.py); the gen-0148 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

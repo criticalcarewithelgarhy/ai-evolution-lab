@@ -2942,3 +2942,28 @@ def big_score(base_deficit: float, inr: float, gcs: int) -> tuple:
         raise ValueError("Base deficit must be between -40 and 40 mmol/L")
     score = base_deficit + 2.5 * inr + (15 - int(gcs))
     return round(score, 1), round(100 / (1 + math.exp(5.208 - 0.2 * score)), 1)
+
+
+NEXUS_ITEMS = (
+    "Midline cervical spine tenderness",
+    "Focal neurological deficit",
+    "Reduced alertness (GCS < 15, disorientation, delayed or inappropriate response)",
+    "Evidence of intoxication",
+    "Painful distracting injury",
+)
+
+
+def nexus_cspine(criteria) -> int:
+    """
+    NEXUS low-risk criteria for cervical spine imaging after blunt trauma (Hoffman 2000), 0-5.
+    Takes 5 yes/no answers in NEXUS_ITEMS order (True = finding present); returns the number present.
+    0 = low probability of injury, imaging not required by the rule; >= 1 = cannot be cleared clinically.
+    Validation cohort (34 069 patients): sensitivity 99.0 %, specificity 12.9 %; a 2012 review of later
+    studies found sensitivity 83-100 %. Every item must have been assessed: unknown counts as present.
+    """
+    criteria = tuple(criteria)
+    if len(criteria) != len(NEXUS_ITEMS):
+        raise ValueError(f"NEXUS requires exactly {len(NEXUS_ITEMS)} answers")
+    if any(c not in (0, 1) for c in criteria):
+        raise ValueError("NEXUS answers must be yes or no; count an unassessed item as present")
+    return int(sum(criteria))

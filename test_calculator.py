@@ -3334,3 +3334,27 @@ def test_big_bad_input():
     for args in ((5, 0, 15), (5, -1, 15), (5, 1, 2), (5, 1, 16), (5, 1, 14.5), (41, 1, 15), (float("nan"), 1, 15)):
         with pytest.raises(ValueError):
             big_score(*args)
+
+
+from calculator import nexus_cspine, NEXUS_ITEMS
+
+
+def test_nexus_low_risk():
+    assert nexus_cspine([False] * 5) == 0
+
+
+def test_nexus_any_single_item_fails_the_rule():
+    assert len(NEXUS_ITEMS) == 5
+    for i in range(5):
+        assert nexus_cspine(j == i for j in range(5)) == 1
+
+
+def test_nexus_counts_items():
+    assert nexus_cspine([True, False, True, False, True]) == 3
+    assert nexus_cspine([True] * 5) == 5
+
+
+def test_nexus_bad_input():
+    for answers in ([False] * 4, [False] * 6, [None] + [False] * 4, [2] + [False] * 4):
+        with pytest.raises(ValueError):
+            nexus_cspine(answers)

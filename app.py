@@ -501,8 +501,9 @@ def _rsbi_interp(v, rr=20):
     return "≥ 105 — high risk of weaning failure" + note, "crit"
 
 def _qtc_interp(v, fridericia, hr=75):
-    note = f" · Fridericia {fridericia:.0f} ms" + (f" (HR {hr:g} > 90 — Bazett over-corrects, prefer Fridericia)" if hr > 90 else f" (HR {hr:g} < 60 — Bazett under-corrects, prefer Fridericia)" if hr < 60 else "")
+    note = f" · Fridericia {fridericia:.0f} ms" + (f" (HR {hr:g} > 90 — Bazett over-corrects, prefer Fridericia)" if hr > 90 else f" (HR {hr:g} < 60 — Bazett under-corrects; band graded on Fridericia)" if hr < 60 else "")
     if max(v, fridericia) < 340: return "< 340 ms — short QT; consider hypercalcaemia, digoxin or short QT syndrome (arrhythmia risk)" + note, "warn"
+    if hr < 60: v = fridericia  # Bazett would hide a long QT at slow rates, where torsades risk is highest
     if v <= 450: return "≤ 450 ms — normal" + note, "normal"
     if v <= 500: return "450–500 ms — prolonged, review QT-prolonging drugs and K⁺/Mg²⁺" + note, "warn"
     return "> 500 ms — high torsades risk" + note, "crit"

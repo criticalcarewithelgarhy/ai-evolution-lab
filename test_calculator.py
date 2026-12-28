@@ -614,3 +614,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for spo2, fio2, cls, flagged in (("80", "0.21", "crit", True), ("88", "0.21", "normal", False), ("99", "0.21", "warn", False)):  # S/F >= 315 throughout; a low SpO2 on room air must not read as normal
         body = client.post("/", data={"calc": "sf", "sf_spo2": spo2, "sf_fio2": fio2}).get_data(as_text=True)
         assert f'<div class="interp {cls}">≥ 315' in body and ("hypoxaemia despite" in body) == flagged, spo2
+    for qt, hr, cls in (("540", "40", "warn"), ("600", "40", "crit"), ("440", "50", "normal"), ("400", "75", "normal")):  # Bazett 441 and 490 at HR 40 under-read; Fridericia 472 and 524 set the band
+        body = client.post("/", data={"calc": "qtc", "qtc_qt": qt, "qtc_hr": hr}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">' in body and ("band graded on Fridericia" in body) == (hr != "75"), (qt, hr)

@@ -1426,3 +1426,13 @@ outcome: accepted
 metrics: lines=8718 dead=0
 note: Made _o2er_interp() in app.py warn when SaO2 is below 90% although the extraction ratio is 20–30%, because SaO2 70 with SvO2 52 (25.7%) was shown in green as "normal O₂ extraction", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before the branch push, and the gen-wild-0153 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0154
+date: 2026-12-28
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag hypotension with adequate cpo
+outcome: accepted
+metrics: lines=8733 dead=0
+note: Made _cpo_interp() in app.py flag a MAP below 65 mmHg when cardiac power is 0.8 W or more, because MAP 50 with CO 8 (0.89 W) was shown in green as "adequate cardiac power", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before the branch push, and the gen-wild-0154 tag push was refused with HTTP 403.
+---

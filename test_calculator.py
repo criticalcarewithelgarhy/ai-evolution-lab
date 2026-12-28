@@ -30,7 +30,7 @@ def test_map_kpa_entry_explained():
     for sbp, dbp in ((16, 10.7), (12, 8)):  # kPa (or dropped digit) previously got only "Systolic outside"
         with pytest.raises(ValueError, match="kPa"):
             mean_arterial_pressure(sbp, dbp)
-    for sbp, dbp, msg in ((12, 8, r"in kPa, or was a digit dropped from both \(e.g. 12/8 for 120/80\)\?"), (25, 5, "25/5 for 250/50"), (25, 4.9, r"in kPa\? Enter"), (28, 21, r"in kPa\? Enter"), (12, 11.9, r"in kPa\? Enter"), (16, 80, "systolic entered in kPa"), (29.9, 30, "systolic entered in kPa"), (12, 80, r"in kPa, or was a digit dropped \(e.g. 12 for 120\)\?"), (8, 80, r"in kPa\? Enter"), (8.1, 80, "8.1 for 81"), (29, 80, "29 for 290"), (2, 80, "Systolic outside"), (1200, 80, "extra digit"), (400, 80, "Systolic outside"), (3001, 80, "Systolic outside"), (120, 800, "800 for 80"), (90, 850, "extra digit"), (120, 1300, "Diastolic outside"), (120, 2001, "Diastolic outside"), (120, 10.7, "diastolic entered in kPa"), (90, 14.9, "diastolic entered in kPa")):  # 120/10.7 gave MAP 46.8
+    for sbp, dbp, msg in ((12, 8, r"in kPa, or was a digit dropped from both \(e.g. 12/8 for 120/80\)\?"), (25, 5, "25/5 for 250/50"), (25, 4.9, r"in kPa\? Enter"), (28, 21, r"in kPa\? Enter"), (12, 11.9, r"in kPa\? Enter"), (16, 80, "systolic entered in kPa"), (29.9, 30, "systolic entered in kPa"), (12, 80, r"in kPa, or was a digit dropped \(e.g. 12 for 120\)\?"), (8, 80, r"in kPa\? Enter"), (8.1, 80, "8.1 for 81"), (29, 80, "29 for 290"), (2, 80, "Systolic outside"), (1200, 80, "extra digit"), (400, 80, "Systolic outside"), (3001, 80, "Systolic outside"), (120, 800, "800 for 80"), (90, 850, "extra digit"), (120, 1300, "Diastolic outside"), (120, 2001, "Diastolic outside"), (120, 10.7, "diastolic entered in kPa"), (90, 14.9, r"diastolic entered in kPa\? Enter"), (180, 10, r"in kPa, or was a digit dropped \(e.g. 10 for 100\)\?"), (105, 10, "10 for 100"), (104.9, 10, r"diastolic entered in kPa\? Enter"), (160, 14, "14 for 140")):  # 120/10.7 gave MAP 46.8
         with pytest.raises(ValueError, match=msg):
             mean_arterial_pressure(sbp, dbp)
     for sbp, dbp, msg in ((80, 120, r"swapped, or was the leading 1 left out of the systolic \(e.g. 80 for 180\)\?$"), (40, 80, "40 for 140"), (60, 140, "60 for 160"), (60, 140.1, r"swapped\?$"), (99.9, 110, "99.9 for 199.9"), (100, 120, r"swapped\?$")):  # wrong boxes, or 40/80 for 140/80
@@ -114,15 +114,12 @@ def test_anion_gap_chloride_not_below_sodium():  # Na/Cl swaps previously gave a
 
 
 def test_crcl_implausible_creatinine():
-    for cr, msg in ((88, "entered in µmol/L"), (2700, "entered in µmol/L"), (5000, "even in µmol/L"), (88000, "even in µmol/L")):  # 5000 was asked "entered in µmol/L?"
+    for cr, msg in ((88, "entered in µmol/L"), (2700, "entered in µmol/L"), (5000, "even in µmol/L"), (88000, "even in µmol/L"), (0, "Creatinine must be above 0"), (-0.0, "Creatinine must be above 0"), (-1, "Creatinine must be above 0")):  # 5000 was asked "entered in µmol/L?"
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(50, 70, cr, "male")  # µmol/L typed as mg/dL
     for age, w, cr, msg in ((50, 70, 70.0, r"µmol/L, or was the weight value typed again as creatinine\?$"), (50, 70, 50, "the age value typed again"), (70, 70, 70, "the age and weight value typed again"), (50, 70, 71, r"in µmol/L\?$"), (50, 5000, 5000, "even in µmol/L")):  # 70/70 was told only about µmol/L
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(age, w, cr, "male")
-    for cr in (0, -0.0, -1):  # previously told to "check for a misplaced decimal"
-        with pytest.raises(ValueError, match="Creatinine must be above 0"):
-            creatinine_clearance(50, 70, cr, "male")
     for cr, msg in ((0.02, "mmol/L"), (0.088, "mmol/L"), (0.01, "misplaced decimal")):  # mmol/L typed as mg/dL previously got only "misplaced decimal"; 0.01: typo for 0.1/1.0
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(50, 70, cr, "male")
@@ -135,12 +132,9 @@ def test_crcl_implausible_weight():
     for w, msg in ((450, "pounds"), (900, "pounds"), (70000, "grams"), (20000, "grams"), (5000, "check for a typo"), (10**6, "check for a typo"), (700, r"extra digit typed \(e.g. 700 for 70\), or was it entered in pounds\?"), (901, r"901 for 90.1\)\?$"), (1200, r"1200 for 120\)\?$"), (2000, "2000 for 200"), (2001, "check for a typo")):  # all got "grams or pounds?"
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(50, w, 1.0, "male")
-    for w, msg in ((7, r"digit dropped \(e.g. 7 for 70\)"), (3, "digit dropped"), (19.9, "digit dropped"), (2.9, "check for a typo")):  # 7 got only "check for a typo"
+    for w, msg in ((7, r"digit dropped \(e.g. 7 for 70\)"), (3, "digit dropped"), (19.9, "digit dropped"), (2.9, "check for a typo"), (0, "Weight must be above 0"), (-0.0, "Weight must be above 0"), (-70, "Weight must be above 0")):  # 7 got only "check for a typo"
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(50, w, 1.0, "male")
-    for weight in (0, -0.0, -70):  # previously "implausible for an adult"
-        with pytest.raises(ValueError, match="Weight must be above 0"):
-            creatinine_clearance(50, weight, 1.0, "male")
     for w, cr in ((1.0, 70), (0.8, 20), (19.9, 400)):  # swapped boxes previously got "was it entered in µmol/L?"
         with pytest.raises(ValueError, match="weight and creatinine fields swapped"):
             creatinine_clearance(50, w, cr, "male")
@@ -150,12 +144,9 @@ def test_crcl_implausible_weight():
 def test_crcl_implausible_age():
     assert creatinine_clearance(18, 72, 1.0, "male") == 122.0
     assert creatinine_clearance(50, 70, 1.0, " Female ") == 74.4 and creatinine_clearance(50, 70, 1.0, "M") == 87.5  # sex case/whitespace
-    for age in (0, -0.0, -5):  # previously told to "use a paediatric formula"
-        with pytest.raises(ValueError, match="Age must be above 0"):
-            creatinine_clearance(age, 70, 1.0, "male")
     assert creatinine_clearance(120, 72, 1.0, "male") == 20.0
     # birth year, plain typo, 18–120 years in months, and in days (18250 = 50 y) got only "above 120 years"
-    for age, msg in ((1975, "birth year"), (150, "above 120"), (216, "months"), (1440, "months"), (6570, "days"), (18250, "days"), (43830, "days"), (19750315, "date of birth"), (20011231, "date of birth"), (15031975, "date of birth"), (3151975, "date of birth"), (31122100, "date of birth"), (1011900, "date of birth"), (15131975, "check for a typo"), (32011975, "check for a typo"), (15001975, "check for a typo"), (15031899, "check for a typo")):
+    for age, msg in ((1975, "birth year"), (150, "above 120"), (216, "months"), (1440, "months"), (6570, "days"), (18250, "days"), (43830, "days"), (19750315, "date of birth"), (20011231, "date of birth"), (15031975, "date of birth"), (3151975, "date of birth"), (31122100, "date of birth"), (1011900, "date of birth"), (15131975, "check for a typo"), (32011975, "check for a typo"), (15001975, "check for a typo"), (15031899, "check for a typo"), (0, "Age must be above 0"), (-0.0, "Age must be above 0"), (-5, "Age must be above 0")):
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(age, 70, 1.0, "male")
     for age, w, msg in ((150, 60, "age and weight fields swapped"), (121, 120, "swapped"), (215, 20, "swapped"), (150, 121, "above 120 years is implausible — check for a typo"), (300, 60, "months"), (1441, 60, "check for a typo"), (2500, 60, "check for a typo"), (5, 20, r"paediatric formula, or was a digit dropped \(e.g. 5 for 50\)\?$"), (1.8, 70, "1.8 for 18"), (12, 70, "12 for 120"), (1.7, 70, "paediatric formula$"), (12.1, 70, "paediatric formula$"), (17.9, 70, "paediatric formula$")):  # swap got only "check for a typo"; 5 (typo for 50) only "use a paediatric formula"

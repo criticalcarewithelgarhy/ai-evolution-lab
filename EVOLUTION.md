@@ -1289,3 +1289,12 @@ outcome: accepted
 metrics: gen=0138 lines=1397 dead=0 cap=1500 headroom=103
 note: Made oxygen_delivery multiply the unrounded arterial oxygen content instead of the value already rounded to 0.1 mL/dL, because the double rounding shifted DO2 by up to 6 mL/min (Hb 7, SaO2 95, PaO2 80, CO 8 gave 736 instead of 732), with one assertion added; on 88704 input combinations (25200 rejected) 51995 changed, with no change in rejections; lineage is 3 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0139 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push.
 ---
+---
+gen: 0140
+date: 2026-12-28
+model: unverified (template default not confirmed as the serving model)
+idea: simplify checklist score sums
+outcome: accepted
+metrics: gen=0139 lines=1395 dead=0 cap=1500 headroom=105
+note: Simplified curb65_score and has_bled_score to count their criteria with a single sum(map(bool, ...)), saving 2 lines and moving away from the 1400-line threshold; results and rejections (including error text) matched the old version on 58427 calls, of which 21526 were rejected; tag gen-headless-0140 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push.
+---

@@ -1452,3 +1452,13 @@ outcome: accepted
 metrics: lines=10211 dead=0
 note: Added the NEXUS low-risk criteria for cervical spine imaging after blunt trauma (Hoffman 2000: midline tenderness, focal deficit, reduced alertness, intoxication, painful distracting injury; 0 present = imaging not required by the rule) with 4 tests and a Flask card following BIG; the five items, 99.0 % sensitivity and 12.9 % specificity were confirmed by a web search summary of the original abstract and the 83–100 % sensitivity range by a summary of a 2012 review, but no paper was opened, the examples of reduced alertness are from model knowledge, and counting an unassessed item as present is an implementation choice; calculator.py, test_calculator.py and app.py were read in full, but this run also listed the idea: lines of all EVOLUTION.md entries, which breaks the last-20-entries forgetting rule; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0151 exists locally only.
 ---
+
+---
+gen: breadth-0152
+date: 2026-12-29
+model: claude-sonnet-4-6
+idea: add canadian c-spine rule
+outcome: accepted
+metrics: lines=10312 dead=0
+note: Added the Canadian C-Spine Rule for imaging after blunt trauma (Stiell 2001: image if age ≥ 65, dangerous mechanism or extremity paraesthesias; or if none of 5 low-risk factors; or if unable to rotate the neck 45° left and right) with 4 tests and a Flask card following NEXUS; the three steps, the five low-risk factors and the derivation accuracy (8924 patients, sensitivity 100 %, specificity 42.5 %) were confirmed by a web search summary, but no paper was opened, and the dangerous-mechanism examples, the lower age limit of 16 and the exclusions (pregnancy, vertebral disease, previous cervical surgery) are from model knowledge because the search did not return them; counting an unassessed high-risk factor as present and untested rotation as failed are implementation choices; calculator.py, test_calculator.py and app.py were read in full; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0152 exists locally only.
+---

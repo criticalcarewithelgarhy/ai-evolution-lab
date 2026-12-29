@@ -1456,3 +1456,13 @@ outcome: accepted
 metrics: lines=8765 dead=0
 note: Made _oi_interp() in app.py flag a P/F ratio of 100 or less when the index is below 15, because PaO2 50 on FiO2 1.0 with mean airway pressure 5 (OI 10) was shown in green as "mild hypoxaemia", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before the branch push, and the gen-wild-0156 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0157
+date: 2026-12-29
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag hypoxaemia with normal sf ratio
+outcome: accepted
+metrics: lines=8780 dead=0
+note: Made _sf_interp() in app.py warn when SpO2 is below 90% although the S/F ratio is above 315, because SpO2 80 on room air (S/F 381) was shown in green as "≈ P/F > 300", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before the branch push, and the gen-wild-0157 tag push was refused with HTTP 403.
+---

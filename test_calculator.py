@@ -877,6 +877,9 @@ def test_ckd_epi_egfr():
 def test_ckd_epi_egfr_bad_input():
     with pytest.raises(ValueError):
         ckd_epi_egfr(0, 60, "m")
+    # CKD-EPI is adult-only: a 5-year-old with Cr 0.5 was given an eGFR of 164
+    with pytest.raises(ValueError):
+        ckd_epi_egfr(0.5, 5, "m")
 
 
 def test_glucose_infusion_rate():

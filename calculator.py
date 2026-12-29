@@ -605,9 +605,9 @@ def child_pugh_score(bilirubin: float, albumin: float, inr: float, ascites: int,
 
 def ckd_epi_egfr(creatinine: float, age: float, sex: str) -> float:
     """CKD-EPI 2021 (race-free) eGFR (mL/min/1.73m^2) = 142 * min(Cr/k,1)^a * max(Cr/k,1)^-1.2
-    * 0.9938^age * 1.012 if female; k 0.7 F / 0.9 M, a -0.241 F / -0.302 M"""
-    if creatinine <= 0 or age <= 0:
-        raise ValueError("Creatinine and age must be positive")
+    * 0.9938^age * 1.012 if female; k 0.7 F / 0.9 M, a -0.241 F / -0.302 M; adults only"""
+    if creatinine <= 0 or age < 18:
+        raise ValueError("Creatinine must be positive and age >= 18 (CKD-EPI is not valid in children)")
     kappa, alpha, factor = (0.7, -0.241, 1.012) if _is_female(sex) else (0.9, -0.302, 1)
     scr = creatinine / kappa
     return round(142 * min(scr, 1) ** alpha * max(scr, 1) ** -1.2 * 0.9938 ** age * factor)

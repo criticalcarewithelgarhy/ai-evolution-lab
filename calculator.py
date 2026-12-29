@@ -110,10 +110,10 @@ def delta_ratio(sodium: float, chloride: float, bicarbonate: float) -> float:
 
 
 def corrected_sodium(sodium: float, glucose: float) -> float:
-    """Katz-corrected Na = Na + 1.6 * (glucose - 100) / 100, glucose in mg/dL"""
+    """Katz-corrected Na = Na + 1.6 * (glucose - 100) / 100, glucose in mg/dL; unchanged if glucose <= 100"""
     if sodium <= 0 or glucose <= 0:
         raise ValueError("Sodium and glucose must be positive")
-    return round(sodium + 1.6 * (glucose - 100) / 100, 1)
+    return round(sodium + 1.6 * max(glucose - 100, 0) / 100, 1)
 
 
 def free_water_deficit(sodium: float, weight: float, sex: str) -> float:

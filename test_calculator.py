@@ -227,6 +227,8 @@ def test_delta_ratio_bad_bicarbonate():
 def test_corrected_sodium_hyperglycaemia():
     # Na 130, glucose 600 → 130 + 1.6 × 5 = 138
     assert corrected_sodium(130, 600) == 138.0
+    # No hyperglycaemia, nothing to correct: glucose 50 wrongly lowered Na 140 to 139.2
+    assert corrected_sodium(140, 50) == 140.0
 
 
 def test_corrected_sodium_bad_input():

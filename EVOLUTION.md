@@ -1436,3 +1436,13 @@ outcome: accepted
 metrics: lines=8733 dead=0
 note: Made _cpo_interp() in app.py flag a MAP below 65 mmHg when cardiac power is 0.8 W or more, because MAP 50 with CO 8 (0.89 W) was shown in green as "adequate cardiac power", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before the branch push, and the gen-wild-0154 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0155
+date: 2026-12-29
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag low output with normal stroke volume
+outcome: accepted
+metrics: lines=8749 dead=0
+note: Made _sv_interp() in app.py warn when cardiac output is below 4 L/min although stroke volume is 60–100 mL, because CO 2.5 at HR 30 (83.3 mL) was shown in green as "normal stroke volume", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before cloning, and the gen-wild-0155 tag push was refused with HTTP 403.
+---

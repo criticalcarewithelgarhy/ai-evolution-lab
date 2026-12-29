@@ -3358,3 +3358,37 @@ def test_nexus_bad_input():
     for answers in ([False] * 4, [False] * 6, [None] + [False] * 4, [2] + [False] * 4):
         with pytest.raises(ValueError):
             nexus_cspine(answers)
+
+
+from calculator import canadian_cspine_rule, CCR_LOW_RISK_ITEMS
+
+CCR_NONE = [False] * 5
+
+
+def test_ccr_high_risk_overrides_everything():
+    everything_reassuring = [True] * 5
+    for args in ((65, 15, False, False), (30, 15, True, False), (30, 15, False, True)):
+        assert canadian_cspine_rule(*args, everything_reassuring, True) == (True, "high_risk")
+    assert canadian_cspine_rule(64.9, 15, False, False, everything_reassuring, True) == (False, "cleared")
+
+
+def test_ccr_needs_a_low_risk_factor():
+    assert len(CCR_LOW_RISK_ITEMS) == 5
+    assert canadian_cspine_rule(30, 15, False, False, CCR_NONE, True) == (True, "no_low_risk")
+    for i in range(5):
+        assert canadian_cspine_rule(30, 15, False, False, (j == i for j in range(5)), True) == (False, "cleared")
+
+
+def test_ccr_rotation_decides_last():
+    low = [False, True, False, False, False]
+    assert canadian_cspine_rule(30, 15, False, False, low, False) == (True, "rotation")
+    assert canadian_cspine_rule(16, 15, False, False, low, True) == (False, "cleared")
+
+
+def test_ccr_not_applicable_and_bad_input():
+    for age, gcs in ((30, 14), (30, 16), (30, 2), (15.9, 15), (-1, 15), (float("nan"), 15)):
+        with pytest.raises(ValueError):
+            canadian_cspine_rule(age, gcs, False, False, CCR_NONE, True)
+    for low, rotate in (([False] * 4, True), ([None] + [False] * 4, True), (CCR_NONE, None)):
+        with pytest.raises(ValueError):
+            canadian_cspine_rule(30, 15, False, False, low, rotate)

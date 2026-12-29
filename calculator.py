@@ -2967,3 +2967,41 @@ def nexus_cspine(criteria) -> int:
     if any(c not in (0, 1) for c in criteria):
         raise ValueError("NEXUS answers must be yes or no; count an unassessed item as present")
     return int(sum(criteria))
+
+
+CCR_LOW_RISK_ITEMS = (
+    "Simple rear-end motor vehicle collision",
+    "Sitting position in the emergency department",
+    "Ambulatory at any time since injury",
+    "Delayed (not immediate) onset of neck pain",
+    "Absence of midline cervical spine tenderness",
+)
+
+
+def canadian_cspine_rule(age: float, gcs: int, dangerous_mechanism: bool, paraesthesias: bool,
+                         low_risk, can_rotate: bool) -> tuple:
+    """
+    Canadian C-Spine Rule (Stiell 2001) for imaging in alert, stable adults after blunt trauma.
+    1. Any high-risk factor (age >= 65, dangerous mechanism, extremity paraesthesias): image.
+    2. No low-risk factor (5 yes/no answers in CCR_LOW_RISK_ITEMS order): image; do not test movement.
+    3. Unable to actively rotate the neck 45 degrees both left and right: image. Otherwise not required.
+    Derivation (8924 patients): sensitivity 100 %, specificity 42.5 %; lower in some later studies.
+    Not applicable if GCS < 15 or age < 16. Pass can_rotate=False if rotation was not tested.
+    Returns (imaging indicated, deciding step: 'high_risk' | 'no_low_risk' | 'rotation' | 'cleared').
+    """
+    low_risk = tuple(low_risk)
+    if len(low_risk) != len(CCR_LOW_RISK_ITEMS):
+        raise ValueError(f"Canadian C-Spine Rule requires exactly {len(CCR_LOW_RISK_ITEMS)} low-risk answers")
+    if any(a not in (0, 1) for a in (dangerous_mechanism, paraesthesias, can_rotate, *low_risk)):
+        raise ValueError("Canadian C-Spine Rule answers must be yes or no")
+    if gcs not in range(3, 16):
+        raise ValueError("GCS must be an integer 3–15")
+    if gcs < 15:
+        raise ValueError("Rule not applicable: GCS must be 15 (alert patient)")
+    if not age >= 16:
+        raise ValueError("Rule not applicable below 16 years of age")
+    if age >= 65 or dangerous_mechanism or paraesthesias:
+        return True, "high_risk"
+    if not any(low_risk):
+        return True, "no_low_risk"
+    return (False, "cleared") if can_rotate else (True, "rotation")

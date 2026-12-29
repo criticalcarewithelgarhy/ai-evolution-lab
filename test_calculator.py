@@ -626,3 +626,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for age, weight, cls, valid in (("1960", "70", "crit", False), ("50", "0", "crit", False), ("85", "20", "crit", True), ("30", "75", "normal", True)):  # a birth year or zero weight gives CrCl <= 0, which is not kidney failure
         body = client.post("/", data={"calc": "crcl", "age": age, "weight": weight, "creatinine": "1.2", "sex": "male"}).get_data(as_text=True)
         assert f'<div class="interp {cls}">' in body and ("CrCl ≤ 0" in body) != valid and ("CKD — dialysis range" in body) == (age == "85"), (age, weight)
+    for pao2, paco2, cls, flagged in (("50", "75", "crit", True), ("60", "65", "normal", False), ("90", "40", "normal", False), ("50", "40", "warn", False)):  # opioid-type hypoventilation: normal gradient, dangerous PaO2
+        body = client.post("/", data={"calc": "aa", "aa_pao2": pao2, "aa_paco2": paco2, "aa_fio2": "0.21"}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">' in body and ("hypoxaemia without a gas-exchange defect" in body) == flagged, (pao2, paco2)

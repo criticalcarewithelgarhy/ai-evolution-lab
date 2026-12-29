@@ -414,6 +414,7 @@ def _dr_interp(v, ag=None, hco3=10):
 def _aa_interp(v, age, pao2=None):
     limit, note = (age / 4 + 4 if age is not None else 15), ("" if pao2 is None else f" · alveolar PAO₂ {v + pao2:.1f} mmHg")
     if v < 0: return "Negative — PaO₂ exceeds calculated alveolar PO₂, not physiological; check FiO₂, barometric pressure and ABG values" + note, "warn"
+    if v <= limit and pao2 is not None and pao2 < 60: return f"Normal gradient (≤ {limit:.0f}) — but PaO₂ {pao2:g} < 60 mmHg: hypoxaemia without a gas-exchange defect; consider hypoventilation (check PaCO₂) or low inspired O₂" + note, "crit"
     if v <= limit: return f"Normal (≤ {limit:.0f} mmHg expected)" + note, "normal"
     return f"Elevated (> {limit:.0f}) — V/Q mismatch, shunt or diffusion defect" + note, "warn"
 

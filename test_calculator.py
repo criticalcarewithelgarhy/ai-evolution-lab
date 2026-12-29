@@ -3456,3 +3456,66 @@ def test_noc_not_applicable_and_bad_input():
     for findings in ([False] * 5, [False] * 7, [None] + [False] * 5, [2] + [False] * 5):
         with pytest.raises(ValueError):
             new_orleans_criteria(30, 15, findings)
+
+
+from calculator import apache_ii
+
+APACHE_NORMAL = dict(temperature_c=37, map_mmhg=85, heart_rate=80, resp_rate=16, fio2=0.21, pao2=90, paco2=40,
+                     ph=7.4, sodium=140, potassium=4, creatinine=1.0, acute_renal_failure=False, haematocrit=40,
+                     wbc=8, gcs=15, age=30)
+
+
+def _apache(**changes):
+    return apache_ii(**{**APACHE_NORMAL, **changes})
+
+
+def test_apache_ii_range():
+    assert _apache() == (0, 0, 0, 0)
+    worst = _apache(temperature_c=42, map_mmhg=40, heart_rate=190, resp_rate=55, fio2=1.0, pao2=60, ph=7.0, sodium=105,
+                    potassium=7.5, creatinine=5, acute_renal_failure=True, haematocrit=15, wbc=0.5, gcs=3, age=80,
+                    chronic="nonoperative_or_emergency")
+    assert worst == (71, 60, 6, 5)
+
+
+def test_apache_ii_physiology_bands():
+    bands = {
+        "temperature_c": ((41, 4), (40.9, 3), (39, 3), (38.9, 1), (38.5, 1), (38.4, 0), (36, 0), (35.9, 1), (34, 1),
+                          (33.9, 2), (32, 2), (31.9, 3), (30, 3), (29.9, 4)),
+        "map_mmhg": ((160, 4), (159, 3), (130, 3), (129, 2), (110, 2), (109, 0), (70, 0), (69, 2), (50, 2), (49, 4)),
+        "heart_rate": ((180, 4), (179, 3), (140, 3), (139, 2), (110, 2), (109, 0), (70, 0), (69, 2), (55, 2), (54, 3),
+                       (40, 3), (39, 4)),
+        "resp_rate": ((50, 4), (49, 3), (35, 3), (34, 1), (25, 1), (24, 0), (12, 0), (11, 1), (10, 1), (9, 2), (6, 2),
+                      (5, 4)),
+        "ph": ((7.7, 4), (7.69, 3), (7.6, 3), (7.59, 1), (7.5, 1), (7.49, 0), (7.33, 0), (7.32, 2), (7.25, 2),
+               (7.24, 3), (7.15, 3), (7.14, 4)),
+        "sodium": ((180, 4), (179, 3), (160, 3), (159, 2), (155, 2), (154, 1), (150, 1), (149, 0), (130, 0), (129, 2),
+                   (120, 2), (119, 3), (111, 3), (110, 4)),
+        "potassium": ((7, 4), (6.9, 3), (6, 3), (5.9, 1), (5.5, 1), (5.4, 0), (3.5, 0), (3.4, 1), (3, 1), (2.9, 2),
+                      (2.5, 2), (2.4, 4)),
+        "haematocrit": ((60, 4), (59.9, 2), (50, 2), (49.9, 1), (46, 1), (45.9, 0), (30, 0), (29.9, 2), (20, 2),
+                        (19.9, 4)),
+        "wbc": ((40, 4), (39.9, 2), (20, 2), (19.9, 1), (15, 1), (14.9, 0), (3, 0), (2.9, 2), (1, 2), (0.9, 4)),
+        "creatinine": ((3.5, 4), (3.4, 3), (2, 3), (1.9, 2), (1.5, 2), (1.4, 0), (0.6, 0), (0.5, 2)),
+        "gcs": ((15, 0), (14, 1), (3, 12)),
+    }
+    for name, cases in bands.items():
+        for value, points in cases:
+            assert _apache(**{name: value})[1] == points, (name, value)
+
+
+def test_apache_ii_oxygenation_renal_failure_age_and_chronic():
+    assert [_apache(pao2=p)[1] for p in (71, 70, 61, 60, 55, 54)] == [0, 1, 1, 3, 3, 4]
+    # FiO2 1.0, PaCO2 40: gradient = 663 - PaO2; PaO2 itself no longer scores
+    assert [_apache(fio2=1.0, pao2=p)[1] for p in (163, 164, 313, 314, 463, 464)] == [4, 3, 3, 2, 2, 0]
+    assert _apache(fio2=0.5, pao2=250)[1] == 0
+    assert _apache(creatinine=2.5, acute_renal_failure=True)[1] == 6
+    assert [_apache(age=a)[2] for a in (44, 45, 54, 55, 64, 65, 74, 75)] == [0, 2, 2, 3, 3, 5, 5, 6]
+    assert [_apache(chronic=c)[3] for c in ("none", "elective", "nonoperative_or_emergency")] == [0, 2, 5]
+
+
+def test_apache_ii_bad_input():
+    for bad in ({"temperature_c": 98.6}, {"map_mmhg": -1}, {"heart_rate": float("nan")}, {"fio2": 40}, {"fio2": 0.2},
+                {"pao2": 0}, {"paco2": 0}, {"ph": 5}, {"creatinine": 0}, {"haematocrit": 101}, {"wbc": -1},
+                {"gcs": 2}, {"gcs": 14.5}, {"age": -1}, {"chronic": "yes"}):
+        with pytest.raises(ValueError):
+            _apache(**bad)

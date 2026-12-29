@@ -3081,3 +3081,67 @@ def new_orleans_criteria(age: float, gcs: int, findings) -> tuple:
         raise ValueError("Rule not applicable below 3 years of age")
     present = int(sum(findings)) + int(age > 60)
     return present > 0, present
+
+
+# APACHE II bands: (lower bound, points) from the highest band down; values below the last bound score 4
+APACHE_II_BANDS = {
+    "Temperature": ((41, 4), (39, 3), (38.5, 1), (36, 0), (34, 1), (32, 2), (30, 3)),
+    "MAP": ((160, 4), (130, 3), (110, 2), (70, 0), (50, 2)),
+    "Heart rate": ((180, 4), (140, 3), (110, 2), (70, 0), (55, 2), (40, 3)),
+    "Respiratory rate": ((50, 4), (35, 3), (25, 1), (12, 0), (10, 1), (6, 2)),
+    "Arterial pH": ((7.7, 4), (7.6, 3), (7.5, 1), (7.33, 0), (7.25, 2), (7.15, 3)),
+    "Sodium": ((180, 4), (160, 3), (155, 2), (150, 1), (130, 0), (120, 2), (111, 3)),
+    "Potassium": ((7, 4), (6, 3), (5.5, 1), (3.5, 0), (3, 1), (2.5, 2)),
+    "Haematocrit": ((60, 4), (50, 2), (46, 1), (30, 0), (20, 2)),
+    "WBC": ((40, 4), (20, 2), (15, 1), (3, 0), (1, 2)),
+}
+APACHE_II_CHRONIC = {"none": 0, "elective": 2, "nonoperative_or_emergency": 5}
+
+
+def apache_ii(temperature_c: float, map_mmhg: float, heart_rate: float, resp_rate: float, fio2: float,
+              pao2: float, paco2: float, ph: float, sodium: float, potassium: float, creatinine: float,
+              acute_renal_failure: bool, haematocrit: float, wbc: float, gcs: int, age: float,
+              chronic: str = "none") -> tuple:
+    """
+    APACHE II (Knaus 1985), 0-71, from the worst values in the first 24 h of ICU admission; higher = worse.
+    Acute physiology score (0-60) = 9 variables in APACHE_II_BANDS (0-4 each) + oxygenation + creatinine + (15 - GCS).
+    Oxygenation: FiO2 >= 0.5 uses the A-a gradient (>= 500 4, 350-499 3, 200-349 2, < 200 0; sea level, R 0.8);
+    FiO2 < 0.5 uses PaO2 (> 70 0, 61-70 1, 55-60 3, < 55 4 mmHg).
+    Creatinine mg/dL: >= 3.5 4, 2-3.4 3, 1.5-1.9 2, 0.6-1.4 0, < 0.6 2; doubled in acute renal failure.
+    Age: < 45 0, 45-54 2, 55-64 3, 65-74 5, >= 75 6. Severe chronic organ insufficiency or immunocompromise
+    (chronic): 'elective' postoperative 2, 'nonoperative_or_emergency' 5, otherwise 'none' 0.
+    Predicted mortality is not returned: the published equation also needs an admission diagnosis weight.
+    Returns (total, acute physiology score, age points, chronic health points).
+    """
+    values = dict(zip(APACHE_II_BANDS, (temperature_c, map_mmhg, heart_rate, resp_rate, ph, sodium, potassium,
+                                        haematocrit, wbc)))
+    for name, v in values.items():
+        if not 0 <= v < math.inf:
+            raise ValueError(f"{name} must be a non-negative number")
+    if not 10 <= temperature_c <= 50:
+        raise ValueError("Temperature must be in °C (10–50)")
+    if not 6 <= ph <= 8.5:
+        raise ValueError("Arterial pH must be between 6 and 8.5")
+    if not haematocrit <= 100:
+        raise ValueError("Haematocrit must be between 0 and 100 %")
+    if not 0.21 <= fio2 <= 1:
+        raise ValueError("FiO2 must be a fraction between 0.21 and 1")
+    if not (pao2 > 0 and paco2 > 0 and creatinine > 0):
+        raise ValueError("PaO2, PaCO2 and creatinine must be positive")
+    if gcs not in range(3, 16):
+        raise ValueError("GCS must be an integer 3–15")
+    if not age >= 0:
+        raise ValueError("Age must be non-negative")
+    if chronic not in APACHE_II_CHRONIC:
+        raise ValueError(f"Chronic health must be one of {', '.join(APACHE_II_CHRONIC)}")
+    aps = sum(next((pts for low, pts in APACHE_II_BANDS[name] if v >= low), 4) for name, v in values.items())
+    if fio2 >= 0.5:
+        gradient = aa_gradient(pao2, paco2, fio2)
+        aps += 4 if gradient >= 500 else 3 if gradient >= 350 else 2 if gradient >= 200 else 0
+    else:
+        aps += 0 if pao2 > 70 else 1 if pao2 > 60 else 3 if pao2 >= 55 else 4
+    renal = 4 if creatinine >= 3.5 else 3 if creatinine >= 2 else 2 if creatinine >= 1.5 or creatinine < 0.6 else 0
+    aps += renal * (2 if acute_renal_failure else 1) + 15 - int(gcs)
+    age_pts = 6 if age >= 75 else 5 if age >= 65 else 3 if age >= 55 else 2 if age >= 45 else 0
+    chronic_pts = APACHE_II_CHRONIC[chronic]
+    return aps + age_pts + chronic_pts, aps, age_pts, chronic_pts

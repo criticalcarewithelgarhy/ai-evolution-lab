@@ -1352,3 +1352,12 @@ outcome: accepted
 metrics: gen=0145 lines=1395 dead=0 cap=1500 headroom=105
 note: Made ckd_epi_egfr reject ages below 18, because CKD-EPI 2021 is validated only in adults and children were given a misleading value (age 5, Cr 0.5 gave 164), with one assertion added; on 36663 creatinine/age/sex combinations only 4080 changed, all under 18 and all to errors; lineage is 5 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0146 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push.
 ---
+---
+gen: 0147
+date: 2026-12-29
+model: unverified (template default not confirmed as the serving model)
+idea: simplify sirs and cha2ds2-vasc sums
+outcome: accepted
+metrics: gen=0146 lines=1393 dead=0 cap=1500 headroom=107
+note: Simplified sirs_criteria and cha2ds2_vasc_score to count their criteria with a single sum, saving 2 lines and moving away from the 1400-line threshold; results and rejections (including error text) matched the old version on 68505 calls, of which 30105 were rejected; tag gen-headless-0147 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push; protocol note — setup ran `git log` (last 5 commit subjects only) and the change was reviewed with `git diff`, no history used in the decision.
+---

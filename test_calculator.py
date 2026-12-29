@@ -620,3 +620,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for na, glucose, cls, flagged in (("140", "40", "crit", True), ("132", "60", "crit", True), ("140", "70", "normal", False), ("132", "90", "warn", False)):  # a normal sodium must not hide a dangerous glucose
         body = client.post("/", data={"calc": "cna", "cna_na": na, "glucose": glucose}).get_data(as_text=True)
         assert f'<div class="interp {cls}">' in body and ("hypoglycaemia" in body) == flagged, (na, glucose)
+    for co, sao2, cls, flagged in (("8", "75", "warn", True), ("8", "88", "normal", False), ("3", "75", "crit", True)):  # a high CO must not hide arterial hypoxaemia; DO2 is >= 900 in the first two
+        body = client.post("/", data={"calc": "do2", "do2_co": co, "do2_hb": "15", "do2_sao2": sao2, "do2_pao2": "45"}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">' in body and ("arterial hypoxaemia limiting" in body) == flagged, (co, sao2)

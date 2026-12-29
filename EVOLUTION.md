@@ -1425,3 +1425,12 @@ outcome: accepted
 metrics: lines=1372 dead=0
 note: The creatinine clearance card graded a zero or negative CrCl as "Stage 5 CKD — dialysis range" (e.g. a birth year typed as age, or weight 0), so CrCl ≤ 0 now gives a crit "not physiological, check age and weight" message, changing only interpretation text with the CrCl value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 4 lines added (1368 → 1372: 1 in app.py, 3 in test_calculator.py); the gen-0153 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
 ---
+---
+gen: 0154
+date: 2026-12-29
+model: claude-sonnet-4-6
+idea: flag hypoxaemia with normal aa gradient
+outcome: accepted
+metrics: lines=1376 dead=0
+note: The A–a gradient card showed a green "Normal" for a normal gradient even when PaO₂ was dangerously low (e.g. PaO₂ 50, PaCO₂ 75 on room air), so a normal gradient with PaO₂ < 60 mmHg now gives a crit "hypoxaemia without a gas-exchange defect" message pointing to hypoventilation or low inspired O₂, changing only interpretation text and colour with the gradient value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 4 lines added (1372 → 1376: 1 in app.py, 3 in test_calculator.py); the gen-0154 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
+---

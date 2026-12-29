@@ -1466,3 +1466,13 @@ outcome: accepted
 metrics: lines=8780 dead=0
 note: Made _sf_interp() in app.py warn when SpO2 is below 90% although the S/F ratio is above 315, because SpO2 80 on room air (S/F 381) was shown in green as "≈ P/F > 300", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before the branch push, and the gen-wild-0157 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0158
+date: 2026-12-29
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag hypoxaemia with normal aa gradient
+outcome: accepted
+metrics: lines=8798 dead=0
+note: Made _aa_interp() in app.py flag a PaO2 below 60 mmHg when the A–a gradient is within the expected range, because PaO2 50 with PaCO2 75 on room air (gradient 6.0) was shown in green as "Normal" (now hypoventilation, or an FiO2 check when PaCO2 is ≤ 45), with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviation: app.py, calculator.py and test_calculator.py were read in part, not in full; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0158 tag push was refused with HTTP 403.
+---

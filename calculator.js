@@ -110,6 +110,7 @@ function roxIndex(spo2, fio2, rr) {
 
 function oxygenationIndex(fio2, mpaw, pao2) {
     // Oxygenation index: (FiO2 × 100 × mean airway pressure[cmH2O]) / PaO2 — > 16 severe ARDS
+    if (![fio2, mpaw, pao2].every(Number.isFinite)) throw new Error("FiO2, mean airway pressure and PaO2 must be finite numbers");
     if (fio2 <= 0 || fio2 > 1) throw new Error("FiO2 must be in (0, 1]");
     if (pao2 <= 0) throw new Error("PaO2 must be > 0");
     return Math.round((fio2 * 100 * mpaw / pao2) * 10) / 10;
@@ -412,6 +413,7 @@ function transpulmonaryPressure(paw, pes) {
 
 function oxygenSaturationIndex(fio2, mpaw, spo2) {
     // Oxygen saturation index OSI: (FiO2 × 100 × mean airway pressure[cmH2O]) / SpO2 — non-invasive OI surrogate (PALICC: ≥ 12.3 severe)
+    if (![fio2, mpaw, spo2].every(Number.isFinite)) throw new Error("FiO2, mean airway pressure and SpO2 must be finite numbers");
     if (fio2 <= 0 || fio2 > 1) throw new Error("FiO2 must be in (0, 1]");
     if (spo2 <= 0 || spo2 > 100) throw new Error("SpO2 must be in (0, 100]");
     return Math.round((fio2 * 100 * mpaw / spo2) * 10) / 10;
@@ -523,6 +525,7 @@ function fluidOverloadPercent(intakeL, outputL, weight) {
 
 function pfpRatio(pao2, fio2, peep) {
     // P/FP ratio = PaO2 × 10 / (FiO2 × PEEP) — PEEP-adjusted P/F (Palanidurai 2021); equals P/F at PEEP 10
+    if (![pao2, fio2, peep].every(Number.isFinite)) throw new Error("PaO2, FiO2 and PEEP must be finite numbers");
     if (fio2 <= 0 || fio2 > 1) throw new Error("FiO2 must be in (0, 1]");
     if (peep <= 0) throw new Error("PEEP must be > 0");
     if (pao2 < 0) throw new Error("PaO2 must be >= 0");

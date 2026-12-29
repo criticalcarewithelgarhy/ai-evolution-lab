@@ -621,6 +621,16 @@ test("P/FP ratio typical", () => {
     expect(pfpRatio(90, 0.6, 15)).toBe(100);
 });
 
+test("oxygenation indices reject missing values", () => {
+    // a null mean airway pressure previously counted as 0, giving an OI or OSI of 0 (severe lung injury falsely ruled out); a null PaO2 gave a P/FP of 0
+    for (const [formula, args] of [[oxygenationIndex, [0.6, 15, 60]], [oxygenSaturationIndex, [0.6, 15, 90]], [pfpRatio, [80, 0.5, 10]]]) {
+        expect(() => formula(...args)).not.toThrow();
+        for (let i = 0; i < args.length; i++) {
+            for (const missing of [undefined, null, NaN]) expect(() => formula(...args.with(i, missing))).toThrow();
+        }
+    }
+});
+
 test("alkalosis expected PaCO2 typical", () => {
     // 0.7 × 34 + 21 = 44.8; 0.7 × 40 + 21 = 49
     expect(alkalosisExpectedPco2(34)).toBe(44.8);

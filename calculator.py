@@ -49,7 +49,8 @@ def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
     if 3 <= diastolic < 10 and diastolic * 10 < systolic:  # e.g. 120/8 (dropped digit for 80, or 8 kPa = 60 mmHg) got only "Diastolic outside 10–200"
         raise ValueError(f"Diastolic below 10 mmHg is implausible — was a digit dropped (e.g. {diastolic:g} for {diastolic * 10:g}), or was it entered in kPa?")
     if not (10 <= diastolic <= 200):
-        raise ValueError("Diastolic outside 10–200 mmHg is implausible — check for a typo")
+        point = f"misplaced decimal point (e.g. {diastolic:g} for {diastolic * 100:g})" if 10 <= diastolic * 100 <= 200 and 5 <= systolic - diastolic * 100 <= 200 else "typo"  # 120/0.8 (for 120/80) got only "check for a typo"
+        raise ValueError(f"Diastolic outside 10–200 mmHg is implausible — check for a {point}")
     if diastolic < 15 and systolic >= 90:  # e.g. 120/10.7: DBP typed in kPa (= 80 mmHg) gave MAP 46.8
         dropped = f", or was a digit dropped (e.g. {diastolic:g} for {diastolic * 10:g})" if systolic - diastolic * 10 >= 5 else ""  # 180/10 (typo for 180/100) was told only about kPa
         raise ValueError(f"Diastolic below 15 mmHg with systolic ≥ 90 — was the diastolic entered in kPa{dropped}? Enter mmHg (1 kPa ≈ 7.5 mmHg)")

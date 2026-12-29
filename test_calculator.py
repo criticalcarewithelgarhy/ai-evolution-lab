@@ -117,7 +117,7 @@ def test_crcl_implausible_creatinine():
     for cr, msg in ((88, "entered in µmol/L"), (2700, "entered in µmol/L"), (5000, "even in µmol/L"), (88000, "even in µmol/L"), (0, "Creatinine must be above 0"), (-0.0, "Creatinine must be above 0"), (-1, "Creatinine must be above 0")):  # 5000 was asked "entered in µmol/L?"
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(50, 70, cr, "male")  # µmol/L typed as mg/dL
-    for age, w, cr, msg in ((50, 70, 70.0, r"µmol/L, or was the weight value typed again as creatinine\?$"), (50, 70, 50, "the age value typed again"), (70, 70, 70, "the age and weight value typed again"), (50, 70, 71, r"in µmol/L\?$"), (50, 5000, 5000, "even in µmol/L")):  # 70/70 was told only about µmol/L
+    for age, w, cr, msg in ((50, 70, 70.0, r"µmol/L, or was the weight value typed again as creatinine\?$"), (50, 70, 50, "the age value typed again"), (70, 70, 70, "the age and weight value typed again"), (50, 70, 71, "71 for 0.71"), (50, 70, 120, r"in µmol/L, or was the decimal point left out \(e.g. 120 for 1.2\)\?$"), (50, 70, 31, "31 for 0.31"), (50, 70, 2700, "2700 for 27"), (50, 70, 2701, "check for a typo$"), (50, 70, 88.4, r"in µmol/L\?$"), (50, 5000, 5000, "even in µmol/L")):  # 70/70 was told only about µmol/L
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(age, w, cr, "male")
     for cr, msg in ((0.02, "mmol/L"), (0.088, "mmol/L"), (0.01, "misplaced decimal")):  # mmol/L typed as mg/dL previously got only "misplaced decimal"; 0.01: typo for 0.1/1.0

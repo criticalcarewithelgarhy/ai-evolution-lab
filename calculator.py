@@ -151,8 +151,8 @@ def creatinine_clearance(
     if 0 < age < 18 and 18 <= creatinine <= 120:  # e.g. age 1.2, Cr 65: values in each other's box got "was it entered in µmol/L?"
         raise ValueError("Age below 18 with creatinine ≥ 18 — were the age and creatinine fields swapped?")
     if creatinine > 30:  # 5000 is implausible even as µmol/L (30 mg/dL ≈ 2650 µmol/L) but was asked "entered in µmol/L?"
-        same = " and ".join(n for n, v in (("age", age), ("weight", weight)) if v == creatinine)  # 50/70/70 (weight retyped as creatinine) was told only about µmol/L
-        raise ValueError("Creatinine above 30 mg/dL is implausible — " + ("was it entered in µmol/L" + (f", or was the {same} value typed again as creatinine?" if same else "?") if creatinine <= 2700 else "too high even in µmol/L (max ≈ 2650) — check for a typo"))
+        same = " and ".join(n for n, v in (("age", age), ("weight", weight)) if v == creatinine)  # 50/70/70 (weight retyped as creatinine) was told only about µmol/L, as was 120 (typo for 1.20)
+        raise ValueError("Creatinine above 30 mg/dL is implausible — " + ("was it entered in µmol/L" + (f", or was the {same} value typed again as creatinine?" if same else f", or was the decimal point left out (e.g. {creatinine:g} for {creatinine / 100:g})?" if creatinine % 1 == 0 else "?") if creatinine <= 2700 else "too high even in µmol/L (max ≈ 2650) — check for a typo"))
     _require_positive("kg", Weight=weight)
     if weight < 20:  # e.g. 7 (dropped digit for 70) or 0.7 (misplaced decimal) got only "check for a typo"
         raise ValueError("Weight below 20 kg is implausible for an adult — " + (f"was a digit dropped (e.g. {weight:g} for {weight * 10:g})?" if weight >= 3 else f"check for a misplaced decimal point (e.g. {weight:g} for {weight * 100:g})" if 0.2 <= weight <= 2 else "check for a typo"))

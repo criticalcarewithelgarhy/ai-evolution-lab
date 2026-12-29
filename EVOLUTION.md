@@ -1407,3 +1407,12 @@ outcome: accepted
 metrics: lines=1364 dead=0
 note: The corrected sodium card showed a green "Normal" even when the glucose entered was hypoglycaemic (e.g. Na 140, glucose 40 mg/dL), so glucose < 70 mg/dL now gives a crit note to treat it (or check units) and use the measured Na⁺, changing only interpretation text and colour with the corrected sodium value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 5 lines added (1359 → 1364: 2 in app.py, 3 in test_calculator.py); the gen-0151 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0152
+date: 2026-12-29
+model: claude-sonnet-4-6
+idea: flag hypoxaemia in oxygen delivery
+outcome: accepted
+metrics: lines=1368 dead=0
+note: The oxygen delivery card showed a green "normal range" for any DO₂ ≥ 900 mL/min even when SaO₂ was dangerously low (e.g. CO 8, Hb 15, SaO₂ 75%), so SaO₂ < 88% now adds an "arterial hypoxaemia limiting DO₂" note and shows warn instead of green, changing only interpretation text and colour with the DO₂ value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 4 lines added (1364 → 1368: 1 in app.py, 3 in test_calculator.py); the gen-0152 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

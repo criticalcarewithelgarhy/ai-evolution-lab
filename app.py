@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0156 · 2026-12-29 · Fixed: the oxygenation index card no longer shows severe hypoxaemia at a low airway pressure as mild</span>
+  <span>gen-wild-0157 · 2026-12-29 · Fixed: the S/F ratio card no longer shows a low oxygen saturation on room air as normal</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3967,6 +3967,9 @@ def _osi_interp(v, spo2):
 
 def _sf_interp(v, spo2):
     note = " (SpO₂ > 97% — S/F unreliable, titrate FiO₂ down)" if spo2 > 97 else ""
+    # A low FiO2 keeps the ratio high: SpO2 80 on room air (S/F 381) was shown in green
+    if v > 315 and spo2 < 90:
+        return "> 315, but SpO₂ < 90% — hypoxaemia on little or no added oxygen; ratio not reassuring, give oxygen to target and check an ABG", "warn"
     if v <= 235: return "≤ 235 — ≈ P/F ≤ 200, moderate–severe hypoxaemia" + note, "crit"
     if v <= 315: return "236–315 — ≈ P/F 200–300, mild hypoxaemia" + note, "warn"
     return "> 315 — ≈ P/F > 300" + note, "normal"

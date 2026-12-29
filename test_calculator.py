@@ -2725,3 +2725,22 @@ def test_low_oxygenation_index_does_not_hide_severe_hypoxaemia(monkeypatch):
     assert oi("0.6", "10", "61")["oi_cls"] == "normal" and oi("0.4", "10", "100")["oi_cls"] == "normal"
     assert "moderate" in oi("1.0", "10", "60")["oi_interp"]
     assert "> 25" in oi("1.0", "20", "60")["oi_interp"]
+
+
+def test_high_sf_ratio_does_not_hide_hypoxaemia(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def sf(spo2, fio2):
+        return client.post("/", data=dict(calc="sf", sf_spo2=spo2, sf_fio2=fio2)).get_json()
+
+    # SpO2 80 on room air (S/F 381) was shown in green as "P/F > 300"
+    low = sf("80", "0.21")
+    assert low["sf"] == 381.0 and low["sf_cls"] == "warn" and "SpO₂ < 90%" in low["sf_interp"]
+    assert sf("89", "0.21")["sf_cls"] == "warn"
+    # An SpO2 of 90 or more keeps its grading, and so does a ratio of 315 or less
+    assert sf("90", "0.21")["sf_cls"] == "normal" and sf("96", "0.21")["sf_cls"] == "normal"
+    assert "236–315" in sf("88", "0.3")["sf_interp"]
+    assert sf("85", "0.5")["sf_cls"] == "crit"

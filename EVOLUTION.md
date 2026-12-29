@@ -1431,3 +1431,12 @@ outcome: accepted
 metrics: lines=716 dead=0
 note: Lines were 715 (below the 720 threshold) so no deletion was needed; made anion_gap's "Chloride outside 50–160" error also ask "or was the leading 1 left out (e.g. 20 for 120)?" for chlorides of 16 to under 50 when adding 100 stays below sodium and keeps the gap at -10 or above, because 20 (typo for 120) got only "check for a typo", with cases added at the edges; 1,346,400 calls compared before and after showed no numerical change and 76,785 differing, all in that message; lines are now 716, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, the token insteadOf rewrite was not applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0151
+date: 2026-12-29
+model: claude-sonnet-4-6
+idea: explain-systolic-misplaced-decimal
+outcome: accepted
+metrics: lines=718 dead=0
+note: Lines were 716 per the previous entry (below the 720 threshold) so no deletion was needed; made mean_arterial_pressure ask to "check for a misplaced decimal point (e.g. 1.2 for 120)" for a systolic of at most 3 when 100 times it gives a pulse pressure of 5–200 with the entered diastolic, because 1.2/80 (typo for 120/80) got only "Systolic outside 30–300", with cases added at the edges and the existing 2/80 test case changed from the generic message to the new one; 542,048 calls compared before and after showed no numerical change and 42,898 differing, all in that message; lines are now 718, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, the token insteadOf rewrite was not applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

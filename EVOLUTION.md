@@ -1477,3 +1477,13 @@ outcome: rejected
 metrics: lines=2228 dead=0
 note: REJECTED — tests failed — idea: crcl-no-height-actual-weight-line; a second attempt at the defect gen 151 left open (no height, weight at or below 97/120 kg: age 40, 90 kg female, Cr 0.9 -> 118.1 green "Normal", but 88.4 at 160 cm) used a neutral template line without the phrase "enter height" for weights above the 45.5/50 kg Devine floor and passed all 705 existing tests, but 1 of its 11 new cases failed because the test expected 88.5 instead of the correct 88.4, so it was reverted per Step 6; the defect remains open and a retry can reuse this design with 88.4 in the test.
 ---
+
+---
+gen: accuracy-0153
+date: 2026-12-29
+model: runtime-selected
+idea: crcl-no-height-neutral-weight-line
+outcome: accepted
+metrics: lines=2252 dead=0
+note: Closing the defect left open by gens 151/152: without a height (or with a rejected one) a weight at or below the 97/120 kg cut-offs gave no hint that actual-weight CrCl may overestimate (age 40, 90 kg female, Cr 0.9 -> 118.1 green "Normal", but 88.4 at 160 cm), so weights above the 45.5/50 kg Devine floor now show a neutral line saying so and suggesting a height, band and class unchanged, with tests at all four cut-offs, leaving all CrCl numerical output unchanged (git tag push was refused; commit is on the branch).
+---

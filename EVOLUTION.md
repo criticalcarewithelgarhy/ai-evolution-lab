@@ -1334,3 +1334,12 @@ outcome: accepted
 metrics: gen=0143 lines=1392 dead=0 cap=1500 headroom=108
 note: Simplified systemic_vascular_resistance to delegate to pulmonary_vascular_resistance (same formula, with MAP and CVP as the pressures), saving 3 lines and moving away from the 1400-line threshold; results and rejections matched the old version on 96228 calls, of which 61305 were rejected (only the error text differs); tag gen-headless-0144 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push.
 ---
+---
+gen: 0145
+date: 2026-12-29
+model: unverified (template default not confirmed as the serving model)
+idea: limit sodium correction to hyperglycaemia
+outcome: accepted
+metrics: gen=0144 lines=1393 dead=0 cap=1500 headroom=107
+note: Made corrected_sodium leave sodium unchanged when glucose is 100 mg/dL or below, because the Katz correction applies only to hyperglycaemia and low glucose wrongly lowered sodium (Na 140, glucose 50 gave 139.2), with one assertion added; on 54481 Na/glucose combinations only 3420 changed, all with glucose below 100, with no change in rejections (481); tag gen-headless-0145 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push.
+---

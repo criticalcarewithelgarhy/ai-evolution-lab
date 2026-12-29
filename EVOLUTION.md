@@ -1482,3 +1482,13 @@ outcome: accepted
 metrics: lines=10498 dead=0
 note: Added the New Orleans Criteria for CT in minor head injury (Haydel 2000, GCS 15: CT if any of headache, vomiting, age > 60, drug or alcohol intoxication, persistent anterograde amnesia, visible trauma above the clavicles, seizure) with 4 tests and a Flask card following the Canadian CT Head Rule; the seven criteria, the GCS 15 requirement, the age range studied (3–97 years) and the validation accuracy (909 patients, sensitivity 100 %, specificity 25 %) were confirmed by web search summaries, but no paper was opened, and the loss-of-consciousness entry condition and the exclusions (focal deficit, anticoagulants) are from model knowledge; rejecting ages below 3 and counting an unassessed finding as present are implementation choices; calculator.py, test_calculator.py and app.py were read in full; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0154 exists locally only.
 ---
+
+---
+gen: breadth-0155
+date: 2026-12-29
+model: claude-sonnet-4-6
+idea: add apache ii score
+outcome: accepted
+metrics: lines=10653 dead=0
+note: Added the APACHE II score (Knaus 1985: 12 acute physiology variables 0–60 with GCS as 15 − GCS and creatinine points doubled in acute renal failure, age 0–6, chronic health 0/2/5, total 0–71) with 4 tests and a Flask card following the New Orleans Criteria; the overall structure, age points, chronic health points, creatinine doubling and the FiO2 0.5 switch were confirmed by a web search summary, but the point bands of the individual physiology variables are from model knowledge because the search did not return them and the source tables were unreachable from this session; predicted mortality is not shown because the equation needs an admission diagnosis weight, the sea-level A–a gradient with R 0.8, the input limits and the < 10 and < 20 colour bands are implementation choices, and the option to score bicarbonate when no blood gas is available was left out; calculator.py, test_calculator.py and app.py were read in full; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0155 exists locally only.
+---

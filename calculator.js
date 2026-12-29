@@ -188,12 +188,14 @@ function mechanicalPower(rr, vt, ppeak, pplat, peep) {
 
 function ventilatoryRatio(ve, paco2, pbw) {
     // Ventilatory ratio (Sinha): (VE[mL/min] × PaCO2) / (PBW[kg] × 100 × 37.5) — dead-space surrogate, normal ≈ 1
+    if (![ve, paco2, pbw].every(Number.isFinite)) throw new Error("VE, PaCO2 and PBW must be finite numbers");
     if (pbw <= 0) throw new Error("PBW must be > 0");
     return Math.round((ve * paco2) / (pbw * 100 * 37.5) * 100) / 100;
 }
 
 function deadSpaceFraction(paco2, peco2) {
     // Enghoff-modified Bohr dead space: Vd/Vt = (PaCO2 − mixed-expired PECO2) / PaCO2 — normal 0.2–0.35, > 0.6 poor ARDS prognosis
+    if (![paco2, peco2].every(Number.isFinite)) throw new Error("PaCO2 and PECO2 must be finite numbers");
     if (paco2 <= 0) throw new Error("PaCO2 must be > 0");
     if (peco2 < 0 || peco2 > paco2) throw new Error("PECO2 must be in [0, PaCO2]");
     return Math.round(((paco2 - peco2) / paco2) * 100) / 100;
@@ -443,6 +445,7 @@ function arterialAlveolarRatio(pao2, fio2, paco2, patm = 760, rq = 0.8) {
 
 function correctedMinuteVentilation(ve, paco2) {
     // Corrected minute ventilation (L/min): VE × PaCO2 / 40 — normalises VE to eucapnia; > 10 suggests high dead space / CO2 production
+    if (![ve, paco2].every(Number.isFinite)) throw new Error("Minute ventilation and PaCO2 must be finite numbers");
     if (ve < 0) throw new Error("Minute ventilation must be >= 0");
     if (paco2 < 0) throw new Error("PaCO2 must be >= 0");
     return Math.round((ve * paco2 / 40) * 10) / 10;

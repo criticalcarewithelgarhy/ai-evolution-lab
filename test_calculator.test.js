@@ -490,6 +490,17 @@ test("corrected minute ventilation hypercapnia", () => {
     expect(correctedMinuteVentilation(8, 35)).toBe(7.0);
 });
 
+test("dead-space formulas reject missing values", () => {
+    // a null PECO2 previously counted as 0, giving a dead space fraction of 1 (false severe dead space); a null PaCO2 gave a ventilatory ratio of 0
+    for (const [formula, args] of [[deadSpaceFraction, [50, 20]], [ventilatoryRatio, [10000, 60, 70]], [correctedMinuteVentilation, [12, 50]]]) {
+        expect(() => formula(...args)).not.toThrow();
+        for (let i = 0; i < args.length; i++) {
+            for (const missing of [undefined, null, NaN]) expect(() => formula(...args.with(i, missing))).toThrow();
+        }
+    }
+    expect(deadSpaceFraction(50, 0)).toBe(1);
+});
+
 test("body mass index normal", () => {
     // 70 / 1.75² = 22.86 → 22.9
     expect(bodyMassIndex(175, 70)).toBe(22.9);

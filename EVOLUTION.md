@@ -1398,3 +1398,12 @@ outcome: accepted
 metrics: lines=1359 dead=0
 note: The QTc card set its band from Bazett even at HR < 60 while its own note said Bazett under-corrects there (e.g. QT 540 at HR 40: Bazett 441 showed a green "normal" although Fridericia was 472, and QT 600 showed only warn although Fridericia was 524), so below 60 bpm the band now uses Fridericia and the note says so, changing only interpretation text and colour with the QTc values unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 4 lines added (1355 → 1359: 1 in app.py, 3 in test_calculator.py); the gen-0150 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0151
+date: 2026-12-29
+model: claude-sonnet-4-6
+idea: flag hypoglycaemia in corrected sodium
+outcome: accepted
+metrics: lines=1364 dead=0
+note: The corrected sodium card showed a green "Normal" even when the glucose entered was hypoglycaemic (e.g. Na 140, glucose 40 mg/dL), so glucose < 70 mg/dL now gives a crit note to treat it (or check units) and use the measured Na⁺, changing only interpretation text and colour with the corrected sodium value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 5 lines added (1359 → 1364: 2 in app.py, 3 in test_calculator.py); the gen-0151 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

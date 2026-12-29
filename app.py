@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0155 · 2026-12-29 · Fixed: the stroke volume card no longer shows a low cardiac output at a slow heart rate as normal</span>
+  <span>gen-wild-0156 · 2026-12-29 · Fixed: the oxygenation index card no longer shows severe hypoxaemia at a low airway pressure as mild</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3950,7 +3950,10 @@ def _cs_interp(v):
     if v < 50:   return "40–50 mL/cmH₂O — mildly reduced", "warn"
     return "≥ 50 mL/cmH₂O — normal", "normal"
 
-def _oi_interp(v):
+def _oi_interp(v, pf):
+    # A low airway pressure keeps the index low: PaO2 50 on FiO2 1.0 with MAWP 5 (OI 10) was shown in green
+    if v < 15 and pf <= 100:
+        return "< 15, but P/F ≤ 100 — severe hypoxaemia; index is low because mean airway pressure is low, review PEEP and ventilatory support", "crit"
     if v < 15:   return "< 15 — mild hypoxaemia", "normal"
     if v <= 25:  return "15–25 — moderate hypoxaemic respiratory failure", "warn"
     return "> 25 — severe; consider rescue therapies (prone, ECMO referral)", "crit"
@@ -4993,8 +4996,9 @@ def index():
 
     elif calc == "oi":
         try:
-            v = oxygenation_index(float(form["oi_fio2"]), float(form["oi_mawp"]), float(form["oi_pao2"]))
-            interp, cls = _oi_interp(v)
+            fio2, pao2 = float(form["oi_fio2"]), float(form["oi_pao2"])
+            v = oxygenation_index(fio2, float(form["oi_mawp"]), pao2)
+            interp, cls = _oi_interp(v, pf_ratio(pao2, fio2))
             results.update(oi=v, oi_interp=interp, oi_cls=cls)
         except Exception as e:
             results["oi_error"] = _error_text(e)

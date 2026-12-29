@@ -2706,3 +2706,22 @@ def test_normal_stroke_volume_does_not_hide_low_output(monkeypatch):
     assert "severely reduced" in sv("3", "120")["sv_interp"]
     assert "reduced stroke volume" in sv("3", "60")["sv_interp"]
     assert "high stroke volume" in sv("3.5", "30")["sv_interp"]
+
+
+def test_low_oxygenation_index_does_not_hide_severe_hypoxaemia(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def oi(fio2, mawp, pao2):
+        return client.post("/", data=dict(calc="oi", oi_fio2=fio2, oi_mawp=mawp, oi_pao2=pao2)).get_json()
+
+    # PaO2 50 on FiO2 1.0 with MAWP 5 (OI 10) was shown in green as "mild hypoxaemia"
+    low = oi("1.0", "5", "50")
+    assert low["oi"] == 10.0 and low["oi_cls"] == "crit" and "P/F ≤ 100" in low["oi_interp"]
+    assert oi("0.6", "10", "60")["oi_cls"] == "crit"
+    # A P/F above 100 keeps its grading, and so does an index of 15 or more
+    assert oi("0.6", "10", "61")["oi_cls"] == "normal" and oi("0.4", "10", "100")["oi_cls"] == "normal"
+    assert "moderate" in oi("1.0", "10", "60")["oi_interp"]
+    assert "> 25" in oi("1.0", "20", "60")["oi_interp"]

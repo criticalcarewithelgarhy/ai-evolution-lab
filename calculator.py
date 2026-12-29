@@ -377,16 +377,13 @@ def systemic_vascular_resistance(
     systolic: float, diastolic: float, cvp: float, cardiac_output: float
 ) -> float:
     """SVR (dyn·s/cm^5) = 80 * (MAP - CVP) / CO; normal 800-1200, low in vasodilatory shock"""
-    map_mmhg = mean_arterial_pressure(systolic, diastolic)
-    if not (0 <= cvp <= map_mmhg) or cardiac_output <= 0:
-        raise ValueError("Need 0 <= CVP <= MAP and positive cardiac output")
-    return round(80 * (map_mmhg - cvp) / cardiac_output)
+    return pulmonary_vascular_resistance(mean_arterial_pressure(systolic, diastolic), cvp, cardiac_output)  # same formula
 
 
 def pulmonary_vascular_resistance(mpap: float, pcwp: float, cardiac_output: float) -> float:
     """PVR (dyn·s/cm^5) = 80 * (mPAP - PCWP) / CO; normal < 250, raised in pulmonary hypertension"""
     if mpap <= 0 or pcwp < 0 or cardiac_output <= 0 or mpap < pcwp:
-        raise ValueError("mPAP and CO must be positive, PCWP non-negative and mPAP >= PCWP")
+        raise ValueError("mPAP/MAP and CO must be positive, PCWP/CVP non-negative and mPAP/MAP >= PCWP/CVP")
     return round(80 * (mpap - pcwp) / cardiac_output)
 
 

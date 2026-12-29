@@ -40,6 +40,8 @@ def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
         raise ValueError(f"Systolic below 30 mmHg with diastolic ≥ 30 — was the systolic entered in kPa{dropped}? Enter mmHg (1 kPa ≈ 7.5 mmHg)")
     if 300 < systolic <= 3000 and max(30, diastolic) < systolic / 10 and diastolic <= 200:  # e.g. 1200/80 (extra digit) got only "outside 30–300"
         raise ValueError(f"Systolic above 300 mmHg is implausible — was an extra digit typed (e.g. {systolic:g} for {systolic / 10:g})?")
+    if systolic <= 3 and 10 <= diastolic <= 200 and 5 <= systolic * 100 - diastolic <= 200:  # e.g. 1.2/80 (misplaced decimal for 120/80) got only "Systolic outside 30–300"
+        raise ValueError(f"Systolic below 30 mmHg is implausible — check for a misplaced decimal point (e.g. {systolic:g} for {systolic * 100:g})")
     if not (30 <= systolic <= 300):
         raise ValueError("Systolic outside 30–300 mmHg is implausible — check for a typo")
     if 200 < diastolic <= 2000 and 10 <= diastolic / 10 < systolic < diastolic:  # e.g. 120/800 (extra digit) got only "Diastolic outside 10–200"

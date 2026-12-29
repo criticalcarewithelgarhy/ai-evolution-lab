@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0154 · 2026-12-28 · Fixed: the cardiac power card no longer shows hypotension with high cardiac output as adequate</span>
+  <span>gen-wild-0155 · 2026-12-29 · Fixed: the stroke volume card no longer shows a low cardiac output at a slow heart rate as normal</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -4099,7 +4099,10 @@ def _cpo_interp(v, map_mmhg):
     return "≥ 0.8 W — adequate cardiac power (normal ≈ 1 W at rest)", "normal"
 
 
-def _sv_interp(v):
+def _sv_interp(v, cardiac_output):
+    # A slow heart rate keeps the volume per beat normal: CO 2.5 at HR 30 (83.3 mL) was shown in green
+    if 60 <= v <= 100 and cardiac_output < 4:
+        return "60–100 mL, but cardiac output < 4 L/min — low output because of a slow heart rate; check cardiac index, rhythm and perfusion", "warn"
     if v < 40:   return "< 40 mL — severely reduced stroke volume", "crit"
     if v < 60:   return "40–60 mL — reduced stroke volume", "warn"
     if v <= 100: return "60–100 mL — normal stroke volume", "normal"
@@ -5212,8 +5215,9 @@ def index():
 
     elif calc == "sv":
         try:
-            v = stroke_volume(float(form["sv_co"]), float(form["sv_hr"]))
-            interp, cls = _sv_interp(v)
+            co = float(form["sv_co"])
+            v = stroke_volume(co, float(form["sv_hr"]))
+            interp, cls = _sv_interp(v, co)
             results.update(sv=v, sv_interp=interp, sv_cls=cls)
         except Exception as e:
             results["sv_error"] = _error_text(e)

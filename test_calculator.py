@@ -2687,3 +2687,22 @@ def test_adequate_cpo_does_not_hide_hypotension(monkeypatch):
     assert cpo("65", "6")["cpo_cls"] == "normal" and cpo("90", "5")["cpo_cls"] == "normal"
     assert "reduced cardiac power" in cpo("60", "5")["cpo_interp"]
     assert "critically low" in cpo("60", "3")["cpo_interp"]
+
+
+def test_normal_stroke_volume_does_not_hide_low_output(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def sv(co, hr):
+        return client.post("/", data=dict(calc="sv", sv_co=co, sv_hr=hr)).get_json()
+
+    # CO 2.5 at HR 30 (83.3 mL) was shown in green as "normal stroke volume"
+    low = sv("2.5", "30")
+    assert low["sv"] == 83.3 and low["sv_cls"] == "warn" and "cardiac output < 4" in low["sv_interp"]
+    # An output of 4 L/min or more keeps its grading, and so does a volume outside 60-100 mL
+    assert sv("4", "50")["sv_cls"] == "normal" and sv("5", "70")["sv_cls"] == "normal"
+    assert "severely reduced" in sv("3", "120")["sv_interp"]
+    assert "reduced stroke volume" in sv("3", "60")["sv_interp"]
+    assert "high stroke volume" in sv("3.5", "30")["sv_interp"]

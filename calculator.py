@@ -685,8 +685,7 @@ def sirs_criteria(temp_c: float, heart_rate: float, respiratory_rate: float, wbc
     """SIRS (0-4): T > 38 or < 36 °C, HR > 90, RR > 20 or PaCO2 < 32, WBC > 12 or < 4 (x10^9/L)"""
     if min(temp_c, heart_rate, respiratory_rate, wbc) <= 0 or (paco2 is not None and paco2 <= 0):
         raise ValueError("All inputs must be positive")
-    return (int(temp_c > 38 or temp_c < 36) + int(heart_rate > 90)
-            + int(respiratory_rate > 20 or (paco2 is not None and paco2 < 32)) + int(wbc > 12 or wbc < 4))
+    return sum((temp_c > 38 or temp_c < 36, heart_rate > 90, respiratory_rate > 20 or (paco2 is not None and paco2 < 32), wbc > 12 or wbc < 4))
 
 
 def cha2ds2_vasc_score(age: float, sex: str, chf: bool, hypertension: bool, diabetes: bool,
@@ -694,8 +693,7 @@ def cha2ds2_vasc_score(age: float, sex: str, chf: bool, hypertension: bool, diab
     """CHA2DS2-VASc (0-9): CHF 1, HTN 1, age >= 75 2 / 65-74 1, DM 1, stroke/TIA 2, vascular 1, female 1"""
     if age <= 0:
         raise ValueError("Age must be positive")
-    return (int(bool(chf)) + int(bool(hypertension)) + (2 if age >= 75 else int(age >= 65))
-            + int(bool(diabetes)) + 2 * int(bool(stroke_tia)) + int(bool(vascular)) + int(_is_female(sex)))
+    return sum(map(bool, (chf, hypertension, age >= 65, age >= 75, diabetes, stroke_tia, stroke_tia, vascular, _is_female(sex))))
 
 
 def has_bled_score(age: float, hypertension: bool, renal: bool, liver: bool, stroke: bool,

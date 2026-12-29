@@ -617,3 +617,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for qt, hr, cls in (("540", "40", "warn"), ("600", "40", "crit"), ("440", "50", "normal"), ("400", "75", "normal")):  # Bazett 441 and 490 at HR 40 under-read; Fridericia 472 and 524 set the band
         body = client.post("/", data={"calc": "qtc", "qtc_qt": qt, "qtc_hr": hr}).get_data(as_text=True)
         assert f'<div class="interp {cls}">' in body and ("band graded on Fridericia" in body) == (hr != "75"), (qt, hr)
+    for na, glucose, cls, flagged in (("140", "40", "crit", True), ("132", "60", "crit", True), ("140", "70", "normal", False), ("132", "90", "warn", False)):  # a normal sodium must not hide a dangerous glucose
+        body = client.post("/", data={"calc": "cna", "cna_na": na, "glucose": glucose}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">' in body and ("hypoglycaemia" in body) == flagged, (na, glucose)

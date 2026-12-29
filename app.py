@@ -385,12 +385,14 @@ def _ag_interp(v, raw=None, hco3=24):
     if v <= 20:  return "Elevated — high AG acidosis" + note, "warn"
     return "Markedly elevated" + note, "crit"
 
-def _cna_interp(v, hillier=None, glucose=0):
+def _cna_interp(v, hillier=None, glucose=100):
     note = "" if hillier is None else f" · Hillier (2.4) {hillier:.1f} mEq/L" + (f" (glucose {glucose:g} > 400 mg/dL — Hillier fits better)" if glucose > 400 else "")
+    if glucose < 70: note = f" · glucose {glucose:g} < 70 mg/dL — hypoglycaemia, treat now (or check units: mg/dL, not mmol/L); correction does not apply, use measured Na⁺"
+    warn, ok = ("crit", "crit") if glucose < 70 else ("warn", "normal")
     if v < 125:  return "Profound hyponatraemia (< 125 mEq/L) — seizure/cerebral oedema risk; avoid over-rapid correction" + note, "crit"
-    if v < 135:  return "Hyponatraemia (< 135 mEq/L)" + note, "warn"
-    if v <= 145: return "Normal (135–145 mEq/L)" + note, "normal"
-    if v <= 150: return "Mild hypernatraemia" + note, "warn"
+    if v < 135:  return "Hyponatraemia (< 135 mEq/L)" + note, warn
+    if v <= 145: return "Normal (135–145 mEq/L)" + note, ok
+    if v <= 150: return "Mild hypernatraemia" + note, warn
     return "Severe hypernatraemia (> 150 mEq/L)" + note, "crit"
 
 def _win_interp(expected, measured, inapplicable=""):

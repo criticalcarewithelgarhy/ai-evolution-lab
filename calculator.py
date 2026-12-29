@@ -3047,3 +3047,37 @@ def canadian_ct_head_rule(age: float, gcs: int, high_risk, medium_risk) -> tuple
     high = int(sum(high_risk)) + int(age >= 65)
     medium = int(sum(medium_risk))
     return high + medium > 0, "high" if high else "medium" if medium else "low", high + medium
+
+
+NOC_ITEMS = (
+    "Headache",
+    "Vomiting",
+    "Drug or alcohol intoxication",
+    "Persistent anterograde amnesia (short-term memory deficit)",
+    "Visible trauma above the clavicles",
+    "Seizure",
+)
+
+
+def new_orleans_criteria(age: float, gcs: int, findings) -> tuple:
+    """
+    New Orleans Criteria (Haydel 2000) for CT in minor head injury with loss of consciousness and GCS 15.
+    findings: 6 yes/no answers in NOC_ITEMS order; age > 60 years is the seventh criterion.
+    Any criterion present: CT indicated. None present: CT not required by the rule.
+    Validation (909 patients): sensitivity 100 %, specificity 25 %; both were lower in some later studies.
+    Not applicable if GCS < 15 or below 3 years (youngest age studied). Count an unassessed item as present.
+    Returns (CT indicated, number of criteria present 0-7).
+    """
+    findings = tuple(findings)
+    if len(findings) != len(NOC_ITEMS):
+        raise ValueError(f"New Orleans Criteria require exactly {len(NOC_ITEMS)} answers")
+    if any(f not in (0, 1) for f in findings):
+        raise ValueError("New Orleans Criteria answers must be yes or no; count an unassessed item as present")
+    if gcs not in range(3, 16):
+        raise ValueError("GCS must be an integer 3–15")
+    if gcs < 15:
+        raise ValueError("Rule not applicable: GCS must be 15")
+    if not age >= 3:
+        raise ValueError("Rule not applicable below 3 years of age")
+    present = int(sum(findings)) + int(age > 60)
+    return present > 0, present

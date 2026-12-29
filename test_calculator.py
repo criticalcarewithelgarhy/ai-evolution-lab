@@ -3426,3 +3426,33 @@ def test_cchr_not_applicable_and_bad_input():
                          ([None] + [False] * 3, CCHR_NO_MEDIUM), (CCHR_NO_HIGH, [2, False])):
         with pytest.raises(ValueError):
             canadian_ct_head_rule(30, 15, high, medium)
+
+
+from calculator import new_orleans_criteria, NOC_ITEMS
+
+NOC_NONE = [False] * 6
+
+
+def test_noc_no_criteria():
+    assert new_orleans_criteria(30, 15, NOC_NONE) == (False, 0)
+
+
+def test_noc_any_single_finding_indicates_ct():
+    assert len(NOC_ITEMS) == 6
+    for i in range(6):
+        assert new_orleans_criteria(30, 15, (j == i for j in range(6))) == (True, 1)
+
+
+def test_noc_age_boundary_and_maximum():
+    assert new_orleans_criteria(60, 15, NOC_NONE) == (False, 0)
+    assert new_orleans_criteria(61, 15, NOC_NONE) == (True, 1)
+    assert new_orleans_criteria(61, 15, [True] * 6) == (True, 7)
+
+
+def test_noc_not_applicable_and_bad_input():
+    for age, gcs in ((30, 14), (30, 16), (30, 2), (2.9, 15), (float("nan"), 15)):
+        with pytest.raises(ValueError):
+            new_orleans_criteria(age, gcs, NOC_NONE)
+    for findings in ([False] * 5, [False] * 7, [None] + [False] * 5, [2] + [False] * 5):
+        with pytest.raises(ValueError):
+            new_orleans_criteria(30, 15, findings)

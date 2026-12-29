@@ -38,11 +38,13 @@ function wintersExpectedPco2(hco3) {
 
 function serumOsmolality(na, glucose, bun) {
     // Calculated osmolality (mOsm/kg): 2 × Na + glucose[mg/dL]/18 + BUN[mg/dL]/2.8
+    if (![na, glucose, bun].every(Number.isFinite)) throw new Error("Na, glucose and BUN must be finite numbers");
     return Math.round((2 * na + glucose / 18 + bun / 2.8) * 10) / 10;
 }
 
 function osmolalGap(measuredOsm, na, glucose, bun) {
     // Osmolal gap: measured − calculated osmolality (normal < 10 mOsm/kg)
+    if (![measuredOsm, na, glucose, bun].every(Number.isFinite)) throw new Error("Measured osmolality, Na, glucose and BUN must be finite numbers");
     return Math.round((measuredOsm - (2 * na + glucose / 18 + bun / 2.8)) * 10) / 10;
 }
 
@@ -502,7 +504,7 @@ function maintenanceFluidRate(weight) {
 
 function effectiveOsmolality(na, glucose) {
     // Effective osmolality / tonicity (mOsm/kg): 2 × Na + glucose[mg/dL]/18 — urea excluded (ineffective osmole); > 320 supports HHS
-    if (na < 0 || glucose < 0) throw new Error("Na and glucose must be >= 0");
+    if (![na, glucose].every((v) => Number.isFinite(v) && v >= 0)) throw new Error("Na and glucose must be >= 0");
     return Math.round((2 * na + glucose / 18) * 10) / 10;
 }
 

@@ -576,6 +576,17 @@ test("effective osmolality typical", () => {
     expect(effectiveOsmolality(150, 900)).toBe(350);
 });
 
+test("osmolality formulas reject missing values", () => {
+    // a null BUN previously counted as 0, so measured 310 with Na 140, glucose 90, BUN 56 gave an osmolal gap of 25 instead of 5 (false toxic alcohol signal)
+    for (const [formula, args] of [[serumOsmolality, [140, 90, 56]], [osmolalGap, [310, 140, 90, 56]], [effectiveOsmolality, [140, 90]]]) {
+        expect(() => formula(...args)).not.toThrow();
+        for (let i = 0; i < args.length; i++) {
+            for (const missing of [undefined, null, NaN]) expect(() => formula(...args.with(i, missing))).toThrow();
+        }
+    }
+    expect(osmolalGap(310, 140, 90, 56)).toBe(5);
+});
+
 test("fluid overload percent typical", () => {
     // (10 − 3) / 70 × 100 = 10.0; (2 − 4) / 80 × 100 = −2.5
     expect(fluidOverloadPercent(10, 3, 70)).toBe(10);

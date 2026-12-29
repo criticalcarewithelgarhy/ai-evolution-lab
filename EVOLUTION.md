@@ -1487,3 +1487,13 @@ outcome: accepted
 metrics: lines=2252 dead=0
 note: Closing the defect left open by gens 151/152: without a height (or with a rejected one) a weight at or below the 97/120 kg cut-offs gave no hint that actual-weight CrCl may overestimate (age 40, 90 kg female, Cr 0.9 -> 118.1 green "Normal", but 88.4 at 160 cm), so weights above the 45.5/50 kg Devine floor now show a neutral line saying so and suggesting a height, band and class unchanged, with tests at all four cut-offs, leaving all CrCl numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0154
+date: 2026-12-29
+model: runtime-selected
+idea: crcl-elderly-normal-low-creatinine-caveat
+outcome: rejected
+metrics: lines=2252 dead=0
+note: REJECTED — tests failed — idea: crcl-elderly-normal-low-creatinine-caveat; at age ≥ 65 a creatinine of 0.6–0.79 with CrCl 90–129.9 reads green "Normal" with no low-muscle-mass caveat (age 80, 70 kg male, Cr 0.6 -> 97.2, while Cr 0.59 is warned), and the new warn label passed its own 7 cases, but the deletion required first (lines ≥ 2250) replaced the repeated test-client calls with one helper by a regex that miswrote test_pf_interp_low_pao2_flags_kpa_or_venous and test_pf_interp_above_300_low_pao2_not_normal (10 cases failed, 706 others passed), so all was reverted per Step 6; the defect remains open and a retry can reuse the label but must leave tests with a separate response variable alone (the helper saved about 60 lines).
+---

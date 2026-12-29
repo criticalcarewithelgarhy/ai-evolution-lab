@@ -1343,3 +1343,12 @@ outcome: accepted
 metrics: gen=0144 lines=1393 dead=0 cap=1500 headroom=107
 note: Made corrected_sodium leave sodium unchanged when glucose is 100 mg/dL or below, because the Katz correction applies only to hyperglycaemia and low glucose wrongly lowered sodium (Na 140, glucose 50 gave 139.2), with one assertion added; on 54481 Na/glucose combinations only 3420 changed, all with glucose below 100, with no change in rejections (481); tag gen-headless-0145 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push.
 ---
+---
+gen: 0146
+date: 2026-12-29
+model: unverified (template default not confirmed as the serving model)
+idea: restrict ckd-epi to adults
+outcome: accepted
+metrics: gen=0145 lines=1395 dead=0 cap=1500 headroom=105
+note: Made ckd_epi_egfr reject ages below 18, because CKD-EPI 2021 is validated only in adults and children were given a misleading value (age 5, Cr 0.5 gave 164), with one assertion added; on 36663 creatinine/age/sex combinations only 4080 changed, all under 18 and all to errors; lineage is 5 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0146 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push.
+---

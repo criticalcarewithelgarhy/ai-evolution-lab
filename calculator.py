@@ -153,8 +153,8 @@ def creatinine_clearance(
         same = " and ".join(n for n, v in (("age", age), ("weight", weight)) if v == creatinine)  # 50/70/70 (weight retyped as creatinine) was told only about µmol/L
         raise ValueError("Creatinine above 30 mg/dL is implausible — " + ("was it entered in µmol/L" + (f", or was the {same} value typed again as creatinine?" if same else "?") if creatinine <= 2700 else "too high even in µmol/L (max ≈ 2650) — check for a typo"))
     _require_positive("kg", Weight=weight)
-    if weight < 20:  # e.g. 7 (dropped digit for 70) got only "check for a typo"
-        raise ValueError("Weight below 20 kg is implausible for an adult — " + (f"was a digit dropped (e.g. {weight:g} for {weight * 10:g})?" if weight >= 3 else "check for a typo"))
+    if weight < 20:  # e.g. 7 (dropped digit for 70) or 0.7 (misplaced decimal) got only "check for a typo"
+        raise ValueError("Weight below 20 kg is implausible for an adult — " + (f"was a digit dropped (e.g. {weight:g} for {weight * 10:g})?" if weight >= 3 else f"check for a misplaced decimal point (e.g. {weight:g} for {weight * 100:g})" if 0.2 <= weight <= 2 else "check for a typo"))
     if weight > 400:  # 700 (extra digit for 70) was told only about pounds, 1200 (for 120) only "check for a typo"; 5000 is neither
         extra = f"was an extra digit typed (e.g. {weight:g} for {weight / 10:g})" if weight <= 2000 else ""
         raise ValueError("Weight above 400 kg is implausible — " + (f"{extra}, or was it entered in pounds? Enter kg (1 kg ≈ 2.2 lb)" if weight <= 900 else f"{extra}?" if extra else "was it entered in grams? Enter kg" if 20000 <= weight <= 400000 else "check for a typo"))

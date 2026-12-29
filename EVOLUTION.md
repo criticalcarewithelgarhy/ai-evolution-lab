@@ -1449,3 +1449,12 @@ outcome: accepted
 metrics: lines=718 dead=0
 note: Lines were 718 (below the 720 threshold) so no deletion was needed; made creatinine_clearance's "Weight below 20 kg" error say "check for a misplaced decimal point (e.g. 0.7 for 70)" for weights of 0.2–2 kg, which previously got only "check for a typo", with cases added at the edges; 162,432 calls compared before and after showed no numerical change and 17,376 differing, all in that message; lines are still 718, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, the token insteadOf rewrite was applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0153
+date: 2026-12-29
+model: claude-sonnet-4-6
+idea: explain-diastolic-misplaced-decimal
+outcome: accepted
+metrics: lines=719 dead=0
+note: Lines were 718 (below the 720 threshold) so no deletion was needed; made mean_arterial_pressure's "Diastolic outside 10–200" error say "check for a misplaced decimal point (e.g. 0.8 for 80)" for a diastolic of 0.1–2 when 100 times it gives a pulse pressure of 5–200 with the entered systolic, because 120/0.8 (typo for 120/80) got only "check for a typo", with cases added at the edges; 285,440 calls compared before and after showed no numerical change and 32,259 differing, all in that message; lines are now 719, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, the token insteadOf rewrite was applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

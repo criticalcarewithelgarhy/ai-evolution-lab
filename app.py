@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0157 · 2026-12-29 · Fixed: the S/F ratio card no longer shows a low oxygen saturation on room air as normal</span>
+  <span>gen-wild-0158 · 2026-12-29 · Fixed: the A–a gradient card no longer shows a low PaO₂ from hypoventilation as normal</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3605,9 +3605,13 @@ def _dr_interp(v, ag, hco3):
     if v <= 2:   return "0.8–2 — pure high AG acidosis", "normal"
     return "> 2 — concurrent metabolic alkalosis", "crit"
 
-def _aa_interp(v, age=None):
+def _aa_interp(v, pao2, paco2, age=None):
     if v < 0: return "< 0 — implausible (PaO₂ above alveolar PO₂); check the FiO₂ entered and that the sample is arterial, without air bubbles", "warn"
     upper = age / 4 + 4 if age is not None else 15
+    # A normal gradient does not mean normal oxygenation: PaO2 50 with PaCO2 75 on room air (6.0) was shown in green
+    if v <= upper and pao2 < 60:
+        cause = "alveolar hypoventilation (PaCO₂ > 45); assess ventilation now" if paco2 > 45 else "low inspired O₂; check the FiO₂ entered"
+        return f"≤ {upper:g} mmHg, but PaO₂ < 60 mmHg — hypoxaemia with a normal gradient suggests {cause}", "crit"
     if v <= upper: return f"Normal (≤ {upper:g} mmHg expected)", "normal"
     if v <= upper * 2: return "Elevated — V/Q mismatch, shunt or diffusion defect", "warn"
     return "Markedly elevated — significant shunt or V/Q mismatch", "crit"
@@ -4564,9 +4568,10 @@ def index():
 
     elif calc == "aa":
         try:
-            v = aa_gradient(float(form["aa_pao2"]), float(form["aa_paco2"]), float(form["aa_fio2"]))
+            pao2, paco2 = float(form["aa_pao2"]), float(form["aa_paco2"])
+            v = aa_gradient(pao2, paco2, float(form["aa_fio2"]))
             age_str = form.get("aa_age", "").strip()
-            interp, cls = _aa_interp(v, float(age_str) if age_str else None)
+            interp, cls = _aa_interp(v, pao2, paco2, float(age_str) if age_str else None)
             results.update(aa=v, aa_interp=interp, aa_cls=cls)
             try:
                 r = arterial_alveolar_ratio(float(form["aa_pao2"]), float(form["aa_paco2"]), float(form["aa_fio2"]))

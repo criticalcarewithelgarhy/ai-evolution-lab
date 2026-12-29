@@ -2744,3 +2744,24 @@ def test_high_sf_ratio_does_not_hide_hypoxaemia(monkeypatch):
     assert sf("90", "0.21")["sf_cls"] == "normal" and sf("96", "0.21")["sf_cls"] == "normal"
     assert "236–315" in sf("88", "0.3")["sf_interp"]
     assert sf("85", "0.5")["sf_cls"] == "crit"
+
+
+def test_normal_aa_gradient_does_not_hide_hypoxaemia(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def aa(pao2, paco2, fio2="0.21", age=""):
+        data = dict(calc="aa", aa_pao2=pao2, aa_paco2=paco2, aa_fio2=fio2, aa_age=age)
+        return client.post("/", data=data).get_json()
+
+    # PaO2 50 with PaCO2 75 on room air (gradient 6.0) was shown in green as "Normal"
+    low = aa("50", "75")
+    assert low["aa"] == 6.0 and low["aa_cls"] == "crit" and "hypoventilation" in low["aa_interp"]
+    # Without a raised PaCO2 the inspired oxygen must be low, so the FiO2 entry is questioned
+    thin = aa("45", "40", "0.14")
+    assert thin["aa_cls"] == "crit" and "check the FiO₂" in thin["aa_interp"]
+    # A PaO2 of 60 or more keeps its grading, and so does a raised gradient
+    assert aa("60", "65")["aa_cls"] == "normal" and aa("90", "40")["aa_cls"] == "normal"
+    assert aa("50", "60")["aa_cls"] == "warn" and "Elevated" in aa("50", "60")["aa_interp"]

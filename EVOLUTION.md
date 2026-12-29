@@ -1446,3 +1446,13 @@ outcome: accepted
 metrics: lines=8749 dead=0
 note: Made _sv_interp() in app.py warn when cardiac output is below 4 L/min although stroke volume is 60–100 mL, because CO 2.5 at HR 30 (83.3 mL) was shown in green as "normal stroke volume", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before cloning, and the gen-wild-0155 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0156
+date: 2026-12-29
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag severe hypoxaemia in oxygenation index
+outcome: accepted
+metrics: lines=8765 dead=0
+note: Made _oi_interp() in app.py flag a P/F ratio of 100 or less when the index is below 15, because PaO2 50 on FiO2 1.0 with mean airway pressure 5 (OI 10) was shown in green as "mild hypoxaemia", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before the branch push, and the gen-wild-0156 tag push was refused with HTTP 403.
+---

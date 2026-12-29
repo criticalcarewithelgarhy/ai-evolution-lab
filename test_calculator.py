@@ -623,3 +623,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for co, sao2, cls, flagged in (("8", "75", "warn", True), ("8", "88", "normal", False), ("3", "75", "crit", True)):  # a high CO must not hide arterial hypoxaemia; DO2 is >= 900 in the first two
         body = client.post("/", data={"calc": "do2", "do2_co": co, "do2_hb": "15", "do2_sao2": sao2, "do2_pao2": "45"}).get_data(as_text=True)
         assert f'<div class="interp {cls}">' in body and ("arterial hypoxaemia limiting" in body) == flagged, (co, sao2)
+    for age, weight, cls, valid in (("1960", "70", "crit", False), ("50", "0", "crit", False), ("85", "20", "crit", True), ("30", "75", "normal", True)):  # a birth year or zero weight gives CrCl <= 0, which is not kidney failure
+        body = client.post("/", data={"calc": "crcl", "age": age, "weight": weight, "creatinine": "1.2", "sex": "male"}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">' in body and ("CrCl ≤ 0" in body) != valid and ("CKD — dialysis range" in body) == (age == "85"), (age, weight)

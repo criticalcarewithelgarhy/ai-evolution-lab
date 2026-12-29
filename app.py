@@ -634,6 +634,7 @@ def _pco2_interp(v, scvo2=None):
     return "> 6 mmHg — inadequate cardiac output/tissue flow despite resuscitation; consider inotropes" + note, "crit" if scvo2 is not None and scvo2 < 70 else "warn"
 
 def _crcl_interp(v, wt=70):
+    if v <= 0: return "CrCl ≤ 0 — not physiological; check age is in years (< 140, not year of birth) and weight is in kg, do not dose drugs from this", "crit"
     ss, ob = " · Cockcroft–Gault assumes steady-state creatinine; overestimates clearance in evolving AKI", f" · weight {wt:g} > 100 kg — actual body weight overestimates CrCl in obesity; consider adjusted body weight" if wt > 100 else ""
     ss += ob
     if v < 15:   return "Stage 5 CKD — dialysis range" + ss, "crit"

@@ -191,6 +191,8 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.crcl_cls }}">{{ results.crcl_interp }}</div>
       {% if results.crcl_adj is defined %}
       <div class="interp {{ results.crcl_adj_cls }}">Using {{ results.crcl_basis }} body weight {{ results.crcl_wt }} kg: CrCl {{ results.crcl_adj }} mL/min — {{ results.crcl_adj_interp }}</div>
+      {% elif results.crcl_no_height %}
+      <div class="interp">Calculated from actual weight: may overestimate if this is above ideal weight for height; add height to check</div>
       {% endif %}
       {# CG assumes creatinine production = excretion; in early AKI creatinine lags the GFR fall, so a
          near-anuric patient with Cr still 1.0 read green "Normal" with no hint. One line covers both CrCls #}
@@ -686,7 +688,11 @@ def index():
                        if float(form["age"]) > 92 else "")
             if old_age:
                 interp, cls = interp + old_age, ("crit" if cls == "crit" else "warn")
-            results.update(crcl=v, crcl_interp=interp, crcl_cls=cls)
+            # At or below those cut-offs nothing said so: age 40, 90 kg female, Cr 0.9 -> 118.1 green "Normal", yet
+            # 88.4 at 160 cm. Neutral line, band kept; at or below the Devine floor actual weight is always used
+            floor_kg = 45.5 if obese_kg == 97 else 50
+            results.update(crcl=v, crcl_interp=interp, crcl_cls=cls,
+                           crcl_no_height=dosing is None and floor_kg < float(form["weight"]) <= obese_kg)
             if dosing is not None:
                 exact, basis = dosing
                 wt = round(exact, 1)  # display only; CrCl uses the unrounded weight

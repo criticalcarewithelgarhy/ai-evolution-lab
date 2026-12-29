@@ -2089,3 +2089,25 @@ def test_app_crcl_height_rejection_names_swapped_weight(wt, height, flag):
     assert f'class="val">{creatinine_clearance(50, float(wt), 1.0, "male")}<' in html  # numbers unchanged
     assert ("weight and height swapped?" in html) is flag
     assert ("inches entered? multiply by 2.54" in html) is (40 <= float(height) < 100)
+
+
+@pytest.mark.parametrize("wt,height,sex,flag", [
+    ("90", "", "female", True),      # 118.1 green "Normal" with no caveat, yet 88.4 at 160 cm
+    ("90", "1.6", "female", True),   # rejected height counts as missing
+    ("90", "160", "female", False),  # weight-adjusted line shown instead
+    ("97", "", "female", True),      # upper cut-offs; above them the obesity caveat applies
+    ("97.1", "", "female", False),
+    ("120", "", "male", True),
+    ("120.1", "", "male", False),
+    ("45.5", "", "female", False),   # at the Devine floor actual weight is used at any height
+    ("45.6", "", "female", True),
+    ("50", "", "male", False),
+    ("50.1", "", "male", True)])
+def test_app_crcl_without_height_states_actual_weight(wt, height, sex, flag):
+    v = creatinine_clearance(40, float(wt), 0.9, sex)
+    html = app.test_client().post("/", data={"calc": "crcl", "age": "40", "weight": wt, "creatinine": "0.9",
+        "sex": sex, "height": height}).get_data(as_text=True)
+    assert f'class="val">{v}<' in html  # numbers unchanged
+    assert html.count("Calculated from actual weight") == int(flag)
+    if height == "160":
+        assert v == 118.1 and "CrCl 88.4 mL/min" in html

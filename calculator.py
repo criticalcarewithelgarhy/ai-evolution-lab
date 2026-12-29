@@ -3005,3 +3005,45 @@ def canadian_cspine_rule(age: float, gcs: int, dangerous_mechanism: bool, paraes
     if not any(low_risk):
         return True, "no_low_risk"
     return (False, "cleared") if can_rotate else (True, "rotation")
+
+
+CCHR_HIGH_RISK_ITEMS = (
+    "GCS < 15 at 2 h after injury",
+    "Suspected open or depressed skull fracture",
+    "Any sign of basal skull fracture (haemotympanum, raccoon eyes, CSF otorrhoea or rhinorrhoea, Battle's sign)",
+    "Two or more episodes of vomiting",
+)
+
+CCHR_MEDIUM_RISK_ITEMS = (
+    "Amnesia before impact of 30 min or more",
+    "Dangerous mechanism (pedestrian struck by vehicle, ejected from vehicle, fall > 3 ft / 0.9 m or 5 stairs)",
+)
+
+
+def canadian_ct_head_rule(age: float, gcs: int, high_risk, medium_risk) -> tuple:
+    """
+    Canadian CT Head Rule (Stiell 2001) for CT in minor head injury (initial GCS 13-15) with witnessed loss
+    of consciousness, amnesia or disorientation.
+    high_risk / medium_risk: yes/no answers in CCHR_HIGH_RISK_ITEMS / CCHR_MEDIUM_RISK_ITEMS order.
+    Any high-risk item or age >= 65: at risk of needing neurological intervention.
+    Otherwise any medium-risk item: at risk of clinically important brain injury on CT.
+    Derivation (3121 patients): high-risk factors 100 % sensitive, 68.7 % specific for intervention;
+    all seven factors 98.4 % sensitive, 49.6 % specific for clinically important brain injury.
+    Not applicable below 16 years, on anticoagulants or after a seizure. Count an unassessed item as present.
+    Returns (CT indicated, risk level: 'high' | 'medium' | 'low', number of factors present).
+    """
+    high_risk, medium_risk = tuple(high_risk), tuple(medium_risk)
+    if len(high_risk) != len(CCHR_HIGH_RISK_ITEMS) or len(medium_risk) != len(CCHR_MEDIUM_RISK_ITEMS):
+        raise ValueError(f"Canadian CT Head Rule requires {len(CCHR_HIGH_RISK_ITEMS)} high-risk and "
+                         f"{len(CCHR_MEDIUM_RISK_ITEMS)} medium-risk answers")
+    if any(a not in (0, 1) for a in high_risk + medium_risk):
+        raise ValueError("Canadian CT Head Rule answers must be yes or no; count an unassessed item as present")
+    if gcs not in range(3, 16):
+        raise ValueError("GCS must be an integer 3–15")
+    if gcs < 13:
+        raise ValueError("Rule not applicable: initial GCS must be 13–15 (minor head injury)")
+    if not age >= 16:
+        raise ValueError("Rule not applicable below 16 years of age")
+    high = int(sum(high_risk)) + int(age >= 65)
+    medium = int(sum(medium_risk))
+    return high + medium > 0, "high" if high else "medium" if medium else "low", high + medium

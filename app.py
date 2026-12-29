@@ -10,7 +10,7 @@ from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
     creatinine_clearance, glasgow_coma_scale, curb65,
-    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva, bova_score, hestia_criteria, HESTIA_ITEMS, padua_score, PADUA_ITEMS, improve_vte_score, IMPROVE_VTE_ITEMS, improve_bleeding_score, IMPROVE_BLEED_ITEMS, wells_dvt, WELLS_DVT_ITEMS, caprini_score, CAPRINI_ITEMS, ciwa_ar, CIWA_AR_ITEMS, cows_score, COWS_ITEMS, rass, RASS_LEVELS, cpot, CPOT_ITEMS, behavioral_pain_scale, BPS_ITEMS, icdsc, ICDSC_ITEMS, cam_icu, murray_lung_injury_score, hacor_score, ventilatory_ratio, spo2_fio2_ratio, oxygenation_saturation_index, mnutric_score, penn_state_rmr, nitrogen_balance, refeeding_risk_nice, propofol_calories, aspen_nutrition_targets, kdigo_aki_stage, furosemide_stress_test, crrt_effluent_dose, citrate_calcium_ratio, mehran_cin_score, kinetic_egfr, dialysis_kt_v, electrolyte_free_water_clearance, urine_protein_creatinine_ratio, measured_creatinine_clearance, renal_failure_index, bun_creatinine_ratio, fractional_excretion_magnesium, tmp_gfr_phosphate, urine_potassium_creatinine_ratio, fractional_excretion_uric_acid, furst_ratio, urine_osmolal_gap, calcium_creatinine_clearance_ratio, wfns_grade, ich_score, modified_fisher_scale, four_score, FOUR_SCORE_ITEMS, hunt_hess_grade, HUNT_HESS_LEVELS, abc2_haematoma_volume, nihss, NIHSS_ITEMS, abcd2_score, revised_trauma_score, injury_severity_score, ISS_REGIONS, triss_survival, abc_transfusion_score, vasoactive_inotropic_score, lrinec_score, scorten, revised_baux_score, abbreviated_burn_severity_index, mgap_score, gap_score, reverse_shock_index_gcs, big_score, nexus_cspine, NEXUS_ITEMS, canadian_cspine_rule, CCR_LOW_RISK_ITEMS, DISCLAIMER,
+    corrected_sodium, corrected_calcium, serum_osmolality, qsofa, shock_index, aa_gradient, winters_formula, delta_ratio, free_water_deficit, ideal_body_weight, rsbi, oxygenation_index, driving_pressure, rox_index, qtc_bazett, osmolal_gap, albumin_corrected_anion_gap, parkland_formula, body_surface_area, egfr_ckd_epi_2021, wells_pe, cha2ds2_vasc, has_bled, meld_na, child_pugh, fena, feurea, urine_anion_gap, lights_criteria, saag, ttkg, adrogue_madias, qtc_fridericia, dead_space_fraction, perc_rule, bicarbonate_deficit, static_compliance, mechanical_power, cerebral_perfusion_pressure, sodium_deficit, arterial_oxygen_content, oxygen_delivery, oxygen_extraction_ratio, oxygen_consumption, pulse_pressure_variation, systemic_vascular_resistance, pulmonary_vascular_resistance, cardiac_power_output, cardiac_index, stroke_volume_index, fib4_index, apri_score, maddrey_discriminant_function, lille_model, glasgow_blatchford, aims65, rockall_pre_endoscopy, bisap, sirs_criteria, glasgow_imrie, ranson_criteria, news2, sofa_score, four_ts_hit, isth_dic_score, plasmic_score, reticulocyte_production_index, mentzer_index, absolute_neutrophil_count, corrected_count_increment, khorana_score, heart_score, timi_ua_nstemi, timi_stemi, sgarbossa, smith_modified_sgarbossa, smith_sgarbossa_positive, revised_cardiac_risk_index, stop_bang, ariscat_score, apfel_score, surgical_apgar_score, aldrete_score, simplified_pesi, revised_geneva, bova_score, hestia_criteria, HESTIA_ITEMS, padua_score, PADUA_ITEMS, improve_vte_score, IMPROVE_VTE_ITEMS, improve_bleeding_score, IMPROVE_BLEED_ITEMS, wells_dvt, WELLS_DVT_ITEMS, caprini_score, CAPRINI_ITEMS, ciwa_ar, CIWA_AR_ITEMS, cows_score, COWS_ITEMS, rass, RASS_LEVELS, cpot, CPOT_ITEMS, behavioral_pain_scale, BPS_ITEMS, icdsc, ICDSC_ITEMS, cam_icu, murray_lung_injury_score, hacor_score, ventilatory_ratio, spo2_fio2_ratio, oxygenation_saturation_index, mnutric_score, penn_state_rmr, nitrogen_balance, refeeding_risk_nice, propofol_calories, aspen_nutrition_targets, kdigo_aki_stage, furosemide_stress_test, crrt_effluent_dose, citrate_calcium_ratio, mehran_cin_score, kinetic_egfr, dialysis_kt_v, electrolyte_free_water_clearance, urine_protein_creatinine_ratio, measured_creatinine_clearance, renal_failure_index, bun_creatinine_ratio, fractional_excretion_magnesium, tmp_gfr_phosphate, urine_potassium_creatinine_ratio, fractional_excretion_uric_acid, furst_ratio, urine_osmolal_gap, calcium_creatinine_clearance_ratio, wfns_grade, ich_score, modified_fisher_scale, four_score, FOUR_SCORE_ITEMS, hunt_hess_grade, HUNT_HESS_LEVELS, abc2_haematoma_volume, nihss, NIHSS_ITEMS, abcd2_score, revised_trauma_score, injury_severity_score, ISS_REGIONS, triss_survival, abc_transfusion_score, vasoactive_inotropic_score, lrinec_score, scorten, revised_baux_score, abbreviated_burn_severity_index, mgap_score, gap_score, reverse_shock_index_gcs, big_score, nexus_cspine, NEXUS_ITEMS, canadian_cspine_rule, CCR_LOW_RISK_ITEMS, canadian_ct_head_rule, CCHR_HIGH_RISK_ITEMS, CCHR_MEDIUM_RISK_ITEMS, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -4066,10 +4066,38 @@ TEMPLATE = """<!DOCTYPE html>
     {% endif %}
   </div>
 
+  <div class="card">
+    <h2>Canadian CT Head Rule (minor head injury)</h2>
+    <div class="formula">Stiell 2001, GCS 13–15 with loss of consciousness, amnesia or disorientation: CT if any high-risk (incl. age ≥ 65) or medium-risk factor</div>
+    <form method="POST" action="/#cchr">
+      <input type="hidden" name="calc" value="cchr">
+      <div class="field"><label>Age (years; ≥ 65 = high risk)</label><input type="number" name="cchr_age" min="0" step="any" value="{{ form.cchr_age or '' }}"></div>
+      <div class="field"><label>Initial GCS (rule applies at 13–15)</label><input type="number" name="cchr_gcs" min="3" max="15" step="1" value="{{ form.cchr_gcs or '' }}"></div>
+      {% for level, prefix, items in [('High', 'cchr_high_', cchr_high_items), ('Medium', 'cchr_med_', cchr_medium_items)] %}
+      {% for item in items %}
+      {% set key = prefix ~ loop.index0 %}
+      <div class="field"><label>{{ level }} risk: {{ item }}</label><select name="{{ key }}">
+        <option value="1" {% if form[key] != '0' %}selected{% endif %}>Present or not assessed</option>
+        <option value="0" {% if form[key] == '0' %}selected{% endif %}>Absent</option>
+      </select></div>
+      {% endfor %}
+      {% endfor %}
+      <button class="btn" type="submit">Calculate</button>
+    </form>
+    {% if results.cchr is defined %}
+    <div class="result" id="cchr">
+      <span class="val">{{ results.cchr }}</span>
+      <div class="interp {{ results.cchr_cls }}">{{ results.cchr_interp }}</div>
+    </div>
+    {% elif results.cchr_error is defined %}
+    <div class="error">{{ results.cchr_error }}</div>
+    {% endif %}
+  </div>
+
 </div>
 
 <footer>
-  <span>gen-breadth-0152 · 2026-12-29 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete · sPESI · Revised Geneva · BOVA · Hestia · Padua · IMPROVE VTE · IMPROVE Bleeding · Wells DVT · Caprini · CIWA-Ar · COWS · RASS · CPOT · BPS · ICDSC · CAM-ICU · Murray LIS · HACOR · VR · S/F · OSI · mNUTRIC · Penn State · N Balance · Refeeding Risk · Propofol kcal · ASPEN Targets · KDIGO AKI · FST · CRRT Dose · Ca Ratio · Mehran CIN · Kinetic eGFR · Kt/V · EFWC · UPCR · Measured CrCl · RFI · BUN:Cr · FEMg · TmP/GFR · Urine K/Cr · FEUA · Furst Ratio · Urine Osm Gap · CCCR · ICH Score · WFNS · Modified Fisher · FOUR Score · Hunt–Hess · ABC/2 Volume · ABCD² · NIHSS · RTS · ISS · TRISS · ABC Transfusion · VIS · LRINEC · SCORTEN · rBaux · ABSI · MGAP · GAP · rSIG · BIG · NEXUS · Canadian C-Spine</span>
+  <span>gen-breadth-0153 · 2026-12-29 · MAP · P/F · Anion Gap · CrCl · GCS · CURB-65 · Corrected Na · Corrected Ca · Osmolality · qSOFA · Shock Index · A–a Gradient · Winter's Formula · Delta Ratio · Free Water Deficit · IBW · RSBI · OI · Driving Pressure · ROX · QTc · Osmolal Gap · Corrected AG · Parkland · BSA · eGFR · Wells PE · CHA₂DS₂-VASc · HAS-BLED · MELD-Na · Child-Pugh · FENa · FEUrea · Urine AG · Light's · SAAG · TTKG · Adrogue–Madias · QTcF · Vd/Vt · PERC · HCO₃⁻ Deficit · Cstat · Mechanical Power · CPP · Na Deficit · CaO₂ · DO₂ · O₂ER · VO₂ · PPV · SVR · PVR · CPO · CI · SVI · FIB-4 · APRI · Maddrey DF · Lille · Glasgow-Blatchford · AIMS65 · Rockall · BISAP · SIRS · Glasgow-Imrie · Ranson · NEWS2 · SOFA · 4Ts · ISTH DIC · PLASMIC · RPI · Mentzer · ANC · CCI · Khorana · HEART · TIMI UA/NSTEMI · TIMI STEMI · Sgarbossa · Smith-Sgarbossa · RCRI · STOP-Bang · ARISCAT · Apfel · Surgical Apgar · Aldrete · sPESI · Revised Geneva · BOVA · Hestia · Padua · IMPROVE VTE · IMPROVE Bleeding · Wells DVT · Caprini · CIWA-Ar · COWS · RASS · CPOT · BPS · ICDSC · CAM-ICU · Murray LIS · HACOR · VR · S/F · OSI · mNUTRIC · Penn State · N Balance · Refeeding Risk · Propofol kcal · ASPEN Targets · KDIGO AKI · FST · CRRT Dose · Ca Ratio · Mehran CIN · Kinetic eGFR · Kt/V · EFWC · UPCR · Measured CrCl · RFI · BUN:Cr · FEMg · TmP/GFR · Urine K/Cr · FEUA · Furst Ratio · Urine Osm Gap · CCCR · ICH Score · WFNS · Modified Fisher · FOUR Score · Hunt–Hess · ABC/2 Volume · ABCD² · NIHSS · RTS · ISS · TRISS · ABC Transfusion · VIS · LRINEC · SCORTEN · rBaux · ABSI · MGAP · GAP · rSIG · BIG · NEXUS · Canadian C-Spine · Canadian CT Head</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -6303,6 +6331,21 @@ def index():
         except Exception as e:
             results["ccr_error"] = str(e)
 
+    elif calc == "cchr":
+        try:
+            ct, level, n = canadian_ct_head_rule(
+                float(form["cchr_age"]), int(form["cchr_gcs"]),
+                (form.get(f"cchr_high_{i}") != "0" for i in range(len(CCHR_HIGH_RISK_ITEMS))),
+                (form.get(f"cchr_med_{i}") != "0" for i in range(len(CCHR_MEDIUM_RISK_ITEMS))))
+            text = {"high": "High risk — may need neurological intervention",
+                    "medium": "Medium risk — clinically important brain injury possible on CT",
+                    "low": "No high- or medium-risk factor"}[level]
+            results.update(cchr="CT indicated" if ct else "CT not required",
+                           cchr_cls={"high": "crit", "medium": "warn", "low": "normal"}[level],
+                           cchr_interp=f"{text} ({n} of 7 factors present or not excluded). Do not apply below 16 years, on anticoagulants, after a seizure, or with a focal deficit or unstable vital signs. Does not replace clinical judgement")
+        except Exception as e:
+            results["cchr_error"] = str(e)
+
     return render_template_string(TEMPLATE, disclaimer=DISCLAIMER, results=results, form=form,
                                   hestia_items=HESTIA_ITEMS, padua_items=PADUA_ITEMS,
                                   improve_vte_items=IMPROVE_VTE_ITEMS,
@@ -6320,7 +6363,9 @@ def index():
                                   nihss_items=NIHSS_ITEMS,
                                   iss_regions=ISS_REGIONS,
                                   nexus_items=NEXUS_ITEMS,
-                                  ccr_items=CCR_LOW_RISK_ITEMS)
+                                  ccr_items=CCR_LOW_RISK_ITEMS,
+                                  cchr_high_items=CCHR_HIGH_RISK_ITEMS,
+                                  cchr_medium_items=CCHR_MEDIUM_RISK_ITEMS)
 
 
 if __name__ == "__main__":

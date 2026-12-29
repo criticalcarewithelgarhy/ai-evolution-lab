@@ -3392,3 +3392,37 @@ def test_ccr_not_applicable_and_bad_input():
     for low, rotate in (([False] * 4, True), ([None] + [False] * 4, True), (CCR_NONE, None)):
         with pytest.raises(ValueError):
             canadian_cspine_rule(30, 15, False, False, low, rotate)
+
+
+from calculator import canadian_ct_head_rule, CCHR_HIGH_RISK_ITEMS, CCHR_MEDIUM_RISK_ITEMS
+
+CCHR_NO_HIGH, CCHR_NO_MEDIUM = [False] * 4, [False] * 2
+
+
+def test_cchr_low_risk():
+    for gcs in (13, 14, 15):
+        assert canadian_ct_head_rule(30, gcs, CCHR_NO_HIGH, CCHR_NO_MEDIUM) == (False, "low", 0)
+
+
+def test_cchr_any_single_factor_indicates_ct():
+    assert (len(CCHR_HIGH_RISK_ITEMS), len(CCHR_MEDIUM_RISK_ITEMS)) == (4, 2)
+    for i in range(4):
+        assert canadian_ct_head_rule(30, 15, (j == i for j in range(4)), CCHR_NO_MEDIUM) == (True, "high", 1)
+    for i in range(2):
+        assert canadian_ct_head_rule(30, 15, CCHR_NO_HIGH, (j == i for j in range(2))) == (True, "medium", 1)
+
+
+def test_cchr_age_boundary_and_high_outranks_medium():
+    assert canadian_ct_head_rule(64.9, 15, CCHR_NO_HIGH, CCHR_NO_MEDIUM) == (False, "low", 0)
+    assert canadian_ct_head_rule(65, 15, CCHR_NO_HIGH, CCHR_NO_MEDIUM) == (True, "high", 1)
+    assert canadian_ct_head_rule(65, 13, [True] * 4, [True] * 2) == (True, "high", 7)
+
+
+def test_cchr_not_applicable_and_bad_input():
+    for age, gcs in ((30, 12), (30, 16), (30, 14.5), (15.9, 15), (float("nan"), 15)):
+        with pytest.raises(ValueError):
+            canadian_ct_head_rule(age, gcs, CCHR_NO_HIGH, CCHR_NO_MEDIUM)
+    for high, medium in (([False] * 3, CCHR_NO_MEDIUM), (CCHR_NO_HIGH, [False] * 3),
+                         ([None] + [False] * 3, CCHR_NO_MEDIUM), (CCHR_NO_HIGH, [2, False])):
+        with pytest.raises(ValueError):
+            canadian_ct_head_rule(30, 15, high, medium)

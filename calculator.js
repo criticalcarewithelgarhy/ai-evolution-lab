@@ -335,6 +335,7 @@ function qtcFridericia(qt, hr) {
 
 function fractionalExcretionSodium(una, pcr, pna, ucr) {
     // FENa (%): (UNa × PCr) / (PNa × UCr) × 100 — < 1% suggests prerenal AKI, > 2% intrinsic (unreliable on diuretics)
+    if (![una, pcr, pna, ucr].every(Number.isFinite)) throw new Error("UNa, PCr, PNa and UCr must be finite numbers");
     if (pna <= 0 || ucr <= 0) throw new Error("PNa and UCr must be > 0");
     if (una < 0 || pcr < 0) throw new Error("UNa and PCr must be >= 0");
     return Math.round((una * pcr) / (pna * ucr) * 100 * 100) / 100;
@@ -342,6 +343,7 @@ function fractionalExcretionSodium(una, pcr, pna, ucr) {
 
 function fractionalExcretionUrea(uurea, pcr, purea, ucr) {
     // FEUrea (%): (UUrea × PCr) / (PUrea × UCr) × 100 — < 35% suggests prerenal AKI; preferred over FENa on diuretics
+    if (![uurea, pcr, purea, ucr].every(Number.isFinite)) throw new Error("UUrea, PCr, PUrea and UCr must be finite numbers");
     if (purea <= 0 || ucr <= 0) throw new Error("PUrea and UCr must be > 0");
     if (uurea < 0 || pcr < 0) throw new Error("UUrea and PCr must be >= 0");
     return Math.round((uurea * pcr) / (purea * ucr) * 100 * 100) / 100;
@@ -349,6 +351,7 @@ function fractionalExcretionUrea(uurea, pcr, purea, ucr) {
 
 function fractionalExcretionPotassium(uk, pcr, pk, ucr) {
     // FEK (%): (UK × PCr) / (PK × UCr) × 100 — in hypokalaemia < 4% suggests extrarenal loss; > 10% suggests renal K wasting
+    if (![uk, pcr, pk, ucr].every(Number.isFinite)) throw new Error("UK, PCr, PK and UCr must be finite numbers");
     if (pk <= 0 || ucr <= 0) throw new Error("PK and UCr must be > 0");
     if (uk < 0 || pcr < 0) throw new Error("UK and PCr must be >= 0");
     return Math.round((uk * pcr) / (pk * ucr) * 100 * 100) / 100;

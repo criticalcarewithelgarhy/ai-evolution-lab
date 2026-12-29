@@ -553,6 +553,17 @@ test("fractional excretion potassium", () => {
     expect(fractionalExcretionPotassium(40, 1.0, 4, 100)).toBe(10);
 });
 
+test("fractional excretions reject missing values", () => {
+    // a null urine Na or plasma creatinine previously counted as 0, giving a FENa of 0% (false prerenal AKI)
+    for (const [formula, args] of [[fractionalExcretionSodium, [20, 2, 140, 100]], [fractionalExcretionUrea, [300, 2, 40, 100]], [fractionalExcretionPotassium, [40, 1.0, 4, 100]]]) {
+        expect(() => formula(...args)).not.toThrow();
+        for (let i = 0; i < args.length; i++) {
+            for (const missing of [undefined, null, NaN]) expect(() => formula(...args.with(i, missing))).toThrow();
+        }
+        expect(formula(...args.with(0, 0))).toBe(0);
+    }
+});
+
 test("serum-ascites albumin gradient", () => {
     // 3.5 − 1.2 = 2.3 g/dL (portal hypertension)
     expect(serumAscitesAlbuminGradient(3.5, 1.2)).toBe(2.3);

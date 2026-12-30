@@ -1494,3 +1494,12 @@ outcome: accepted
 metrics: lines=718 dead=0
 note: Simplified first (lines were 720, at the 720 threshold) by folding the separate 280/20 pulse-pressure and 18 years/400 kg/creatinine 0.1 cases in test_calculator.py into the existing message-checked loops (no case dropped), then made mean_arterial_pressure ask "was an extra digit typed in both (e.g. 1200/800 for 120/80)?" when a systolic above 300 and a diastolic above 200 are both ten times an accepted pair, because 1200/800 got only "Systolic outside 30–300", with cases added at the edges; 1,087,500 calls compared before and after showed no numerical change and 164,615 differing, all in that message; lines are now 718, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access after a first push was refused, the token insteadOf rewrite was applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0158
+date: 2026-12-30
+model: claude-sonnet-4-6
+idea: explain-pao2-misplaced-decimal
+outcome: accepted
+metrics: lines=719 dead=0
+note: Lines were 718 (below the 720 threshold) so no deletion was needed; made pf_ratio's "too low even in kPa — check for a misplaced decimal" error show the likely intended value (e.g. "0.95 for 95") when 100 times the PaO2 is at least 20 and possible for the entered FiO2, because 0.95 (typo for 95) got no example, with cases added at the edges; 683,400 calls compared before and after showed no numerical change and 15,638 differing, all in that message; lines are now 719, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, the token insteadOf rewrite was applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

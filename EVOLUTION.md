@@ -1527,3 +1527,13 @@ outcome: accepted
 metrics: lines=2236 dead=0
 note: SBP was flagged only above 180 mmHg, so SBP 140–180 with a MAP of 70–100 was shown green "Normal" (150/70 -> MAP 96.7), hiding isolated systolic hypertension where SBP is the target (ICH, dissection), so it now says so as warn, band unchanged, with tests at the SBP 140/180 and MAP 70/100 cut-offs, leaving all MAP numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0158
+date: 2026-12-30
+model: runtime-selected
+idea: crcl-no-height-low-weight-line
+outcome: accepted
+metrics: lines=2259 dead=0
+note: Without a height (or with a rejected one) weights from 40 kg to the 45.5/50 kg Devine floor got neither the < 40 kg underweight caveat nor the actual-weight line (age 25, 45 kg male, Cr 0.7 -> 102.7 green "Normal", yet BMI 14.7 at 175 cm is warned), so a neutral line now gives the height above which BMI is < 18.5 and suggests adding it, band and class unchanged, with tests at all cut-offs, leaving all CrCl numerical output unchanged (git tag push was refused; commit is on the branch).
+---

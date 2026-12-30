@@ -1506,3 +1506,13 @@ outcome: accepted
 metrics: lines=8866 dead=0
 note: Added a search box to app.py that hides cards whose title or formula does not match the typed words, because 123 calculators on one page could only be found by scrolling, with a test (page markup only; the filtering itself was checked in Chromium, not by the test suite), plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before the branch push, and the gen-wild-0161 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0162
+date: 2026-12-30
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag hypoxaemia with normal cao2
+outcome: accepted
+metrics: lines=8879 dead=0
+note: Made _cao2_interp() in app.py warn when SaO2 is below 90% although arterial O2 content is 16 mL/dL or more, because SaO2 75 with Hb 18 (18.2 mL/dL) was shown in green as "normal", with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviation: ran git show --stat on this generation's own commit; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before the branch push, and the gen-wild-0162 tag push was refused with HTTP 403.
+---

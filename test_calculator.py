@@ -296,3 +296,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for pplat, peep, cls, flagged in (("32", "20", "crit", True), ("30", "18", "normal", False), ("25", "13", "normal", False)):  # power <= 12 J/min and driving pressure 12 throughout; low power must not hide a plateau above 30
         body = client.post("/", data={"calc": "mp", "mp_rr": "12", "mp_vt": "300", "mp_ppeak": "35", "mp_pplat": pplat, "mp_peep": peep}).get_data(as_text=True)
         assert f'<div class="interp {cls}">≤ 12 J/min' in body and ("exceeds ARDSNet plateau limit" in body) == flagged, pplat
+    for hco3, cls, flagged in (("40", "warn", True), ("26", "normal", False), ("24", "normal", False), ("15", "warn", False)):  # no deficit is not the same as a normal bicarbonate
+        body = client.post("/", data={"calc": "bcd", "bcd_hco3": hco3, "bcd_wt": "70"}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">' in body and ("metabolic alkalosis or" in body) == flagged, hco3

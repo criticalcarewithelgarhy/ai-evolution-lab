@@ -526,6 +526,7 @@ def _pkl_interp(v, tbsa=20):
     return f"First 8 h: {v / 2:.0f} mL ({v / 16:.0f} mL/h); next 16 h: {v / 2:.0f} mL ({v / 32:.0f} mL/h) — titrate to urine output 0.5 mL/kg/h" + note, "warn" if note else "normal"
 
 def _bcd_interp(v, hco3=24):
+    if hco3 > 26: return f"No bicarbonate deficit — HCO₃⁻ {hco3:g} > 26 mEq/L: metabolic alkalosis or compensation for chronic hypercapnia; do not give bicarbonate, check pH and PaCO₂", "warn"
     if v <= 0: return "No bicarbonate deficit (HCO₃⁻ ≥ 24)", "normal"
     sev = f" · HCO₃⁻ {hco3:g} < 10 mEq/L — severe metabolic acidosis, check pH and AG" if hco3 < 10 else ""
     return f"Replace ~half ({v / 2:.0f} mEq ≈ {v / 2:.0f} mL 8.4% NaHCO₃, 1 mEq/mL) over first hours, recheck ABG — benefit mainly if pH < 7.1 or AKI" + sev, "crit" if sev else "warn"

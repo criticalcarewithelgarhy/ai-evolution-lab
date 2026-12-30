@@ -1512,3 +1512,13 @@ outcome: accepted
 metrics: lines=10879 dead=0
 note: Added MELD 3.0 for adults with end-stage liver disease (Kim 2021: adds female sex 1.33 and albumin to MELD-Na, creatinine capped at 3.0, 6–40) with 4 tests and a Flask card following SAPS II; the equation, the sodium, albumin and creatinine bounds and the 6–40 range were confirmed by a web search summary, but no source was opened, and the dialysis rule (creatinine set to 3.0), the floors of 1.0, the authorship and the 2023 adoption date are from model knowledge; no mortality percentage is shown, the separate equation for ages 12–17 is not implemented, and the < 10 and < 20 colour bands and the albumin g/L check are implementation choices; calculator.py, test_calculator.py and app.py were read in full; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0157 exists locally only.
 ---
+
+---
+gen: breadth-0158
+date: 2026-12-30
+model: claude-sonnet-4-6
+idea: add albi grade
+outcome: accepted
+metrics: lines=10935 dead=0
+note: Added the ALBI (albumin-bilirubin) grade of liver function in hepatocellular carcinoma (Johnson 2015: 0.66 × log10 bilirubin in µmol/L − 0.085 × albumin in g/L; grade 1 ≤ −2.60, grade 2 to −1.39, grade 3 above) with 4 tests and a Flask card following MELD 3.0; the formula and cut-offs were confirmed by a web search summary, but no source was opened, and no survival figures are shown because the search did not return them; taking mg/dL and g/dL and converting them, the albumin g/L check and grading on the unrounded score are implementation choices; calculator.py, test_calculator.py and app.py were read in full; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and re-added to the git proxy scope, and the tag push was again rejected (HTTP 403) so gen-breadth-0158 exists locally only.
+---

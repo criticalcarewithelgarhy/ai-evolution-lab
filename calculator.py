@@ -3203,3 +3203,32 @@ def saps_ii(age: float, heart_rate: float, systolic: float, temperature_c: float
     score += SAPS_II_ADMISSION[admission] + SAPS_II_CHRONIC[chronic]
     x = -7.7631 + 0.0737 * score + 0.9971 * math.log(score + 1)
     return score, round(100 / (1 + math.exp(-x)), 1)
+
+
+def meld_3(creatinine: float, bilirubin: float, inr: float, sodium: float, albumin: float, sex: str,
+           dialysis: bool = False) -> int:
+    """
+    MELD 3.0 (Kim 2021; OPTN allocation score since 2023) for adults with end-stage liver disease, 6-40; higher = worse.
+    1.33 (female) + 4.56 ln(bili) + 0.82 (137 - Na) - 0.24 (137 - Na) ln(bili) + 9.09 ln(INR) + 11.14 ln(Cr)
+    + 1.85 (3.5 - alb) - 1.83 (3.5 - alb) ln(Cr) + 6, rounded to an integer.
+    Bounds: Cr, bilirubin, INR floored at 1.0; Cr capped at 3.0 (set to 3.0 if dialysis >= 2x/week or 24 h CVVHD
+    in the past week); Na 125-137; albumin 1.5-3.5. Creatinine and bilirubin mg/dL, Na mmol/L, albumin g/dL.
+    Ages 12-17 use a different equation, which is not implemented. meld_na is the older 2016 score.
+    """
+    for name, v in (("Creatinine", creatinine), ("Bilirubin", bilirubin), ("INR", inr), ("Sodium", sodium),
+                    ("Albumin", albumin)):
+        if not 0 < v < math.inf:
+            raise ValueError(f"{name} must be a positive number")
+    if albumin > 10:
+        raise ValueError("Albumin must be in g/dL, not g/L")
+    if sex.lower() not in ("m", "male", "f", "female"):
+        raise ValueError("Sex must be 'male' or 'female'")
+    ln_cr = math.log(3.0 if dialysis else min(max(creatinine, 1.0), 3.0))
+    ln_bili = math.log(max(bilirubin, 1.0))
+    na_gap = 137 - min(max(sodium, 125.0), 137.0)
+    alb_gap = 3.5 - min(max(albumin, 1.5), 3.5)
+    score = (6 + 4.56 * ln_bili + 0.82 * na_gap - 0.24 * na_gap * ln_bili + 9.09 * math.log(max(inr, 1.0))
+             + 11.14 * ln_cr + 1.85 * alb_gap - 1.83 * alb_gap * ln_cr)
+    if sex.lower() in ("f", "female"):
+        score += 1.33
+    return min(round(score), 40)

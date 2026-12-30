@@ -3576,3 +3576,37 @@ def test_saps_ii_bad_input():
                 {"wbc": -1}, {"gcs": 2}, {"gcs": 14.5}, {"pf": 0}, {"admission": "surgical"}, {"chronic": "yes"}):
         with pytest.raises(ValueError):
             _saps(**bad)
+
+
+from calculator import meld_3
+
+
+def test_meld_3_floor_and_cap():
+    assert meld_3(0.5, 0.4, 0.9, 140, 4.2, "male") == 6
+    # female: 6 + 1.33 = 7.33
+    assert meld_3(0.5, 0.4, 0.9, 140, 4.2, "female") == 7
+    assert meld_3(5, 40, 6, 120, 1.0, "female") == 40
+
+
+def test_meld_3_worked_example():
+    # 5.010 + 5.74 - 1.846 + 6.301 + 7.722 + 1.85 - 1.268 + 6 = 29.51; female + 1.33 = 30.84
+    assert meld_3(2, 3, 2, 130, 2.5, "male") == 30
+    assert meld_3(2, 3, 2, 130, 2.5, "female") == 31
+
+
+def test_meld_3_bounds_and_dialysis():
+    # Cr 3.0 only: 6 + 11.14 x 1.0986 = 18.24
+    assert [meld_3(cr, 1, 1, 137, 3.5, "male") for cr in (3, 4, 8)] == [18, 18, 18]
+    assert meld_3(1, 1, 1, 137, 3.5, "male", dialysis=True) == 18
+    # Na 125 only: 6 + 0.82 x 12 = 15.84; albumin 1.5 only: 6 + 3.7 = 9.7
+    assert [meld_3(1, 1, 1, na, 3.5, "male") for na in (125, 110)] == [16, 16]
+    assert [meld_3(1, 1, 1, 137, alb, "male") for alb in (1.5, 1.0)] == [10, 10]
+
+
+def test_meld_3_bad_input():
+    good = [1, 1, 1, 137, 3.5, "male"]
+    for i, bad in ((0, 0), (1, 0), (2, -1), (3, 0), (4, 0), (4, 35), (0, float("nan")), (5, "x")):
+        args = list(good)
+        args[i] = bad
+        with pytest.raises(ValueError):
+            meld_3(*args)

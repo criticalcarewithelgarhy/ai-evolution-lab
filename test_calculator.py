@@ -18,449 +18,110 @@ from calculator import (
 )
 
 
-def test_map_typical():
-    assert mean_arterial_pressure(120, 80) == 93.3
+# Known inputs and the exact output each formula must return: (case name, formula, arguments, expected).
+KNOWN_VALUES = [
+    ("map_typical", mean_arterial_pressure, (120, 80), 93.3),
+    ("map_hypotension", mean_arterial_pressure, (90, 60), 70.0),
+    ("pf_ratio_normal", pf_ratio, (100, 1.0), 100.0),
+    ("pf_ratio_ards", pf_ratio, (60, 0.8), 75.0),  # PaO2 60, FiO2 0.8 → 75 (severe ARDS)
+    ("anion_gap_normal", anion_gap, (140, 104, 24), 12.0),  # Na 140, Cl 104, HCO3 24 → 12
+    ("anion_gap_elevated", anion_gap, (138, 98, 10), 30.0),  # DKA-like: Na 138, Cl 98, HCO3 10 → 30
+    ("corrected_ag_normal_albumin", corrected_anion_gap, (140, 104, 24, 4.0), 12.0),  # Albumin 4.0 → no correction: 140 - (104 + 24) = 12
+    ("corrected_ag_hypoalbuminaemia", corrected_anion_gap, (140, 104, 24, 2.0), 17.0),  # Albumin 2.0: 12 + 2.5 * (4.0 - 2.0) = 17
+    ("crcl_male", creatinine_clearance, (50, 70, 1.0, "male"), 87.5),  # 50yo, 70kg, Cr 1.0 → 87.5  (Cockcroft-Gault: (90×70)/72)
+    ("crcl_female", creatinine_clearance, (50, 70, 1.0, "female"), 74.4),  # Same but female → 74.4  (87.5 × 0.85)
+    ("corrected_sodium_normoglycaemia", corrected_sodium, (140, 100), 140.0),  # Glucose = 100 → no correction
+    ("corrected_sodium_hyperglycaemia", corrected_sodium, (140, 500), 146.4),  # Glucose 500: 140 + 1.6 * (500-100)/100 = 140 + 6.4 = 146.4
+    ("corrected_sodium_hillier", corrected_sodium, (140, 500, 2.4), 149.6),  # Hillier factor 2.4, glucose 500: 140 + 2.4 * 4 = 149.6
+    ("winters_dka", winters_formula, (10,), 23.0),  # HCO3 10: 1.5 * 10 + 8 = 23
+    ("winters_fractional", winters_formula, (15.5,), 31.2),  # HCO3 15.5: 1.5 * 15.5 + 8 = 31.25 → 31.2
+    ("alkalosis_expected_paco2", alkalosis_expected_paco2, (34,), 44.8),  # HCO3 34: 0.7 * 34 + 21 = 44.8
+    ("alkalosis_expected_paco2_fractional", alkalosis_expected_paco2, (30.5,), round(0.7 * 30.5 + 21, 1)),  # HCO3 30.5: 0.7 * 30.5 + 21 = 42.35 → 42.4 (float rounding)
+    ("delta_ratio_pure_hagma", delta_ratio, (138, 98, 10), 1.29),  # Na 138, Cl 98, HCO3 10 → AG 30; (30-12)/(24-10) = 1.29
+    ("delta_ratio_mixed_nagma", delta_ratio, (140, 110, 12), 0.5),  # Na 140, Cl 110, HCO3 12 → AG 18; (18-12)/(24-12) = 0.5
+    ("aa_gradient_room_air", aa_gradient, (90, 40, 0.21), 9.7),  # FiO2 0.21, PaCO2 40, PaO2 90: 0.21*713 - 50 = 99.73 → 9.7
+    ("aa_gradient_high_fio2", aa_gradient, (100, 40, 1.0), 563.0),  # FiO2 1.0, PaCO2 40, PaO2 100: 713 - 50 - 100 = 563
+    ("osmolality_normal", serum_osmolality, (140, 90, 14), 290.0),  # 2*140 + 90/18 + 14/2.8 = 280 + 5 + 5 = 290
+    ("osmolality_hyperglycaemia", serum_osmolality, (130, 600, 28), 303.3),  # 2*130 + 600/18 + 28/2.8 = 260 + 33.33 + 10 = 303.3
+    ("corrected_calcium_normal_albumin", corrected_calcium, (9.0, 4.0), 9.0),  # Albumin 4.0 → no correction
+    ("corrected_calcium_hypoalbuminaemia", corrected_calcium, (7.6, 2.0), 9.2),  # Ca 7.6, albumin 2.0: 7.6 + 0.8 * 2.0 = 9.2
+    ("pbw_male", predicted_body_weight, (175, "male"), 70.6),  # 175 cm male: 50 + 0.91 * 22.6 = 70.566 → 70.6
+    ("pbw_female", predicted_body_weight, (160, "female"), 52.4),  # 160 cm female: 45.5 + 0.91 * 7.6 = 52.416 → 52.4
+    ("shock_index_normal", shock_index, (70, 120), 0.58),  # HR 70, SBP 120 → 0.58
+    ("shock_index_shock", shock_index, (120, 90), 1.33),  # HR 120, SBP 90 → 1.33
+    ("fwd_male", free_water_deficit, (160, 70, "male"), 6.0),  # 70 kg male, Na 160: 42 * (160/140 - 1) = 6.0
+    ("fwd_female", free_water_deficit, (154, 60, "female"), 3.0),  # 60 kg female, Na 154: 30 * 0.1 = 3.0
+    ("rox_typical", rox_index, (95, 0.5, 20), 9.5),  # SpO2 95, FiO2 0.5, RR 20 → 190 / 20 = 9.5
+    ("rox_failure_range", rox_index, (88, 0.8, 30), 3.67),  # SpO2 88, FiO2 0.8, RR 30 → 110 / 30 = 3.67
+    ("qsofa_zero", qsofa_score, (16, 120, False), 0),
+    ("qsofa_full", qsofa_score, (22, 100, True), 3),  # RR 22, SBP 100, altered → 3 (thresholds inclusive)
+    ("dp_typical", driving_pressure, (25, 10), 15.0),  # Pplat 25, PEEP 10 → 15
+    ("dp_high", driving_pressure, (32.5, 8), 24.5),
+    ("oi_typical", oxygenation_index, (0.6, 15, 75), 12.0),  # FiO2 0.6, mPaw 15, PaO2 75 → 900 / 75 = 12
+    ("oi_severe", oxygenation_index, (1.0, 25, 55), 45.5),  # FiO2 1.0, mPaw 25, PaO2 55 → 2500 / 55 = 45.45 → 45.5
+    ("sf_typical", sf_ratio, (92, 0.4), 230.0),  # SpO2 92 %, FiO2 0.4 → 230
+    ("sf_room_air", sf_ratio, (97, 0.21), 461.9),
+    ("cstat_typical", static_compliance, (450, 25, 10), 30.0),  # VT 450 mL, Pplat 25, PEEP 10 → 30
+    ("cstat_normal", static_compliance, (500, 15, 5), 50.0),  # VT 500, Pplat 15, PEEP 5 → 50
+    ("rsbi_typical", rsbi, (20, 400), 50.0),  # RR 20, VT 400 mL → 20 / 0.4 = 50
+    ("rsbi_failure_range", rsbi, (35, 250), 140.0),  # RR 35, VT 250 mL → 35 / 0.25 = 140
+    ("qtc_hr60_unchanged", qtc_bazett, (400, 60), 400.0),  # HR 60 → RR 1 s → QTc = QT
+    ("qtc_tachycardia", qtc_bazett, (360, 100), 464.8),  # QT 360, HR 100 → RR 0.6 → 360 / sqrt(0.6) = 464.8
+    ("fena_prerenal", fractional_excretion_sodium, (10, 140, 100, 2), 0.14),  # UNa 10, PNa 140, UCr 100, PCr 2 → 10×2/(140×100)×100 = 0.14
+    ("fena_atn", fractional_excretion_sodium, (60, 135, 40, 3), 3.33),  # UNa 60, PNa 135, UCr 40, PCr 3 → 60×3/(135×40)×100 = 3.33
+    ("feurea_prerenal", fractional_excretion_urea, (500, 50, 100, 2), 20.0),  # UUrea 500, PUrea 50, UCr 100, PCr 2 → 500×2/(50×100)×100 = 20.0
+    ("feurea_atn", fractional_excretion_urea, (300, 60, 40, 5), 62.5),  # UUrea 300, PUrea 60, UCr 40, PCr 5 → 300×5/(60×40)×100 = 62.5
+    ("vr_normal", ventilatory_ratio, (7.5, 37.5, 75), 1.0),  # VE 7.5 L/min, PaCO2 37.5, PBW 75 → 281250 / 281250 = 1.0
+    ("vr_high_dead_space", ventilatory_ratio, (12, 50, 60), 2.67),  # VE 12, PaCO2 50, PBW 60 → 600000 / 225000 = 2.67
+    ("parkland_typical", parkland_formula, (70, 30), 8400.0),  # 70 kg, 30% TBSA → 4 × 70 × 30 = 8400 mL / 24 h
+    ("parkland_small_burn", parkland_formula, (80, 10), 3200.0),  # 80 kg, 10% TBSA → 3200 mL
+    ("bcd_typical", bicarbonate_deficit, (10, 70), 490.0),  # HCO3 10, 70 kg → 0.5 × 70 × 14 = 490 mEq
+    ("bcd_no_deficit", bicarbonate_deficit, (28, 60), -120.0),  # HCO3 28, 60 kg → 0.5 × 60 × −4 = −120
+    ("cpp_typical", cerebral_perfusion_pressure, (85, 15), 70.0),  # MAP 85, ICP 15 → 70 mmHg
+    ("cpp_low", cerebral_perfusion_pressure, (70.5, 25), 45.5),  # MAP 70.5, ICP 25 → 45.5 mmHg
+    ("gcs_normal", glasgow_coma_scale, (4, 5, 6), 15),
+    ("gcs_severe", glasgow_coma_scale, (2, 2, 4), 8),  # E2 V2 M4 → 8
+    ("do2_typical", oxygen_delivery, (5, 15, 98, 100), 999.9),  # CO 5, Hb 15, SaO2 98, PaO2 100 → 5 × (19.698 + 0.3) × 10 = 999.9
+    ("do2_anaemia", oxygen_delivery, (4, 7, 90, 60), 344.9),  # CO 4, Hb 7, SaO2 90, PaO2 60 → 4 × (8.442 + 0.18) × 10 = 344.9
+    ("mp_typical", mechanical_power, (20, 450, 30, 25, 10), 19.8),  # 0.098 × 20 × 0.45 × (30 − 15/2) = 19.845 → 19.8
+    ("mp_low", mechanical_power, (14, 400, 20, 15, 5), 8.2),  # 0.098 × 14 × 0.4 × (20 − 10/2) = 8.232 → 8.2
+    ("am_normal_saline", adrogue_madias, (120, 154, 70, "male"), 0.8),  # Na 120, 0.9% saline (154), 70 kg male: (154 − 120) / (42 + 1) = 0.79 → 0.8
+    ("am_d5w_female", adrogue_madias, (160, 0, 60, "female"), -5.2),  # Na 160, D5W (0), 60 kg female: (0 − 160) / (30 + 1) = −5.16 → −5.2
+    ("total_body_water_male", total_body_water, (70, "male"), pytest.approx(42.0)),
+    ("total_body_water_female", total_body_water, (60, "F"), pytest.approx(30.0)),
+    ("ci_typical", cardiac_index, (5, 170, 70), 2.75),  # BSA = sqrt(170 × 70 / 3600) ≈ 1.818 m²; CI = 5 / 1.818 ≈ 2.75
+    ("ci_low_output", cardiac_index, (3.5, 180, 90), 1.65),  # BSA = sqrt(180 × 90 / 3600) = 2.121 m²; CI = 3.5 / 2.121 ≈ 1.65
+    ("o2er_normal", oxygen_extraction_ratio, (98, 70), 28.6),  # (98 − 70) / 98 × 100 = 28.57 → 28.6
+    ("o2er_high", oxygen_extraction_ratio, (95, 50), 47.4),  # (95 − 50) / 95 × 100 = 47.37 → 47.4
+    ("qtc_fridericia_hr60_equals_qt", qtc_fridericia, (400, 60), 400.0),  # RR = 1 s at HR 60, so QTc = QT
+    ("qtc_fridericia_tachycardia", qtc_fridericia, (320, 120), 403.2),  # HR 120: RR 0.5 s, cbrt(0.5) = 0.7937; 320 / 0.7937 = 403.2 (Bazett would give 452.5)
+    ("uo_adequate", urine_output_rate, (420, 70, 6), 1.0),  # 420 / (70 × 6) = 1.0
+    ("uo_oliguria", urine_output_rate, (180, 80, 6), 0.38),  # 180 / (80 × 6) = 0.375 → 0.38
+    ("lactate_clearance_adequate", lactate_clearance, (4.0, 3.0), 25.0),  # (4.0 − 3.0) / 4.0 × 100 = 25.0
+    ("lactate_clearance_rising", lactate_clearance, (2.0, 3.0), -50.0),  # (2.0 − 3.0) / 2.0 × 100 = −50.0
+    ("dead_space_fraction_normal", dead_space_fraction, (40, 28), 0.3),  # (40 − 28) / 40 = 0.3
+    ("dead_space_fraction_high", dead_space_fraction, (50, 20), 0.6),  # (50 − 20) / 50 = 0.6
+    ("henderson_hasselbalch_normal", henderson_hasselbalch_ph, (24, 40), 7.4),  # 6.1 + log10(24 / (0.03 × 40)) = 6.1 + log10(20) = 7.40
+    ("henderson_hasselbalch_acidosis", henderson_hasselbalch_ph, (12, 26), 7.29),  # 6.1 + log10(12 / (0.03 × 26)) = 6.1 + log10(15.385) = 7.29
+    ("strong_ion_difference_normal", strong_ion_difference, (140, 4, 104), 40.0),  # 140 + 4 − 104 − 0 = 40
+    ("strong_ion_difference_low", strong_ion_difference, (138, 4.2, 112, 3.5), 26.7),  # 138 + 4.2 − 112 − 3.5 = 26.7
+    ("svr_normal", systemic_vascular_resistance, (85, 8, 5), 1232),  # 80 × (85 − 8) / 5 = 1232
+    ("svr_low_septic", systemic_vascular_resistance, (60, 10, 8), 500),  # 80 × (60 − 10) / 8 = 500
+    ("pvr_normal", pulmonary_vascular_resistance, (18, 10, 5), 128),  # 80 × (18 − 10) / 5 = 128
+    ("pvr_raised", pulmonary_vascular_resistance, (40, 10, 4), 600),  # 80 × (40 − 10) / 4 = 600
+    ("co2_gap_values_1", co2_gap, (45, 40), 5.0),
+    ("co2_gap_values_2", co2_gap, (49.5, 40.2), 9.3),
+]
 
 
-def test_map_hypotension():
-    assert mean_arterial_pressure(90, 60) == 70.0
-
-
-def test_pf_ratio_normal():
-    assert pf_ratio(100, 1.0) == 100.0
-
-
-def test_pf_ratio_ards():
-    # PaO2 60, FiO2 0.8 → 75 (severe ARDS)
-    assert pf_ratio(60, 0.8) == 75.0
-
-
-def test_anion_gap_normal():
-    # Na 140, Cl 104, HCO3 24 → 12
-    assert anion_gap(140, 104, 24) == 12.0
-
-
-def test_anion_gap_elevated():
-    # DKA-like: Na 138, Cl 98, HCO3 10 → 30
-    assert anion_gap(138, 98, 10) == 30.0
-
-
-def test_corrected_ag_normal_albumin():
-    # Albumin 4.0 → no correction: 140 - (104 + 24) = 12
-    assert corrected_anion_gap(140, 104, 24, 4.0) == 12.0
-
-
-def test_corrected_ag_hypoalbuminaemia():
-    # Albumin 2.0: 12 + 2.5 * (4.0 - 2.0) = 17
-    assert corrected_anion_gap(140, 104, 24, 2.0) == 17.0
-
-
-def test_crcl_male():
-    # 50yo, 70kg, Cr 1.0 → 87.5  (Cockcroft-Gault: (90×70)/72)
-    assert creatinine_clearance(50, 70, 1.0, "male") == 87.5
-
-
-def test_crcl_female():
-    # Same but female → 74.4  (87.5 × 0.85)
-    assert creatinine_clearance(50, 70, 1.0, "female") == 74.4
-
-
-def test_corrected_sodium_normoglycaemia():
-    # Glucose = 100 → no correction
-    assert corrected_sodium(140, 100) == 140.0
-
-
-def test_corrected_sodium_hyperglycaemia():
-    # Glucose 500: 140 + 1.6 * (500-100)/100 = 140 + 6.4 = 146.4
-    assert corrected_sodium(140, 500) == 146.4
-
-
-def test_corrected_sodium_hillier():
-    # Hillier factor 2.4, glucose 500: 140 + 2.4 * 4 = 149.6
-    assert corrected_sodium(140, 500, 2.4) == 149.6
-
-
-def test_winters_dka():
-    # HCO3 10: 1.5 * 10 + 8 = 23
-    assert winters_formula(10) == 23.0
-
-
-def test_winters_fractional():
-    # HCO3 15.5: 1.5 * 15.5 + 8 = 31.25 → 31.2
-    assert winters_formula(15.5) == 31.2
-
-
-def test_alkalosis_expected_paco2():
-    # HCO3 34: 0.7 * 34 + 21 = 44.8
-    assert alkalosis_expected_paco2(34) == 44.8
-
-
-def test_alkalosis_expected_paco2_fractional():
-    # HCO3 30.5: 0.7 * 30.5 + 21 = 42.35 → 42.4 (float rounding)
-    assert alkalosis_expected_paco2(30.5) == round(0.7 * 30.5 + 21, 1)
-
-
-def test_delta_ratio_pure_hagma():
-    # Na 138, Cl 98, HCO3 10 → AG 30; (30-12)/(24-10) = 1.29
-    assert delta_ratio(138, 98, 10) == 1.29
-
-
-def test_delta_ratio_mixed_nagma():
-    # Na 140, Cl 110, HCO3 12 → AG 18; (18-12)/(24-12) = 0.5
-    assert delta_ratio(140, 110, 12) == 0.5
-
-
-def test_aa_gradient_room_air():
-    # FiO2 0.21, PaCO2 40, PaO2 90: 0.21*713 - 50 = 99.73 → 9.7
-    assert aa_gradient(90, 40, 0.21) == 9.7
-
-
-def test_aa_gradient_high_fio2():
-    # FiO2 1.0, PaCO2 40, PaO2 100: 713 - 50 - 100 = 563
-    assert aa_gradient(100, 40, 1.0) == 563.0
-
-
-def test_osmolality_normal():
-    # 2*140 + 90/18 + 14/2.8 = 280 + 5 + 5 = 290
-    assert serum_osmolality(140, 90, 14) == 290.0
-
-
-def test_osmolality_hyperglycaemia():
-    # 2*130 + 600/18 + 28/2.8 = 260 + 33.33 + 10 = 303.3
-    assert serum_osmolality(130, 600, 28) == 303.3
-
-
-def test_corrected_calcium_normal_albumin():
-    # Albumin 4.0 → no correction
-    assert corrected_calcium(9.0, 4.0) == 9.0
-
-
-def test_corrected_calcium_hypoalbuminaemia():
-    # Ca 7.6, albumin 2.0: 7.6 + 0.8 * 2.0 = 9.2
-    assert corrected_calcium(7.6, 2.0) == 9.2
-
-
-def test_pbw_male():
-    # 175 cm male: 50 + 0.91 * 22.6 = 70.566 → 70.6
-    assert predicted_body_weight(175, "male") == 70.6
-
-
-def test_pbw_female():
-    # 160 cm female: 45.5 + 0.91 * 7.6 = 52.416 → 52.4
-    assert predicted_body_weight(160, "female") == 52.4
-
-
-def test_shock_index_normal():
-    # HR 70, SBP 120 → 0.58
-    assert shock_index(70, 120) == 0.58
-
-
-def test_shock_index_shock():
-    # HR 120, SBP 90 → 1.33
-    assert shock_index(120, 90) == 1.33
-
-
-def test_fwd_male():
-    # 70 kg male, Na 160: 42 * (160/140 - 1) = 6.0
-    assert free_water_deficit(160, 70, "male") == 6.0
-
-
-def test_fwd_female():
-    # 60 kg female, Na 154: 30 * 0.1 = 3.0
-    assert free_water_deficit(154, 60, "female") == 3.0
+@pytest.mark.parametrize("formula, args, expected", [pytest.param(*c[1:], id=c[0]) for c in KNOWN_VALUES])
+def test_known_values(formula, args, expected):
+    assert formula(*args) == expected
 
 
 def test_disclaimer_present():
     assert "NOT FOR CLINICAL USE" in DISCLAIMER
 
-
-def test_rox_typical():
-    # SpO2 95, FiO2 0.5, RR 20 → 190 / 20 = 9.5
-    assert rox_index(95, 0.5, 20) == 9.5
-
-
-def test_rox_failure_range():
-    # SpO2 88, FiO2 0.8, RR 30 → 110 / 30 = 3.67
-    assert rox_index(88, 0.8, 30) == 3.67
-
-
-def test_qsofa_zero():
-    assert qsofa_score(16, 120, False) == 0
-
-
-def test_qsofa_full():
-    # RR 22, SBP 100, altered → 3 (thresholds inclusive)
-    assert qsofa_score(22, 100, True) == 3
-
-
-def test_dp_typical():
-    # Pplat 25, PEEP 10 → 15
-    assert driving_pressure(25, 10) == 15.0
-
-
-def test_dp_high():
-    assert driving_pressure(32.5, 8) == 24.5
-
-
-def test_oi_typical():
-    # FiO2 0.6, mPaw 15, PaO2 75 → 900 / 75 = 12
-    assert oxygenation_index(0.6, 15, 75) == 12.0
-
-
-def test_oi_severe():
-    # FiO2 1.0, mPaw 25, PaO2 55 → 2500 / 55 = 45.45 → 45.5
-    assert oxygenation_index(1.0, 25, 55) == 45.5
-
-
-def test_sf_typical():
-    # SpO2 92 %, FiO2 0.4 → 230
-    assert sf_ratio(92, 0.4) == 230.0
-
-
-def test_sf_room_air():
-    assert sf_ratio(97, 0.21) == 461.9
-
-
-def test_cstat_typical():
-    # VT 450 mL, Pplat 25, PEEP 10 → 30
-    assert static_compliance(450, 25, 10) == 30.0
-
-
-def test_cstat_normal():
-    # VT 500, Pplat 15, PEEP 5 → 50
-    assert static_compliance(500, 15, 5) == 50.0
-
-
-def test_rsbi_typical():
-    # RR 20, VT 400 mL → 20 / 0.4 = 50
-    assert rsbi(20, 400) == 50.0
-
-
-def test_rsbi_failure_range():
-    # RR 35, VT 250 mL → 35 / 0.25 = 140
-    assert rsbi(35, 250) == 140.0
-
-
-def test_qtc_hr60_unchanged():
-    # HR 60 → RR 1 s → QTc = QT
-    assert qtc_bazett(400, 60) == 400.0
-
-
-def test_qtc_tachycardia():
-    # QT 360, HR 100 → RR 0.6 → 360 / sqrt(0.6) = 464.8
-    assert qtc_bazett(360, 100) == 464.8
-
-
-def test_fena_prerenal():
-    # UNa 10, PNa 140, UCr 100, PCr 2 → 10×2/(140×100)×100 = 0.14
-    assert fractional_excretion_sodium(10, 140, 100, 2) == 0.14
-
-
-def test_fena_atn():
-    # UNa 60, PNa 135, UCr 40, PCr 3 → 60×3/(135×40)×100 = 3.33
-    assert fractional_excretion_sodium(60, 135, 40, 3) == 3.33
-
-
-def test_feurea_prerenal():
-    # UUrea 500, PUrea 50, UCr 100, PCr 2 → 500×2/(50×100)×100 = 20.0
-    assert fractional_excretion_urea(500, 50, 100, 2) == 20.0
-
-
-def test_feurea_atn():
-    # UUrea 300, PUrea 60, UCr 40, PCr 5 → 300×5/(60×40)×100 = 62.5
-    assert fractional_excretion_urea(300, 60, 40, 5) == 62.5
-
-
-def test_vr_normal():
-    # VE 7.5 L/min, PaCO2 37.5, PBW 75 → 281250 / 281250 = 1.0
-    assert ventilatory_ratio(7.5, 37.5, 75) == 1.0
-
-
-def test_vr_high_dead_space():
-    # VE 12, PaCO2 50, PBW 60 → 600000 / 225000 = 2.67
-    assert ventilatory_ratio(12, 50, 60) == 2.67
-
-
-def test_parkland_typical():
-    # 70 kg, 30% TBSA → 4 × 70 × 30 = 8400 mL / 24 h
-    assert parkland_formula(70, 30) == 8400.0
-
-
-def test_parkland_small_burn():
-    # 80 kg, 10% TBSA → 3200 mL
-    assert parkland_formula(80, 10) == 3200.0
-
-
-def test_bcd_typical():
-    # HCO3 10, 70 kg → 0.5 × 70 × 14 = 490 mEq
-    assert bicarbonate_deficit(10, 70) == 490.0
-
-
-def test_bcd_no_deficit():
-    # HCO3 28, 60 kg → 0.5 × 60 × −4 = −120
-    assert bicarbonate_deficit(28, 60) == -120.0
-
-
-def test_cpp_typical():
-    # MAP 85, ICP 15 → 70 mmHg
-    assert cerebral_perfusion_pressure(85, 15) == 70.0
-
-
-def test_cpp_low():
-    # MAP 70.5, ICP 25 → 45.5 mmHg
-    assert cerebral_perfusion_pressure(70.5, 25) == 45.5
-
-
-def test_gcs_normal():
-    assert glasgow_coma_scale(4, 5, 6) == 15
-
-
-def test_gcs_severe():
-    # E2 V2 M4 → 8
-    assert glasgow_coma_scale(2, 2, 4) == 8
-
-
-def test_do2_typical():
-    # CO 5, Hb 15, SaO2 98, PaO2 100 → 5 × (19.698 + 0.3) × 10 = 999.9
-    assert oxygen_delivery(5, 15, 98, 100) == 999.9
-
-
-def test_do2_anaemia():
-    # CO 4, Hb 7, SaO2 90, PaO2 60 → 4 × (8.442 + 0.18) × 10 = 344.9
-    assert oxygen_delivery(4, 7, 90, 60) == 344.9
-
-
-def test_mp_typical():
-    # 0.098 × 20 × 0.45 × (30 − 15/2) = 19.845 → 19.8
-    assert mechanical_power(20, 450, 30, 25, 10) == 19.8
-
-
-def test_mp_low():
-    # 0.098 × 14 × 0.4 × (20 − 10/2) = 8.232 → 8.2
-    assert mechanical_power(14, 400, 20, 15, 5) == 8.2
-
-
-def test_am_normal_saline():
-    # Na 120, 0.9% saline (154), 70 kg male: (154 − 120) / (42 + 1) = 0.79 → 0.8
-    assert adrogue_madias(120, 154, 70, "male") == 0.8
-
-
-def test_am_d5w_female():
-    # Na 160, D5W (0), 60 kg female: (0 − 160) / (30 + 1) = −5.16 → −5.2
-    assert adrogue_madias(160, 0, 60, "female") == -5.2
-
-
-def test_total_body_water_male():
-    assert total_body_water(70, "male") == pytest.approx(42.0)
-
-
-def test_total_body_water_female():
-    assert total_body_water(60, "F") == pytest.approx(30.0)
-
-
-def test_ci_typical():
-    # BSA = sqrt(170 × 70 / 3600) ≈ 1.818 m²; CI = 5 / 1.818 ≈ 2.75
-    assert cardiac_index(5, 170, 70) == 2.75
-
-
-def test_ci_low_output():
-    # BSA = sqrt(180 × 90 / 3600) = 2.121 m²; CI = 3.5 / 2.121 ≈ 1.65
-    assert cardiac_index(3.5, 180, 90) == 1.65
-
-
-def test_o2er_normal():
-    # (98 − 70) / 98 × 100 = 28.57 → 28.6
-    assert oxygen_extraction_ratio(98, 70) == 28.6
-
-
-def test_o2er_high():
-    # (95 − 50) / 95 × 100 = 47.37 → 47.4
-    assert oxygen_extraction_ratio(95, 50) == 47.4
-
-
-def test_qtc_fridericia_hr60_equals_qt():
-    # RR = 1 s at HR 60, so QTc = QT
-    assert qtc_fridericia(400, 60) == 400.0
-
-
-def test_qtc_fridericia_tachycardia():
-    # HR 120: RR 0.5 s, cbrt(0.5) = 0.7937; 320 / 0.7937 = 403.2 (Bazett would give 452.5)
-    assert qtc_fridericia(320, 120) == 403.2
-
-
-def test_uo_adequate():
-    # 420 / (70 × 6) = 1.0
-    assert urine_output_rate(420, 70, 6) == 1.0
-
-
-def test_uo_oliguria():
-    # 180 / (80 × 6) = 0.375 → 0.38
-    assert urine_output_rate(180, 80, 6) == 0.38
-
-
-def test_lactate_clearance_adequate():
-    # (4.0 − 3.0) / 4.0 × 100 = 25.0
-    assert lactate_clearance(4.0, 3.0) == 25.0
-
-
-def test_lactate_clearance_rising():
-    # (2.0 − 3.0) / 2.0 × 100 = −50.0
-    assert lactate_clearance(2.0, 3.0) == -50.0
-
-
-def test_dead_space_fraction_normal():
-    # (40 − 28) / 40 = 0.3
-    assert dead_space_fraction(40, 28) == 0.3
-
-
-def test_dead_space_fraction_high():
-    # (50 − 20) / 50 = 0.6
-    assert dead_space_fraction(50, 20) == 0.6
-
-
-def test_henderson_hasselbalch_normal():
-    # 6.1 + log10(24 / (0.03 × 40)) = 6.1 + log10(20) = 7.40
-    assert henderson_hasselbalch_ph(24, 40) == 7.4
-
-
-def test_henderson_hasselbalch_acidosis():
-    # 6.1 + log10(12 / (0.03 × 26)) = 6.1 + log10(15.385) = 7.29
-    assert henderson_hasselbalch_ph(12, 26) == 7.29
-
-
-def test_strong_ion_difference_normal():
-    # 140 + 4 − 104 − 0 = 40
-    assert strong_ion_difference(140, 4, 104) == 40.0
-
-
-def test_strong_ion_difference_low():
-    # 138 + 4.2 − 112 − 3.5 = 26.7
-    assert strong_ion_difference(138, 4.2, 112, 3.5) == 26.7
-
-
-def test_svr_normal():
-    # 80 × (85 − 8) / 5 = 1232
-    assert systemic_vascular_resistance(85, 8, 5) == 1232
-
-
-def test_svr_low_septic():
-    # 80 × (60 − 10) / 8 = 500
-    assert systemic_vascular_resistance(60, 10, 8) == 500
-
-
-def test_pvr_normal():
-    # 80 × (18 − 10) / 5 = 128
-    assert pulmonary_vascular_resistance(18, 10, 5) == 128
-
-
-def test_pvr_raised():
-    # 80 × (40 − 10) / 4 = 600
-    assert pulmonary_vascular_resistance(40, 10, 4) == 600
-
-
-def test_co2_gap_values():
-    assert co2_gap(45, 40) == 5.0
-    assert co2_gap(49.5, 40.2) == 9.3
 
 # Out-of-range inputs every formula must reject with ValueError: (formula, arguments).
 INVALID_INPUTS = [

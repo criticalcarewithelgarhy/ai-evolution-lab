@@ -1496,3 +1496,13 @@ outcome: accepted
 metrics: lines=8826 dead=0
 note: Made _do2_interp() in app.py warn when SaO2 is below 90% although oxygen delivery is 900 mL/min or more, because SaO2 70 with Hb 12 and CO 8 (912 mL/min) was shown in green as "normal resting O₂ delivery", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before the branch push, and the gen-wild-0160 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0161
+date: 2026-12-30
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: add calculator search box
+outcome: accepted
+metrics: lines=8866 dead=0
+note: Added a search box to app.py that hides cards whose title or formula does not match the typed words, because 123 calculators on one page could only be found by scrolling, with a test (page markup only; the filtering itself was checked in Chromium, not by the test suite), plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before the branch push, and the gen-wild-0161 tag push was refused with HTTP 403.
+---

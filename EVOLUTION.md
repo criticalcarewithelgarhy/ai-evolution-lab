@@ -1476,3 +1476,13 @@ outcome: accepted
 metrics: lines=8798 dead=0
 note: Made _aa_interp() in app.py flag a PaO2 below 60 mmHg when the A–a gradient is within the expected range, because PaO2 50 with PaCO2 75 on room air (gradient 6.0) was shown in green as "Normal" (now hypoventilation, or an FiO2 check when PaCO2 is ≤ 45), with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviation: app.py, calculator.py and test_calculator.py were read in part, not in full; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0158 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0159
+date: 2026-12-30
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag hypoxaemia with low osi
+outcome: accepted
+metrics: lines=8813 dead=0
+note: Made _osi_interp() in app.py warn when SpO2 is below 90% although the index is below 5, because SpO2 75 on FiO2 0.6 with mean airway pressure 6 (OSI 4.8) was shown in green as "below PARDS threshold", with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviation: a grep of idea: lines also showed slugs older than the last 20 entries; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before the branch push, and the gen-wild-0159 tag push was refused with HTTP 403.
+---

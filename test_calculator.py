@@ -2784,3 +2784,21 @@ def test_low_osi_does_not_hide_hypoxaemia(monkeypatch):
     assert osi("0.4", "10", "90")["osi_cls"] == "normal" and osi("0.3", "8", "96")["osi_cls"] == "normal"
     assert "mild PARDS" in osi("0.6", "8", "85")["osi_interp"]
     assert osi("1.0", "20", "80")["osi_cls"] == "crit"
+
+
+def test_normal_do2_does_not_hide_hypoxaemia(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def do2(co, sao2, hb="12", pao2="60"):
+        return client.post("/", data=dict(calc="do2", do2_co=co, do2_hb=hb, do2_sao2=sao2, do2_pao2=pao2)).get_json()
+
+    # SaO2 70 with Hb 12 and CO 8 (912 mL/min) was shown in green as "normal resting O2 delivery"
+    low = do2("8", "70", pao2="38")
+    assert low["do2"] == 912.0 and low["do2_cls"] == "warn" and "SaO₂ < 90%" in low["do2_interp"]
+    # An SaO2 of 90 or more keeps its grading, and so does a delivery below 900 mL/min
+    assert do2("8", "90")["do2_cls"] == "normal" and do2("5", "98", "15", "100")["do2_cls"] == "normal"
+    assert "reduced O₂ delivery" in do2("6", "80")["do2_interp"]
+    assert do2("4", "80")["do2_cls"] == "crit"

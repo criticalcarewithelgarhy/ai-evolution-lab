@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0159 · 2026-12-30 · Fixed: the oxygen saturation index card no longer shows a low SpO₂ at low airway pressure as below threshold</span>
+  <span>gen-wild-0160 · 2026-12-30 · Fixed: the oxygen delivery card no longer shows a low SaO₂ with high cardiac output as normal</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -4039,7 +4039,10 @@ def _cao2_interp(v):
     if v < 16:   return "12–16 mL/dL — reduced O₂ content", "warn"
     return "≥ 16 mL/dL — normal (≈ 16–22 mL/dL)", "normal"
 
-def _do2_interp(v):
+def _do2_interp(v, sao2):
+    # High flow makes up for desaturation in the product: SaO2 70 with Hb 12 and CO 8 (912) was shown in green
+    if v >= 900 and sao2 < 90:
+        return "≥ 900 mL/min, but SaO₂ < 90% — arterial hypoxaemia; delivery is maintained by high cardiac output or haemoglobin, treat the hypoxaemia", "warn"
     if v < 600:  return "< 600 mL/min — critically low O₂ delivery (shock / severe anaemia)", "crit"
     if v < 900:  return "600–900 mL/min — reduced O₂ delivery", "warn"
     return "≥ 900 mL/min — normal resting O₂ delivery (≈ 900–1100)", "normal"
@@ -5120,11 +5123,10 @@ def index():
 
     elif calc == "do2":
         try:
-            cao2 = arterial_oxygen_content(
-                float(form["do2_hb"]), float(form["do2_sao2"]), float(form["do2_pao2"]),
-            )
+            sao2 = float(form["do2_sao2"])
+            cao2 = arterial_oxygen_content(float(form["do2_hb"]), sao2, float(form["do2_pao2"]))
             v = oxygen_delivery(float(form["do2_co"]), cao2)
-            interp, cls = _do2_interp(v)
+            interp, cls = _do2_interp(v, sao2)
             results.update(do2=v, do2_cao2=cao2, do2_interp=interp, do2_cls=cls)
         except Exception as e:
             results["do2_error"] = _error_text(e)

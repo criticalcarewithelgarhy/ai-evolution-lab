@@ -1537,3 +1537,13 @@ outcome: accepted
 metrics: lines=2259 dead=0
 note: Without a height (or with a rejected one) weights from 40 kg to the 45.5/50 kg Devine floor got neither the < 40 kg underweight caveat nor the actual-weight line (age 25, 45 kg male, Cr 0.7 -> 102.7 green "Normal", yet BMI 14.7 at 175 cm is warned), so a neutral line now gives the height above which BMI is < 18.5 and suggests adding it, band and class unchanged, with tests at all cut-offs, leaving all CrCl numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0159
+date: 2026-12-30
+model: runtime-selected
+idea: ag-albumin-below-1-asks-mmol
+outcome: accepted
+metrics: lines=2238 dead=0
+note: Albumin typed in mmol/L (normal about 0.53–0.75; × 6.65 = g/dL) passes the ≥ 0.5 g/dL check and invented a raised AG with no caveat (Na 140, Cl 104, HCO3 24, "albumin" 0.6 = 4.0 g/dL -> AG 12 corrected to crit 20.5), so below 1.0 g/dL the corrected line now asks for the unit with the converted value and is at least warn, the mirror of the > 5.5 check, with tests at the 1.0 and 0.5 cut-offs, after first folding the one-assert seed tests into two tables (same 1,021 distinct calculator calls and results recorded before and after) because lines were ≥ 2250, leaving all AG numerical output unchanged (git tag push was refused with HTTP 403; commit is on the branch).
+---

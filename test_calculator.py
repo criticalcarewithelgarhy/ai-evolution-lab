@@ -97,8 +97,8 @@ def test_anion_gap_implausible_bicarbonate(hco3):
     for v, tenth in ((240, "24"), (100, "10"), (600, "60")):  # extra digit previously got only "Bicarbonate outside 2–60"
         with pytest.raises(ValueError, match=f"extra digit typed \\(e.g. {v} for {tenth}\\)"):
             anion_gap(140, 104, v)
-    for v in (0.24, 0.2, 1.99):  # misplaced decimal previously got only "Bicarbonate outside 2–60"
-        with pytest.raises(ValueError, match="misplaced decimal point"):
+    for v, meant in ((0.24, "24"), (0.2, "20"), (0.6, "60"), (0.61, "6.1"), (1.8, "18"), (1.99, "19.9")):  # every value got the fixed example "0.24 for 24"
+        with pytest.raises(ValueError, match=rf"misplaced decimal point \(e.g. {v} for {meant}\)$"):
             anion_gap(140, 104, v)
     for args, name in (((140, 104, 0), "Bicarbonate"), ((0, 104, 24), "Sodium"), ((-140, 104, 24), "Sodium"), ((140, -0.0, 104), "Chloride")):  # previously "outside" or "swapped?"
         with pytest.raises(ValueError, match=f"{name} must be above 0"):

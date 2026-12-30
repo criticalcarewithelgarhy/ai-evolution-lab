@@ -1507,3 +1507,13 @@ outcome: rejected
 metrics: lines=2252 dead=0
 note: REJECTED — tests failed — idea: crcl-elderly-normal-low-creatinine-caveat; a second attempt at the defect gen 154 left open (age 80, 70 kg male, Cr 0.6 -> 97.2 green "Normal", while Cr 0.59 is warned) passed its own 7 cases, but the deletion required first (lines ≥ 2250) moved 97 repeated test-client calls into a helper named page, which test_ag_negative_flags_abnormal_hco3 already uses as a local variable name (6 cases failed, 717 others passed), so all was reverted per Step 6; the defect remains open and a retry can reuse both parts with a helper name not used anywhere in the tests (e.g. post_form; the helper saved 60 lines).
 ---
+
+---
+gen: accuracy-0156
+date: 2026-12-30
+model: runtime-selected
+idea: crcl-elderly-normal-low-creatinine-caveat
+outcome: accepted
+metrics: lines=2215 dead=0
+note: Closing the defect left open by gens 154/155: at age ≥ 65 a creatinine of 0.6–0.79 with CrCl 90–129.9 read green "Normal" with no low-muscle-mass caveat (age 80, 70 kg male, Cr 0.6 -> 97.2, while Cr 0.59 is warned), so it now reads "CG can overestimate (low muscle mass?)" as warn, band unchanged, with tests at the age 65 and creatinine 0.8 cut-offs, after first moving 95 repeated test-client calls into a post_form helper (no assertion changed) because lines were ≥ 2250, leaving all CrCl numerical output unchanged (git tag push was refused; commit is on the branch).
+---

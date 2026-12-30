@@ -1434,3 +1434,12 @@ outcome: accepted
 metrics: lines=1376 dead=0
 note: The A–a gradient card showed a green "Normal" for a normal gradient even when PaO₂ was dangerously low (e.g. PaO₂ 50, PaCO₂ 75 on room air), so a normal gradient with PaO₂ < 60 mmHg now gives a crit "hypoxaemia without a gas-exchange defect" message pointing to hypoventilation or low inspired O₂, changing only interpretation text and colour with the gradient value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 4 lines added (1372 → 1376: 1 in app.py, 3 in test_calculator.py); the gen-0154 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
 ---
+---
+gen: 0155
+date: 2026-12-30
+model: claude-sonnet-4-6
+idea: flag implausibly low dead space
+outcome: accepted
+metrics: lines=1380 dead=0
+note: The dead-space fraction card showed a green "normal dead space" for any VD/VT ≤ 0.35 however low (e.g. PaCO₂ 40, PECO₂ 38: 0.05), so VD/VT < 0.2 now warns that it is below the physiological range and to check that PECO₂ is mixed expired rather than end-tidal CO₂, changing only interpretation text and colour with the VD/VT value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 4 lines added (1376 → 1380: 1 in app.py, 3 in test_calculator.py); the gen-0155 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
+---

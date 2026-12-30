@@ -74,7 +74,8 @@ def pf_ratio(pao2: float, fio2: float) -> float:
     _require_positive("mmHg", PaO2=pao2)
     if pao2 < 20:  # 0.5 was asked "entered in kPa?"; 10 (typo for 100) was told only about kPa
         dropped = f", or was a digit dropped (e.g. {pao2:g} for {pao2 * 10:g})" if pao2 * 10 <= 800 * fio2 <= 800 else ""
-        raise ValueError("PaO2 below 20 mmHg is implausible — " + (f"was it entered in kPa{dropped}?" if pao2 >= 2 else "too low even in kPa (2 kPa ≈ 15 mmHg) — check for a misplaced decimal"))
+        meant = f" point (e.g. {pao2:g} for {pao2 * 100:g})" if 20 <= pao2 * 100 <= 800 * fio2 <= 800 else ""  # 0.95 (typo for 95) got no example
+        raise ValueError("PaO2 below 20 mmHg is implausible — " + (f"was it entered in kPa{dropped}?" if pao2 >= 2 else f"too low even in kPa (2 kPa ≈ 15 mmHg) — check for a misplaced decimal{meant}"))
     if fio2 <= 0:  # 0 / negative got "between 0 and 1, and at least 0.21", which reads as if 0 were allowed
         raise ValueError("FiO2 must be above 0 — check for a missing or mistyped value (room air is 0.21)")
     if 21 <= fio2 <= 100:

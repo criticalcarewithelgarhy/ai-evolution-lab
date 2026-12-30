@@ -1452,3 +1452,12 @@ outcome: accepted
 metrics: lines=1383 dead=0
 note: The mechanical power card showed a green "within commonly cited safe range" for power ≤ 12 J/min and driving pressure ≤ 15 even when plateau pressure was above 30 cmH₂O (e.g. RR 12, VT 300, Ppeak 35, Pplat 32, PEEP 20), so Pplat > 30 now adds an "exceeds ARDSNet plateau limit" note and shows crit, changing only interpretation text and colour with the mechanical power value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 3 lines added (1380 → 1383, all in test_calculator.py); the gen-0156 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0157
+date: 2026-12-30
+model: claude-sonnet-4-6
+idea: tabulate known value formula tests
+outcome: accepted
+metrics: lines=1298 dead=0
+note: With main 17 lines below the 1,400-line delete-first threshold, the 90 one-formula test functions in test_calculator.py were folded into one parametrized KNOWN_VALUES table (same style as INVALID_INPUTS), with all 91 formula/input/expected triples confirmed identical to the old ones by AST comparison, a deliberately broken DO₂ constant confirmed to fail the table, no change to calculator.py or app.py, all 163 tests passing (one more than before because a two-assert test became two cases) and 85 lines removed (1383 → 1298); the gen-0157 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
+---

@@ -2815,3 +2815,21 @@ def test_card_finder_can_search_every_card():
     cards = page.split('<div class="card">')[1:]
     assert len(cards) > 100
     assert [c[:80] for c in cards if "<h2>" not in c or '<div class="formula">' not in c] == []
+
+
+def test_normal_cao2_does_not_hide_hypoxaemia(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def cao2(hb, sao2, pao2="60"):
+        return client.post("/", data=dict(calc="cao2", cao2_hb=hb, cao2_sao2=sao2, cao2_pao2=pao2)).get_json()
+
+    # SaO2 75 with Hb 18 (18.2 mL/dL) was shown in green as "normal"
+    low = cao2("18", "75", "40")
+    assert low["cao2"] == 18.2 and low["cao2_cls"] == "warn" and "SaO₂ < 90%" in low["cao2_interp"]
+    # An SaO2 of 90 or more keeps its grading, and so does a content below 16 mL/dL
+    assert cao2("15", "90")["cao2_cls"] == "normal" and cao2("15", "98", "100")["cao2_cls"] == "normal"
+    assert "reduced O₂ content" in cao2("14", "80")["cao2_interp"]
+    assert cao2("8", "80")["cao2_cls"] == "crit"

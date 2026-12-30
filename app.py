@@ -3539,7 +3539,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0161 · 2026-12-30 · Added: a search box that finds a calculator by name or formula</span>
+  <span>gen-wild-0162 · 2026-12-30 · Improved: arterial O₂ content now flags SaO₂ below 90% when the content is normal</span>
   <span>{{ disclaimer }}</span>
 </footer>
 <script>
@@ -4066,7 +4066,10 @@ def _vd_interp(v):
     if v < 0.6:  return "0.3–0.6 — increased dead space (PE, ARDS, low cardiac output)", "warn"
     return "≥ 0.6 — markedly elevated; associated with higher ARDS mortality", "crit"
 
-def _cao2_interp(v):
+def _cao2_interp(v, sao2):
+    # A high haemoglobin makes up for desaturation in the sum: SaO2 75 with Hb 18 (18.2) was shown in green
+    if v >= 16 and sao2 < 90:
+        return "≥ 16 mL/dL, but SaO₂ < 90% — arterial hypoxaemia; content is maintained by high haemoglobin, treat the hypoxaemia", "warn"
     if v < 12:   return "< 12 mL/dL — markedly reduced O₂ content (anaemia / hypoxaemia)", "crit"
     if v < 16:   return "12–16 mL/dL — reduced O₂ content", "warn"
     return "≥ 16 mL/dL — normal (≈ 16–22 mL/dL)", "normal"
@@ -5145,10 +5148,9 @@ def index():
 
     elif calc == "cao2":
         try:
-            v = arterial_oxygen_content(
-                float(form["cao2_hb"]), float(form["cao2_sao2"]), float(form["cao2_pao2"]),
-            )
-            interp, cls = _cao2_interp(v)
+            sao2 = float(form["cao2_sao2"])
+            v = arterial_oxygen_content(float(form["cao2_hb"]), sao2, float(form["cao2_pao2"]))
+            interp, cls = _cao2_interp(v, sao2)
             results.update(cao2=v, cao2_interp=interp, cao2_cls=cls)
         except Exception as e:
             results["cao2_error"] = _error_text(e)

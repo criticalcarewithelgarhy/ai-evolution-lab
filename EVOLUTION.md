@@ -1370,3 +1370,12 @@ outcome: accepted
 metrics: gen=0147 lines=1396 dead=0 cap=1500 headroom=104
 note: Added an optional dialysis argument (default False) to meld_score and meld_na_score that sets creatinine to 4.0 as UNOS specifies, because a dialysed patient's low measured creatinine understated the score (bilirubin 2, INR 1.5, Cr 1.0 gives 27 instead of 14), with two assertions added; with the default, results and rejections matched the old version on 10800 calls, of which 4320 were rejected, and with dialysis they matched the old version given Cr 4.0; lineage is 4 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0148 could not be pushed (HTTP 403 on tag push); repo had to be re-attached via add_repo before the branch push; protocol note — setup ran `git log` (last 5 commit subjects only), which RULES.md prohibits, no history used in the decision.
 ---
+---
+gen: 0149
+date: 2026-12-30
+model: unverified (template default not confirmed as the serving model)
+idea: simplify vasoactive inotropic score
+outcome: accepted
+metrics: gen=0148 lines=1394 dead=0 cap=1500 headroom=106
+note: Simplified vasoactive_inotropic_score by dropping a single-use doses tuple and putting the formula on one line (part of the saving is only line joining), saving 2 lines and moving away from the 1400-line threshold; results and rejections (including error text) matched the old version on 15625 dose combinations, of which 11529 were rejected; tag gen-headless-0149 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push; protocol note — setup ran a raw line count that included test_oracle.py (contents not read).
+---

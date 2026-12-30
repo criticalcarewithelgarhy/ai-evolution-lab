@@ -783,6 +783,7 @@ test("sex-dependent formulas reject unrecognised sex instead of assuming male", 
 test.each([
     [shockIndex, [100, 80]], [modifiedShockIndex, [100, 80]], [lactateClearance, [4.0, 2.5]],
     [drivingPressure, [24, 10]], [staticCompliance, [420, 24, 10]], [dynamicCompliance, [450, 40, 10]],
+    [airwayResistance, [40, 22, 1.0]], [respiratoryTimeConstant, [500, 30, 20, 10, 1.0]], [mechanicalPower, [20, 500, 25, 20, 10]],
     [systemicVascularResistance, [35, 10, 5]], [pulmonaryVascularResistance, [35, 10, 5]],
     [cerebralPerfusionPressure, [65, 10]], [meanPerfusionPressure, [65, 10]],
     [aaGradient, [90, 40, 0.21, 760], 3], [alveolarOxygen, [0.21, 40, 760, 0.8], 2], [arterialAlveolarRatio, [90, 0.21, 40, 760, 0.8], 3],

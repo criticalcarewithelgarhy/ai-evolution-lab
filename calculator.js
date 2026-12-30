@@ -168,6 +168,7 @@ function dynamicCompliance(vt, ppeak, peep) {
 
 function airwayResistance(ppeak, pplat, flow) {
     // Inspiratory airway resistance (cmH2O/L/s): (Ppeak − Pplat) / flow[L/s] — normal intubated ~5–10
+    if (![ppeak, pplat, flow].every(Number.isFinite)) throw new Error("Ppeak, Pplat and flow must be finite numbers");
     if (flow <= 0) throw new Error("Flow must be > 0");
     if (ppeak < pplat) throw new Error("Ppeak must be >= Pplat");
     return Math.round(((ppeak - pplat) / flow) * 10) / 10;
@@ -175,6 +176,7 @@ function airwayResistance(ppeak, pplat, flow) {
 
 function respiratoryTimeConstant(vt, ppeak, pplat, peep, flow) {
     // Respiratory time constant τ (s): Cstat[L/cmH2O] × Raw[cmH2O/L/s] — expiration needs ~3–5 τ; long τ risks auto-PEEP
+    if (![vt, ppeak, pplat, peep, flow].every(Number.isFinite)) throw new Error("Vt, Ppeak, Pplat, PEEP and flow must be finite numbers");
     if (pplat <= peep) throw new Error("Pplat must be > PEEP");
     if (flow <= 0) throw new Error("Flow must be > 0");
     if (ppeak < pplat) throw new Error("Ppeak must be >= Pplat");
@@ -183,6 +185,7 @@ function respiratoryTimeConstant(vt, ppeak, pplat, peep, flow) {
 
 function mechanicalPower(rr, vt, ppeak, pplat, peep) {
     // Mechanical power (J/min), Gattinoni simplified: 0.098 × RR × Vt[L] × (Ppeak − ½ × (Pplat − PEEP)) — > 17 harmful
+    if (![rr, vt, ppeak, pplat, peep].every(Number.isFinite)) throw new Error("RR, Vt, Ppeak, Pplat and PEEP must be finite numbers");
     if (pplat < peep) throw new Error("Pplat must be >= PEEP");
     if (ppeak < pplat) throw new Error("Ppeak must be >= Pplat");
     return Math.round(0.098 * rr * (vt / 1000) * (ppeak - 0.5 * (pplat - peep)) * 10) / 10;

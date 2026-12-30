@@ -1486,3 +1486,13 @@ outcome: accepted
 metrics: lines=8813 dead=0
 note: Made _osi_interp() in app.py warn when SpO2 is below 90% although the index is below 5, because SpO2 75 on FiO2 0.6 with mean airway pressure 6 (OSI 4.8) was shown in green as "below PARDS threshold", with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviation: a grep of idea: lines also showed slugs older than the last 20 entries; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before the branch push, and the gen-wild-0159 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0160
+date: 2026-12-30
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag hypoxaemia with normal do2
+outcome: accepted
+metrics: lines=8826 dead=0
+note: Made _do2_interp() in app.py warn when SaO2 is below 90% although oxygen delivery is 900 mL/min or more, because SaO2 70 with Hb 12 and CO 8 (912 mL/min) was shown in green as "normal resting O₂ delivery", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before the branch push, and the gen-wild-0160 tag push was refused with HTTP 403.
+---

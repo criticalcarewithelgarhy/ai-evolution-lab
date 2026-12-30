@@ -575,19 +575,20 @@ def allowable_blood_loss(weight: float, sex: str, initial_hct: float, target_hct
     return round(estimated_blood_volume(weight, sex) * (initial_hct - target_hct) / initial_hct)
 
 
-def meld_score(bilirubin: float, inr: float, creatinine: float) -> int:
-    """MELD = 3.78 ln(bili) + 11.2 ln(INR) + 9.57 ln(Cr) + 6.43; values < 1 set to 1, Cr capped at 4, score at 40"""
+def meld_score(bilirubin: float, inr: float, creatinine: float, dialysis: bool = False) -> int:
+    """MELD = 3.78 ln(bili) + 11.2 ln(INR) + 9.57 ln(Cr) + 6.43; values < 1 set to 1, Cr capped at 4
+    (set to 4 if dialysed >= 2x in the past week), score capped at 40"""
     if bilirubin <= 0 or inr <= 0 or creatinine <= 0:
         raise ValueError("Bilirubin, INR and creatinine must be positive")
-    bili, inr, cr = max(bilirubin, 1.0), max(inr, 1.0), min(max(creatinine, 1.0), 4.0)
+    bili, inr, cr = max(bilirubin, 1.0), max(inr, 1.0), 4.0 if dialysis else min(max(creatinine, 1.0), 4.0)
     return min(round(3.78 * log(bili) + 11.2 * log(inr) + 9.57 * log(cr) + 6.43), 40)
 
 
-def meld_na_score(bilirubin: float, inr: float, creatinine: float, sodium: float) -> int:
+def meld_na_score(bilirubin: float, inr: float, creatinine: float, sodium: float, dialysis: bool = False) -> int:
     """MELD-Na = MELD + 1.32*(137-Na) - 0.033*MELD*(137-Na) if MELD > 11; Na bounded 125-137"""
     if sodium <= 0:
         raise ValueError("Sodium must be positive")
-    meld = meld_score(bilirubin, inr, creatinine)
+    meld = meld_score(bilirubin, inr, creatinine, dialysis)
     na_gap = 137 - min(max(sodium, 125.0), 137.0)
     return round(meld + 1.32 * na_gap - 0.033 * meld * na_gap) if meld > 11 else meld
 

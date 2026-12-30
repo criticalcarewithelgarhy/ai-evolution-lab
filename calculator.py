@@ -148,8 +148,7 @@ def alveolar_oxygen(paco2: float, fio2: float) -> float:
 
 def aa_gradient(pao2: float, paco2: float, fio2: float) -> float:
     """A-a gradient (mmHg) = alveolar PAO2 - PaO2, at sea level"""
-    if pao2 <= 0:
-        raise ValueError("PaO2 must be positive")
+    pf_ratio(pao2, fio2)  # validates PaO2 and FiO2
     return round(alveolar_oxygen(paco2, fio2) - pao2, 1)
 
 
@@ -808,6 +807,5 @@ def lean_body_weight(weight: float, height_cm: float, sex: str) -> float:
 
 def arterial_alveolar_ratio(pao2: float, paco2: float, fio2: float) -> float:
     """a/A ratio = PaO2 / PAO2 (sea level); normal > 0.75, less FiO2-dependent than the A-a gradient"""
-    if pao2 <= 0:
-        raise ValueError("PaO2 must be positive")
+    pf_ratio(pao2, fio2)  # validates PaO2 and FiO2
     return round(pao2 / alveolar_oxygen(paco2, fio2), 2)

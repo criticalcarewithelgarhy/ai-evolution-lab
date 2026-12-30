@@ -73,6 +73,8 @@ test("serum osmolality hyperglycemia", () => {
 test("osmolal gap normal", () => {
     // 296 − 290 = 6
     expect(osmolalGap(296, 140, 90, 14)).toBe(6.0);
+    // 310 − (280 + 5 + 20) = 5
+    expect(osmolalGap(310, 140, 90, 56)).toBe(5);
 });
 
 test("osmolal gap toxic alcohol", () => {
@@ -112,23 +114,14 @@ test("shock index normal", () => {
 test("shock index shock", () => {
     // 120 / 80 = 1.5
     expect(shockIndex(120, 80)).toBe(1.5);
+    expect(shockIndex(100, 80)).toBe(1.25);
 });
 
 test("modified shock index", () => {
     // 120 / 70 = 1.714 → 1.71; 80 / 93.3 = 0.857 → 0.86
     expect(modifiedShockIndex(120, 70)).toBe(1.71);
     expect(modifiedShockIndex(80, 93.3)).toBe(0.86);
-});
-
-test("shock indices reject missing or negative values", () => {
-    // a null HR previously counted as 0, giving a shock index of 0 (shock falsely ruled out)
-    for (const index of [shockIndex, modifiedShockIndex]) {
-        for (const bad of [null, undefined, NaN, -1]) {
-            expect(() => index(bad, 80)).toThrow();
-            expect(() => index(100, bad)).toThrow();
-        }
-        expect(index(100, 80)).toBe(1.25);
-    }
+    expect(modifiedShockIndex(100, 80)).toBe(1.25);
 });
 
 test("corrected calcium low albumin", () => {
@@ -232,16 +225,6 @@ test("dynamic compliance bronchospasm", () => {
     expect(dynamicCompliance(450, 40, 10)).toBe(15.0);
 });
 
-test("driving pressure and compliances reject missing values", () => {
-    // a null PEEP previously counted as 0, so Pplat 24 gave a driving pressure of 24 and an underestimated compliance
-    for (const [formula, args] of [[drivingPressure, [24, 10]], [staticCompliance, [420, 24, 10]], [dynamicCompliance, [450, 40, 10]]]) {
-        for (let i = 0; i < args.length; i++) {
-            for (const missing of [undefined, null, NaN]) expect(() => formula(...args.with(i, missing))).toThrow();
-        }
-    }
-    expect(drivingPressure(24, 0)).toBe(24);
-});
-
 test("airway resistance bronchospasm", () => {
     // (40 − 22) / 1.0 L/s = 18 cmH2O/L/s
     expect(airwayResistance(40, 22, 1.0)).toBe(18.0);
@@ -314,17 +297,6 @@ test("PVR pulmonary hypertension", () => {
     expect(pulmonaryVascularResistance(35, 10, 5)).toBe(400);
 });
 
-test("SVR and PVR reject missing values", () => {
-    // a null PAWP previously counted as 0, so mPAP 35 at CO 5 gave a PVR of 560 instead of 400; a null CVP likewise overestimated SVR
-    for (const resistance of [systemicVascularResistance, pulmonaryVascularResistance]) {
-        const args = [35, 10, 5];
-        for (let i = 0; i < args.length; i++) {
-            for (const missing of [undefined, null, NaN]) expect(() => resistance(...args.with(i, missing))).toThrow();
-        }
-        expect(resistance(35, 0, 5)).toBe(560);
-    }
-});
-
 test("cardiac power output cardiogenic shock", () => {
     // 60 × 3 / 451 = 0.3991 → 0.4
     expect(cardiacPowerOutput(60, 3)).toBe(0.4);
@@ -386,29 +358,9 @@ test("CPP intracranial hypertension", () => {
     expect(cerebralPerfusionPressure(85, 25)).toBe(60.0);
 });
 
-test("perfusion pressures reject missing values", () => {
-    // a null ICP or CVP previously counted as 0, so MAP 65 gave a perfusion pressure of 65 (falsely reassuring)
-    for (const pressure of [cerebralPerfusionPressure, meanPerfusionPressure]) {
-        for (const missing of [null, undefined, NaN]) {
-            expect(() => pressure(65, missing)).toThrow();
-            expect(() => pressure(missing, 10)).toThrow();
-        }
-        expect(pressure(65, 0)).toBe(65);
-    }
-});
-
 test("lactate clearance sepsis resuscitation", () => {
     // (4.0 − 2.5) / 4.0 × 100 = 37.5
     expect(lactateClearance(4.0, 2.5)).toBe(37.5);
-});
-
-test("lactate clearance rejects a missing lactate", () => {
-    // a null repeat lactate previously counted as 0, giving 100% clearance (false full recovery)
-    for (const missing of [null, undefined, NaN]) {
-        expect(() => lactateClearance(4.0, missing)).toThrow();
-        expect(() => lactateClearance(missing, 2.5)).toThrow();
-    }
-    expect(lactateClearance(4.0, 0)).toBe(100);
 });
 
 test("urine output oliguria", () => {
@@ -468,17 +420,6 @@ test("a/A ratio shunt on FiO2 1.0", () => {
     expect(() => arterialAlveolarRatio(-1, 0.21, 40)).toThrow();
 });
 
-test("alveolar gas formulas reject missing values", () => {
-    // a null PaCO2 previously counted as 0, so PaO2 90 on room air gave an A–a gradient of 59.7 instead of 9.7 (false diffusion defect or shunt)
-    for (const [formula, args] of [[aaGradient, [90, 40, 0.21, 760]], [alveolarOxygen, [0.21, 40, 760, 0.8]], [arterialAlveolarRatio, [90, 0.21, 40, 760, 0.8]]]) {
-        expect(() => formula(...args)).not.toThrow();
-        for (let i = 0; i < args.length; i++) {
-            for (const missing of [null, NaN]) expect(() => formula(...args.with(i, missing))).toThrow();
-        }
-    }
-    expect(() => aaGradient(90, undefined, 0.21)).toThrow();
-});
-
 test("mean perfusion pressure septic shock", () => {
     // 65 − 12.5 = 52.5 mmHg
     expect(meanPerfusionPressure(65, 12.5)).toBe(52.5);
@@ -488,17 +429,6 @@ test("corrected minute ventilation hypercapnia", () => {
     // 12 × 50 / 40 = 15.0 L/min
     expect(correctedMinuteVentilation(12, 50)).toBe(15.0);
     expect(correctedMinuteVentilation(8, 35)).toBe(7.0);
-});
-
-test("dead-space formulas reject missing values", () => {
-    // a null PECO2 previously counted as 0, giving a dead space fraction of 1 (false severe dead space); a null PaCO2 gave a ventilatory ratio of 0
-    for (const [formula, args] of [[deadSpaceFraction, [50, 20]], [ventilatoryRatio, [10000, 60, 70]], [correctedMinuteVentilation, [12, 50]]]) {
-        expect(() => formula(...args)).not.toThrow();
-        for (let i = 0; i < args.length; i++) {
-            for (const missing of [undefined, null, NaN]) expect(() => formula(...args.with(i, missing))).toThrow();
-        }
-    }
-    expect(deadSpaceFraction(50, 0)).toBe(1);
 });
 
 test("body mass index normal", () => {
@@ -515,17 +445,6 @@ test("pulse pressure normal and narrow", () => {
 test("Fick cardiac output normal", () => {
     // 250 / (1.34 × 15 × 25/100 × 10) = 250 / 50.25 = 4.975 → 4.98 L/min
     expect(fickCardiacOutput(250, 15, 98, 73)).toBe(4.98);
-});
-
-test("O2 extraction, consumption and Fick output reject missing values", () => {
-    // a null SvO2 previously counted as 0, giving an extraction ratio of 1 (false critical O2 debt) and a Fick output of 1.27 instead of 4.98
-    for (const [formula, args] of [[oxygenExtractionRatio, [98, 73]], [oxygenConsumption, [15, 98, 73, 5]], [fickCardiacOutput, [250, 15, 98, 73]]]) {
-        expect(() => formula(...args)).not.toThrow();
-        for (let i = 0; i < args.length; i++) {
-            for (const missing of [undefined, null, NaN]) expect(() => formula(...args.with(i, missing))).toThrow();
-        }
-    }
-    expect(oxygenExtractionRatio(98, 0)).toBe(1);
 });
 
 test("electrolyte-free water clearance", () => {
@@ -553,31 +472,9 @@ test("fractional excretion potassium", () => {
     expect(fractionalExcretionPotassium(40, 1.0, 4, 100)).toBe(10);
 });
 
-test("fractional excretions reject missing values", () => {
-    // a null urine Na or plasma creatinine previously counted as 0, giving a FENa of 0% (false prerenal AKI)
-    for (const [formula, args] of [[fractionalExcretionSodium, [20, 2, 140, 100]], [fractionalExcretionUrea, [300, 2, 40, 100]], [fractionalExcretionPotassium, [40, 1.0, 4, 100]]]) {
-        expect(() => formula(...args)).not.toThrow();
-        for (let i = 0; i < args.length; i++) {
-            for (const missing of [undefined, null, NaN]) expect(() => formula(...args.with(i, missing))).toThrow();
-        }
-        expect(formula(...args.with(0, 0))).toBe(0);
-    }
-});
-
 test("serum-ascites albumin gradient", () => {
     // 3.5 − 1.2 = 2.3 g/dL (portal hypertension)
     expect(serumAscitesAlbuminGradient(3.5, 1.2)).toBe(2.3);
-});
-
-test("PCO2 gap and SAAG reject missing values", () => {
-    // a null arterial PCO2 or ascitic albumin previously counted as 0: PvCO2 45 gave a gap of 45 (false low flow), albumin 2.0 a SAAG of 2.0 (false portal hypertension)
-    for (const gap of [pco2Gap, serumAscitesAlbuminGradient]) {
-        for (const missing of [null, undefined, NaN]) {
-            expect(() => gap(45, missing)).toThrow();
-            expect(() => gap(missing, 1)).toThrow();
-        }
-        expect(gap(45, 0)).toBe(45);
-    }
 });
 
 test("BUN:creatinine ratio", () => {
@@ -598,17 +495,6 @@ test("effective osmolality typical", () => {
     expect(effectiveOsmolality(150, 900)).toBe(350);
 });
 
-test("osmolality formulas reject missing values", () => {
-    // a null BUN previously counted as 0, so measured 310 with Na 140, glucose 90, BUN 56 gave an osmolal gap of 25 instead of 5 (false toxic alcohol signal)
-    for (const [formula, args] of [[serumOsmolality, [140, 90, 56]], [osmolalGap, [310, 140, 90, 56]], [effectiveOsmolality, [140, 90]]]) {
-        expect(() => formula(...args)).not.toThrow();
-        for (let i = 0; i < args.length; i++) {
-            for (const missing of [undefined, null, NaN]) expect(() => formula(...args.with(i, missing))).toThrow();
-        }
-    }
-    expect(osmolalGap(310, 140, 90, 56)).toBe(5);
-});
-
 test("fluid overload percent typical", () => {
     // (10 − 3) / 70 × 100 = 10.0; (2 − 4) / 80 × 100 = −2.5
     expect(fluidOverloadPercent(10, 3, 70)).toBe(10);
@@ -619,16 +505,6 @@ test("P/FP ratio typical", () => {
     // 80 × 10 / (0.5 × 10) = 160; 90 × 10 / (0.6 × 15) = 100
     expect(pfpRatio(80, 0.5, 10)).toBe(160);
     expect(pfpRatio(90, 0.6, 15)).toBe(100);
-});
-
-test("oxygenation indices reject missing values", () => {
-    // a null mean airway pressure previously counted as 0, giving an OI or OSI of 0 (severe lung injury falsely ruled out); a null PaO2 gave a P/FP of 0
-    for (const [formula, args] of [[oxygenationIndex, [0.6, 15, 60]], [oxygenSaturationIndex, [0.6, 15, 90]], [pfpRatio, [80, 0.5, 10]]]) {
-        expect(() => formula(...args)).not.toThrow();
-        for (let i = 0; i < args.length; i++) {
-            for (const missing of [undefined, null, NaN]) expect(() => formula(...args.with(i, missing))).toThrow();
-        }
-    }
 });
 
 test("alkalosis expected PaCO2 typical", () => {
@@ -722,18 +598,6 @@ test("KDIGO AKI stage exact thresholds despite float error", () => {
     expect(kdigoAkiStage(1.1, 1.39)).toBe(0);
 });
 
-test("bedside scores reject missing values instead of scoring them as normal", () => {
-    // e.g. ardsBerlinSeverity(NaN) was "none", kdigoAkiStage(1.0, undefined) was 0, a missing qSOFA RR scored 0, missing CURB-65 confusion scored as alert
-    const cases = [[qsofaScore, [16, 120, 15]], [sirsCriteria, [37, 80, 16, 8]], [curb65Score, [false, 15, 18, 120, 80, 40]], [ardsBerlinSeverity, [350]], [kdigoAkiStage, [1.0, 1.1]]];
-    for (const [score, args] of cases) {
-        expect(() => score(...args)).not.toThrow();
-        for (let i = 0; i < args.length; i++) {
-            for (const missing of [undefined, null, NaN]) expect(() => score(...args.with(i, missing))).toThrow();
-        }
-    }
-    expect(() => sirsCriteria(37, 80, 16, 8, NaN)).toThrow();
-});
-
 test("SOFA respiratory score", () => {
     expect(sofaRespiratoryScore(450)).toBe(0);
     expect(sofaRespiratoryScore(350)).toBe(1);
@@ -795,17 +659,6 @@ test("SOFA cardiovascular score thresholds", () => {
     expect(sofaCardiovascularScore(65, { epinephrine: 0.2 })).toBe(4);
 });
 
-test("SOFA subscores reject missing values instead of scoring them as normal", () => {
-    // undefined and NaN previously passed the < 0 checks and scored 0
-    for (const missing of [undefined, null, NaN]) {
-        for (const score of [sofaRespiratoryScore, sofaCoagulationScore, sofaLiverScore, sofaRenalScore, sofaCardiovascularScore]) {
-            expect(() => score(missing)).toThrow();
-        }
-    }
-    expect(() => sofaRenalScore(1.0, NaN)).toThrow();
-    expect(() => sofaCardiovascularScore(75, { norepinephrine: NaN })).toThrow();
-});
-
 test("SOFA total score sums subscores", () => {
     expect(sofaTotalScore({ respiratory: 0, coagulation: 0, liver: 0, cardiovascular: 0, cns: 0, renal: 0 })).toBe(0);
     expect(sofaTotalScore({ respiratory: 2, coagulation: 1, liver: 0, cardiovascular: 3, cns: 1, renal: 2 })).toBe(9);
@@ -844,16 +697,6 @@ test("Child-Pugh score and class", () => {
     expect(childPughScore(4, 2.5, 2.5, 2, 2)).toEqual({ score: 15, class: "C" });
 });
 
-test("Light's criteria and Child-Pugh reject missing values", () => {
-    // a missing pleural LDH read as a transudate, null bilirubin scored 1 (normal) and undefined bilirubin scored 3
-    for (const [score, args, n] of [[lightsCriteria, [2, 7, 100, 200, 222], 5], [childPughScore, [1, 4, 1.1, 0, 0], 3]]) {
-        for (let i = 0; i < n; i++) {
-            // an undefined LDH ULN (index 4) legitimately falls back to its default
-            for (const missing of i === 4 ? [null, NaN] : [undefined, null, NaN]) expect(() => score(...args.with(i, missing))).toThrow();
-        }
-    }
-});
-
 test("CKD-EPI 2021 eGFR male and female", () => {
     // male 50y Cr 1.0: 142 × (1/0.9)^−1.2 × 0.9938^50 ≈ 91.7
     expect(ckdEpi2021Egfr(1.0, 50, "male")).toBe(91.7);
@@ -873,16 +716,6 @@ test("APRI typical values", () => {
     expect(apriScore(80, 200)).toBe(1);
     // (60 / 30) / 400 × 100 = 0.5 with custom ULN
     expect(apriScore(60, 400, 30)).toBe(0.5);
-});
-
-test("FIB-4 and APRI reject missing values", () => {
-    // a null AST previously counted as 0, giving a score of 0 (fibrosis falsely ruled out)
-    for (const [score, args] of [[fib4Index, [50, 40, 25, 200]], [apriScore, [80, 200]]]) {
-        for (let i = 0; i < args.length; i++) {
-            for (const missing of [undefined, null, NaN]) expect(() => score(...args.with(i, missing))).toThrow();
-        }
-    }
-    expect(() => apriScore(80, 200, NaN)).toThrow();
 });
 
 test("GIR typical values", () => {
@@ -944,6 +777,46 @@ test("sex-dependent formulas reject unrecognised sex instead of assuming male", 
     }
 });
 
+// Every argument in turn is replaced by a missing value, which must throw: null previously counted as 0 and NaN/undefined often
+// scored as normal (e.g. a null PEEP, CVP, ICP, PAWP, PaCO2 or BUN gave a plausible but wrong result).
+// A third element is the index of the first optional argument, where undefined falls back to a default.
+test.each([
+    [shockIndex, [100, 80]], [modifiedShockIndex, [100, 80]], [lactateClearance, [4.0, 2.5]],
+    [drivingPressure, [24, 10]], [staticCompliance, [420, 24, 10]], [dynamicCompliance, [450, 40, 10]],
+    [systemicVascularResistance, [35, 10, 5]], [pulmonaryVascularResistance, [35, 10, 5]],
+    [cerebralPerfusionPressure, [65, 10]], [meanPerfusionPressure, [65, 10]],
+    [aaGradient, [90, 40, 0.21, 760], 3], [alveolarOxygen, [0.21, 40, 760, 0.8], 2], [arterialAlveolarRatio, [90, 0.21, 40, 760, 0.8], 3],
+    [deadSpaceFraction, [50, 20]], [ventilatoryRatio, [10000, 60, 70]], [correctedMinuteVentilation, [12, 50]],
+    [oxygenExtractionRatio, [98, 73]], [oxygenConsumption, [15, 98, 73, 5]], [fickCardiacOutput, [250, 15, 98, 73]],
+    [fractionalExcretionSodium, [20, 2, 140, 100]], [fractionalExcretionUrea, [300, 2, 40, 100]], [fractionalExcretionPotassium, [40, 1.0, 4, 100]],
+    [pco2Gap, [45, 1]], [serumAscitesAlbuminGradient, [45, 1]],
+    [serumOsmolality, [140, 90, 56]], [osmolalGap, [310, 140, 90, 56]], [effectiveOsmolality, [140, 90]],
+    [oxygenationIndex, [0.6, 15, 60]], [oxygenSaturationIndex, [0.6, 15, 90]], [pfpRatio, [80, 0.5, 10]],
+    [qsofaScore, [16, 120, 15]], [sirsCriteria, [37, 80, 16, 8, 40], 4], [curb65Score, [false, 15, 18, 120, 80, 40]],
+    [ardsBerlinSeverity, [350]], [kdigoAkiStage, [1.0, 1.1]],
+    [sofaRespiratoryScore, [450]], [sofaCoagulationScore, [200]], [sofaLiverScore, [0.8]], [sofaRenalScore, [1.0, 800], 1], [sofaCardiovascularScore, [75]],
+    [lightsCriteria, [2, 7, 100, 200, 222], 4], [childPughScore, [1, 4, 1.1, 0, 0]],
+    [fib4Index, [50, 40, 25, 200]], [apriScore, [80, 200, 40], 2],
+].map(([formula, args, optionalFrom = args.length]) => [formula.name, formula, args, optionalFrom]))("%s rejects missing values", (_, formula, args, optionalFrom) => {
+    expect(() => formula(...args)).not.toThrow();
+    for (let i = 0; i < args.length; i++) {
+        for (const missing of [null, NaN]) expect(() => formula(...args.with(i, missing))).toThrow();
+        if (i < optionalFrom) expect(() => formula(...args.with(i, undefined))).toThrow();
+        else expect(() => formula(...args.with(i, undefined))).not.toThrow();
+    }
+});
+
+test("a genuine zero is still accepted where a missing value is not", () => {
+    expect(drivingPressure(24, 0)).toBe(24);
+    for (const resistance of [systemicVascularResistance, pulmonaryVascularResistance]) expect(resistance(35, 0, 5)).toBe(560);
+    for (const pressure of [cerebralPerfusionPressure, meanPerfusionPressure]) expect(pressure(65, 0)).toBe(65);
+    for (const gap of [pco2Gap, serumAscitesAlbuminGradient]) expect(gap(45, 0)).toBe(45);
+    for (const excretion of [fractionalExcretionSodium, fractionalExcretionUrea, fractionalExcretionPotassium]) expect(excretion(0, 2, 140, 100)).toBe(0);
+    expect(lactateClearance(4.0, 0)).toBe(100);
+    expect(deadSpaceFraction(50, 0)).toBe(1);
+    expect(oxygenExtractionRatio(98, 0)).toBe(1);
+});
+
 // Out-of-range inputs that must throw; each call becomes its own test, named after its source
 test.each([
     () => pfRatio(100, 0),
@@ -951,6 +824,9 @@ test.each([
     () => sfRatio(94, 1.5),
     () => modifiedShockIndex(100, 0),
     () => modifiedShockIndex(-1, 70),
+    () => modifiedShockIndex(100, -1),
+    () => shockIndex(-1, 80),
+    () => shockIndex(100, -1),
     () => oxygenationIndex(0.6, 15, 0),
     () => protectiveTidalVolume(175, "male", 10),
     () => tidalVolumePerKg(0, 175, "male"),
@@ -1056,6 +932,7 @@ test.each([
     () => sofaCnsScore(12.5),
     () => sofaCardiovascularScore(-1),
     () => sofaCardiovascularScore(65, { norepinephrine: -0.1 }),
+    () => sofaCardiovascularScore(75, { norepinephrine: NaN }),
     () => sofaTotalScore({ respiratory: 5, coagulation: 0, liver: 0, cardiovascular: 0, cns: 0, renal: 0 }),
     () => sofaTotalScore({ respiratory: 1, coagulation: 0, liver: 0, cardiovascular: 0, cns: 0 }),
     () => meldScore(0, 1, 1),

@@ -169,7 +169,8 @@ def creatinine_clearance(
         raise ValueError("Age looks like a date of birth — enter age in years (e.g. 50)")
     unit = "months" if 216 <= age <= 1440 else "days" if 6570 <= age <= 43830 else None  # 18–120 years, e.g. 600 / 18250 for a 50-year-old
     if unit:
-        raise ValueError(f"Age above 120 years is implausible — it looks like age in {unit}; enter age in years")
+        extra = f", or was an extra digit typed (e.g. {age:g} for {age // 10:g})?" if age <= 1200 else "."  # 500 (typo for 50) was told only about months
+        raise ValueError(f"Age above 120 years is implausible — it looks like age in {unit}{extra} Enter age in years")
     if age > 120:  # e.g. age 150, weight 60: values in each other's box; 2500 cannot be a weight, so is no swap
         raise ValueError("Age above 120 years is implausible — " + ("were the age and weight fields swapped?" if age <= 400 and weight <= 120 else "check for a typo"))
     sex_key = sex.strip().lower() if isinstance(sex, str) else ""

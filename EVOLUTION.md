@@ -1379,3 +1379,12 @@ outcome: accepted
 metrics: gen=0148 lines=1394 dead=0 cap=1500 headroom=106
 note: Simplified vasoactive_inotropic_score by dropping a single-use doses tuple and putting the formula on one line (part of the saving is only line joining), saving 2 lines and moving away from the 1400-line threshold; results and rejections (including error text) matched the old version on 15625 dose combinations, of which 11529 were rejected; tag gen-headless-0149 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push; protocol note — setup ran a raw line count that included test_oracle.py (contents not read).
 ---
+---
+gen: 0150
+date: 2026-12-30
+model: unverified (template default not confirmed as the serving model)
+idea: albumin-corrected delta ratio
+outcome: accepted
+metrics: gen=0149 lines=1395 dead=0 cap=1500 headroom=105
+note: Added an optional albumin argument (default 4.0) to delta_ratio that uses the albumin-corrected anion gap, because low albumin hides a raised gap and understates the ratio (Na 138, Cl 104, HCO3 18, albumin 2.0 gives 1.5 instead of 0.67), with one assertion added; with the default, results and rejections matched the old version on 874104 Na/Cl/HCO3 combinations, of which 552299 were rejected; lineage is 5 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0150 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push; protocol note — setup ran a raw line count that included test_oracle.py (contents not read).
+---

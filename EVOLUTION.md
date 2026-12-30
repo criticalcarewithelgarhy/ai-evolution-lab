@@ -1476,3 +1476,12 @@ outcome: accepted
 metrics: lines=719 dead=0
 note: Lines were 719 (below the 720 threshold) so no deletion was needed; made anion_gap's "Bicarbonate below 2 mEq/L" error show the value actually entered (e.g. "0.24 for 24", "1.8 for 18") instead of the fixed example "0.24 for 24", which did not fit 1.8 (typo for 18), with cases added at the edges and their messages now checked in full; 562,107 calls compared before and after showed no numerical change and 72,900 differing, all in that message; lines are still 719, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; "git diff --stat" was run once on the uncommitted change, which RULES.md forbids (it showed only this generation's own line counts, no history); metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access after a first push was refused, the token insteadOf rewrite was applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0156
+date: 2026-12-30
+model: claude-sonnet-4-6
+idea: explain-age-extra-digit
+outcome: accepted
+metrics: lines=720 dead=0
+note: Lines were 719 per the previous entry (below the 720 threshold) so no deletion was needed first; made creatinine_clearance's "it looks like age in months" error also ask "or was an extra digit typed (e.g. 500 for 50)?" for ages 216–1200, because 500 (typo for 50) was told only about months, with cases added at the edges; 587,664 calls compared before and after showed no numerical change and 96,720 differing, all in the age-in-months/days message (the days wording changed only in punctuation and capitalisation); lines are now 720, at the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access after a first push was refused, the token insteadOf rewrite was applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

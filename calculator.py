@@ -3145,3 +3145,61 @@ def apache_ii(temperature_c: float, map_mmhg: float, heart_rate: float, resp_rat
     age_pts = 6 if age >= 75 else 5 if age >= 65 else 3 if age >= 55 else 2 if age >= 45 else 0
     chronic_pts = APACHE_II_CHRONIC[chronic]
     return aps + age_pts + chronic_pts, aps, age_pts, chronic_pts
+
+
+# SAPS II bands: (lower bound, points) from the highest band down; the last bound is 0
+SAPS_II_BANDS = {
+    "Age": ((80, 18), (75, 16), (70, 15), (60, 12), (40, 7), (0, 0)),
+    "Heart rate": ((160, 7), (120, 4), (70, 0), (40, 2), (0, 11)),
+    "Systolic BP": ((200, 2), (100, 0), (70, 5), (0, 13)),
+    "Temperature": ((39, 3), (0, 0)),
+    "Urine output": ((1, 0), (0.5, 4), (0, 11)),
+    "Serum urea": ((30, 10), (10, 6), (0, 0)),
+    "WBC": ((20, 3), (1, 0), (0, 12)),
+    "Potassium": ((5, 3), (3, 0), (0, 3)),
+    "Sodium": ((145, 1), (125, 0), (0, 5)),
+    "Bicarbonate": ((20, 0), (15, 3), (0, 6)),
+    "Bilirubin": ((6, 9), (4, 4), (0, 0)),
+}
+SAPS_II_CHRONIC = {"none": 0, "metastatic_cancer": 9, "haematological_malignancy": 10, "aids": 17}
+SAPS_II_ADMISSION = {"scheduled_surgical": 0, "medical": 6, "unscheduled_surgical": 8}
+
+
+def saps_ii(age: float, heart_rate: float, systolic: float, temperature_c: float, urine_l_day: float,
+            urea_mmol_l: float, wbc: float, potassium: float, sodium: float, bicarbonate: float,
+            bilirubin: float, gcs: int, admission: str, chronic: str = "none", pf: float = None) -> tuple:
+    """
+    SAPS II (Le Gall 1993), 0-163, from the worst values in the first 24 h of ICU admission; higher = worse.
+    11 variables in SAPS_II_BANDS (urine output L/24 h, urea mmol/L, WBC x10^9/L, bilirubin mg/dL) plus
+    GCS < 6 26, 6-8 13, 9-10 7, 11-13 5, 14-15 0 (value before sedation);
+    PaO2/FiO2 (pf, mmHg) only if ventilated or on CPAP: < 100 11, 100-199 9, >= 200 6; None = not ventilated, 0;
+    type of admission (SAPS_II_ADMISSION) and chronic disease (SAPS_II_CHRONIC, highest applicable one).
+    Worst value = the one scoring most points, so check both extremes of each variable.
+    Hospital mortality = 1 / (1 + e^-x), x = -7.7631 + 0.0737 x score + 0.9971 x ln(score + 1); the 1993
+    calibration is outdated and does not fit all current ICU populations.
+    Returns (score, predicted hospital mortality %).
+    """
+    values = dict(zip(SAPS_II_BANDS, (age, heart_rate, systolic, temperature_c, urine_l_day, urea_mmol_l, wbc,
+                                      potassium, sodium, bicarbonate, bilirubin)))
+    for name, v in values.items():
+        if not 0 <= v < math.inf:
+            raise ValueError(f"{name} must be a non-negative number")
+    if not 10 <= temperature_c <= 50:
+        raise ValueError("Temperature must be in °C (10–50)")
+    if urine_l_day > 50:
+        raise ValueError("Urine output must be in litres per 24 h, not mL")
+    if gcs not in range(3, 16):
+        raise ValueError("GCS must be an integer 3–15")
+    if pf is not None and not 0 < pf < math.inf:
+        raise ValueError("PaO2/FiO2 must be positive")
+    if admission not in SAPS_II_ADMISSION:
+        raise ValueError(f"Admission type must be one of {', '.join(SAPS_II_ADMISSION)}")
+    if chronic not in SAPS_II_CHRONIC:
+        raise ValueError(f"Chronic disease must be one of {', '.join(SAPS_II_CHRONIC)}")
+    score = sum(next(pts for low, pts in SAPS_II_BANDS[name] if v >= low) for name, v in values.items())
+    score += 26 if gcs < 6 else 13 if gcs < 9 else 7 if gcs < 11 else 5 if gcs < 14 else 0
+    if pf is not None:
+        score += 11 if pf < 100 else 9 if pf < 200 else 6
+    score += SAPS_II_ADMISSION[admission] + SAPS_II_CHRONIC[chronic]
+    x = -7.7631 + 0.0737 * score + 0.9971 * math.log(score + 1)
+    return score, round(100 / (1 + math.exp(-x)), 1)

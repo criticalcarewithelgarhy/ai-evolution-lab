@@ -3519,3 +3519,60 @@ def test_apache_ii_bad_input():
                 {"gcs": 2}, {"gcs": 14.5}, {"age": -1}, {"chronic": "yes"}):
         with pytest.raises(ValueError):
             _apache(**bad)
+
+
+from calculator import saps_ii
+
+SAPS_NORMAL = dict(age=30, heart_rate=80, systolic=120, temperature_c=37, urine_l_day=1.5, urea_mmol_l=5, wbc=8,
+                   potassium=4, sodium=140, bicarbonate=24, bilirubin=0.8, gcs=15, admission="scheduled_surgical")
+
+
+def _saps(**changes):
+    return saps_ii(**{**SAPS_NORMAL, **changes})
+
+
+def test_saps_ii_range_and_mortality():
+    assert _saps() == (0, 0.0)
+    worst = _saps(age=85, heart_rate=30, systolic=60, temperature_c=40, urine_l_day=0.2, urea_mmol_l=35, wbc=0.5,
+                  potassium=6, sodium=120, bicarbonate=10, bilirubin=8, gcs=3, admission="unscheduled_surgical",
+                  chronic="aids", pf=80)
+    assert worst == (163, 100.0)
+    # published reference points: 29 points ~ 10 %, 40 ~ 25 %, 52 ~ 50 %
+    assert _saps(gcs=3, sodium=150, potassium=5.5)[0] == 30
+    assert _saps(gcs=3, temperature_c=39) == (29, 9.7)
+    assert _saps(gcs=3, temperature_c=39, pf=90) == (40, 24.7)
+    assert _saps(gcs=3, temperature_c=39, pf=90, age=65) == (52, 50.7)
+
+
+def test_saps_ii_bands():
+    bands = {
+        "age": ((39, 0), (40, 7), (59, 7), (60, 12), (69, 12), (70, 15), (74, 15), (75, 16), (79, 16), (80, 18)),
+        "heart_rate": ((39, 11), (40, 2), (69, 2), (70, 0), (119, 0), (120, 4), (159, 4), (160, 7)),
+        "systolic": ((69, 13), (70, 5), (99, 5), (100, 0), (199, 0), (200, 2)),
+        "temperature_c": ((30, 0), (38.9, 0), (39, 3)),
+        "urine_l_day": ((0, 11), (0.499, 11), (0.5, 4), (0.999, 4), (1, 0)),
+        "urea_mmol_l": ((9.9, 0), (10, 6), (29.9, 6), (30, 10)),
+        "wbc": ((0.9, 12), (1, 0), (19.9, 0), (20, 3)),
+        "potassium": ((2.9, 3), (3, 0), (4.9, 0), (5, 3)),
+        "sodium": ((124, 5), (125, 0), (144, 0), (145, 1)),
+        "bicarbonate": ((14.9, 6), (15, 3), (19.9, 3), (20, 0)),
+        "bilirubin": ((3.9, 0), (4, 4), (5.9, 4), (6, 9)),
+        "gcs": ((3, 26), (5, 26), (6, 13), (8, 13), (9, 7), (10, 7), (11, 5), (13, 5), (14, 0)),
+        "pf": ((None, 0), (99, 11), (100, 9), (199, 9), (200, 6), (400, 6)),
+    }
+    for name, cases in bands.items():
+        for value, points in cases:
+            assert _saps(**{name: value})[0] == points, (name, value)
+
+
+def test_saps_ii_admission_and_chronic():
+    assert [_saps(admission=a)[0] for a in ("scheduled_surgical", "medical", "unscheduled_surgical")] == [0, 6, 8]
+    assert [_saps(chronic=c)[0] for c in ("none", "metastatic_cancer", "haematological_malignancy", "aids")] == [
+        0, 9, 10, 17]
+
+
+def test_saps_ii_bad_input():
+    for bad in ({"age": -1}, {"heart_rate": float("nan")}, {"temperature_c": 98.6}, {"urine_l_day": 1500},
+                {"wbc": -1}, {"gcs": 2}, {"gcs": 14.5}, {"pf": 0}, {"admission": "surgical"}, {"chronic": "yes"}):
+        with pytest.raises(ValueError):
+            _saps(**bad)

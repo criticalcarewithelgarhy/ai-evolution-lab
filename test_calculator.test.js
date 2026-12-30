@@ -791,6 +791,8 @@ test.each([
     [fractionalExcretionSodium, [20, 2, 140, 100]], [fractionalExcretionUrea, [300, 2, 40, 100]], [fractionalExcretionPotassium, [40, 1.0, 4, 100]],
     [pco2Gap, [45, 1]], [serumAscitesAlbuminGradient, [45, 1]],
     [serumOsmolality, [140, 90, 56]], [osmolalGap, [310, 140, 90, 56]], [effectiveOsmolality, [140, 90]],
+    [urineAnionGap, [40, 30, 90]], [urineOsmolalGap, [400, 40, 30, 280, 0], 4],
+    [electrolyteFreeWaterClearance, [2, 50, 30, 160]], [transtubularPotassiumGradient, [40, 4, 600, 300]],
     [oxygenationIndex, [0.6, 15, 60]], [oxygenSaturationIndex, [0.6, 15, 90]], [pfpRatio, [80, 0.5, 10]],
     [qsofaScore, [16, 120, 15]], [sirsCriteria, [37, 80, 16, 8, 40], 4], [curb65Score, [false, 15, 18, 120, 80, 40]],
     [ardsBerlinSeverity, [350]], [kdigoAkiStage, [1.0, 1.1]],

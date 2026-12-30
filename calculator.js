@@ -465,6 +465,7 @@ function pulsePressure(sbp, dbp) {
 
 function electrolyteFreeWaterClearance(volume, una, uk, pna) {
     // Electrolyte-free water clearance (L): V × (1 − (UNa + UK) / PNa) — positive = net free water loss (worsens hypernatraemia)
+    if (![volume, una, uk, pna].every(Number.isFinite)) throw new Error("Urine volume, urine Na and K, and plasma Na must be finite numbers");
     if (volume < 0) throw new Error("Urine volume must be >= 0");
     if (una < 0 || uk < 0) throw new Error("Urine Na and K must be >= 0");
     if (pna <= 0) throw new Error("Plasma Na must be > 0");
@@ -473,18 +474,21 @@ function electrolyteFreeWaterClearance(volume, una, uk, pna) {
 
 function urineAnionGap(una, uk, ucl) {
     // Urine anion gap (mEq/L): UNa + UK − UCl — negative in NAGMA of GI origin (intact NH4+ excretion), positive suggests RTA
+    if (![una, uk, ucl].every(Number.isFinite)) throw new Error("Urine Na, K and Cl must be finite numbers");
     if (una < 0 || uk < 0 || ucl < 0) throw new Error("Urine Na, K and Cl must be >= 0");
     return Math.round((una + uk - ucl) * 10) / 10;
 }
 
 function urineOsmolalGap(uosm, una, uk, uun, uglucose = 0) {
     // Urine osmolal gap (mOsm/kg): Uosm − (2 × (UNa + UK) + UUN/2.8 + Uglucose/18) — > 100 implies adequate NH4+ excretion (more reliable than UAG)
+    if (![uosm, una, uk, uun, uglucose].every(Number.isFinite)) throw new Error("Urine osmolality and solutes must be finite numbers");
     if (uosm < 0 || una < 0 || uk < 0 || uun < 0 || uglucose < 0) throw new Error("Urine osmolality and solutes must be >= 0");
     return Math.round((uosm - (2 * (una + uk) + uun / 2.8 + uglucose / 18)) * 10) / 10;
 }
 
 function transtubularPotassiumGradient(uk, pk, uosm, posm) {
     // TTKG: (UK / PK) / (Uosm / Posm) — < 3 in hypokalaemia suggests non-renal loss; < 7 in hyperkalaemia suggests hypoaldosteronism
+    if (![uk, pk, uosm, posm].every(Number.isFinite)) throw new Error("Urine and plasma K and osmolality must be finite numbers");
     if (uk < 0) throw new Error("Urine K must be >= 0");
     if (pk <= 0 || uosm <= 0 || posm <= 0) throw new Error("Plasma K, urine and plasma osmolality must be > 0");
     return Math.round(((uk / pk) / (uosm / posm)) * 10) / 10;

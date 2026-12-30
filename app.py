@@ -3530,7 +3530,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0158 · 2026-12-29 · Fixed: the A–a gradient card no longer shows a low PaO₂ from hypoventilation as normal</span>
+  <span>gen-wild-0159 · 2026-12-30 · Fixed: the oxygen saturation index card no longer shows a low SpO₂ at low airway pressure as below threshold</span>
   <span>{{ disclaimer }}</span>
 </footer>
 </body>
@@ -3964,6 +3964,9 @@ def _oi_interp(v, pf):
 
 def _osi_interp(v, spo2):
     note = " (SpO₂ > 97% — OSI unreliable, titrate FiO₂ down)" if spo2 > 97 else ""
+    # A low airway pressure keeps the index low: SpO2 75 on FiO2 0.6 with MAWP 6 (OSI 4.8) was shown in green
+    if v < 5 and spo2 < 90:
+        return "< 5, but SpO₂ < 90% — hypoxaemia; index is low because mean airway pressure or FiO₂ is low, review oxygen and ventilatory support", "warn"
     if v < 5:    return "< 5 — below PARDS threshold" + note, "normal"
     if v < 7.5:  return "5–7.5 — mild PARDS range (PALICC 2015)" + note, "warn"
     if v < 12.3: return "7.5–12.3 — moderate PARDS range" + note, "warn"

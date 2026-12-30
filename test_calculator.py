@@ -2765,3 +2765,22 @@ def test_normal_aa_gradient_does_not_hide_hypoxaemia(monkeypatch):
     # A PaO2 of 60 or more keeps its grading, and so does a raised gradient
     assert aa("60", "65")["aa_cls"] == "normal" and aa("90", "40")["aa_cls"] == "normal"
     assert aa("50", "60")["aa_cls"] == "warn" and "Elevated" in aa("50", "60")["aa_interp"]
+
+
+def test_low_osi_does_not_hide_hypoxaemia(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def osi(fio2, mawp, spo2):
+        return client.post("/", data=dict(calc="osi", osi_fio2=fio2, osi_mawp=mawp, osi_spo2=spo2)).get_json()
+
+    # SpO2 75 on FiO2 0.6 with MAWP 6 (OSI 4.8) was shown in green as "below PARDS threshold"
+    low = osi("0.6", "6", "75")
+    assert low["osi"] == 4.8 and low["osi_cls"] == "warn" and "SpO₂ < 90%" in low["osi_interp"]
+    assert osi("0.4", "10", "89")["osi_cls"] == "warn"
+    # An SpO2 of 90 or more keeps its grading, and so does an index of 5 or more
+    assert osi("0.4", "10", "90")["osi_cls"] == "normal" and osi("0.3", "8", "96")["osi_cls"] == "normal"
+    assert "mild PARDS" in osi("0.6", "8", "85")["osi_interp"]
+    assert osi("1.0", "20", "80")["osi_cls"] == "crit"

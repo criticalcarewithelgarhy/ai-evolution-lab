@@ -193,6 +193,8 @@ TEMPLATE = """<!DOCTYPE html>
       <div class="interp {{ results.crcl_adj_cls }}">Using {{ results.crcl_basis }} body weight {{ results.crcl_wt }} kg: CrCl {{ results.crcl_adj }} mL/min — {{ results.crcl_adj_interp }}</div>
       {% elif results.crcl_no_height %}
       <div class="interp">Calculated from actual weight: may overestimate if this is above ideal weight for height; add height to check</div>
+      {% elif results.crcl_thin_cm %}
+      <div class="interp">Possibly underweight: BMI is below 18.5 if taller than {{ results.crcl_thin_cm }} cm, where low muscle mass makes CG imprecise; add height to check</div>
       {% endif %}
       {# CG assumes creatinine production = excretion; in early AKI creatinine lags the GFR fall, so a
          near-anuric patient with Cr still 1.0 read green "Normal" with no hint. One line covers both CrCls #}
@@ -703,6 +705,10 @@ def index():
             floor_kg = 45.5 if obese_kg == 97 else 50
             results.update(crcl=v, crcl_interp=interp, crcl_cls=cls,
                            crcl_no_height=dosing is None and floor_kg < float(form["weight"]) <= obese_kg)
+            # From 40 kg to that floor neither line spoke: age 25, 45 kg male, Cr 0.7 -> 102.7 green "Normal", yet BMI 14.7
+            # at 175 cm is warned. Neutral line, band kept; height rounded up so the statement is never false
+            if dosing is None and 40 <= float(form["weight"]) <= floor_kg:
+                results["crcl_thin_cm"] = math.ceil(100 * math.sqrt(float(form["weight"]) / 18.5))
             if dosing is not None:
                 exact, basis = dosing
                 wt = round(exact, 1)  # display only; CrCl uses the unrounded weight

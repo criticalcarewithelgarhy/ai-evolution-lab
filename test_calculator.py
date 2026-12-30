@@ -2095,3 +2095,24 @@ def test_map_interp_flags_isolated_systolic_hypertension(sbp, dbp, flag, cls):
     html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
     assert f'class="val">{v}<' in html and ("isolated systolic hypertension" in html) is flag
     assert mean_arterial_pressure(150, 70) == 96.7  # numbers unchanged
+
+
+@pytest.mark.parametrize("wt,height,sex,cm", [
+    ("45", "", "male", 156),        # 102.7 green "Normal" with no caveat, yet BMI 14.7 at 175 cm
+    ("45", "1.75", "male", 156),    # rejected height counts as missing
+    ("45", "175", "male", None),    # height known: the BMI caveat applies instead
+    ("40", "", "female", 148),      # lower cut-off; below it the < 40 kg caveat applies
+    ("39.9", "", "female", None),
+    ("45.5", "", "female", 157),    # upper cut-offs; above them the actual-weight line applies
+    ("45.6", "", "female", None),
+    ("50", "", "male", 165),
+    ("50.1", "", "male", None)])
+def test_app_crcl_low_weight_without_height_states_possible_underweight(wt, height, sex, cm):
+    v = creatinine_clearance(25, float(wt), 0.7, sex)
+    html = post_form({"calc": "crcl", "age": "25", "weight": wt, "creatinine": "0.7", "sex": sex, "height": height})
+    assert f'class="val">{v}<' in html  # numbers unchanged
+    assert ("Possibly underweight" in html) is (cm is not None)
+    if cm:
+        assert f"BMI is below 18.5 if taller than {cm} cm" in html
+        assert float(wt) / (cm / 100) ** 2 <= 18.5 < float(wt) / ((cm - 1) / 100) ** 2
+        assert f'interp {_crcl_interp(v, 0.7, 25)[1]}">' in html  # band class unchanged

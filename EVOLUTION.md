@@ -1517,3 +1517,13 @@ outcome: accepted
 metrics: lines=2215 dead=0
 note: Closing the defect left open by gens 154/155: at age ≥ 65 a creatinine of 0.6–0.79 with CrCl 90–129.9 read green "Normal" with no low-muscle-mass caveat (age 80, 70 kg male, Cr 0.6 -> 97.2, while Cr 0.59 is warned), so it now reads "CG can overestimate (low muscle mass?)" as warn, band unchanged, with tests at the age 65 and creatinine 0.8 cut-offs, after first moving 95 repeated test-client calls into a post_form helper (no assertion changed) because lines were ≥ 2250, leaving all CrCl numerical output unchanged (git tag push was refused; commit is on the branch).
 ---
+
+---
+gen: accuracy-0157
+date: 2026-12-30
+model: runtime-selected
+idea: map-isolated-systolic-hypertension-not-green
+outcome: accepted
+metrics: lines=2236 dead=0
+note: SBP was flagged only above 180 mmHg, so SBP 140–180 with a MAP of 70–100 was shown green "Normal" (150/70 -> MAP 96.7), hiding isolated systolic hypertension where SBP is the target (ICH, dissection), so it now says so as warn, band unchanged, with tests at the SBP 140/180 and MAP 70/100 cut-offs, leaving all MAP numerical output unchanged (git tag push was refused; commit is on the branch).
+---

@@ -652,6 +652,12 @@ def index():
                     ci += (" — albumin > 5.5 g/dL: above the reference range (total protein entered?); "
                            "verify, a falsely high albumin hides a raised AG")
                     cc = "crit" if cc == "crit" else "warn"
+                # Mirror: albumin in mmol/L (normal ~0.53–0.75; 1 mmol/L = 6.65 g/dL at 66.5 kDa) passes the ≥ 0.5 check:
+                # Na 140, Cl 104, HCO3 24, "albumin" 0.6 (= 4.0 g/dL) -> AG 12 corrected to crit 20.5; ask to verify
+                if float(form["albumin"]) < 1.0:
+                    ci += (f" — albumin < 1.0 g/dL: rarely genuine (mmol/L entered? × 6.65 = {float(form['albumin']) * 6.65:.1f} "
+                           "g/dL); verify, a falsely low albumin invents a raised AG")
+                    cc = "crit" if cc == "crit" else "warn"
                 interp, cls = _ag_interp(v, hco3=float(form["hco3"]), albumin_known=True, corr=c)
                 if hco3_note:
                     interp, cls = interp + hco3_note, "crit"

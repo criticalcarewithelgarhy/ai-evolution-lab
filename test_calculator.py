@@ -22,114 +22,57 @@ def post_form(data):
     return app.test_client().post("/", data=data).get_data(as_text=True)
 
 
-def test_map_typical():
-    assert mean_arterial_pressure(120, 80) == 93.3
+@pytest.mark.parametrize("func,args,expected", [
+    (mean_arterial_pressure, (120, 80), 93.3),
+    (mean_arterial_pressure, (90, 60), 70.0),
+    (mean_arterial_pressure, (400, 100), 200.0),   # SBP upper bound
+    (mean_arterial_pressure, (80, 80), 80.0),
+    (pf_ratio, (100, 1.0), 100.0),
+    (pf_ratio, (60, 0.8), 75.0),                   # severe ARDS
+    (pf_ratio, (800, 1.0), 800.0),                 # PaO2 upper bound
+    (pf_ratio, (100, 0.21), 476.2),                # room air, minimum FiO2
+    (anion_gap, (140, 104, 24), 12.0),
+    (anion_gap, (138, 98, 10), 30.0),              # DKA-like
+    (anion_gap, (250, 104, 24), 122.0),            # upper bounds
+    (anion_gap, (250, 200, 0), 50.0),
+    (anion_gap, (140, 30, 100), 10.0),
+    (anion_gap, (140, 100, 0), 40.0),              # HCO3 0 is extreme but measurable
+    (creatinine_clearance, (50, 70, 1.0, "male"), 87.5),
+    (creatinine_clearance, (50, 70, 1.0, "female"), 74.4),
+    (creatinine_clearance, (50, 72, 40, "male"), 2.2),     # creatinine upper bound
+    (creatinine_clearance, (50, 650, 1.0, "male"), 812.5),  # weight upper bound
+    (creatinine_clearance, (50, 70, 1.0, " Female "), 74.4),
+    (creatinine_clearance, (50, 70, 1.0, "M"), 87.5)])
+def test_known_values(func, args, expected):
+    assert func(*args) == expected
 
 
-def test_map_hypotension():
-    assert mean_arterial_pressure(90, 60) == 70.0
-
-
-def test_map_swapped_sbp_dbp():
-    # SBP < DBP (fields swapped) must not silently return a plausible MAP
+@pytest.mark.parametrize("func,args", [
+    (mean_arterial_pressure, (80, 120)),    # fields swapped must not return a plausible MAP
+    (mean_arterial_pressure, (120, -10)),
+    (mean_arterial_pressure, (1200, 80)),   # extra digit
+    (pf_ratio, (100, 0)),
+    (pf_ratio, (100, 0.20)),                # below room air
+    (pf_ratio, (0, 0.5)),
+    (pf_ratio, (-50, 0.5)),
+    (pf_ratio, (850, 1.0)),                 # extra digit would hide severe hypoxaemia
+    (anion_gap, (0, 104, 24)),
+    (anion_gap, (-140, 104, 24)),           # sign errors silently inflate or invert the AG
+    (anion_gap, (140, -104, 24)),
+    (anion_gap, (140, 104, -24)),
+    (anion_gap, (1400, 104, 24)),           # extra digits
+    (anion_gap, (140, 1040, 24)),
+    (anion_gap, (140, 104, 240)),
+    (creatinine_clearance, (50, 70, 0, "male")),
+    (creatinine_clearance, (50, 70, 88, "male")),   # µmol/L entered as mg/dL
+    (creatinine_clearance, (0, 70, 1.0, "male")),
+    (creatinine_clearance, (150, 70, 1.0, "male")),
+    (creatinine_clearance, (50, 0, 1.0, "male")),
+    (creatinine_clearance, (50, 700, 1.0, "male")),  # extra digit would inflate CrCl tenfold
+    (creatinine_clearance, (50, 70, 1.0, "fem"))])   # must not default to the male formula
+def test_invalid_inputs_rejected(func, args):
     with pytest.raises(ValueError):
-        mean_arterial_pressure(80, 120)
-
-
-def test_map_negative_dbp():
-    with pytest.raises(ValueError):
-        mean_arterial_pressure(120, -10)
-
-
-def test_map_sbp_upper_bound():
-    # Extra-digit typo (1200 for 120) must not return a plausible-looking hypertensive MAP
-    with pytest.raises(ValueError):
-        mean_arterial_pressure(1200, 80)
-    assert mean_arterial_pressure(400, 100) == 200.0
-
-
-def test_map_equal_sbp_dbp():
-    assert mean_arterial_pressure(80, 80) == 80.0
-
-
-def test_pf_ratio_normal():
-    assert pf_ratio(100, 1.0) == 100.0
-
-
-def test_pf_ratio_ards():
-    # PaO2 60, FiO2 0.8 → 75 (severe ARDS)
-    assert pf_ratio(60, 0.8) == 75.0
-
-
-def test_pf_ratio_bad_fio2():
-    with pytest.raises(ValueError):
-        pf_ratio(100, 0)
-
-
-def test_pf_ratio_below_room_air():
-    with pytest.raises(ValueError):
-        pf_ratio(100, 0.20)
-
-
-@pytest.mark.parametrize("pao2", [0, -50])
-def test_pf_ratio_non_positive_pao2(pao2):
-    # Non-positive PaO2 is impossible and would return a zero/negative P/F
-    with pytest.raises(ValueError):
-        pf_ratio(pao2, 0.5)
-
-
-def test_pf_ratio_pao2_upper_bound():
-    # Extra-digit typo (850 for 85) would mislabel severe hypoxaemia as normal oxygenation
-    with pytest.raises(ValueError):
-        pf_ratio(850, 1.0)
-    assert pf_ratio(800, 1.0) == 800.0
-
-
-def test_pf_ratio_room_air():
-    # FiO2 0.21 is the minimum valid value (room air)
-    assert pf_ratio(100, 0.21) == 476.2
-
-
-def test_anion_gap_normal():
-    # Na 140, Cl 104, HCO3 24 → 12
-    assert anion_gap(140, 104, 24) == 12.0
-
-
-def test_anion_gap_elevated():
-    # DKA-like: Na 138, Cl 98, HCO3 10 → 30
-    assert anion_gap(138, 98, 10) == 30.0
-
-
-@pytest.mark.parametrize("na,cl,hco3", [(0, 104, 24), (-140, 104, 24), (140, -104, 24), (140, 104, -24)])
-def test_anion_gap_negative_electrolytes(na, cl, hco3):
-    # A sign-entry error (e.g. HCO3 -24) silently inflates the AG into a false high-AG acidosis
-    with pytest.raises(ValueError):
-        anion_gap(na, cl, hco3)
-
-
-def test_anion_gap_sodium_upper_bound():
-    # Extra-digit typo (1400 for 140) would report a false AG of 1272 (or a normal-looking
-    # AG when Cl/HCO3 are similarly mistyped) instead of flagging the entry error
-    with pytest.raises(ValueError):
-        anion_gap(1400, 104, 24)
-    assert anion_gap(250, 104, 24) == 122.0
-
-
-@pytest.mark.parametrize("cl,hco3", [(1040, 24), (104, 240)])
-def test_anion_gap_chloride_bicarbonate_upper_bound(cl, hco3):
-    # Extra-digit typo would return a large negative AG instead of flagging the entry error
-    with pytest.raises(ValueError):
-        anion_gap(140, cl, hco3)
-
-
-def test_anion_gap_chloride_bicarbonate_at_bounds():
-    assert anion_gap(250, 200, 0) == 50.0
-    assert anion_gap(140, 30, 100) == 10.0
-
-
-def test_anion_gap_zero_bicarbonate():
-    # HCO3 of 0 is extreme but measurable; must still compute
-    assert anion_gap(140, 100, 0) == 40.0
+        func(*args)
 
 
 def test_corrected_anion_gap():
@@ -151,61 +94,6 @@ def test_corrected_anion_gap_in_app():
     html = c.post("/", data={"calc": "ag", "na": "140", "cl": "104", "hco3": "24",
                              "albumin": ""}).get_data(as_text=True)
     assert "Albumin-corrected" not in html
-
-
-def test_crcl_male():
-    # 50yo, 70kg, Cr 1.0 → 87.5  (Cockcroft-Gault: (90×70)/72)
-    assert creatinine_clearance(50, 70, 1.0, "male") == 87.5
-
-
-def test_crcl_female():
-    # Same but female → 74.4  (87.5 × 0.85)
-    assert creatinine_clearance(50, 70, 1.0, "female") == 74.4
-
-
-def test_crcl_bad_creatinine():
-    with pytest.raises(ValueError):
-        creatinine_clearance(50, 70, 0, "male")
-
-
-def test_crcl_creatinine_upper_bound():
-    # µmol/L entered as mg/dL (88 for 1.0) would report near-anuric CrCl and drive underdosing
-    with pytest.raises(ValueError):
-        creatinine_clearance(50, 70, 88, "male")
-    assert creatinine_clearance(50, 72, 40, "male") == 2.2
-
-
-def test_crcl_bad_age_zero():
-    with pytest.raises(ValueError):
-        creatinine_clearance(0, 70, 1.0, "male")
-
-
-def test_crcl_bad_age_over_120():
-    with pytest.raises(ValueError):
-        creatinine_clearance(150, 70, 1.0, "male")
-
-
-def test_crcl_bad_weight_zero():
-    with pytest.raises(ValueError):
-        creatinine_clearance(50, 0, 1.0, "male")
-
-
-def test_crcl_weight_upper_bound():
-    # Extra-digit typo (700 for 70 kg) would silently inflate CrCl tenfold
-    with pytest.raises(ValueError):
-        creatinine_clearance(50, 700, 1.0, "male")
-    assert creatinine_clearance(50, 650, 1.0, "male") == 812.5
-
-
-def test_crcl_sex_case_and_whitespace():
-    assert creatinine_clearance(50, 70, 1.0, " Female ") == 74.4
-    assert creatinine_clearance(50, 70, 1.0, "M") == 87.5
-
-
-def test_crcl_bad_sex():
-    # Unknown sex must not silently default to the male formula
-    with pytest.raises(ValueError):
-        creatinine_clearance(50, 70, 1.0, "fem")
 
 
 @pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
@@ -2116,3 +2004,18 @@ def test_app_crcl_low_weight_without_height_states_possible_underweight(wt, heig
         assert f"BMI is below 18.5 if taller than {cm} cm" in html
         assert float(wt) / (cm / 100) ** 2 <= 18.5 < float(wt) / ((cm - 1) / 100) ** 2
         assert f'interp {_crcl_interp(v, 0.7, 25)[1]}">' in html  # band class unchanged
+
+
+@pytest.mark.parametrize("cl,alb,corr,shown,cls", [
+    ("104", "0.6", 20.5, "4.0", "crit"),    # normal albumin in mmol/L: AG 12 read crit with no unit hint
+    ("104", "0.99", 19.5, "6.6", "warn"),   # just below the cut-off
+    ("104", "1.0", 19.5, None, "warn"),     # exactly 1.0: unchanged
+    ("112", "0.5", 12.8, "3.3", "warn"),    # lower validation limit
+    ("113", "0.5", 11.8, "3.3", "warn"),    # a green "Normal" band is raised to warn
+    ("104", "4.0", 12.0, None, "normal")])
+def test_app_corrected_ag_flags_albumin_below_1(cl, alb, corr, shown, cls):
+    assert corrected_anion_gap(140.0, float(cl), 24.0, float(alb)) == corr  # numbers unchanged
+    html = post_form({"calc": "ag", "na": "140", "cl": cl, "hco3": "24", "albumin": alb})
+    assert f'interp {cls}">Albumin-corrected AG {corr} mEq/L' in html
+    assert html.count("mmol/L entered?") == int(shown is not None)
+    assert shown is None or f"mmol/L entered? × 6.65 = {shown} g/dL" in html

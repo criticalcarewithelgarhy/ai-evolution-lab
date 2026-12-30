@@ -2802,3 +2802,16 @@ def test_normal_do2_does_not_hide_hypoxaemia(monkeypatch):
     assert do2("8", "90")["do2_cls"] == "normal" and do2("5", "98", "15", "100")["do2_cls"] == "normal"
     assert "reduced O₂ delivery" in do2("6", "80")["do2_interp"]
     assert do2("4", "80")["do2_cls"] == "crit"
+
+
+def test_card_finder_can_search_every_card():
+    pytest.importorskip("flask")
+    from app import app
+    page = app.test_client().get("/").get_data(as_text=True)
+    # The box starts hidden, since it does nothing until its script runs
+    assert '<div class="finder" id="finder" hidden>' in page
+    assert 'id="find"' in page and 'id="find_count"' in page
+    # The script reads the title and formula of each card: one without either would stop it for all cards
+    cards = page.split('<div class="card">')[1:]
+    assert len(cards) > 100
+    assert [c[:80] for c in cards if "<h2>" not in c or '<div class="formula">' not in c] == []

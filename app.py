@@ -62,6 +62,10 @@ TEMPLATE = """<!DOCTYPE html>
   .interp{font-size:.78rem;margin-top:4px}
   .normal{color:var(--green)} .warn{color:var(--yellow)} .crit{color:var(--red)}
   .error{color:var(--red);font-size:.8rem;margin-top:8px}
+  .finder{margin-bottom:16px}
+  .finder input{width:100%;background:var(--surface);border:1px solid var(--border);
+    border-radius:6px;padding:10px 12px;color:var(--text);font-size:.9rem}
+  .finder div{font-size:.75rem;color:var(--muted);margin-top:4px}
   footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);
     font-size:.72rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
 </style>
@@ -81,6 +85,11 @@ TEMPLATE = """<!DOCTYPE html>
   <a href="https://github.com/criticalcarewithelgarhy/ai-evolution-lab" style="color:#ff7b72;text-decoration:underline;">See the experiment →</a>
 </div>
 <div class="disclaimer">⚠ {{ disclaimer }}</div>
+
+<div class="finder" id="finder" hidden>
+  <input type="search" id="find" autocomplete="off" aria-label="Find a calculator" placeholder="Find a calculator (e.g. sofa, sodium, a-a gradient)">
+  <div id="find_count" role="status"></div>
+</div>
 
 <div class="grid">
 
@@ -3530,9 +3539,32 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0160 · 2026-12-30 · Fixed: the oxygen delivery card no longer shows a low SaO₂ with high cardiac output as normal</span>
+  <span>gen-wild-0161 · 2026-12-30 · Added: a search box that finds a calculator by name or formula</span>
   <span>{{ disclaimer }}</span>
 </footer>
+<script>
+  // Card finder: hides cards whose title and formula lack a typed word. Without JavaScript the box stays hidden.
+  (function () {
+    // NFKD turns PaO₂ into PaO2, so subscripts can be typed as plain digits
+    const plain = s => s.normalize("NFKD").toLowerCase();
+    const joined = s => s.replace(/[-–−/'’]/g, "");
+    const cards = [...document.querySelectorAll(".card")].map(el => {
+      const text = plain(el.querySelector("h2").textContent + " " + el.querySelector(".formula").textContent);
+      return { el, text: text + " " + joined(text) };
+    });
+    const box = document.getElementById("find"), count = document.getElementById("find_count");
+    box.addEventListener("input", () => {
+      const words = plain(box.value).split(" ").map(joined).filter(Boolean);
+      let shown = 0;
+      for (const c of cards) {
+        c.el.hidden = !words.every(w => c.text.includes(w));
+        if (!c.el.hidden) shown++;
+      }
+      count.textContent = words.length ? `${shown} of ${cards.length} calculators` : "";
+    });
+    document.getElementById("finder").hidden = false;
+  })();
+</script>
 </body>
 </html>"""
 

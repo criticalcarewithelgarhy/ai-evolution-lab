@@ -3232,3 +3232,21 @@ def meld_3(creatinine: float, bilirubin: float, inr: float, sodium: float, album
     if sex.lower() in ("f", "female"):
         score += 1.33
     return min(round(score), 40)
+
+
+def albi_grade(bilirubin: float, albumin: float) -> tuple:
+    """
+    ALBI (albumin-bilirubin) grade of liver function in hepatocellular carcinoma (Johnson 2015); higher = worse.
+    Score = 0.66 x log10(bilirubin in umol/L) - 0.085 x albumin in g/L.
+    Inputs are bilirubin mg/dL (x 17.1 = umol/L) and albumin g/dL (x 10 = g/L), as in meld_3.
+    Grade 1: <= -2.60, grade 2: > -2.60 to -1.39, grade 3: > -1.39, applied to the unrounded score.
+    Unlike Child-Pugh it has no subjective items (ascites, encephalopathy).
+    Returns (score, grade).
+    """
+    for name, v in (("Bilirubin", bilirubin), ("Albumin", albumin)):
+        if not 0 < v < math.inf:
+            raise ValueError(f"{name} must be a positive number")
+    if albumin > 10:
+        raise ValueError("Albumin must be in g/dL, not g/L")
+    score = 0.66 * math.log10(bilirubin * 17.1) - 0.085 * albumin * 10
+    return round(score, 2), 1 if score <= -2.60 else 2 if score <= -1.39 else 3

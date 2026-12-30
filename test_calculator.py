@@ -3610,3 +3610,31 @@ def test_meld_3_bad_input():
         args[i] = bad
         with pytest.raises(ValueError):
             meld_3(*args)
+
+
+from calculator import albi_grade
+
+
+def test_albi_worked_examples():
+    # 0.66 x log10(17.1) = 0.814; minus 0.085 x 45 = 3.825 -> -3.01
+    assert albi_grade(1, 4.5) == (-3.01, 1)
+    # 0.814 - 3.4 = -2.586
+    assert albi_grade(1, 4.0) == (-2.59, 2)
+    # 0.66 x log10(171) = 1.474; minus 2.125 = -0.651
+    assert albi_grade(10, 2.5) == (-0.65, 3)
+
+
+def test_albi_grade_boundaries():
+    # bilirubin 10 umol/L: score = 0.66 - 0.85 x albumin; -2.60 at 3.8353 g/dL, -1.39 at 2.4118 g/dL
+    bili = 10 / 17.1
+    assert [albi_grade(bili, a)[1] for a in (3.836, 3.835, 2.412, 2.411)] == [1, 2, 2, 3]
+
+
+def test_albi_direction():
+    assert albi_grade(3, 3.5)[0] > albi_grade(2, 3.5)[0] > albi_grade(2, 4.0)[0]
+
+
+def test_albi_bad_input():
+    for args in ((0, 4), (-1, 4), (1, 0), (1, 40), (float("nan"), 4), (1, float("nan"))):
+        with pytest.raises(ValueError):
+            albi_grade(*args)

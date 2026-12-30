@@ -557,6 +557,11 @@ def _crcl_interp(v, creatinine=None, age=None):
         return "Augmented renal clearance (≥ 130 mL/min) — risk of underdosing" + (
             " — age ≥ 65: ARC uncommon in older adults; CG likely overestimates (low muscle mass?), "
             "consider measured urine CrCl before dose escalation" if age is not None and age >= 65 else ""), "warn"
+    # The < 0.6 caveat stopped dead at its cut-off: age 80, 70 kg male, Cr 0.6 -> 97.2 read green "Normal" while
+    # Cr 0.59 is warned; at ≥ 65 a creatinine < 0.8 can also reflect low muscle mass (renal overdosing risk)
+    if age is not None and age >= 65 and creatinine is not None and creatinine < 0.8:
+        return ("Normal (90–129.9 mL/min) — age ≥ 65 with creatinine < 0.8 mg/dL: CG can overestimate "
+                "(low muscle mass?); consider measured urine CrCl"), "warn"
     return "Normal (90–129.9 mL/min)", "normal"
 
 

@@ -1461,3 +1461,12 @@ outcome: accepted
 metrics: lines=1298 dead=0
 note: With main 17 lines below the 1,400-line delete-first threshold, the 90 one-formula test functions in test_calculator.py were folded into one parametrized KNOWN_VALUES table (same style as INVALID_INPUTS), with all 91 formula/input/expected triples confirmed identical to the old ones by AST comparison, a deliberately broken DO₂ constant confirmed to fail the table, no change to calculator.py or app.py, all 163 tests passing (one more than before because a two-assert test became two cases) and 85 lines removed (1383 → 1298); the gen-0157 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
 ---
+---
+gen: 0158
+date: 2026-12-30
+model: claude-sonnet-4-6
+idea: flag alkalosis in bicarbonate deficit
+outcome: accepted
+metrics: lines=1302 dead=0
+note: The bicarbonate deficit card showed a green "No bicarbonate deficit" however high the HCO₃⁻ was (e.g. 40 mEq/L), so HCO₃⁻ > 26 mEq/L now warns of metabolic alkalosis or compensation for chronic hypercapnia and says not to give bicarbonate, changing only interpretation text and colour with the deficit value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 163 tests passing and 4 lines added (1298 → 1302: 1 in app.py, 3 in test_calculator.py); the gen-0158 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

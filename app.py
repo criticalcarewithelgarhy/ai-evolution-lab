@@ -264,6 +264,11 @@ def _map_interp(v, sbp=None, dbp=None):
         if pp > 100:
             text += " — pulse pressure > 100 mmHg: wide (aortic regurgitation / hyperdynamic / stiff arteries?); estimate less reliable, use measured MAP"
             cls = "crit" if cls == "crit" else "warn"
+        # SBP 140–180 with a MAP of 70–100 (so DBP ≤ 80) is isolated systolic hypertension, yet SBP 150 / DBP 70 ->
+        # MAP 96.7 was shown green "Normal"; it matters where SBP is the target (ICH, dissection). Band kept
+        if 140 <= sbp <= 180 and 70 <= v <= 100:
+            text += " — SBP ≥ 140 mmHg: isolated systolic hypertension; MAP alone hides it, check any SBP target"
+            cls = "crit" if cls == "crit" else "warn"
         if sbp > 180 or dbp > 120:
             text += " — SBP > 180 or DBP > 120 mmHg: hypertensive crisis range; assess for end-organ damage"
             cls = "crit"

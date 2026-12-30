@@ -2075,3 +2075,23 @@ def test_crcl_normal_band_elderly_low_creatinine_not_green(age, wt, cr, flag, cl
     html = post_form({"calc": "crcl", "age": age, "weight": wt, "creatinine": cr, "sex": "male"})
     assert f'class="val">{v}<' in html and ("age ≥ 65 with creatinine &lt; 0.8" in html) is flag
     assert creatinine_clearance(80, 70, 0.6, "male") == 97.2  # numbers unchanged
+
+
+@pytest.mark.parametrize("sbp,dbp,flag,cls", [
+    (150, 70, True, "warn"),      # MAP 96.7 was green "Normal"
+    (140, 80, True, "warn"),      # both cut-offs: SBP exactly 140, MAP exactly 100
+    (139.9, 80, False, "normal"),
+    (140, 80.2, False, "warn"),   # MAP 100.1: already warn "Elevated"
+    (180, 60, True, "warn"),
+    (180.1, 60, False, "crit"),   # above 180 the crisis flag applies instead
+    (140, 35, True, "warn"),      # MAP 70.0: added to the low-diastolic flag
+    (140, 34, False, "warn"),     # MAP 69.3: below the Normal band
+    (120, 80, False, "normal")])
+def test_map_interp_flags_isolated_systolic_hypertension(sbp, dbp, flag, cls):
+    v = mean_arterial_pressure(sbp, dbp)
+    text, c = _map_interp(v, sbp, dbp)
+    assert ("isolated systolic hypertension" in text) is flag and c == cls
+    assert text.startswith(_map_interp(v)[0])  # band unchanged
+    html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
+    assert f'class="val">{v}<' in html and ("isolated systolic hypertension" in html) is flag
+    assert mean_arterial_pressure(150, 70) == 96.7  # numbers unchanged

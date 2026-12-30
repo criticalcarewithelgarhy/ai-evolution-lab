@@ -629,3 +629,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for pao2, paco2, cls, flagged in (("50", "75", "crit", True), ("60", "65", "normal", False), ("90", "40", "normal", False), ("50", "40", "warn", False)):  # opioid-type hypoventilation: normal gradient, dangerous PaO2
         body = client.post("/", data={"calc": "aa", "aa_pao2": pao2, "aa_paco2": paco2, "aa_fio2": "0.21"}).get_data(as_text=True)
         assert f'<div class="interp {cls}">' in body and ("hypoxaemia without a gas-exchange defect" in body) == flagged, (pao2, paco2)
+    for peco2, cls, flagged in (("38", "warn", True), ("32", "normal", False), ("28", "normal", False)):  # VD/VT 0.05, 0.20, 0.30: end-tidal CO2 typed as mixed expired must not read as normal
+        body = client.post("/", data={"calc": "vdvt", "vdvt_paco2": "40", "vdvt_peco2": peco2}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">' in body and ("end-tidal" in body) == flagged and ("normal dead space" in body) != flagged, peco2

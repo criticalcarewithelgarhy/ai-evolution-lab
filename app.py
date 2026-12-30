@@ -593,7 +593,8 @@ def _lac_interp(v, repeat=0, initial=0):
 
 def _vdvt_interp(v, paco2=40):
     note = f" · PaCO₂ {paco2:g} > 45 mmHg — hypercapnia; dead space not offset by ventilation" if paco2 > 45 else ""
-    if v <= 0.35: return "≤ 0.35 — normal dead space" + note, "warn" if note else "normal"
+    if v < 0.2: return "< 0.2 — below the physiological range; check PECO₂ is mixed expired CO₂, not end-tidal (which underestimates dead space)" + note, "warn"
+    if v <= 0.35: return "0.2–0.35 — normal dead space" + note, "warn" if note else "normal"
     if v < 0.57:  return "0.35–0.57 — increased dead space (e.g. ARDS, PE, low cardiac output)" + note, "warn"
     return "≥ 0.57 — markedly increased; associated with higher ARDS mortality" + note, "crit"
 

@@ -632,3 +632,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for peco2, cls, flagged in (("38", "warn", True), ("32", "normal", False), ("28", "normal", False)):  # VD/VT 0.05, 0.20, 0.30: end-tidal CO2 typed as mixed expired must not read as normal
         body = client.post("/", data={"calc": "vdvt", "vdvt_paco2": "40", "vdvt_peco2": peco2}).get_data(as_text=True)
         assert f'<div class="interp {cls}">' in body and ("end-tidal" in body) == flagged and ("normal dead space" in body) != flagged, peco2
+    for pplat, peep, cls, flagged in (("32", "20", "crit", True), ("30", "18", "normal", False), ("25", "13", "normal", False)):  # power <= 12 J/min and driving pressure 12 throughout; low power must not hide a plateau above 30
+        body = client.post("/", data={"calc": "mp", "mp_rr": "12", "mp_vt": "300", "mp_ppeak": "35", "mp_pplat": pplat, "mp_peep": peep}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">≤ 12 J/min' in body and ("exceeds ARDSNet plateau limit" in body) == flagged, pplat

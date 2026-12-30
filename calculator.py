@@ -493,11 +493,9 @@ def vasoactive_inotropic_score(
     norepinephrine: float = 0, milrinone: float = 0, vasopressin: float = 0,
 ) -> float:
     """VIS = dopa + dobu + 100*epi + 100*norepi + 10*milrinone + 10000*vaso (mcg/kg/min; vaso U/kg/min)"""
-    doses = (dopamine, dobutamine, epinephrine, norepinephrine, milrinone, vasopressin)
-    if min(doses) < 0:
+    if min(dopamine, dobutamine, epinephrine, norepinephrine, milrinone, vasopressin) < 0:
         raise ValueError("Doses must be non-negative")
-    return round(dopamine + dobutamine + 100 * (epinephrine + norepinephrine)
-                 + 10 * milrinone + 10000 * vasopressin, 1)
+    return round(dopamine + dobutamine + 100 * (epinephrine + norepinephrine) + 10 * milrinone + 10000 * vasopressin, 1)
 
 
 def serum_ascites_albumin_gradient(serum_albumin: float, ascites_albumin: float) -> float:

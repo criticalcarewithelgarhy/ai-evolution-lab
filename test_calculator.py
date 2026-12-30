@@ -214,6 +214,8 @@ def test_winters_formula_bad_input():
 def test_delta_ratio_pure_hagma():
     # Na 138, Cl 98, HCO3 10 → AG 30; (30-12)/(24-10) = 1.29
     assert delta_ratio(138, 98, 10) == 1.29
+    # Albumin 2.0: AG 16 → corrected 21; (21-12)/(24-18) = 1.5 (0.67 uncorrected wrongly suggests mixed NAGMA)
+    assert delta_ratio(138, 104, 18, albumin=2.0) == 1.5
 
 
 def test_delta_ratio_bad_bicarbonate():

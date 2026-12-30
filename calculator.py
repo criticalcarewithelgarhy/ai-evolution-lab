@@ -3250,3 +3250,36 @@ def albi_grade(bilirubin: float, albumin: float) -> tuple:
         raise ValueError("Albumin must be in g/dL, not g/L")
     score = 0.66 * math.log10(bilirubin * 17.1) - 0.085 * albumin * 10
     return round(score, 2), 1 if score <= -2.60 else 2 if score <= -1.39 else 3
+
+
+def kings_college_criteria(paracetamol: bool, inr: float, ph: float = None, creatinine: float = None,
+                           encephalopathy_grade: int = None, age: float = None, bilirubin: float = None,
+                           unfavourable_aetiology: bool = False, jaundice_over_7_days: bool = False) -> tuple:
+    """
+    King's College Criteria for poor prognosis without transplant in acute liver failure (O'Grady 1989).
+    Paracetamol: arterial pH < 7.3 after fluid resuscitation, or all of INR > 6.5, creatinine > 300 umol/L
+    and encephalopathy grade 3-4. Needs ph, creatinine and encephalopathy_grade.
+    Non-paracetamol: INR > 6.5, or >= 3 of 5: age < 10 or > 40, unfavourable aetiology (non-A non-B hepatitis,
+    drug-induced), jaundice to encephalopathy > 7 days, INR > 3.5, bilirubin > 300 umol/L. Needs age and bilirubin.
+    Creatinine (x 88.4) and bilirubin (x 17.1) in mg/dL. The later lactate modification is not included.
+    Returns (criteria met, list of the criteria present).
+    """
+    needed = {"INR": inr}
+    needed.update({"pH": ph, "Creatinine": creatinine} if paracetamol else {"Age": age, "Bilirubin": bilirubin})
+    for name, v in needed.items():
+        if v is None or not (0 <= v if name == "Age" else 0 < v) or not v < math.inf:
+            raise ValueError(f"{name} is required and must be a valid number")
+    if paracetamol:
+        if not 6.5 <= ph <= 8:
+            raise ValueError("Arterial pH must be 6.5–8.0")
+        if encephalopathy_grade not in range(5):
+            raise ValueError("Encephalopathy grade must be an integer 0–4")
+        acidosis = ph < 7.3
+        triad = {"INR > 6.5": inr > 6.5, "creatinine > 300 µmol/L": creatinine * 88.4 > 300,
+                 "encephalopathy grade 3–4": encephalopathy_grade >= 3}
+        return acidosis or all(triad.values()), [k for k, v in {"pH < 7.3": acidosis, **triad}.items() if v]
+    minor = {"age < 10 or > 40": age < 10 or age > 40, "unfavourable aetiology": unfavourable_aetiology,
+             "jaundice to encephalopathy > 7 days": jaundice_over_7_days, "INR > 3.5": inr > 3.5,
+             "bilirubin > 300 µmol/L": bilirubin * 17.1 > 300}
+    major = inr > 6.5
+    return major or sum(map(bool, minor.values())) >= 3, [k for k, v in {"INR > 6.5": major, **minor}.items() if v]

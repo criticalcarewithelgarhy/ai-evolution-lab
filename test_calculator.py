@@ -3638,3 +3638,45 @@ def test_albi_bad_input():
     for args in ((0, 4), (-1, 4), (1, 0), (1, 40), (float("nan"), 4), (1, float("nan"))):
         with pytest.raises(ValueError):
             albi_grade(*args)
+
+
+from calculator import kings_college_criteria
+
+
+def test_kings_paracetamol():
+    def met(ph, inr, cr, grade):
+        return kings_college_criteria(True, inr, ph=ph, creatinine=cr, encephalopathy_grade=grade)[0]
+    assert met(7.29, 1, 1, 0) and not met(7.30, 1, 1, 0)
+    # 3.4 mg/dL = 300.6 umol/L, 3.39 mg/dL = 299.7 umol/L; all three needed
+    assert met(7.4, 6.6, 3.4, 3)
+    assert not any((met(7.4, 6.5, 3.4, 3), met(7.4, 6.6, 3.39, 3), met(7.4, 6.6, 3.4, 2)))
+
+
+def test_kings_non_paracetamol():
+    def run(inr, age, bili, aet=False, jaundice=False):
+        return kings_college_criteria(False, inr, age=age, bilirubin=bili, unfavourable_aetiology=aet,
+                                      jaundice_over_7_days=jaundice)
+    assert run(6.6, 30, 1) == (True, ["INR > 6.5", "INR > 3.5"])
+    assert run(6.5, 30, 1) == (False, ["INR > 3.5"])
+    # 17.6 mg/dL = 301 umol/L, 17.5 mg/dL = 299 umol/L
+    assert run(3.6, 41, 17.6)[0] and not run(3.6, 41, 17.5)[0]
+    assert run(1, 9, 1, True, True)[0] and not run(3.5, 10, 1, True, True)[0]
+    assert not run(3.5, 40, 1, True, True)[0]
+
+
+def test_kings_reports_criteria_present():
+    assert kings_college_criteria(True, 7, ph=7.4, creatinine=1, encephalopathy_grade=4) == (
+        False, ["INR > 6.5", "encephalopathy grade 3–4"])
+
+
+def test_kings_bad_input():
+    para = dict(ph=7.4, creatinine=1, encephalopathy_grade=1)
+    for bad in (dict(ph=None), dict(ph=74), dict(ph=float("nan")), dict(creatinine=0), dict(encephalopathy_grade=5),
+                dict(encephalopathy_grade=None), dict(creatinine=None)):
+        with pytest.raises(ValueError):
+            kings_college_criteria(True, 2, **{**para, **bad})
+    for args in (dict(age=None, bilirubin=1), dict(age=-1, bilirubin=1), dict(age=30, bilirubin=None)):
+        with pytest.raises(ValueError):
+            kings_college_criteria(False, 2, **args)
+    with pytest.raises(ValueError):
+        kings_college_criteria(True, 0, **para)

@@ -95,6 +95,7 @@ function isFemale(sex) {
 
 function freeWaterDeficit(na, weight, sex) {
     // Free water deficit (L): TBW × (Na / 140 − 1), TBW = weight × 0.6 (male) or 0.5 (female)
+    if (![na, weight].every(Number.isFinite)) throw new Error("Na and weight must be finite numbers");
     if (na <= 0) throw new Error("Na must be > 0");
     const tbw = weight * (isFemale(sex) ? 0.5 : 0.6);
     return Math.round(tbw * (na / 140 - 1) * 10) / 10;
@@ -299,6 +300,7 @@ function rapidShallowBreathingIndex(rr, vt) {
 
 function bicarbonateDeficit(weight, hco3, target = 24) {
     // HCO3 deficit (mEq): 0.5 × weight[kg] × (target − HCO3) — distribution space ~50% body weight; replace cautiously
+    if (![weight, hco3, target].every(Number.isFinite)) throw new Error("Weight, HCO3 and target must be finite numbers");
     if (weight <= 0) throw new Error("Weight must be > 0");
     if (hco3 > target) throw new Error("HCO3 must be <= target");
     return Math.round(0.5 * weight * (target - hco3));
@@ -306,6 +308,7 @@ function bicarbonateDeficit(weight, hco3, target = 24) {
 
 function sodiumDeficit(na, weight, sex, target = 130) {
     // Na deficit (mEq) for hyponatraemia: TBW × (target − Na), TBW = weight × 0.6 (male) or 0.5 (female) — correct ≤ 8–10 mEq/L per 24 h
+    if (![na, weight, target].every(Number.isFinite)) throw new Error("Na, weight and target must be finite numbers");
     if (weight <= 0) throw new Error("Weight must be > 0");
     if (na > target) throw new Error("Na must be <= target");
     const tbw = weight * (isFemale(sex) ? 0.5 : 0.6);
@@ -544,6 +547,7 @@ function alkalosisExpectedPco2(hco3) {
 
 function adrogueMadiasSodiumChange(na, infusateNa, weight, sex, infusateK = 0) {
     // Adrogué–Madias: predicted Δ serum Na (mEq/L) per 1 L infusate = (infusate Na + K − serum Na) / (TBW + 1), TBW = weight × 0.6 (male) or 0.5 (female)
+    if (![na, infusateNa, weight, infusateK].every(Number.isFinite)) throw new Error("Na, infusate Na and K, and weight must be finite numbers");
     if (weight <= 0) throw new Error("Weight must be > 0");
     if (na < 0 || infusateNa < 0 || infusateK < 0) throw new Error("Sodium and potassium concentrations must be >= 0");
     const tbw = weight * (isFemale(sex) ? 0.5 : 0.6);

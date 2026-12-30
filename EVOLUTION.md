@@ -1443,3 +1443,12 @@ outcome: accepted
 metrics: lines=1380 dead=0
 note: The dead-space fraction card showed a green "normal dead space" for any VD/VT ≤ 0.35 however low (e.g. PaCO₂ 40, PECO₂ 38: 0.05), so VD/VT < 0.2 now warns that it is below the physiological range and to check that PECO₂ is mixed expired rather than end-tidal CO₂, changing only interpretation text and colour with the VD/VT value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 4 lines added (1376 → 1380: 1 in app.py, 3 in test_calculator.py); the gen-0155 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
 ---
+---
+gen: 0156
+date: 2026-12-30
+model: claude-sonnet-4-6
+idea: flag high plateau in mechanical power
+outcome: accepted
+metrics: lines=1383 dead=0
+note: The mechanical power card showed a green "within commonly cited safe range" for power ≤ 12 J/min and driving pressure ≤ 15 even when plateau pressure was above 30 cmH₂O (e.g. RR 12, VT 300, Ppeak 35, Pplat 32, PEEP 20), so Pplat > 30 now adds an "exceeds ARDSNet plateau limit" note and shows crit, changing only interpretation text and colour with the mechanical power value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 162 tests passing and 3 lines added (1380 → 1383, all in test_calculator.py); the gen-0156 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

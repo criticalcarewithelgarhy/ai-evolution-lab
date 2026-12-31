@@ -3539,7 +3539,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0165 · 2026-12-31 · Improved: a/A ratio now flags hypoxaemia when the ratio is in the normal range</span>
+  <span>gen-wild-0166 · 2026-12-31 · Improved: MGAP and GAP now flag hypotension when the score is in the low-risk range</span>
   <span>{{ disclaimer }}</span>
 </footer>
 <script>
@@ -3918,15 +3918,22 @@ def _triss_interp(ps):
     return f"Ps {pct}% — survival expected", "normal"
 
 
-def _mgap_interp(v):
+def _low_risk_hypotension(v, name):
+    return f"{v} — low-risk {name} range, but SBP < 90 mmHg — hypotension after trauma; assume haemorrhage until excluded", "crit"
+
+
+def _mgap_interp(v, systolic):
     if v <= 17: return f"{v} — high risk of in-hospital death (MGAP 3–17)", "crit"
     if v <= 22: return f"{v} — intermediate risk (MGAP 18–22)", "warn"
+    # A normal GCS outweighs the pressure points: GCS 15, blunt, age 30 with SBP 50 (24) was shown in green
+    if systolic < 90: return _low_risk_hypotension(v, "MGAP")
     return f"{v} — low risk (MGAP 23–29)", "normal"
 
 
-def _gap_interp(v):
+def _gap_interp(v, systolic):
     if v <= 10: return f"{v} — severe: high risk of in-hospital death (GAP 3–10)", "crit"
     if v <= 18: return f"{v} — moderate risk (GAP 11–18)", "warn"
+    if systolic < 90: return _low_risk_hypotension(v, "GAP")
     return f"{v} — low risk (GAP 19–24)", "normal"
 
 
@@ -4737,17 +4744,18 @@ def index():
 
     elif calc == "mgap":
         try:
-            v = mgap_score(int(form["mgap_gcs"]), float(form["mgap_age"]),
-                           float(form["mgap_sbp"]), form.get("mgap_mech") == "pen")
-            interp, cls = _mgap_interp(v)
+            gcs, age, sbp = int(form["mgap_gcs"]), float(form["mgap_age"]), float(form["mgap_sbp"])
+            v = mgap_score(gcs, age, sbp, form.get("mgap_mech") == "pen")
+            interp, cls = _mgap_interp(v, sbp)
             results.update(mgap=v, mgap_interp=interp, mgap_cls=cls)
         except Exception as e:
             results["mgap_error"] = _error_text(e)
 
     elif calc == "gap":
         try:
-            v = gap_score(int(form["gap_gcs"]), float(form["gap_age"]), float(form["gap_sbp"]))
-            interp, cls = _gap_interp(v)
+            gcs, age, sbp = int(form["gap_gcs"]), float(form["gap_age"]), float(form["gap_sbp"])
+            v = gap_score(gcs, age, sbp)
+            interp, cls = _gap_interp(v, sbp)
             results.update(gap=v, gap_interp=interp, gap_cls=cls)
         except Exception as e:
             results["gap_error"] = _error_text(e)

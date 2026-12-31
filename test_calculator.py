@@ -2889,3 +2889,25 @@ def test_normal_arterial_alveolar_ratio_does_not_hide_hypoxaemia(monkeypatch):
     # A PaO2 of 60 or more keeps its grading, and so does a ratio below 0.75
     assert aar("90", "40")["aar_cls"] == "normal" and aar("60", "65")["aar_cls"] == "normal"
     assert aar("50", "40")["aar_cls"] == "warn" and aar("50", "40", "1.0")["aar_cls"] == "crit"
+
+
+def test_low_risk_trauma_scores_do_not_hide_hypotension(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def score(card, gcs, age, sbp):
+        data = {"calc": card, f"{card}_gcs": gcs, f"{card}_age": age, f"{card}_sbp": sbp}
+        return client.post("/", data=data).get_json()
+
+    # GCS 15, blunt, age 30: MGAP 24 at SBP 50 and GAP 22 at SBP 80 were shown in green as "low risk"
+    for card, sbp, total in (("mgap", "50", 24), ("gap", "80", 22)):
+        low = score(card, "15", "30", sbp)
+        assert low[card] == total and low[f"{card}_cls"] == "crit" and "SBP < 90" in low[f"{card}_interp"]
+        assert score(card, "15", "30", "89")[f"{card}_cls"] == "crit"
+        # An SBP of 90 or more keeps its grading, and so do the higher-risk ranges
+        assert score(card, "15", "30", "90")[f"{card}_cls"] == "normal"
+        assert score(card, "15", "30", "130")[f"{card}_cls"] == "normal"
+    assert "intermediate" in score("mgap", "10", "30", "80")["mgap_interp"]
+    assert "moderate" in score("gap", "11", "30", "80")["gap_interp"]

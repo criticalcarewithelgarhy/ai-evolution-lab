@@ -688,6 +688,8 @@ def test_henderson_hydrogen_ion_bad_input():
 def test_corrected_phenytoin():
     # Measured 10 mg/L, albumin 2.0 g/dL → 10 / 0.5 = 20.0
     assert corrected_phenytoin(10, 2.0) == 20.0
+    # End-stage renal failure (CrCl < 10) lowers binding further: 10 / (0.1 * 2.0 + 0.1) = 33.3
+    assert corrected_phenytoin(10, 2.0, renal_failure=True) == 33.3
 
 
 def test_corrected_phenytoin_bad_albumin():

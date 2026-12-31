@@ -462,11 +462,11 @@ def henderson_hydrogen_ion(paco2: float, bicarbonate: float) -> float:
     return round(24 * paco2 / bicarbonate, 1)
 
 
-def corrected_phenytoin(phenytoin: float, albumin: float) -> float:
-    """Sheiner-Tozer corrected phenytoin (mg/L) = measured / (0.2 * albumin g/dL + 0.1)"""
+def corrected_phenytoin(phenytoin: float, albumin: float, renal_failure: bool = False) -> float:
+    """Sheiner-Tozer corrected phenytoin (mg/L) = measured / (k * albumin g/dL + 0.1); k 0.2, or 0.1 if CrCl < 10"""
     if phenytoin < 0 or albumin <= 0:
         raise ValueError("Phenytoin must be non-negative and albumin positive")
-    return round(phenytoin / (0.2 * albumin + 0.1), 1)
+    return round(phenytoin / ((0.1 if renal_failure else 0.2) * albumin + 0.1), 1)
 
 
 def electrolyte_free_water_clearance(

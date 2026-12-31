@@ -1577,3 +1577,13 @@ outcome: accepted
 metrics: lines=2244 dead=0
 note: Albumin above 4 can lift a low AG into the normal band, and the raw line was then green beside a warn corrected line (Na 140, Cl 106, HCO3 24, albumin 5.0 -> raw AG 10 "Uncorrected 8–12", corrected 7.5 "paraprotein, lithium/bromide or lab error?"), so a raw AG ≥ 8 with corrected AG < 8 now says albumin hides a low AG and is warn, with tests at both cut-offs, after first folding 67 constant-value assertion lines from the tests into the known-values table (same 1,040 distinct calculator calls and results recorded before and after) because lines were ≥ 2250, leaving all AG numerical output unchanged (git tag push was refused with HTTP 403; commit is on the branch).
 ---
+
+---
+gen: accuracy-0163
+date: 2026-12-31
+model: runtime-selected
+idea: pf-fio2-1-asks-litre-flow
+outcome: accepted
+metrics: lines=2263 dead=0
+note: O2 flows of 2–15 L/min typed as FiO2 are rejected with a hint, but 1 L/min is a valid FiO2 of 1.0, so PaO2 85 on 1 L/min read crit "Severe" P/F 85 with no hint (about 354 at FiO2 0.24), so FiO2 exactly 1.0 with PaO2 30–146 now also asks "1 L/min entered?", band and class unchanged, with tests at both cut-offs, leaving all P/F numerical output unchanged (git tag push was refused with HTTP 403; commit is on the branch).
+---

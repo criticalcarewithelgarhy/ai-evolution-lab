@@ -2833,3 +2833,21 @@ def test_normal_cao2_does_not_hide_hypoxaemia(monkeypatch):
     assert cao2("15", "90")["cao2_cls"] == "normal" and cao2("15", "98", "100")["cao2_cls"] == "normal"
     assert "reduced O₂ content" in cao2("14", "80")["cao2_interp"]
     assert cao2("8", "80")["cao2_cls"] == "crit"
+
+
+def test_normal_ventilatory_ratio_does_not_hide_hypercapnia(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def vr(ve, paco2, pbw="70"):
+        return client.post("/", data=dict(calc="vr", vr_ve=ve, vr_paco2=paco2, vr_pbw=pbw)).get_json()
+
+    # PaCO2 80 with VE 4 L/min (1.22) was shown in green as "near-normal ventilatory efficiency"
+    low = vr("4", "80")
+    assert low["vr"] == 1.22 and low["vr_cls"] == "warn" and "PaCO₂ > 45" in low["vr_interp"]
+    # A PaCO2 of 45 or less keeps its grading, and so does a ratio above 1.5
+    assert vr("7", "45")["vr_cls"] == "normal" and vr("7", "38")["vr_cls"] == "normal"
+    assert "increased dead space" in vr("9", "50")["vr_interp"]
+    assert vr("12", "60")["vr_cls"] == "crit"

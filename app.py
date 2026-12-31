@@ -3539,7 +3539,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0162 · 2026-12-30 · Improved: arterial O₂ content now flags SaO₂ below 90% when the content is normal</span>
+  <span>gen-wild-0163 · 2026-12-31 · Improved: ventilatory ratio now flags PaCO₂ above 45 mmHg when the ratio is normal</span>
   <span>{{ disclaimer }}</span>
 </footer>
 <script>
@@ -4056,7 +4056,10 @@ def _trr_interp(v):
     if v <= 35:  return "30–35 — high rate; watch for auto-PEEP and short expiratory time", "warn"
     return "> 35 — unlikely achievable without auto-PEEP; consider permissive hypercapnia or reducing dead space", "crit"
 
-def _vr_interp(v):
+def _vr_interp(v, paco2):
+    # Low minute ventilation offsets a high PaCO2 in the product: PaCO2 80 with VE 4 L/min (1.22) was shown in green
+    if v <= 1.5 and paco2 > 45:
+        return "≤ 1.5, but PaCO₂ > 45 mmHg — hypercapnia from low minute ventilation, not high dead space; check pH and whether it is intended (permissive)", "warn"
     if v <= 1.5: return "≤ 1.5 — near-normal ventilatory efficiency", "normal"
     if v <= 2:   return "1.5–2 — increased dead space", "warn"
     return "> 2 — high dead space; associated with higher ARDS mortality", "crit"
@@ -5132,8 +5135,9 @@ def index():
 
     elif calc == "vr":
         try:
-            v = ventilatory_ratio(float(form["vr_ve"]) * 1000, float(form["vr_paco2"]), float(form["vr_pbw"]))
-            interp, cls = _vr_interp(v)
+            paco2 = float(form["vr_paco2"])
+            v = ventilatory_ratio(float(form["vr_ve"]) * 1000, paco2, float(form["vr_pbw"]))
+            interp, cls = _vr_interp(v, paco2)
             results.update(vr=v, vr_interp=interp, vr_cls=cls)
         except Exception as e:
             results["vr_error"] = _error_text(e)

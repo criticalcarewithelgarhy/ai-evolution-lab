@@ -3318,3 +3318,22 @@ def burch_wartofsky(temperature_c: float, heart_rate: float, cns: str = "absent"
     score += 5 * sum(heart_rate >= low for low in (99, 110, 120, 130, 140))
     score += 10 * bool(atrial_fibrillation) + 10 * bool(precipitant)
     return score, "highly_suggestive" if score >= 45 else "impending" if score >= 25 else "unlikely"
+
+
+def sic_score(platelets: float, inr: float, sofa_resp: int, sofa_cv: int, sofa_liver: int, sofa_renal: int) -> tuple:
+    """
+    Sepsis-induced coagulopathy (SIC) score (Iba 2017), 0-6; only for patients with sepsis.
+    Platelets (x10^9/L): < 100 2, 100-149 1, >= 150 0. INR: > 1.4 2, > 1.2 1, <= 1.2 0.
+    SOFA: sum of the respiratory, cardiovascular, hepatic and renal items (0-4 each), capped at 2 points.
+    SIC = total >= 4 and platelet + INR points > 2.
+    Returns (score, SIC present).
+    """
+    for name, v in (("Platelets", platelets), ("INR", inr)):
+        if not (0 <= v if name == "Platelets" else 0 < v) or not v < math.inf:
+            raise ValueError(f"{name} must be a valid number")
+    items = (sofa_resp, sofa_cv, sofa_liver, sofa_renal)
+    if any(i not in range(5) for i in items):
+        raise ValueError("Each SOFA item must be an integer 0–4")
+    coag = (2 if platelets < 100 else 1 if platelets < 150 else 0) + (2 if inr > 1.4 else 1 if inr > 1.2 else 0)
+    score = coag + min(sum(items), 2)
+    return score, score >= 4 and coag > 2

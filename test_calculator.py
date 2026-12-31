@@ -3714,3 +3714,36 @@ def test_bwps_bad_input():
                  (38, 120, "mild", "severe", "x")):
         with pytest.raises(ValueError):
             burch_wartofsky(*args)
+
+
+from calculator import sic_score
+
+
+def test_sic_range():
+    assert sic_score(200, 1.0, 0, 0, 0, 0) == (0, False)
+    assert sic_score(50, 2.0, 4, 4, 4, 4) == (6, True)
+
+
+def test_sic_bands():
+    assert [sic_score(p, 1, 0, 0, 0, 0)[0] for p in (99, 100, 149, 150)] == [2, 1, 1, 0]
+    assert [sic_score(200, i, 0, 0, 0, 0)[0] for i in (1.2, 1.21, 1.4, 1.41)] == [0, 1, 1, 2]
+    for k in range(4):
+        assert [sic_score(200, 1, *(n if j == k else 0 for j in range(4)))[0] for n in range(5)] == [0, 1, 2, 2, 2]
+    assert sic_score(200, 1, 1, 0, 0, 1)[0] == 2
+
+
+def test_sic_needs_total_and_coagulation_points():
+    assert sic_score(120, 1.3, 2, 0, 0, 0) == (4, False)
+    assert sic_score(90, 1.1, 2, 2, 0, 0) == (4, False)
+    assert sic_score(90, 1.3, 1, 0, 0, 0) == (4, True)
+    assert sic_score(120, 1.5, 0, 1, 0, 0) == (4, True)
+    assert sic_score(90, 1.3, 0, 0, 0, 0) == (3, False)
+    assert sic_score(90, 1.5, 0, 0, 0, 0) == (4, True)
+
+
+def test_sic_bad_input():
+    nan = float("nan")
+    for args in ((-1, 1, 0, 0, 0, 0), (nan, 1, 0, 0, 0, 0), (100, 0, 0, 0, 0, 0), (100, nan, 0, 0, 0, 0),
+                 (100, 1, 5, 0, 0, 0), (100, 1, 0, -1, 0, 0), (100, 1, 0, 0, 1.5, 0)):
+        with pytest.raises(ValueError):
+            sic_score(*args)

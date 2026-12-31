@@ -3337,3 +3337,19 @@ def sic_score(platelets: float, inr: float, sofa_resp: int, sofa_cv: int, sofa_l
     coag = (2 if platelets < 100 else 1 if platelets < 150 else 0) + (2 if inr > 1.4 else 1 if inr > 1.2 else 0)
     score = coag + min(sum(items), 2)
     return score, score >= 4 and coag > 2
+
+
+def lactate_clearance(initial: float, repeat: float, hours: float) -> tuple:
+    """
+    Relative lactate clearance (%) = (initial - repeat) / initial x 100; lactates in the same unit.
+    Negative = lactate is rising. Goals used in trials: >= 10 % at >= 2 h (Jones 2010), 20 % (Jansen 2010).
+    Lactate kinetics are not linear, so the mean rate per hour only describes the measured interval.
+    Returns (clearance %, mean clearance % per hour).
+    """
+    for name, v in (("Initial lactate", initial), ("Interval", hours)):
+        if not 0 < v < math.inf:
+            raise ValueError(f"{name} must be positive")
+    if not 0 <= repeat < math.inf:
+        raise ValueError("Repeat lactate must be non-negative")
+    clearance = (initial - repeat) / initial * 100
+    return round(clearance, 1), round(clearance / hours, 1)

@@ -3747,3 +3747,29 @@ def test_sic_bad_input():
                  (100, 1, 5, 0, 0, 0), (100, 1, 0, -1, 0, 0), (100, 1, 0, 0, 1.5, 0)):
         with pytest.raises(ValueError):
             sic_score(*args)
+
+
+from calculator import lactate_clearance
+
+
+def test_lactate_clearance_known_values():
+    assert lactate_clearance(4, 3, 2) == (25.0, 12.5)
+    assert lactate_clearance(5, 4.5, 6) == (10.0, 1.7)
+    assert lactate_clearance(8, 0, 4) == (100.0, 25.0)
+
+
+def test_lactate_clearance_unchanged_or_rising():
+    assert lactate_clearance(4, 4, 2) == (0.0, 0.0)
+    assert lactate_clearance(4, 6, 2) == (-50.0, -25.0)
+
+
+def test_lactate_clearance_unit_independent():
+    assert lactate_clearance(36, 27, 2) == lactate_clearance(4, 3, 2)
+
+
+def test_lactate_clearance_bad_input():
+    nan, inf = float("nan"), float("inf")
+    for args in ((0, 1, 2), (-1, 1, 2), (nan, 1, 2), (inf, 1, 2), (4, -1, 2), (4, nan, 2), (4, inf, 2),
+                 (4, 3, 0), (4, 3, -2), (4, 3, nan)):
+        with pytest.raises(ValueError):
+            lactate_clearance(*args)

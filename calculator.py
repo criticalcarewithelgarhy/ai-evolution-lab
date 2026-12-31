@@ -3283,3 +3283,38 @@ def kings_college_criteria(paracetamol: bool, inr: float, ph: float = None, crea
              "bilirubin > 300 µmol/L": bilirubin * 17.1 > 300}
     major = inr > 6.5
     return major or sum(map(bool, minor.values())) >= 3, [k for k, v in {"INR > 6.5": major, **minor}.items() if v]
+
+
+BWPS_CNS = {"absent": 0, "mild": 10, "moderate": 20, "severe": 30}
+BWPS_GI = {"absent": 0, "moderate": 10, "severe": 20}
+BWPS_HEART_FAILURE = {"absent": 0, "mild": 5, "moderate": 10, "severe": 15}
+
+
+def burch_wartofsky(temperature_c: float, heart_rate: float, cns: str = "absent", gi: str = "absent",
+                    heart_failure: str = "absent", atrial_fibrillation: bool = False,
+                    precipitant: bool = False) -> tuple:
+    """
+    Burch-Wartofsky Point Scale (1993) for thyroid storm in a patient with thyrotoxicosis, 0-140; higher = more likely.
+    Temperature C: 37.2 5, 37.8 10, 38.3 15, 38.9 20, 39.4 25, >= 40 30 (lower bounds; 99-104 F in 1 F steps).
+    Heart rate: 99-109 5, 110-119 10, 120-129 15, 130-139 20, >= 140 25 (some versions start at 90).
+    CNS: mild agitation 10, moderate (delirium, psychosis, extreme lethargy) 20, severe (seizure, coma) 30.
+    GI-hepatic: moderate (diarrhoea, nausea/vomiting, abdominal pain) 10, severe (unexplained jaundice) 20.
+    Heart failure: mild (pedal oedema) 5, moderate (bibasal crackles) 10, severe (pulmonary oedema) 15.
+    Atrial fibrillation 10; precipitating event 10.
+    >= 45 highly suggestive of storm, 25-44 impending storm, < 25 storm unlikely.
+    Returns (score, 'unlikely' | 'impending' | 'highly_suggestive').
+    """
+    if not 10 <= temperature_c <= 50:
+        raise ValueError("Temperature must be in °C (10–50)")
+    if not 0 <= heart_rate < math.inf:
+        raise ValueError("Heart rate must be a non-negative number")
+    score = 0
+    for name, level, points in (("CNS", cns, BWPS_CNS), ("GI-hepatic", gi, BWPS_GI),
+                                ("Heart failure", heart_failure, BWPS_HEART_FAILURE)):
+        if level not in points:
+            raise ValueError(f"{name} level must be one of {', '.join(points)}")
+        score += points[level]
+    score += 5 * sum(temperature_c >= low for low in (37.2, 37.8, 38.3, 38.9, 39.4, 40))
+    score += 5 * sum(heart_rate >= low for low in (99, 110, 120, 130, 140))
+    score += 10 * bool(atrial_fibrillation) + 10 * bool(precipitant)
+    return score, "highly_suggestive" if score >= 45 else "impending" if score >= 25 else "unlikely"

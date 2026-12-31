@@ -3680,3 +3680,37 @@ def test_kings_bad_input():
             kings_college_criteria(False, 2, **args)
     with pytest.raises(ValueError):
         kings_college_criteria(True, 0, **para)
+
+
+from calculator import burch_wartofsky
+
+
+def test_bwps_range():
+    assert burch_wartofsky(37, 80) == (0, "unlikely")
+    # 30 + 25 + 30 + 20 + 15 + 10 + 10 = 140
+    assert burch_wartofsky(41, 160, "severe", "severe", "severe", True, True) == (140, "highly_suggestive")
+
+
+def test_bwps_temperature_and_heart_rate_bands():
+    temps = (37.1, 37.2, 37.7, 37.8, 38.2, 38.3, 38.8, 38.9, 39.3, 39.4, 39.9, 40)
+    assert [burch_wartofsky(t, 80)[0] for t in temps] == [0, 5, 5, 10, 10, 15, 15, 20, 20, 25, 25, 30]
+    rates = (98, 99, 109, 110, 119, 120, 129, 130, 139, 140)
+    assert [burch_wartofsky(37, h)[0] for h in rates] == [0, 5, 5, 10, 10, 15, 15, 20, 20, 25]
+
+
+def test_bwps_items_and_interpretation():
+    assert [burch_wartofsky(37, 80, cns=c)[0] for c in ("mild", "moderate", "severe")] == [10, 20, 30]
+    assert [burch_wartofsky(37, 80, gi=g)[0] for g in ("moderate", "severe")] == [10, 20]
+    assert [burch_wartofsky(37, 80, heart_failure=h)[0] for h in ("mild", "moderate", "severe")] == [5, 10, 15]
+    assert burch_wartofsky(37, 80, atrial_fibrillation=True)[0] == burch_wartofsky(37, 80, precipitant=True)[0] == 10
+    assert burch_wartofsky(37, 130) == (20, "unlikely")
+    assert burch_wartofsky(37, 140) == (25, "impending")
+    assert burch_wartofsky(38.3, 140) == (40, "impending")
+    assert burch_wartofsky(38.9, 140) == (45, "highly_suggestive")
+
+
+def test_bwps_bad_input():
+    for args in ((102, 120), (float("nan"), 120), (38, -1), (38, float("nan")), (38, 120, "x"), (38, 120, "mild", "mild"),
+                 (38, 120, "mild", "severe", "x")):
+        with pytest.raises(ValueError):
+            burch_wartofsky(*args)

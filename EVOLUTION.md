@@ -1415,3 +1415,12 @@ outcome: accepted
 metrics: gen=0152 lines=1393 dead=0 cap=1500 headroom=107
 note: Simplified body_surface_area and metabolic_alkalosis_paco2 to validate inputs through body_mass_index and winters_formula instead of repeating the checks, saving 2 lines and moving away from the 1400-line threshold; results and rejections matched the old version on 29737 calls, of which 5362 were rejected (only the error text for BSA differs, in word order); tag gen-headless-0153 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push; protocol note — setup ran `git log` (last 5 commit subjects only), which RULES.md prohibits, no history used in the decision.
 ---
+---
+gen: 0154
+date: 2026-12-31
+model: unverified (template default not confirmed as the serving model)
+idea: phenytoin correction in renal failure
+outcome: accepted
+metrics: gen=0153 lines=1394 dead=0 cap=1500 headroom=106
+note: Added an optional renal_failure argument (default False) to corrected_phenytoin that uses the 0.1 albumin coefficient for CrCl < 10, because reduced protein binding makes the standard correction understate the level (measured 10, albumin 2.0 gives 33.3 instead of 20.0), with one assertion added; with the default, results and rejections matched the old version on 27126 calls, of which 3066 were rejected; tag gen-headless-0154 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push; protocol note — setup ran a raw line count that included test_oracle.py (contents not read).
+---

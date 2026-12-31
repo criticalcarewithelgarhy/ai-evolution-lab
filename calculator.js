@@ -741,12 +741,14 @@ function glucoseInfusionRate(dextrosePercent, rateMlPerHour, weightKg) {
 
 function absoluteNeutrophilCount(wbc, segsPercent, bandsPercent = 0) {
     // ANC (cells/µL) = WBC (cells/µL) × (segs % + bands %) / 100; < 500 = severe neutropenia
+    if (![wbc, segsPercent, bandsPercent].every(Number.isFinite)) throw new Error("WBC, segs % and bands % must be finite numbers");
     if (wbc < 0 || segsPercent < 0 || bandsPercent < 0 || segsPercent + bandsPercent > 100) throw new Error("WBC and percentages must be >= 0, segs + bands <= 100");
     return Math.round(wbc * (segsPercent + bandsPercent) / 100);
 }
 
 function allowableBloodLoss(weightKg, initialHct, targetHct, ebvMlPerKg = 70) {
     // Maximum allowable blood loss (mL) = EBV × (Hct initial − Hct target) / Hct initial, EBV = weight × mL/kg (default 70); rounded to integer
+    if (![weightKg, initialHct, targetHct, ebvMlPerKg].every(Number.isFinite)) throw new Error("Weight, Hct values and EBV must be finite numbers");
     if (weightKg <= 0 || initialHct <= 0 || targetHct < 0 || ebvMlPerKg <= 0 || targetHct > initialHct) throw new Error("Weight, initial Hct and EBV must be > 0, 0 <= target Hct <= initial Hct");
     return Math.round(weightKg * ebvMlPerKg * (initialHct - targetHct) / initialHct);
 }
@@ -767,6 +769,7 @@ function spo2ToPao2(spo2) {
 
 function reticulocyteProductionIndex(reticPercent, hct, normalHct = 45) {
     // RPI = corrected retic % / maturation time (Hct >= 36 → 1.0, 26–35 → 1.5, 16–25 → 2.0, < 16 → 2.5); < 2 suggests hypoproliferation; 2 dp
+    if (![reticPercent, hct, normalHct].every(Number.isFinite)) throw new Error("Retic %, Hct and normal Hct must be finite numbers");
     if (reticPercent < 0 || hct < 0 || normalHct <= 0) throw new Error("Retic % and Hct must be >= 0, normal Hct > 0");
     const maturation = hct >= 36 ? 1.0 : hct >= 26 ? 1.5 : hct >= 16 ? 2.0 : 2.5;
     return Math.round(reticPercent * hct / normalHct / maturation * 100) / 100;

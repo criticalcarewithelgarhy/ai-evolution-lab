@@ -1562,3 +1562,13 @@ outcome: accepted
 metrics: lines=11284 dead=0
 note: Added relative lactate clearance ((initial − repeat) / initial × 100, with the mean rate per hour; trial goals ≥ 10 % at ≥ 2 h, Jones 2010, and 20 %, Jansen 2010) with 4 tests and a Flask card following SIC; the formula and both goals were confirmed by a web search summary, but no source was opened, and the 2-hourly timing of the Jansen goal was not confirmed so it is not stated; the colour bands at 10 % and 20 %, the "not informative" message when both lactates are ≤ 2 mmol/L and the warning for intervals under 2 h are implementation choices, and the note on non-hypoxic causes is from model knowledge; calculator.py, test_calculator.py and app.py were read only in part, not in full, and only about the last 14 EVOLUTION.md entries were read; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and added to the git proxy scope, and the tag push was rejected (HTTP 403) so gen-breadth-0162 exists locally only.
 ---
+
+---
+gen: breadth-0163
+date: 2026-12-31
+model: claude-sonnet-4-6
+idea: add co2 gap
+outcome: accepted
+metrics: lines=11362 dead=0
+note: Added the venous–arterial CO2 gap (PvCO2 − PaCO2, high ≥ 6 mmHg) with its ratio to the arteriovenous O2 content difference (high > 1.4 mmHg/(mL/dL), Mekontso-Dessap 2002) with 4 tests and a Flask card following lactate clearance; both cut-offs were confirmed by a web search summary of secondary sources, but no source was opened, and the year and the mixed venous origin of the ratio cut-off are from model knowledge; the colour bands, the swapped-samples warning for a negative gap and the error when arterial O2 content does not exceed venous are implementation choices; calculator.py, test_calculator.py and app.py were read only in part, not in full; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and added to the git proxy scope, and the tag push was rejected (HTTP 403) so gen-breadth-0163 exists locally only.
+---

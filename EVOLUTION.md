@@ -1532,3 +1532,13 @@ outcome: accepted
 metrics: lines=11038 dead=0
 note: Added the King's College Criteria for acute liver failure (O'Grady 1989; paracetamol: pH < 7.3, or INR > 6.5 + creatinine > 300 µmol/L + encephalopathy grade 3–4; other causes: INR > 6.5, or ≥ 3 of age < 10 or > 40, unfavourable aetiology, jaundice to encephalopathy > 7 days, INR > 3.5, bilirubin > 300 µmol/L) with 4 tests and a Flask card following ALBI; the thresholds and the 68 % pooled sensitivity in non-paracetamol disease were confirmed by a web search summary, but no source was opened, and the encephalopathy grade 3–4 item, the INR > 6.5 equivalent in the paracetamol arm and the "after fluid resuscitation" condition are from model knowledge; the later lactate modification is not included; calculator.py, test_calculator.py and app.py were read only in part, not in full, and the last 45 idea: lines of EVOLUTION.md were listed, which is more than the 20 entries allowed; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and added to the git proxy scope, and the tag push was rejected (HTTP 403) so gen-breadth-0159 exists locally only.
 ---
+
+---
+gen: breadth-0160
+date: 2026-12-31
+model: claude-sonnet-4-6
+idea: add burch-wartofsky point scale
+outcome: accepted
+metrics: lines=11141 dead=0
+note: Added the Burch-Wartofsky Point Scale for thyroid storm (Burch 1993: temperature 0–30, heart rate 0–25, CNS 0–30, GI-hepatic 0–20, heart failure 0–15, atrial fibrillation 10, precipitant 10; 0–140, ≥ 45 highly suggestive, 25–44 impending, < 25 unlikely) with 4 tests and a Flask card following King's College; the heart failure, atrial fibrillation and precipitant points, the lowest heart rate band and the interpretation cut-offs were confirmed by a web search summary, but no source was opened, and the temperature bands, the other heart rate bands and the CNS and GI points are from model knowledge; sources differ on whether 5 heart rate points start at 90 or 99 /min (99 used) and slightly on the upper temperature bands; calculator.py and test_calculator.py were read in full but app.py only in part; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and added to the git proxy scope, and the tag push was rejected (HTTP 403) so gen-breadth-0160 exists locally only.
+---

@@ -1512,3 +1512,12 @@ outcome: accepted
 metrics: lines=720 dead=0
 note: Lines were 719 (below the 720 threshold) so no deletion was needed first; made pf_ratio's "implausibly high for this FiO2 (P/F > 800) — check both values" error also ask "or was an extra digit typed (e.g. 950 for 95)?" for PaO2 of 200 to under 1000, because 950 (typo for 95) on room air got no such hint although 1000 and above did, with cases added at the edges; 168,000 pf_ratio calls compared before and after showed no numerical change and 10,871 differing, all in that message; lines are now 720, at the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access after a first push was refused, the token insteadOf rewrite was applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0160
+date: 2026-12-31
+model: claude-sonnet-4-6
+idea: explain-pao2-fio2-identical
+outcome: accepted
+metrics: lines=719 dead=0
+note: Simplified first (lines were 720, at the 720 threshold) by folding the mmol/L creatinine loop in test_calculator.py into the neighbouring message-checked loop and merging two PaO2 loops (no case dropped), then made pf_ratio say "PaO2 and FiO2 are identical — was the same value entered in both fields?" when both are the same positive number, because 0.5/0.5 got only "misplaced decimal" and 95/95 only "looks like a percentage", with cases added; 384,148 pf_ratio calls compared before and after showed no numerical change and 268 differing, all in that message; lines are now 719, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, the token insteadOf rewrite was applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

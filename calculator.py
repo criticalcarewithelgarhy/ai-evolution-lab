@@ -95,8 +95,7 @@ def winters_formula(bicarbonate: float) -> tuple:
 
 def metabolic_alkalosis_paco2(bicarbonate: float) -> tuple:
     """Expected PaCO2 in metabolic alkalosis = 0.7 * HCO3 + 21 (± 2), mmHg"""
-    if bicarbonate <= 0:
-        raise ValueError("Bicarbonate must be positive")
+    winters_formula(bicarbonate)  # validates HCO3
     expected = 0.7 * bicarbonate + 21
     return (round(expected - 2, 1), round(expected + 2, 1))
 
@@ -359,8 +358,7 @@ def oxygen_extraction_ratio(sao2: float, svo2: float) -> float:
 
 def body_surface_area(height_cm: float, weight: float) -> float:
     """Mosteller BSA (m^2) = sqrt(height_cm * kg / 3600); used to index cardiac output"""
-    if height_cm <= 0 or weight <= 0:
-        raise ValueError("Height and weight must be positive")
+    body_mass_index(weight, height_cm)  # validates height and weight
     return round((height_cm * weight / 3600) ** 0.5, 2)
 
 

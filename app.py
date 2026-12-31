@@ -499,6 +499,7 @@ def _cst_interp(v, dp=0, pplat=0):
 
 def _rsbi_interp(v, rr=20):
     if rr == 0: return "No spontaneous breaths (RR 0) — apnoea; RSBI not interpretable, not ready for a breathing trial", "crit"
+    if rr <= 8 and v < 105: return f"< 105 — but RR {rr:g} ≤ 8 breaths/min: bradypnoea lowers RSBI; do not read as weaning success, assess respiratory drive (opioids, sedation) and PaCO₂", "crit"
     note = f" · RR {rr:g} > 35 breaths/min — tachypnoea is itself an SBT failure criterion" if rr > 35 else ""
     if v < 105: return "< 105 — weaning/extubation success likely" + note, "crit" if note else "normal"
     return "≥ 105 — high risk of weaning failure" + note, "crit"

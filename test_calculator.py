@@ -305,3 +305,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for vt, pplat, peep, cls, flagged in (("600", "35", "22", "crit", True), ("600", "30", "17", "normal", False), ("400", "32", "20", "crit", True)):  # driving pressure <= 13 throughout; good compliance must not hide a plateau above 30
         body = client.post("/", data={"calc": "cst", "cst_vt": vt, "cst_pplat": pplat, "cst_peep": peep}).get_data(as_text=True)
         assert f'<div class="interp {cls}">' in body and ("exceeds ARDSNet plateau limit" in body) == flagged, pplat
+    for rr, cls, flagged in (("6", "crit", True), ("8", "crit", True), ("9", "normal", False), ("36", "crit", False)):  # RSBI < 105 throughout; a dangerously slow rate must not read as weanable
+        body = client.post("/", data={"calc": "rsbi", "rsbi_rr": rr, "rsbi_vt": "400"}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">' in body and ("bradypnoea" in body) == flagged and ("success likely" in body) != flagged, rr

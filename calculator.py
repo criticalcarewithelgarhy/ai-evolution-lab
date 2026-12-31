@@ -137,19 +137,19 @@ def corrected_calcium(calcium: float, albumin: float) -> float:
     return round(calcium + 0.8 * (4.0 - albumin), 1)
 
 
-def alveolar_oxygen(paco2: float, fio2: float) -> float:
-    """Alveolar gas equation PAO2 (mmHg) = FiO2 * (760 - 47) - PaCO2 / 0.8, at sea level"""
+def alveolar_oxygen(paco2: float, fio2: float, barometric: float = 760) -> float:
+    """Alveolar gas equation PAO2 (mmHg) = FiO2 * (Pb - 47) - PaCO2 / 0.8; barometric Pb 760 at sea level"""
     _check_fio2(fio2)
-    alveolar = round(fio2 * (760 - 47) - paco2 / 0.8, 1)
+    alveolar = round(fio2 * (barometric - 47) - paco2 / 0.8, 1)
     if paco2 <= 0 or alveolar <= 0:
-        raise ValueError("PaCO2 must be positive and low enough for a positive alveolar PO2")
+        raise ValueError("PaCO2 must be positive and, with barometric pressure, give a positive alveolar PO2")
     return alveolar
 
 
-def aa_gradient(pao2: float, paco2: float, fio2: float) -> float:
-    """A-a gradient (mmHg) = alveolar PAO2 - PaO2, at sea level"""
+def aa_gradient(pao2: float, paco2: float, fio2: float, barometric: float = 760) -> float:
+    """A-a gradient (mmHg) = alveolar PAO2 - PaO2; barometric pressure 760 mmHg at sea level"""
     pf_ratio(pao2, fio2)  # validates PaO2 and FiO2
-    return round(alveolar_oxygen(paco2, fio2) - pao2, 1)
+    return round(alveolar_oxygen(paco2, fio2, barometric) - pao2, 1)
 
 
 def expected_aa_gradient(age: float) -> float:
@@ -805,7 +805,7 @@ def lean_body_weight(weight: float, height_cm: float, sex: str) -> float:
     return round(9270 * weight / (a + b * weight / (height_cm / 100) ** 2), 1)
 
 
-def arterial_alveolar_ratio(pao2: float, paco2: float, fio2: float) -> float:
-    """a/A ratio = PaO2 / PAO2 (sea level); normal > 0.75, less FiO2-dependent than the A-a gradient"""
+def arterial_alveolar_ratio(pao2: float, paco2: float, fio2: float, barometric: float = 760) -> float:
+    """a/A ratio = PaO2 / PAO2 (Pb 760 mmHg at sea level); normal > 0.75, less FiO2-dependent than the A-a gradient"""
     pf_ratio(pao2, fio2)  # validates PaO2 and FiO2
-    return round(pao2 / alveolar_oxygen(paco2, fio2), 2)
+    return round(pao2 / alveolar_oxygen(paco2, fio2, barometric), 2)

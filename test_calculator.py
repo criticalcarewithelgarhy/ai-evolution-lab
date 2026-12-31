@@ -268,6 +268,8 @@ def test_corrected_calcium_bad_input():
 def test_aa_gradient_room_air():
     # FiO2 0.21, PaCO2 40, PaO2 90 → 0.21 × 713 − 50 − 90 = 9.7
     assert aa_gradient(90, 40, 0.21) == 9.7
+    # Altitude, Pb 630: 0.21 × 583 − 50 − 60 = 12.4 (39.7 if sea level is assumed)
+    assert aa_gradient(60, 40, 0.21, barometric=630) == 12.4
 
 
 def test_aa_gradient_bad_fio2():
@@ -1279,6 +1281,7 @@ def test_arterial_alveolar_ratio():
     # PaO2 90, PaCO2 40, FiO2 0.21 → PAO2 99.7 → 0.9; PaO2 60, PaCO2 40, FiO2 0.5 → PAO2 306.5 → 0.2
     assert arterial_alveolar_ratio(90, 40, 0.21) == 0.9
     assert arterial_alveolar_ratio(60, 40, 0.5) == 0.2
+    assert arterial_alveolar_ratio(60, 40, 0.21, barometric=630) == 0.83
 
 
 def test_arterial_alveolar_ratio_bad_input():

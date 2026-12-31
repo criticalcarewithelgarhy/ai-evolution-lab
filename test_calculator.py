@@ -42,7 +42,14 @@ def post_form(data):
     (creatinine_clearance, (50, 72, 40, "male"), 2.2),     # creatinine upper bound
     (creatinine_clearance, (50, 650, 1.0, "male"), 812.5),  # weight upper bound
     (creatinine_clearance, (50, 70, 1.0, " Female "), 74.4),
-    (creatinine_clearance, (50, 70, 1.0, "M"), 87.5)])
+    (creatinine_clearance, (50, 70, 1.0, "M"), 87.5),
+    # lower (and albumin upper) validation limits are themselves accepted
+    (anion_gap, (80, 60, 10), 10.0), (anion_gap, (140, 20, 24), 96.0), (mean_arterial_pressure, (40, 10), 20.0),
+    (pf_ratio, (15, 1.0), 15.0), (corrected_anion_gap, (140, 104, 24, 0.5), 20.8),
+    (corrected_anion_gap, (140, 104, 24, 6.0), 7.0), (creatinine_clearance, (50, 20, 1.0, "male"), 25.0),
+    (creatinine_clearance, (18, 72, 1.0, "male"), 122.0), (creatinine_clearance, (50, 72, 0.1, "male"), 900.0),
+    (crcl_dosing_weight, (650, 177.8, "male"), (303.8, "adjusted")),
+    (crcl_dosing_weight, (20, 177.8, "male"), (20, "actual"))])
 def test_known_values(func, args, expected):
     assert func(*args) == expected
 
@@ -69,7 +76,18 @@ def test_known_values(func, args, expected):
     (creatinine_clearance, (150, 70, 1.0, "male")),
     (creatinine_clearance, (50, 0, 1.0, "male")),
     (creatinine_clearance, (50, 700, 1.0, "male")),  # extra digit would inflate CrCl tenfold
-    (creatinine_clearance, (50, 70, 1.0, "fem"))])   # must not default to the male formula
+    (creatinine_clearance, (50, 70, 1.0, "fem")),    # must not default to the male formula
+    # dropped digits (14 for 140, 8 for 80, 7 for 70 kg) gave a plausible but false AG, P/F, MAP or CrCl
+    *[(anion_gap, (na, 104, 24)) for na in (14, 50, 79.9)], *[(anion_gap, (140, cl, 24)) for cl in (0, 10, 14, 19.9)],
+    *[(mean_arterial_pressure, (120, dbp)) for dbp in (0, 8, 9.9)], *[(pf_ratio, (pao2, 0.21)) for pao2 in (1, 8, 14.9)],
+    *[(creatinine_clearance, (50, w, 1.0, "male")) for w in (7, 1, 19.9)],
+    *[(crcl_dosing_weight, (w, 177.8, "male")) for w in (0, -60, 7, 19.9, 700, float("inf"))],
+    # albumin decimal slip (0.4 for 4.0) adds a false +9 mEq/L; total protein (~7) as albumin hides a high AG
+    *[(corrected_anion_gap, (140, 104, 24, alb)) for alb in (0.04, 0.4, 0.49)],
+    *[(corrected_anion_gap, (140, 96, 24, alb)) for alb in (6.1, 7.0, 8.5)],
+    # creatinine in mmol/L (0.088 for 1.0) would give a ~tenfold CrCl; Cockcroft-Gault is adult-only
+    *[(creatinine_clearance, (50, 70, cr, "male")) for cr in (0.088, 0.05, 0.099)],
+    *[(creatinine_clearance, (age, 30, 0.5, "male")) for age in (1, 10, 17.9)]])
 def test_invalid_inputs_rejected(func, args):
     with pytest.raises(ValueError):
         func(*args)
@@ -163,32 +181,6 @@ def test_crcl_adjusted_in_app():
     assert "body weight" not in c.post("/", data=data).get_data(as_text=True)
 
 
-@pytest.mark.parametrize("w", [0, -60, 7, 19.9, 700, float("inf")])
-def test_crcl_dosing_weight_rejects_impossible_weight(w):
-    # Previously returned (w, "actual") or a huge "adjusted" weight silently
-    with pytest.raises(ValueError):
-        crcl_dosing_weight(w, 177.8, "male")
-    assert crcl_dosing_weight(650, 177.8, "male") == (303.8, "adjusted")
-    assert crcl_dosing_weight(20, 177.8, "male") == (20, "actual")
-
-
-def test_crcl_creatinine_lower_bound():
-    # mmol/L entered as mg/dL (0.088 for 1.0) would silently report a ~tenfold CrCl
-    # and drive overdosing of renally cleared drugs
-    for cr in (0.088, 0.05, 0.099):
-        with pytest.raises(ValueError):
-            creatinine_clearance(50, 70, cr, "male")
-    assert creatinine_clearance(50, 72, 0.1, "male") == 900.0
-
-
-@pytest.mark.parametrize("age", [1, 10, 17.9])
-def test_crcl_rejects_paediatric_age(age):
-    # Cockcroft-Gault is adult-only; a 10-year-old previously got a confident adult CrCl
-    with pytest.raises(ValueError):
-        creatinine_clearance(age, 30, 0.5, "male")
-    assert creatinine_clearance(18, 72, 1.0, "male") == 122.0
-
-
 @pytest.mark.parametrize("v,label,cls", [
     (14.9, "Kidney failure", "crit"), (15.0, "Severely", "crit"), (29.9, "Severely", "crit"),
     (30.0, "Moderately", "warn"), (59.9, "Moderately", "warn"), (60.0, "Mildly", "warn"),
@@ -200,54 +192,6 @@ def test_crcl_interp_bands_not_ckd_stages(v, label, cls):
     assert text.startswith(label) and c == cls and "CKD" not in text
 
 
-@pytest.mark.parametrize("na", [14, 50, 79.9])
-def test_anion_gap_sodium_lower_bound(na):
-    # Dropped-digit typo (14 for 140) previously returned a large negative AG silently
-    with pytest.raises(ValueError):
-        anion_gap(na, 104, 24)
-    assert anion_gap(80, 60, 10) == 10.0
-
-
-@pytest.mark.parametrize("alb", [0.04, 0.4, 0.49])
-def test_corrected_anion_gap_albumin_lower_bound(alb):
-    # Decimal-slip albumin (0.4 for 4.0) would add a false +9 mEq/L to a normal AG
-    with pytest.raises(ValueError):
-        corrected_anion_gap(140, 104, 24, alb)
-    assert corrected_anion_gap(140, 104, 24, 0.5) == 20.8
-
-
-@pytest.mark.parametrize("pao2", [1, 8, 14.9])
-def test_pf_ratio_pao2_lower_bound(pao2):
-    # Dropped-digit typo (8 for 80) previously returned P/F 38, a false severe ARDS
-    with pytest.raises(ValueError):
-        pf_ratio(pao2, 0.21)
-    assert pf_ratio(15, 1.0) == 15.0
-
-
-@pytest.mark.parametrize("w", [7, 1, 19.9])
-def test_crcl_weight_lower_bound(w):
-    # Dropped-digit typo (7 for 70 kg) previously returned CrCl 8.8, a false kidney failure
-    with pytest.raises(ValueError):
-        creatinine_clearance(50, w, 1.0, "male")
-    assert creatinine_clearance(50, 20, 1.0, "male") == 25.0
-
-
-@pytest.mark.parametrize("cl", [0, 10, 14, 19.9])
-def test_anion_gap_chloride_lower_bound(cl):
-    # Dropped-digit typo (10 for 104) previously returned AG 106, a false high-AG acidosis
-    with pytest.raises(ValueError):
-        anion_gap(140, cl, 24)
-    assert anion_gap(140, 20, 24) == 96.0
-
-
-@pytest.mark.parametrize("dbp", [0, 8, 9.9])
-def test_map_dbp_lower_bound(dbp):
-    # Dropped-digit typo (8 for 80) previously returned MAP 45.3, a false vasopressor threshold
-    with pytest.raises(ValueError):
-        mean_arterial_pressure(120, dbp)
-    assert mean_arterial_pressure(40, 10) == 20.0
-
-
 def test_crcl_adjusted_not_double_rounded():
     # Adjusted CrCl was computed from the dosing weight already rounded to 0.1 kg
     # (156 kg, 172 cm male: AdjBW 103.0488 -> 103.0), shifting CrCl 873.1 to 872.6
@@ -257,15 +201,6 @@ def test_crcl_adjusted_not_double_rounded():
     html = post_form({"calc": "crcl", "age": "18", "weight": "156",
         "creatinine": "0.2", "sex": "male", "height": "172"})
     assert "adjusted body weight 103.0 kg: CrCl 873.1" in html
-
-
-@pytest.mark.parametrize("alb", [6.1, 7.0, 8.5])
-def test_corrected_anion_gap_albumin_upper_bound(alb):
-    # Total protein (~7 g/dL) entered as albumin previously subtracted a false 7.5 mEq/L,
-    # turning a high AG of 20 into a "normal" 12.5 and masking a high-AG acidosis
-    with pytest.raises(ValueError):
-        corrected_anion_gap(140, 96, 24, alb)
-    assert corrected_anion_gap(140, 104, 24, 6.0) == 7.0
 
 
 @pytest.mark.parametrize("pf", [75.0, 150.0, 250.0, 400.0])
@@ -2047,3 +1982,23 @@ def test_app_malformed_input_names_the_field(calc, key, value, error):
     assert ('class="val">' in html) is (error is None or key in ("height", "albumin"))
     if calc == "crcl" and key != "weight" and (error is None or key == "height"):
         assert 'class="val">72.9<' in html  # numbers unchanged
+
+
+@pytest.mark.parametrize("na,cl,hco3,alb,swapped_ag", [
+    ("104", "140", "24", "", "12.0"),     # AG -60 read "bromide?" and "critical sodium; correct slowly"
+    ("104", "140", "24", "2.0", "12.0"),  # kept when albumin is entered
+    ("120", "120.1", "10", "", "-9.9"),   # upper Na cut-off
+    ("119.9", "120", "10", "", "-9.9"),   # lower Cl cut-off
+    ("120", "120", "10", "", None),       # Cl not above Na
+    ("120.1", "121", "10", "", None),
+    ("110", "119.9", "10", "", None),
+    ("80", "160", "24", "", "56.0"),      # upper Cl cut-off
+    ("80", "160.1", "24", "", None),
+    ("140", "104", "24", "", None)])
+def test_app_ag_flags_swapped_sodium_chloride(na, cl, hco3, alb, swapped_ag):
+    html = post_form({"calc": "ag", "na": na, "cl": cl, "hco3": hco3, "albumin": alb})
+    assert f'class="val">{anion_gap(float(na), float(cl), float(hco3))}<' in html  # numbers unchanged
+    assert html.count("Na and Cl swapped?") == int(swapped_ag is not None)
+    if swapped_ag:
+        assert f"Na and Cl swapped? (AG would be {swapped_ag})" in html
+        assert 'interp crit">' in html.split('id="ag"')[1].split("swapped?")[0]

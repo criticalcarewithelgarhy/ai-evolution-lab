@@ -659,6 +659,12 @@ def index():
             # -> AG 18 read "metabolic alkalosis?" and "transposed digits"; name the swap, value unchanged
             if cl <= 50 and _num(form, "hco3") >= 80:
                 hco3_note += " — Cl and HCO₃ swapped? AG is unaffected, but the HCO₃-based reading is wrong if so; re-enter"
+            # Na and Cl swapped (Na 104, Cl 140, HCO3 24 for Na 140, Cl 104) -> AG -60 read only "bromide/iodide, lab error?"
+            # and "critical sodium; correct slowly" for a true AG of 12; Cl > Na is almost never genuine and here
+            # the reverse is an ordinary pair, so name the swap with the AG it would give, value unchanged
+            if na < cl and na <= 120 <= cl <= 160:
+                hco3_note += (f" — Na and Cl swapped? (AG would be {anion_gap(cl, na, _num(form, 'hco3'))}); "
+                              "re-enter before acting on the sodium or chloride")
             interp, cls = interp + hco3_note, ("crit" if hco3_note else cls)
             results.update(ag=v, ag_interp=interp, ag_cls=cls,
                            ag_uncorrected_normal=8 <= v <= 12 and _num(form, "hco3") >= 22)

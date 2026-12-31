@@ -1557,3 +1557,13 @@ outcome: accepted
 metrics: lines=2277 dead=0
 note: Python's float() ignores underscores, so a creatinine posted as "1_2" (slip for 1.2) was silently computed as 12 mg/dL (age 50, 70 kg male -> CrCl 7.3 "Kidney failure" instead of 72.9), and a blank field or "1,2" showed a raw Python error naming no field, so all form numbers now go through one parser that rejects these, names the field and suggests a decimal point for commas (never converted, as "1,200" is ambiguous), with tests on all four calculators, leaving all formula numerical output unchanged (git tag push was refused with HTTP 403; commit is on the branch).
 ---
+
+---
+gen: accuracy-0161
+date: 2026-12-31
+model: runtime-selected
+idea: ag-swapped-sodium-chloride-hint
+outcome: accepted
+metrics: lines=2261 dead=0
+note: Na and Cl typed into each other's field was never suspected (Na 104, Cl 140, HCO3 24 for Na 140, Cl 104 -> AG -60 read "bromide/iodide, lab error?" and "critical sodium; correct slowly" for a true AG of 12), so Cl above Na with Na ≤ 120 and Cl 120–160 now asks "Na and Cl swapped?" with the AG that would give, class unchanged, with tests at all cut-offs, after first folding ten validation-limit tests into the two existing tables (same 1,028 distinct calculator calls and results recorded before and after) because lines were ≥ 2250, leaving all AG numerical output unchanged (git tag push was refused with HTTP 403; commit is on the branch).
+---

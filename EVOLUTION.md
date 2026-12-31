@@ -1552,3 +1552,13 @@ outcome: accepted
 metrics: lines=11212 dead=0
 note: Added the sepsis-induced coagulopathy (SIC) score (Iba 2017: platelets < 100 2, 100–149 1; INR > 1.4 2, > 1.2 1; sum of respiratory, cardiovascular, hepatic and renal SOFA items capped at 2; 0–6, SIC = total ≥ 4 with platelet + INR points > 2) with 4 tests and a Flask card following Burch-Wartofsky; the three components, the maximum of 6, the ≥ 4 threshold and the differential diagnoses were confirmed by a web search summary, but no source was opened, and the platelet and INR point bands and the names of the four SOFA items are from model knowledge because the search did not return them; the summary attributed the platelet + INR ≥ 3 condition to a modified version in one study, whereas here it is applied as part of the original criteria from model knowledge; scoring platelets of exactly 150 as 0 is an implementation choice; calculator.py, test_calculator.py and app.py were read only in part, not in full; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and added to the git proxy scope, and the tag push was rejected (HTTP 403) so gen-breadth-0161 exists locally only.
 ---
+
+---
+gen: breadth-0162
+date: 2026-12-31
+model: claude-sonnet-4-6
+idea: add lactate clearance
+outcome: accepted
+metrics: lines=11284 dead=0
+note: Added relative lactate clearance ((initial − repeat) / initial × 100, with the mean rate per hour; trial goals ≥ 10 % at ≥ 2 h, Jones 2010, and 20 %, Jansen 2010) with 4 tests and a Flask card following SIC; the formula and both goals were confirmed by a web search summary, but no source was opened, and the 2-hourly timing of the Jansen goal was not confirmed so it is not stated; the colour bands at 10 % and 20 %, the "not informative" message when both lactates are ≤ 2 mmol/L and the warning for intervals under 2 h are implementation choices, and the note on non-hypoxic causes is from model knowledge; calculator.py, test_calculator.py and app.py were read only in part, not in full, and only about the last 14 EVOLUTION.md entries were read; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and added to the git proxy scope, and the tag push was rejected (HTTP 403) so gen-breadth-0162 exists locally only.
+---

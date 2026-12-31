@@ -2019,3 +2019,31 @@ def test_app_corrected_ag_flags_albumin_below_1(cl, alb, corr, shown, cls):
     assert f'interp {cls}">Albumin-corrected AG {corr} mEq/L' in html
     assert html.count("mmol/L entered?") == int(shown is not None)
     assert shown is None or f"mmol/L entered? × 6.65 = {shown} g/dL" in html
+
+
+@pytest.mark.parametrize("calc,key,value,error", [
+    ("crcl", "creatinine", "1_2", "Creatinine must be a number"),  # was silently read as 12 mg/dL
+    ("crcl", "creatinine", "1,2", "Creatinine must be a number (use a decimal point, not a comma)"),
+    ("crcl", "weight", "", "Weight is required"),
+    ("crcl", "height", "1,75", "Height must be a number (use a decimal point, not a comma)"),
+    ("map", "dbp", "", "Diastolic BP is required"),
+    ("map", "sbp", "1_20", "Systolic BP must be a number"),
+    ("pf", "fio2", None, "FiO₂ is required"),        # field absent from the request
+    ("pf", "pao2", "abc", "PaO₂ must be a number"),
+    ("ag", "hco3", " ", "Bicarbonate is required"),
+    ("ag", "albumin", "2,0", "Albumin must be a number (use a decimal point, not a comma)"),
+    ("crcl", "creatinine", " 1.2 ", None),           # surrounding spaces stay accepted
+    ("crcl", "height", "", None), ("ag", "albumin", "", None)])  # optional fields stay optional
+def test_app_malformed_input_names_the_field(calc, key, value, error):
+    data = {"map": {"sbp": "120", "dbp": "80"}, "pf": {"pao2": "90", "fio2": "0.5"},
+            "ag": {"na": "140", "cl": "104", "hco3": "24", "albumin": "4.0"},
+            "crcl": {"age": "50", "weight": "70", "creatinine": "1.2", "height": "175", "sex": "male"}}[calc]
+    data = {k: v for k, v in {**data, "calc": calc, key: value}.items() if v is not None}
+    html = post_form(data)
+    assert "could not convert" not in html and "Bad Request" not in html
+    assert ('class="error">' in html) is (error is not None)
+    assert error is None or f'class="error">{error}<' in html
+    # a bad required field gives no value; a bad optional one keeps the raw result
+    assert ('class="val">' in html) is (error is None or key in ("height", "albumin"))
+    if calc == "crcl" and key != "weight" and (error is None or key == "height"):
+        assert 'class="val">72.9<' in html  # numbers unchanged

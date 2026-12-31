@@ -572,6 +572,26 @@ def _crcl_interp(v, creatinine=None, age=None):
     return "Normal (90–129.9 mL/min)", "normal"
 
 
+FIELDS = {"sbp": "Systolic BP", "dbp": "Diastolic BP", "pao2": "PaO₂", "fio2": "FiO₂", "na": "Sodium", "cl": "Chloride",
+          "hco3": "Bicarbonate", "albumin": "Albumin", "age": "Age", "weight": "Weight", "creatinine": "Creatinine",
+          "height": "Height"}
+
+def _num(form, key):
+    # float() ignores underscores, so creatinine "1_2" (slip for 1.2) was silently computed as 12 mg/dL (age 50, 70 kg
+    # male: CrCl 7.3 "Kidney failure" instead of 72.9); a blank field or "1,2" gave a raw Python error naming no field.
+    # A comma is never converted: "1,200" is 1200 or 1.2 depending on locale
+    raw = form.get(key, "").strip()
+    if not raw:
+        raise ValueError(f"{FIELDS[key]} is required")
+    try:
+        if "_" in raw:
+            raise ValueError
+        return float(raw)
+    except ValueError:
+        raise ValueError(f"{FIELDS[key]} must be a number" + (
+            " (use a decimal point, not a comma)" if "," in raw else "")) from None
+
+
 @app.route("/", methods=["GET", "POST"])
 def index():
     results = {}
@@ -580,85 +600,85 @@ def index():
 
     if calc == "map":
         try:
-            v = mean_arterial_pressure(float(form["sbp"]), float(form["dbp"]))
-            interp, cls = _map_interp(v, float(form["sbp"]), float(form["dbp"]))
+            v = mean_arterial_pressure(_num(form, "sbp"), _num(form, "dbp"))
+            interp, cls = _map_interp(v, _num(form, "sbp"), _num(form, "dbp"))
             results.update(map=v, map_interp=interp, map_cls=cls)
         except Exception as e:
             results["map_error"] = str(e)
 
     elif calc == "pf":
         try:
-            v = pf_ratio(float(form["pao2"]), float(form["fio2"]))
-            interp, cls = _pf_interp(v, float(form["pao2"]), float(form["fio2"]))
+            v = pf_ratio(_num(form, "pao2"), _num(form, "fio2"))
+            interp, cls = _pf_interp(v, _num(form, "pao2"), _num(form, "fio2"))
             results.update(pf=v, pf_interp=interp, pf_cls=cls)
         except Exception as e:
             results["pf_error"] = str(e)
 
     elif calc == "ag":
         try:
-            v = anion_gap(float(form["na"]), float(form["cl"]), float(form["hco3"]))
-            interp, cls = _ag_interp(v, hco3=float(form["hco3"]))
+            v = anion_gap(_num(form, "na"), _num(form, "cl"), _num(form, "hco3"))
+            interp, cls = _ag_interp(v, hco3=_num(form, "hco3"))
             # HCO3 < 5 is below most analysers' reportable range ("< 5"), and a decimal slip
             # (2.4 for 24: Na 140, Cl 104 -> AG 33.6 "Markedly elevated") invents a high-AG
             # acidosis; it still computes (oracle/extreme DKA), but the raw line now asks to verify
             # Both verify-notes read only as an entry error, so a genuine HCO3 4 never got the "severe metabolic
             # acidaemia; check pH" that HCO3 5–9.9 gets (likewise > 50 vs 40.1–50); name the disorder if genuine
             hco3_note = (" — HCO₃ < 5 mEq/L: below most labs' reportable range; verify "
-                         "(decimal slip, e.g. 2.4 for 24?); if genuine, severe metabolic acidaemia: check pH") if float(form["hco3"]) < 5 else ""
+                         "(decimal slip, e.g. 2.4 for 24?); if genuine, severe metabolic acidaemia: check pH") if _num(form, "hco3") < 5 else ""
             # HCO3 > 50 passes validation (≤ 100) but is above most analysers' reportable range and
             # rarely survivable; it is where a transposed/extra digit lands (Na 140, Cl 78, HCO3 52 for
             # 25 -> AG 10 read only warn "metabolic alkalosis?"), so the mirror of < 5 asks to verify
             # HCO3 5–9.9 is a critical value (severe metabolic acidaemia, pH usually < 7.20) that was
             # hidden behind a normal AG (Na 140, Cl 120, HCO3 8 -> AG 12 read only warn "normal-AG
             # acidosis?"); flag it crit so the pH and bicarbonate therapy are checked
-            if 5 <= float(form["hco3"]) < 10:
+            if 5 <= _num(form, "hco3") < 10:
                 hco3_note = " — HCO₃ < 10 mEq/L: critical bicarbonate (severe metabolic acidaemia); check pH"
             # HCO3 > 40 is the other critical value (severe metabolic alkalosis, pH often > 7.55: arrhythmia,
             # hypokalaemia, hypoventilation), yet Na 140, Cl 90, HCO3 45 -> AG 5 read only warn "metabolic
             # alkalosis?"; mirror of the < 10 flag, crit (> 50 keeps its transposed-digit note below)
-            if 40 < float(form["hco3"]) <= 50:
+            if 40 < _num(form, "hco3") <= 50:
                 hco3_note = " — HCO₃ > 40 mEq/L: critical bicarbonate (severe metabolic alkalosis); check pH and K⁺"
-            if float(form["hco3"]) > 50:
+            if _num(form, "hco3") > 50:
                 hco3_note = (" — HCO₃ > 50 mEq/L: above most labs' reportable range; verify "
                              "(transposed digits, e.g. 52 for 25?); if genuine, severe metabolic alkalosis: check pH and K⁺")
             # Na < 120 or > 160 is a critical value (seizure/osmotic-demyelination risk) that the AG
             # panel hid behind its AG label (Na 180, Cl 140, HCO3 28 -> AG 12 shown green "Normal");
             # it is also where a mislabelled sample or entry slip lands, so flag it crit
-            na = float(form["na"])
+            na = _num(form, "na")
             if na < 120 or na > 160:
                 hco3_note += (f" — Na {'< 120' if na < 120 else '> 160'} mEq/L: critical sodium; "
                               "verify sample and correct slowly")
             # Cl < 80 or > 120 is a critical value (Na 140, Cl 125, HCO3 5 is caught, but Na 150,
             # Cl 128, HCO3 12 -> AG 10 read only warn "normal-AG acidosis?"), and it is also where
             # bromide/iodide interference or a contaminated (saline-drip) sample lands; flag it crit
-            cl = float(form["cl"])
+            cl = _num(form, "cl")
             if cl < 80 or cl > 120:
                 hco3_note += (f" — Cl {'< 80' if cl < 80 else '> 120'} mEq/L: critical chloride; "
                               "verify sample (IV-line contamination, bromide?)")
             # Swapped fields keep the AG right but reverse the disorder: Na 140, Cl 24, HCO3 98 (true Cl 98, HCO3 24)
             # -> AG 18 read "metabolic alkalosis?" and "transposed digits"; name the swap, value unchanged
-            if cl <= 50 and float(form["hco3"]) >= 80:
+            if cl <= 50 and _num(form, "hco3") >= 80:
                 hco3_note += " — Cl and HCO₃ swapped? AG is unaffected, but the HCO₃-based reading is wrong if so; re-enter"
             interp, cls = interp + hco3_note, ("crit" if hco3_note else cls)
             results.update(ag=v, ag_interp=interp, ag_cls=cls,
-                           ag_uncorrected_normal=8 <= v <= 12 and float(form["hco3"]) >= 22)
+                           ag_uncorrected_normal=8 <= v <= 12 and _num(form, "hco3") >= 22)
             if form.get("albumin", "").strip():
-                c = corrected_anion_gap(float(form["na"]), float(form["cl"]),
-                                        float(form["hco3"]), float(form["albumin"]))
-                ci, cc = _ag_interp(c, corrected=True, hco3=float(form["hco3"]))
+                c = corrected_anion_gap(_num(form, "na"), _num(form, "cl"),
+                                        _num(form, "hco3"), _num(form, "albumin"))
+                ci, cc = _ag_interp(c, corrected=True, hco3=_num(form, "hco3"))
                 # Total protein (often 5.5–6 g/dL in ICU) passes the ≤ 6.0 check: Na 140, Cl 100, HCO3 24, "albumin" 5.8
                 # -> AG 16 corrected to a green "Normal" 11.5 (true albumin 2.0: 21.0); keep the value, ask to verify
-                if float(form["albumin"]) > 5.5:
+                if _num(form, "albumin") > 5.5:
                     ci += (" — albumin > 5.5 g/dL: above the reference range (total protein entered?); "
                            "verify, a falsely high albumin hides a raised AG")
                     cc = "crit" if cc == "crit" else "warn"
                 # Mirror: albumin in mmol/L (normal ~0.53–0.75; 1 mmol/L = 6.65 g/dL at 66.5 kDa) passes the ≥ 0.5 check:
                 # Na 140, Cl 104, HCO3 24, "albumin" 0.6 (= 4.0 g/dL) -> AG 12 corrected to crit 20.5; ask to verify
-                if float(form["albumin"]) < 1.0:
-                    ci += (f" — albumin < 1.0 g/dL: rarely genuine (mmol/L entered? × 6.65 = {float(form['albumin']) * 6.65:.1f} "
+                if _num(form, "albumin") < 1.0:
+                    ci += (f" — albumin < 1.0 g/dL: rarely genuine (mmol/L entered? × 6.65 = {_num(form, 'albumin') * 6.65:.1f} "
                            "g/dL); verify, a falsely low albumin invents a raised AG")
                     cc = "crit" if cc == "crit" else "warn"
-                interp, cls = _ag_interp(v, hco3=float(form["hco3"]), albumin_known=True, corr=c)
+                interp, cls = _ag_interp(v, hco3=_num(form, "hco3"), albumin_known=True, corr=c)
                 if hco3_note:
                     interp, cls = interp + hco3_note, "crit"
                 results.update(ag_corr=c, ag_corr_interp=ci, ag_corr_cls=cc, ag_interp=interp, ag_cls=cls)
@@ -668,14 +688,14 @@ def index():
     elif calc == "crcl":
         try:
             v = creatinine_clearance(
-                float(form["age"]), float(form["weight"]),
-                float(form["creatinine"]), form.get("sex", ""),
+                _num(form, "age"), _num(form, "weight"),
+                _num(form, "creatinine"), form.get("sex", ""),
             )
-            interp, cls = _crcl_interp(v, float(form["creatinine"]), float(form["age"]))
+            interp, cls = _crcl_interp(v, _num(form, "creatinine"), _num(form, "age"))
             # Resolve the height first: a rejected one (150 kg, "1.75" m) skipped the "enter height" weight
             # caveats below, so the raw 187.5 mL/min lost the obesity overestimate warning that blank gets
             try:
-                dosing = crcl_dosing_weight(float(form["weight"]), float(form["height"]), form.get("sex", ""),
+                dosing = crcl_dosing_weight(_num(form, "weight"), _num(form, "height"), form.get("sex", ""),
                                             ndigits=None) if form.get("height", "").strip() else None
             except ValueError as e:
                 dosing, results["crcl_error"] = None, str(e)
@@ -688,45 +708,45 @@ def index():
             obese_kg = 97 if str(form.get("sex", "")).strip().lower() in ("f", "female") else 120
             # A weight in pounds lands here too (154 lb = 69.8 kg: age 50 male, Cr 1.0 -> 192.5 "Augmented" instead of
             # ~87, a 2.2-fold overdose) but only CrCl > 250 asked about lb; ask at every obesity caveat, once per line
-            lb = f" — lb entered? (÷ 2.205 = {float(form['weight']) / 2.205:.1f} kg)"
-            if float(form["weight"]) > obese_kg and dosing is None:
+            lb = f" — lb entered? (÷ 2.205 = {_num(form, 'weight') / 2.205:.1f} kg)"
+            if _num(form, "weight") > obese_kg and dosing is None:
                 interp += f" — weight > {obese_kg} kg: actual-weight CG overestimates in obesity; enter height" + (
                     "" if "lb entered?" in interp else lb)
                 cls = "crit" if cls == "crit" else "warn"
             # Mirror at the low extreme: < 40 kg is BMI < 18.5 at any adult height ≥ 147 cm, where CG is
             # imprecise (low muscle mass), yet without height age 70, 35 kg female, Cr 0.7 got a confident
             # "Moderately reduced" 41.3 mL/min; the gen 88 underweight caveat needs height, so ask for it
-            elif float(form["weight"]) < 40 and dosing is None:
+            elif _num(form, "weight") < 40 and dosing is None:
                 interp += " — weight < 40 kg: likely underweight, CG imprecise (low muscle mass); enter height"
                 cls = "crit" if cls == "crit" else "warn"
             # Cockcroft-Gault was derived in patients aged 18–92; above 92 the (140 − age) term is
             # extrapolated and creatinine-based estimates are least reliable (sarcopenia), yet age 95,
             # 60 kg female, Cr 1.0 got a confident "Moderately reduced" 31.9 mL/min; keep value, flag it
             old_age = (" — age > 92: beyond the CG derivation cohort (18–92 y); estimate less reliable"
-                       if float(form["age"]) > 92 else "")
+                       if _num(form, "age") > 92 else "")
             if old_age:
                 interp, cls = interp + old_age, ("crit" if cls == "crit" else "warn")
             # At or below those cut-offs nothing said so: age 40, 90 kg female, Cr 0.9 -> 118.1 green "Normal", yet
             # 88.4 at 160 cm. Neutral line, band kept; at or below the Devine floor actual weight is always used
             floor_kg = 45.5 if obese_kg == 97 else 50
             results.update(crcl=v, crcl_interp=interp, crcl_cls=cls,
-                           crcl_no_height=dosing is None and floor_kg < float(form["weight"]) <= obese_kg)
+                           crcl_no_height=dosing is None and floor_kg < _num(form, "weight") <= obese_kg)
             # From 40 kg to that floor neither line spoke: age 25, 45 kg male, Cr 0.7 -> 102.7 green "Normal", yet BMI 14.7
             # at 175 cm is warned. Neutral line, band kept; height rounded up so the statement is never false
-            if dosing is None and 40 <= float(form["weight"]) <= floor_kg:
-                results["crcl_thin_cm"] = math.ceil(100 * math.sqrt(float(form["weight"]) / 18.5))
+            if dosing is None and 40 <= _num(form, "weight") <= floor_kg:
+                results["crcl_thin_cm"] = math.ceil(100 * math.sqrt(_num(form, "weight") / 18.5))
             if dosing is not None:
                 exact, basis = dosing
                 wt = round(exact, 1)  # display only; CrCl uses the unrounded weight
-                a = creatinine_clearance(float(form["age"]), exact,
-                                         float(form["creatinine"]), form.get("sex", ""))
-                ai, ac = _crcl_interp(a, float(form["creatinine"]), float(form["age"]))
+                a = creatinine_clearance(_num(form, "age"), exact,
+                                         _num(form, "creatinine"), form.get("sex", ""))
+                ai, ac = _crcl_interp(a, _num(form, "creatinine"), _num(form, "age"))
                 if old_age:
                     ai, ac = ai + old_age, ("crit" if ac == "crit" else "warn")
                 # Devine IBW is defined only from 5 ft (152.4 cm); below it the code floors IBW at
                 # 50/45.5 kg, so a 140 cm, 50 kg woman got a confident "ideal" 45.5 kg CrCl although
                 # the floor overstates IBW for short stature; keep the value but flag it
-                if float(form["height"]) < 152.4 and basis != "actual":
+                if _num(form, "height") < 152.4 and basis != "actual":
                     ai += " — height < 152.4 cm (5 ft): Devine IBW undefined, floor used; estimate less reliable"
                     ac = "crit" if ac == "crit" else "warn"
                 # At BMI ≥ 40 even adjusted-weight CG is imprecise (wide error vs measured CrCl in
@@ -735,7 +755,7 @@ def index():
                 # Binary floats put exact-tie BMIs across the cut-offs (102.4 kg, 160 cm = BMI 40.0 computed
                 # 39.999… and lost the BMI ≥ 40 caveat; 156.8 kg, 140 cm = 80.0 computed 80.000…1 and was
                 # flagged "> 80"); compare the BMI rounded to 6 dp so exact ties fall on the stated side
-                bmi = round(float(form["weight"]) / (float(form["height"]) / 100) ** 2, 6)
+                bmi = round(_num(form, "weight") / (_num(form, "height") / 100) ** 2, 6)
                 if bmi >= 40:
                     # Shown to 0 dp, BMI 80.0–80.49 (135.3 kg, 130 cm -> 80.06) printed "BMI 80 ≥ 40" beside
                     # "BMI > 80", a self-contradiction; above 80 show 1 dp clamped to ≥ 80.1 (mirror of gen 91)

@@ -167,7 +167,7 @@ def creatinine_clearance(
         raise ValueError("Weight above 400 kg is implausible — " + (f"{extra}, or was it entered in pounds? Enter kg (1 kg ≈ 2.2 lb)" if weight <= 900 else f"{extra}?" if extra else "was it entered in grams? Enter kg" if 20000 <= weight <= 400000 else "check for a typo"))
     _require_positive("years", Age=age)
     if age < 18:
-        raise ValueError("Cockcroft-Gault is validated only for adults (age ≥ 18) — use a paediatric formula" + (f", or was a digit dropped (e.g. {age:g} for {age * 10:g})?" if 18 <= age * 10 <= 120 else ""))  # 7 (typo for 70) was told only about a paediatric formula
+        raise ValueError("Cockcroft-Gault is validated only for adults (age ≥ 18) — use a paediatric formula" + (f", or was a digit dropped (e.g. {age:g} for {age * 10:g})?" if 18 <= age * 10 <= 120 else f", or was the decimal point misplaced (e.g. {age:g} for {age * 100:g})?" if 0.18 <= age <= 1.2 else ""))  # 7 or 0.7 (typos for 70) were told only about a paediatric formula
     if 1900 <= age <= 2100:  # e.g. 1975 typed into the age box got only "above 120 years"
         raise ValueError("Age looks like a birth year — enter age in years (e.g. 50), not 1975")
     first, second = divmod(age // 10000, 100)  # 15031975 → 15, 3 (day and month in either order)

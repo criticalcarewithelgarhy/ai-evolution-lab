@@ -801,6 +801,7 @@ test.each([
     [lightsCriteria, [2, 7, 100, 200, 222], 4], [childPughScore, [1, 4, 1.1, 0, 0]],
     [freeWaterDeficit, [160, 70, "male"]], [bicarbonateDeficit, [70, 10, 24], 2],
     [sodiumDeficit, [120, 70, "male", 130], 3], [adrogueMadiasSodiumChange, [120, 513, 70, "male", 0], 4],
+    [deltaRatio, [138, 98, 10]], [wintersExpectedPco2, [10]], [strongIonDifference, [140, 4, 115, 2], 3],
     [fib4Index, [50, 40, 25, 200]], [apriScore, [80, 200, 40], 2],
 ].map(([formula, args, optionalFrom = args.length]) => [formula.name, formula, args, optionalFrom]))("%s rejects missing values", (_, formula, args, optionalFrom) => {
     expect(() => formula(...args)).not.toThrow();

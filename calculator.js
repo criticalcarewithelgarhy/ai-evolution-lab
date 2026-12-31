@@ -26,12 +26,14 @@ function correctedAnionGap(na, cl, hco3, albumin) {
 
 function deltaRatio(na, cl, hco3) {
     // Delta-delta: (AG − 12) / (24 − HCO3)
+    if (![na, cl, hco3].every(Number.isFinite)) throw new Error("Na, Cl and HCO3 must be finite numbers");
     if (hco3 >= 24) throw new Error("HCO3 must be < 24 for delta ratio");
     return Math.round(((na - cl - hco3 - 12) / (24 - hco3)) * 100) / 100;
 }
 
 function wintersExpectedPco2(hco3) {
     // Winter's formula: expected PaCO2 = 1.5 × HCO3 + 8 (± 2) for metabolic acidosis
+    if (!Number.isFinite(hco3)) throw new Error("HCO3 must be a finite number");
     const mid = 1.5 * hco3 + 8;
     return { expected: Math.round(mid * 10) / 10, low: Math.round((mid - 2) * 10) / 10, high: Math.round((mid + 2) * 10) / 10 };
 }
@@ -366,6 +368,7 @@ function fractionalExcretionPotassium(uk, pcr, pk, ucr) {
 
 function strongIonDifference(na, k, cl, lactate = 0) {
     // Apparent strong ion difference (Stewart, simplified, mEq/L): (Na + K) − (Cl + lactate) — normal ~40; low SID → metabolic acidosis
+    if (![na, k, cl, lactate].every(Number.isFinite)) throw new Error("Ion concentrations must be finite numbers");
     if (na < 0 || k < 0 || cl < 0 || lactate < 0) throw new Error("Ion concentrations must be >= 0");
     return Math.round((na + k - cl - lactate) * 10) / 10;
 }

@@ -1542,3 +1542,13 @@ outcome: accepted
 metrics: lines=11141 dead=0
 note: Added the Burch-Wartofsky Point Scale for thyroid storm (Burch 1993: temperature 0–30, heart rate 0–25, CNS 0–30, GI-hepatic 0–20, heart failure 0–15, atrial fibrillation 10, precipitant 10; 0–140, ≥ 45 highly suggestive, 25–44 impending, < 25 unlikely) with 4 tests and a Flask card following King's College; the heart failure, atrial fibrillation and precipitant points, the lowest heart rate band and the interpretation cut-offs were confirmed by a web search summary, but no source was opened, and the temperature bands, the other heart rate bands and the CNS and GI points are from model knowledge; sources differ on whether 5 heart rate points start at 90 or 99 /min (99 used) and slightly on the upper temperature bands; calculator.py and test_calculator.py were read in full but app.py only in part; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and added to the git proxy scope, and the tag push was rejected (HTTP 403) so gen-breadth-0160 exists locally only.
 ---
+
+---
+gen: breadth-0161
+date: 2026-12-31
+model: claude-sonnet-4-6
+idea: add sic score
+outcome: accepted
+metrics: lines=11212 dead=0
+note: Added the sepsis-induced coagulopathy (SIC) score (Iba 2017: platelets < 100 2, 100–149 1; INR > 1.4 2, > 1.2 1; sum of respiratory, cardiovascular, hepatic and renal SOFA items capped at 2; 0–6, SIC = total ≥ 4 with platelet + INR points > 2) with 4 tests and a Flask card following Burch-Wartofsky; the three components, the maximum of 6, the ≥ 4 threshold and the differential diagnoses were confirmed by a web search summary, but no source was opened, and the platelet and INR point bands and the names of the four SOFA items are from model knowledge because the search did not return them; the summary attributed the platelet + INR ≥ 3 condition to a modified version in one study, whereas here it is applied as part of the original criteria from model knowledge; scoring platelets of exactly 150 as 0 is an implementation choice; calculator.py, test_calculator.py and app.py were read only in part, not in full; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and added to the git proxy scope, and the tag push was rejected (HTTP 403) so gen-breadth-0161 exists locally only.
+---

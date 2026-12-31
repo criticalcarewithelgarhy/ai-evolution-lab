@@ -299,3 +299,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for hco3, cls, flagged in (("40", "warn", True), ("26", "normal", False), ("24", "normal", False), ("15", "warn", False)):  # no deficit is not the same as a normal bicarbonate
         body = client.post("/", data={"calc": "bcd", "bcd_hco3": hco3, "bcd_wt": "70"}).get_data(as_text=True)
         assert f'<div class="interp {cls}">' in body and ("metabolic alkalosis or" in body) == flagged, hco3
+    for rr, sbp, cls, flagged in (("6", "120", "crit", True), ("8", "90", "crit", True), ("9", "120", "normal", False), ("22", "90", "crit", False)):  # qSOFA scores only fast breathing; a dangerously slow rate must not read as low risk
+        body = client.post("/", data={"calc": "qsofa", "qs_rr": rr, "qs_sbp": sbp, "qs_ams": "no"}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">' in body and ("bradypnoea" in body) == flagged, (rr, sbp)

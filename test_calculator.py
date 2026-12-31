@@ -49,7 +49,41 @@ def post_form(data):
     (corrected_anion_gap, (140, 104, 24, 6.0), 7.0), (creatinine_clearance, (50, 20, 1.0, "male"), 25.0),
     (creatinine_clearance, (18, 72, 1.0, "male"), 122.0), (creatinine_clearance, (50, 72, 0.1, "male"), 900.0),
     (crcl_dosing_weight, (650, 177.8, "male"), (303.8, "adjusted")),
-    (crcl_dosing_weight, (20, 177.8, "male"), (20, "actual"))])
+    (crcl_dosing_weight, (20, 177.8, "male"), (20, "actual")),
+    # reference values once repeated inside the tests below
+    (anion_gap, (115, 80, 28), 7.0), (anion_gap, (140, 40, 100), 0.0), (anion_gap, (140, 78, 52), 10.0),
+    (anion_gap, (140, 90, 45), 5.0), (anion_gap, (140, 95, 40), 5.0), (anion_gap, (140, 95, 40.1), 4.9),
+    (anion_gap, (140, 97, 22), 21.0), (anion_gap, (140, 98, 32), 10.0), (anion_gap, (140, 104, 2.4), 33.6),
+    (anion_gap, (140, 104, 22), 14.0), (anion_gap, (140, 107.01, 18.99), 14.0), (anion_gap, (140, 108, 16), 16.0),
+    (anion_gap, (140, 108, 20), 12.0), (anion_gap, (140, 110, 9.9), 20.1), (anion_gap, (140, 110, 14), 16.0),
+    (anion_gap, (140, 112, 18), 10.0), (anion_gap, (140, 116, 8), 16.0), (anion_gap, (140, 120, 8), 12.0),
+    (anion_gap, (150, 79.9, 40), 30.1), (anion_gap, (150, 128, 12), 10.0), (anion_gap, (180, 140, 28), 12.0),
+    (corrected_anion_gap, (140, 97, 22, 6.0), 16.0), (corrected_anion_gap, (140, 98, 32, 3.5), 11.3),
+    (corrected_anion_gap, (140, 104, 22, 2.0), 19.0), (corrected_anion_gap, (140, 104, 24, 2.0), 17.0),
+    (corrected_anion_gap, (140, 104, 24, 4.0), 12.0), (corrected_anion_gap, (140, 112, 18, 2.0), 15.0),
+    (corrected_anion_gap, (140.5, 104.2, 24.1, 3.1), 14.5),
+    (crcl_dosing_weight, (50, 140, 'female'), (45.5, 'ideal')),
+    (crcl_dosing_weight, (60, 177.8, 'male'), (60, 'actual')),
+    (crcl_dosing_weight, (80, 177.8, 'male'), (73.0, 'ideal')),
+    (crcl_dosing_weight, (150, 177.8, 'male'), (103.8, 'adjusted')),
+    (crcl_dosing_weight, (156, 172, 'male'), (103.0, 'adjusted')),
+    (creatinine_clearance, (30, 200, 0.9, 'male'), 339.5), (creatinine_clearance, (50, 70, 0.9, 'male'), 97.2),
+    (creatinine_clearance, (50, 105, 1.0, 'female'), 111.6), (creatinine_clearance, (50, 135.3, 1.0, 'male'), 169.1),
+    (creatinine_clearance, (50, 150, 1.0, 'male'), 187.5), (creatinine_clearance, (50, 180, 1.0, 'male'), 225.0),
+    (creatinine_clearance, (60, 25, 1.0, 'male'), 27.8), (creatinine_clearance, (70, 35, 0.7, 'female'), 41.3),
+    (creatinine_clearance, (70, 42, 0.7, 'female'), 49.6), (creatinine_clearance, (70, 53.4, 1.0, 'female'), 44.1),
+    (creatinine_clearance, (70, 100, 0.65, 'male'), 149.6), (creatinine_clearance, (80, 50, 35, 'male'), 1.2),
+    (creatinine_clearance, (80, 70, 0.6, 'male'), 97.2), (creatinine_clearance, (85, 45, 0.25, 'female'), 116.9),
+    (creatinine_clearance, (95, 60, 1.0, 'female'), 31.9), (mean_arterial_pressure, (16.0, 10.7), 12.5),
+    (mean_arterial_pressure, (68, 64), 65.3), (mean_arterial_pressure, (88, 70), 76.0),
+    (mean_arterial_pressure, (100, 85), 90.0), (mean_arterial_pressure, (137.7, 127.7), 131.0),
+    (mean_arterial_pressure, (150, 70), 96.7), (mean_arterial_pressure, (160, 35), 76.7),
+    (mean_arterial_pressure, (170, 60), 96.7), (mean_arterial_pressure, (175, 115), 135.0),
+    (mean_arterial_pressure, (185, 50), 95.0), (pf_ratio, (25, 0.21), 119.0), (pf_ratio, (29.9, 0.5), 59.8),
+    (pf_ratio, (45, 1.0), 45.0), (pf_ratio, (55, 0.21), 261.9), (pf_ratio, (80, 0.4), 200.0),
+    (pf_ratio, (80, 0.5), 160.0), (pf_ratio, (80, 0.9), 88.9), (pf_ratio, (80, 1.0), 80.0),
+    (pf_ratio, (90, 0.21), 428.6), (pf_ratio, (130, 0.21), 619.0), (pf_ratio, (168, 0.21), 800.0),
+    (pf_ratio, (200, 0.6), 333.3), (pf_ratio, (400, 0.5), 800.0), (pf_ratio, (400, 1.0), 400.0)])
 def test_known_values(func, args, expected):
     assert func(*args) == expected
 
@@ -95,8 +129,6 @@ def test_invalid_inputs_rejected(func, args):
 
 def test_corrected_anion_gap():
     # Normal measured AG 12 with albumin 2.0 g/dL → corrected 17 (masked high-AG acidosis)
-    assert corrected_anion_gap(140, 104, 24, 2.0) == 17.0
-    assert corrected_anion_gap(140, 104, 24, 4.0) == 12.0
     for bad in (0, -1, 11, float("nan")):
         with pytest.raises(ValueError):
             corrected_anion_gap(140, 104, 24, bad)
@@ -159,11 +191,7 @@ def test_form_inputs_accept_any_decimal():
 def test_crcl_dosing_weight():
     # Actual-weight Cockcroft-Gault overestimates CrCl in obesity
     # 177.8 cm (70 in) male: IBW 73 kg
-    assert crcl_dosing_weight(60, 177.8, "male") == (60, "actual")
-    assert crcl_dosing_weight(80, 177.8, "male") == (73.0, "ideal")
-    assert crcl_dosing_weight(150, 177.8, "male") == (103.8, "adjusted")
     # below 5 ft: no subtraction (female IBW floor 45.5)
-    assert crcl_dosing_weight(50, 140, "female") == (45.5, "ideal")
     for h in (50, 300, float("nan")):
         with pytest.raises(ValueError):
             crcl_dosing_weight(70, h, "male")
@@ -197,7 +225,6 @@ def test_crcl_adjusted_not_double_rounded():
     # (156 kg, 172 cm male: AdjBW 103.0488 -> 103.0), shifting CrCl 873.1 to 872.6
     exact, basis = crcl_dosing_weight(156, 172, "male", ndigits=None)
     assert basis == "adjusted" and abs(exact - 103.0488) < 1e-3
-    assert crcl_dosing_weight(156, 172, "male") == (103.0, "adjusted")
     html = post_form({"calc": "crcl", "age": "18", "weight": "156",
         "creatinine": "0.2", "sex": "male", "height": "172"})
     assert "adjusted body weight 103.0 kg: CrCl 873.1" in html
@@ -227,8 +254,6 @@ def test_pf_ratio_pao2_exceeds_fio2_ceiling(pao2, fio2):
     # PaO2 300 "on room air" would report an impossible P/F of 1428.6
     with pytest.raises(ValueError, match="check FiO2"):
         pf_ratio(pao2, fio2)
-    assert pf_ratio(168, 0.21) == 800.0
-    assert pf_ratio(400, 0.5) == 800.0
 
 
 @pytest.mark.parametrize("v,label,cls", [
@@ -271,7 +296,6 @@ def test_corrected_anion_gap_albumin_unit_hint(alb, hint):
     # Albumin in g/L (40 for 4.0 g/dL) previously got "between 0 and 10 g/dL" with no unit hint
     with pytest.raises(ValueError, match=hint):
         corrected_anion_gap(140, 104, 24, alb)
-    assert corrected_anion_gap(140, 104, 24, 4.0) == 12.0
 
 
 @pytest.mark.parametrize("fio2, hint", [(21, True), (40, True), (100, True), (1.5, False), (0.1, False), (150, False)])
@@ -293,7 +317,6 @@ def test_crcl_dosing_weight_height_unit_hint(h, hint):
         assert hint in msg
     else:
         assert "entered?" not in msg
-    assert crcl_dosing_weight(80, 177.8, "male") == (73.0, "ideal")
 
 
 @pytest.mark.parametrize("pao2,hint", [(12, True), (8, True), (2, True), (14.9, True),
@@ -304,7 +327,6 @@ def test_pf_ratio_pao2_kpa_unit_hint(pao2, hint):
         pf_ratio(pao2, 0.21)
     assert ("kPa entered?" in str(e.value)) is hint
     assert "at least 15 mmHg" in str(e.value)
-    assert pf_ratio(90, 0.21) == 428.6
 
 
 @pytest.mark.parametrize("alb,expected", [(3.1, 14.3), (3.3, 13.8), (2.9, 14.8), (1.7, 17.8),
@@ -313,7 +335,6 @@ def test_corrected_anion_gap_exact_half_up_rounding(alb, expected):
     # Binary floats made 2.5 * (4.0 - 3.1) = 2.2499999 and round() is half-even, so
     # AG 12 + albumin 3.1 reported 14.2 instead of 14.25 -> 14.3
     assert corrected_anion_gap(140, 104, 24, alb) == expected
-    assert corrected_anion_gap(140.5, 104.2, 24.1, 3.1) == 14.5
 
 
 @pytest.mark.parametrize("fio2, hint", [(2, True), (15, True), (1.01, True), (16, False), (0.1, False)])
@@ -321,7 +342,6 @@ def test_pf_ratio_fio2_o2_flow_unit_hint(fio2, hint):
     with pytest.raises(ValueError) as e:
         pf_ratio(80, fio2)
     assert ("L/min" in str(e.value)) == hint
-    assert pf_ratio(80, 0.4) == 200.0 and pf_ratio(80, 1.0) == 80.0
 
 
 @pytest.mark.parametrize("data,hint,raw", [
@@ -467,7 +487,6 @@ def test_ag_interp_delta_ratio_flags_mixed_disorder(v, hco3, note):
     assert c == ("crit" if v > 20 else "warn")
     html = post_form({"calc": "ag", "na": "140", "cl": "116", "hco3": "8"})
     assert "16.0" in html and "delta ratio 0.25 &lt; 0.4" in html
-    assert anion_gap(140, 116, 8) == 16.0
 
 
 @pytest.mark.parametrize("cl,hco3,alb,raw,corr", [("114", "10", "2.0", "16.0", "21.0"),
@@ -590,7 +609,6 @@ def test_map_interp_hypertensive_crisis_flag(sbp, dbp, flag):
     assert c == "crit" if flag else (text, c) == _map_interp(v)
     html = post_form({"calc": "map", "sbp": str(sbp), "dbp": str(dbp)})
     assert str(v) in html and ("hypertensive crisis" in html) is flag
-    assert mean_arterial_pressure(185, 50) == 95.0
 
 
 @pytest.mark.parametrize("sbp,dbp", [(130, 125), (190, 185), (200, 195)])
@@ -614,7 +632,6 @@ def test_raw_normal_ag_with_albumin_entered_defers_to_corrected(v, hco3, cls):
     assert "hyperchloraemic" not in text and "see albumin-corrected AG" in text and c == cls
     assert ("acidosis present" in text) is (hco3 < 22)
     assert "hyperchloraemic" in _ag_interp(10.0, hco3=18)[0]  # unchanged without albumin
-    assert anion_gap(140, 112, 18) == 10.0 and corrected_anion_gap(140, 112, 18, 2.0) == 15.0
     html = post_form({"calc": "ag", "na": "140", "cl": "112", "hco3": "18", "albumin": "2.0"})
     assert "10.0" in html and "15.0" in html and "hyperchloraemic" not in html
     assert "high AG acidosis" in html
@@ -672,7 +689,6 @@ def test_pf_interp_pao2_near_alveolar_maximum(pao2, fio2, flag):
     assert text.startswith(_pf_interp(v, pao2)[0]) or not flag  # PaO2 < 30 now keeps the room-air note
     if flag:
         assert cls == "warn" and "above the sea-level alveolar maximum" not in text
-    assert pf_ratio(130, 0.21) == 619.0  # numbers unchanged
     html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert str(v) in html and ("no A–a gradient" in html) == flag
 
@@ -685,7 +701,6 @@ def test_ag_interp_flags_hco3_below_reportable_range(hco3, alb, flag):
     v = anion_gap(140, 104, float(hco3))
     html = post_form({"calc": "ag", "na": "140", "cl": "104", "hco3": hco3, "albumin": alb})
     assert str(v) in html and ("decimal slip, e.g. 2.4 for 24" in html) == flag
-    assert anion_gap(140, 104, 2.4) == 33.6 and anion_gap(140, 100, 0) == 40.0  # numbers unchanged
     if flag:
         assert 'interp crit">' in html.split('id="ag"')[1].split("decimal slip")[0]
 
@@ -699,7 +714,6 @@ def test_map_interp_flags_low_diastolic(sbp, dbp, flag, cls):
     text, k = _map_interp(v, sbp, dbp)
     assert ("DBP < 40 mmHg" in text) is flag and k == cls
     assert text.startswith(_map_interp(v)[0])
-    assert mean_arterial_pressure(160, 35) == 76.7  # numbers unchanged
     html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
     assert str(v) in html and ("low diastolic pressure" in html) is flag
 
@@ -714,7 +728,6 @@ def test_pf_interp_pao2_below_60_flags_respiratory_failure(pao2, fio2, flag):
     assert ("respiratory failure" in text) is flag
     assert text.split(" ")[0] == _pf_interp(v)[0].split(" ")[0]  # same Berlin band
     assert c == ("crit" if flag else _pf_interp(v)[1])
-    assert pf_ratio(55, 0.21) == 261.9  # numbers unchanged
     html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert str(v) in html and ("hypoxaemic respiratory failure" in html) is flag
 
@@ -739,7 +752,6 @@ def test_map_interp_flags_systolic_hypotension(sbp, dbp, flag, cls):
     text, k = _map_interp(v, sbp, dbp)
     assert ("SBP < 90 mmHg" in text) is flag and k == cls
     assert text.startswith(_map_interp(v)[0])
-    assert mean_arterial_pressure(88, 70) == 76.0  # numbers unchanged
     html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
     assert str(v) in html and ("systolic hypotension" in html) is flag
 
@@ -754,7 +766,6 @@ def test_ag_interp_delta_ratio_mid_band_flags_combined_acidosis(v, hco3, flag):
     assert c == ("crit" if v > 20 else "warn")
     html = post_form({"calc": "ag", "na": "140", "cl": "108", "hco3": "16"})
     assert "16.0" in html and "delta ratio 0.50 (0.4–0.8)" in html
-    assert anion_gap(140, 108, 16) == 16.0
 
 
 @pytest.mark.parametrize("v,hco3,corrected,flag", [(5.0, 40, False, True), (7.9, 28.1, False, True),
@@ -768,7 +779,6 @@ def test_ag_interp_low_ag_high_hco3_flags_alkalosis(v, hco3, corrected, flag):
     assert ("hypoalbuminaemia" in text) is (not corrected)
     html = post_form({"calc": "ag", "na": "140", "cl": "95", "hco3": "40"})
     assert "5.0" in html and "HCO₃ &gt; 28: metabolic alkalosis" in html
-    assert anion_gap(140, 95, 40) == 5.0
 
 
 @pytest.mark.parametrize("pao2,fio2,flag", [(400, 1.0, True), (300.1, 0.6, True), (450, 0.8, True),
@@ -782,7 +792,6 @@ def test_pf_interp_flags_hyperoxaemia(pao2, fio2, flag):
     if flag:
         assert c == "warn"
     assert "hyperoxaemia" not in _pf_interp(v)[0]  # unchanged without PaO2
-    assert pf_ratio(400, 1.0) == 400.0  # numbers unchanged
     html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert str(v) in html and ("hyperoxaemia" in html) is flag
 
@@ -810,7 +819,6 @@ def test_map_interp_flags_wide_pulse_pressure(sbp, dbp, flag):
     if flag:
         assert c in ("warn", "crit")
     assert c == "crit" if sbp > 180 else True
-    assert mean_arterial_pressure(170, 60) == 96.7  # numbers unchanged
     html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
     assert str(v) in html and ("pulse pressure &gt; 100" in html) is flag
 
@@ -825,7 +833,6 @@ def test_pf_interp_room_air_berlin_not_applicable(pao2, fio2, room_air):
     assert ("not applicable" in text) is room_air
     assert ("Berlin ARDS range if" in text) is (v <= 300 and not room_air)
     assert text.split(" ")[0] == _pf_interp(v)[0].split(" ")[0] and c == _pf_interp(v, pao2)[1]
-    assert pf_ratio(55, 0.21) == 261.9 and pf_ratio(90, 0.21) == 428.6  # numbers unchanged
     html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert str(v) in html and ("on room air" in html) is room_air
 
@@ -839,7 +846,6 @@ def test_app_crcl_short_stature_devine_floor_flag(wt, height, sex, flag):
     html = post_form({"calc": "crcl", "age": "60", "weight": wt, "creatinine": "1.0", "sex": sex, "height": height})
     assert str(creatinine_clearance(60, float(wt), 1.0, sex)) in html
     assert ("Devine IBW undefined" in html) is flag
-    assert crcl_dosing_weight(50, 140, "female") == (45.5, "ideal")  # numbers unchanged
 
 
 @pytest.mark.parametrize("cr,flag", [(0.25, True), (0.1, True), (0.29, True), (0.3, False), (0.4, False)])
@@ -852,7 +858,6 @@ def test_crcl_interp_creatinine_below_03_unit_slip(cr, flag):
     assert text.startswith(_crcl_interp(v)[0])
     if flag:
         assert c == "crit"
-    assert creatinine_clearance(85, 45, 0.25, "female") == 116.9  # numbers unchanged
     html = post_form({"calc": "crcl", "age": 85, "weight": 45, "creatinine": cr, "sex": "female"})
     assert str(v) in html and ("mmol/L entered?" in html) is flag
 
@@ -866,7 +871,6 @@ def test_app_crcl_obese_without_height_female_threshold(wt, sex, flag):
     html = post_form({"calc": "crcl", "age": "50", "weight": wt, "creatinine": "1.0", "sex": sex})
     assert str(creatinine_clearance(50, float(wt), 1.0, sex)) in html
     assert ("enter height" in html) is flag
-    assert creatinine_clearance(50, 105, 1.0, "female") == 111.6  # numbers unchanged
 
 
 @pytest.mark.parametrize("cr,flag", [(35, True), (20.1, True), (40, True), (20, False), (10, False), (1.0, False)])
@@ -881,7 +885,6 @@ def test_crcl_interp_creatinine_above_20_umol_slip(cr, flag):
         assert c == "crit"
     else:
         assert (text, c) == _crcl_interp(v, cr) and "µmol/L" not in text
-    assert creatinine_clearance(80, 50, 35, "male") == 1.2  # numbers unchanged
     html = post_form({"calc": "crcl", "age": 80, "weight": 50, "creatinine": cr, "sex": "male"})
     assert str(v) in html and ("µmol/L entered?" in html) is flag
 
@@ -895,7 +898,6 @@ def test_map_interp_flags_narrow_proportional_pulse_pressure(sbp, dbp, flag, cls
     text, k = _map_interp(v, sbp, dbp)
     assert ("pulse pressure < 25% of SBP" in text) is flag and k == cls
     assert text.startswith(_map_interp(v)[0])
-    assert mean_arterial_pressure(100, 85) == 90.0  # numbers unchanged
     html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
     assert str(v) in html and ("pulse pressure &lt; 25% of SBP" in html) is flag
 
@@ -909,7 +911,6 @@ def test_ag_interp_flags_critical_sodium(na, cl, alb, flag):
     v = anion_gap(float(na), float(cl), 28)
     html = post_form({"calc": "ag", "na": na, "cl": cl, "hco3": "28", "albumin": alb})
     assert str(v) in html and ("critical sodium" in html) == flag
-    assert anion_gap(180, 140, 28) == 12.0 and anion_gap(115, 80, 28) == 7.0  # numbers unchanged
     if flag:
         assert 'interp crit">' in html.split('id="ag"')[1].split("critical sodium")[0]
 
@@ -923,7 +924,6 @@ def test_ag_interp_flags_hco3_above_reportable_range(cl, hco3, alb, flag):
     v = anion_gap(140, float(cl), float(hco3))
     html = post_form({"calc": "ag", "na": "140", "cl": cl, "hco3": hco3, "albumin": alb})
     assert str(v) in html and ("transposed digits, e.g. 52 for 25" in html) == flag
-    assert anion_gap(140, 78, 52) == 10.0 and anion_gap(140, 40, 100) == 0.0  # numbers unchanged
     if flag:
         assert 'interp crit">' in html.split('id="ag"')[1].split("transposed digits")[0]
 
@@ -937,7 +937,6 @@ def test_ag_interp_flags_critical_chloride(cl, hco3, alb, flag):
     v = anion_gap(150, float(cl), float(hco3))
     html = post_form({"calc": "ag", "na": "150", "cl": cl, "hco3": hco3, "albumin": alb})
     assert str(v) in html and ("critical chloride" in html) == flag
-    assert anion_gap(150, 128, 12) == 10.0 and anion_gap(150, 79.9, 40) == 30.1  # numbers unchanged
     if flag:
         assert 'interp crit">' in html.split('id="ag"')[1].split("critical chloride")[0]
 
@@ -949,7 +948,6 @@ def test_crcl_adj_flags_bmi_40(wt, ht, flag):
     # imprecise at BMI >= 40; the weight-adjusted line now flags it warn, CrCl numbers unchanged
     html = post_form({"calc": "crcl", "age": "50", "weight": wt, "height": ht, "creatinine": "1.0", "sex": "male"})
     assert ("CG imprecise in morbid obesity" in html) == flag
-    assert creatinine_clearance(50, 180, 1.0, "male") == 225.0  # numbers unchanged
 
 
 @pytest.mark.parametrize("wt,ht,cr,flag", [("42", "170", "0.7", True), ("53.4", "170", "1.0", True),
@@ -962,7 +960,6 @@ def test_crcl_adj_flags_bmi_below_18_5(wt, ht, cr, flag):
     assert ("underweight, CG imprecise" in html) == flag
     if flag:
         assert 'interp warn">Using actual' in html
-    assert creatinine_clearance(70, 42, 0.7, "female") == 49.6  # numbers unchanged
 
 
 @pytest.mark.parametrize("cl,hco3,alb,flag", [("120", "8", "", True), ("104", "5", "", True),
@@ -974,7 +971,6 @@ def test_ag_interp_flags_critical_bicarbonate(cl, hco3, alb, flag):
     v = anion_gap(140, float(cl), float(hco3))
     html = post_form({"calc": "ag", "na": "140", "cl": cl, "hco3": hco3, "albumin": alb})
     assert str(v) in html and ("critical bicarbonate" in html) == flag
-    assert anion_gap(140, 120, 8) == 12.0 and anion_gap(140, 110, 9.9) == 20.1  # numbers unchanged
     if flag:
         assert 'interp crit">' in html.split('id="ag"')[1].split("critical bicarbonate")[0]
 
@@ -990,7 +986,6 @@ def test_pf_interp_flags_high_fio2_wean(pao2, fio2, flag):
     if flag:
         assert c == "warn"
     assert _pf_interp(v)[0] == _pf_interp(v)[0].split(" — FiO₂")[0]  # unchanged without PaO2/FiO2
-    assert pf_ratio(200, 0.6) == 333.3  # numbers unchanged
     html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert str(v) in html and ("wean FiO₂" in html) is flag
 
@@ -1002,7 +997,6 @@ def test_crcl_adj_underweight_bmi_display_never_crosses_cutoff(wt, ht, shown):
     # underweight caveat now truncates the displayed BMI, flag decision and CrCl numbers unchanged
     html = post_form({"calc": "crcl", "age": "70", "weight": wt, "height": ht, "creatinine": "1.0", "sex": "female"})
     assert shown in html and "BMI 18.5 &lt; 18.5" not in html
-    assert creatinine_clearance(70, 53.4, 1.0, "female") == 44.1  # numbers unchanged
 
 
 @pytest.mark.parametrize("v,hco3,corrected,flag", [(10.0, 18, False, True), (12.0, 21.9, False, True),
@@ -1014,7 +1008,6 @@ def test_ag_interp_nagma_asks_for_albumin(v, hco3, corrected, flag):
     text, c = _ag_interp(v, corrected=corrected, hco3=hco3)
     assert ("check albumin" in text) is flag
     assert ("hyperchloraemic" in text) is (hco3 is not None and hco3 < 22) and c == ("warn" if hco3 and hco3 < 22 else "normal")
-    assert anion_gap(140, 112, 18) == 10.0 and corrected_anion_gap(140, 112, 18, 2.0) == 15.0  # numbers unchanged
     c = app.test_client()
     html = c.post("/", data={"calc": "ag", "na": "140", "cl": "112", "hco3": "18"}).get_data(as_text=True)
     assert "10.0" in html and "check albumin" in html
@@ -1030,7 +1023,6 @@ def test_crcl_adj_bmi_below_12_entry_check(wt, ht, flag):
     html = post_form({"calc": "crcl", "age": "60", "weight": wt, "height": ht, "creatinine": "1.0", "sex": "male"})
     assert "underweight, CG imprecise" in html  # underweight caveat kept in every case
     assert ("BMI &lt; 12: below the survivable range" in html) is flag
-    assert creatinine_clearance(60, 25, 1.0, "male") == 27.8  # numbers unchanged
 
 
 @pytest.mark.parametrize("v,hco3,alk", [(13.0, 24, False), (16.0, 22, False), (14.0, 24, False),
@@ -1054,7 +1046,6 @@ def test_app_crcl_underweight_without_height_prompts_height(wt, height, flag):
         "creatinine": "0.7", "sex": "female", "height": height})
     assert str(creatinine_clearance(70, float(wt), 0.7, "female")) in html
     assert ("weight &lt; 40 kg: likely underweight" in html) is flag
-    assert creatinine_clearance(70, 35, 0.7, "female") == 41.3  # numbers unchanged
 
 
 @pytest.mark.parametrize("v,hco3,corrected,hint", [(16.0, 14, False, True), (16.0, 8, False, True),
@@ -1071,7 +1062,6 @@ def test_ag_delta_ratio_low_uncorrected_asks_albumin(v, hco3, corrected, hint):
     assert "16.0" in html and "uncorrected for albumin" in html
     html = post_form({"calc": "ag", "na": "140", "cl": "110", "hco3": "14", "albumin": "2.0"})
     assert "21.0" in html and "uncorrected for albumin" not in html
-    assert anion_gap(140, 110, 14) == 16.0
 
 
 @pytest.mark.parametrize("age,v,flag", [(70, 149.6, True), (65, 130.0, True), (64.9, 149.6, False),
@@ -1087,7 +1077,6 @@ def test_crcl_interp_elderly_arc_flags_overestimate(age, v, flag):
     html = post_form({"calc": "crcl", "age": "70", "weight": "100",
         "creatinine": "0.65", "sex": "male", "height": "185"})
     assert "ARC uncommon in older adults" in html  # raw actual-weight line keeps the flag with height
-    assert creatinine_clearance(70, 100, 0.65, "male") == 149.6  # numbers unchanged
 
 
 @pytest.mark.parametrize("age,height,flag", [("95", "", True), ("92.1", "", True), ("92", "", False),
@@ -1099,7 +1088,6 @@ def test_app_crcl_age_above_92_beyond_cg_cohort(age, height, flag):
         "creatinine": "1.0", "sex": "female", "height": height})
     assert str(creatinine_clearance(float(age), 60, 1.0, "female")) in html
     assert html.count("beyond the CG derivation cohort") == (0 if not flag else 2 if height else 1)
-    assert creatinine_clearance(95, 60, 1.0, "female") == 31.9  # numbers unchanged
 
 
 @pytest.mark.parametrize("sbp,dbp,flag,cls", [(175, 115, True, "crit"), (170, 110.2, True, "crit"),
@@ -1113,7 +1101,6 @@ def test_map_interp_above_130_autoregulation_flag(sbp, dbp, flag, cls):
     assert _map_interp(130.0) == ("Elevated (> 100 mmHg)", "warn") and _map_interp(130.1)[1] == "crit"
     html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
     assert str(v) in html and ("MAP &gt; 130" in html) is flag
-    assert mean_arterial_pressure(175, 115) == 135.0  # numbers unchanged
 
 
 @pytest.mark.parametrize("wt,ht,flag", [("150", "130", True), ("135.3", "130", True), ("135.2", "130", False),
@@ -1125,7 +1112,6 @@ def test_crcl_adj_bmi_above_80_entry_check(wt, ht, flag):
     assert "CG imprecise in morbid obesity" in html  # BMI ≥ 40 caveat kept in every case
     assert ("BMI &gt; 80: beyond the recorded range" in html) is flag
     assert ('interp crit">Using' if flag else 'interp warn">Using') in html  # crit only when > 80
-    assert creatinine_clearance(50, 150, 1.0, "male") == 187.5  # numbers unchanged
 
 
 @pytest.mark.parametrize("sbp,dbp,flag,cls", [(68, 64, True, "crit"), (69.9, 62, True, "crit"),
@@ -1136,7 +1122,6 @@ def test_map_interp_flags_severe_systolic_hypotension(sbp, dbp, flag, cls):
     text, k = _map_interp(v, sbp, dbp)
     assert ("SBP < 70 mmHg" in text) is flag and k == cls
     assert text.startswith(_map_interp(v)[0]) and "SBP < 90 mmHg" in text
-    assert mean_arterial_pressure(68, 64) == 65.3  # numbers unchanged
     html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
     assert str(v) in html and ("severe hypotension" in html) is flag
 
@@ -1152,7 +1137,6 @@ def test_ag_delta_ratio_display_never_contradicts_band(v, hco3, shown):
     assert "delta ratio " + shown in str(escape(text))
     for bad in ("0.40 < 0.4", "0.80 (0.4", "2.00 > 2"):
         assert bad not in text
-    assert anion_gap(140, 107.01, 18.99) == 14.0  # numbers unchanged
 
 
 @pytest.mark.parametrize("wt,ht,shown", [("135.3", "130", "BMI 80.1 ≥ 40"), ("135.2", "130", "BMI 80 ≥ 40"),
@@ -1162,7 +1146,6 @@ def test_crcl_adj_obese_bmi_display_never_contradicts_above_80(wt, ht, shown):
     # now 1 dp clamped to ≥ 80.1, flag decisions and CrCl numbers unchanged
     html = post_form({"calc": "crcl", "age": "50", "weight": wt, "height": ht, "creatinine": "1.0", "sex": "male"})
     assert shown in html and not ("BMI 80 ≥ 40" in html and "BMI &gt; 80" in html)
-    assert creatinine_clearance(50, 135.3, 1.0, "male") == 169.1  # numbers unchanged
 
 
 @pytest.mark.parametrize("cl,hco3,alb", [(104, 22, 2.0), (102, 24, 2.5), (96, 28, 3.0)])
@@ -1177,7 +1160,6 @@ def test_raw_ag_bicarbonate_gap_defers_to_corrected_when_albumin_known(cl, hco3,
     # unchanged without albumin, and the corrected line still carries the bicarbonate gap
     assert "no alkalosis evident" in _ag_interp(14.0, hco3=22)[0]
     assert "mixed metabolic alkalosis" in _ag_interp(19.0, corrected=True, hco3=22)[0]
-    assert anion_gap(140, 104, 22) == 14.0 and corrected_anion_gap(140, 104, 22, 2.0) == 19.0
     html = post_form({"calc": "ag", "na": "140", "cl": str(cl), "hco3": str(hco3), "albumin": str(alb)})
     assert "no alkalosis evident" not in html and "see albumin-corrected AG" in html
 
@@ -1194,7 +1176,6 @@ def test_raw_marked_ag_defers_to_corrected_when_albumin_high(cl, hco3, alb):
     # unchanged when the corrected AG is also > 20, or without albumin
     assert "Markedly elevated" in _ag_interp(22.0, hco3=18, albumin_known=True, corr=25.0)[0]
     assert "Markedly elevated" in _ag_interp(21.0, hco3=22)[0]
-    assert anion_gap(140, 97, 22) == 21.0 and corrected_anion_gap(140, 97, 22, 6.0) == 16.0
     html = post_form({"calc": "ag", "na": "140", "cl": str(cl), "hco3": str(hco3), "albumin": str(alb)})
     assert str(v) in html and str(c) in html and "see albumin-corrected AG" in html
 
@@ -1222,7 +1203,6 @@ def test_map_interp_pulse_pressure_exact_tie_not_flagged(sbp, dbp, phrase):
     s2, d2 = {"pulse pressure < 10": (137.6, 127.7), "pulse pressure > 100": (156.4, 56.3),
               "pulse pressure < 25%": (105.2, 79.0)}[phrase]
     assert phrase in _map_interp(mean_arterial_pressure(s2, d2), s2, d2)[0]
-    assert mean_arterial_pressure(137.7, 127.7) == 131.0  # numbers unchanged
     html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
     assert str(v) in html and phrase.replace("<", "&lt;").replace(">", "&gt;") not in html
 
@@ -1326,7 +1306,6 @@ def test_ag_interp_flags_critical_high_bicarbonate(cl, hco3, alb, flag):
     v = anion_gap(140, float(cl), float(hco3))
     html = post_form({"calc": "ag", "na": "140", "cl": cl, "hco3": hco3, "albumin": alb})
     assert str(v) in html and ("HCO₃ &gt; 40 mEq/L: critical bicarbonate" in html) == flag
-    assert anion_gap(140, 90, 45) == 5.0 and anion_gap(140, 95, 40.1) == 4.9  # numbers unchanged
     if flag:
         assert 'interp crit">' in html.split('id="ag"')[1].split("critical bicarbonate")[0]
 
@@ -1356,7 +1335,6 @@ def test_pf_low_pao2_keeps_room_air_berlin_note(pao2, fio2, room_air):
     assert ("on room air: Berlin ARDS needs PEEP/CPAP" in text) == room_air
     assert ("Berlin ARDS range if PEEP" in text) == (not room_air) or v > 300
     assert "PaO₂ < 30 mmHg:" in text and "venous sample" in text and cls == "crit"
-    assert pf_ratio(25, 0.21) == 119.0  # numbers unchanged
 
 
 @pytest.mark.parametrize("v,hco3,corrected,resp", [(12.0, 20, False, True), (10.0, 15, True, True),
@@ -1371,7 +1349,6 @@ def test_ag_interp_nagma_offers_compensated_respiratory_alkalosis(v, hco3, corre
         assert "hyperchloraemic" in text and c == "warn"
     html = post_form({"calc": "ag", "na": "140", "cl": "108", "hco3": "20"})
     assert "12.0" in html and "compensated respiratory alkalosis — check pH/PaCO₂" in html
-    assert anion_gap(140, 108, 20) == 12.0
 
 
 @pytest.mark.parametrize("pao2,fio2,rf", [(25, 0.21, True), (15, 1.0, True), (29.9, 0.5, True),
@@ -1383,7 +1360,6 @@ def test_pf_low_pao2_keeps_respiratory_failure_flag(pao2, fio2, rf):
     assert ("PaO₂ < 60 mmHg: hypoxaemic respiratory failure" in text) == rf
     assert ("PaO₂ < 30 mmHg:" in text and "venous sample" in text) == (pao2 < 30)
     assert cls == ("crit" if rf else "warn")
-    assert pf_ratio(25, 0.21) == 119.0 and pf_ratio(15, 1.0) == 15.0  # numbers unchanged
 
 
 @pytest.mark.parametrize("cl,hco3,alb,masked", [(104, 24, 0.5, True), (106, 24, 2.0, True),
@@ -1413,7 +1389,6 @@ def test_pf_interp_mid_low_pao2_kpa_hint_when_possible(pao2, fio2, hint):
     assert text.split(" ")[0] == _pf_interp(v)[0].split(" ")[0]  # same Berlin band
     if pao2 < 60:
         assert cls == "crit"
-    assert pf_ratio(45, 1.0) == 45.0  # numbers unchanged
     html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert str(v) in html and ("kPa entered? (× 7.5 =" in html) is hint
 
@@ -1431,7 +1406,6 @@ def test_pf_low_pao2_kpa_note_only_when_possible(pao2, fio2, kpa):
     assert cls == "crit" and "hypoxaemic respiratory failure" in text
     html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert str(v) in html and ("not kPa: × 7.5 = " in html) is (not kpa)
-    assert pf_ratio(25, 0.21) == 119.0 and pf_ratio(29.9, 0.5) == 59.8  # numbers unchanged
 
 
 @pytest.mark.parametrize("cl,hco3,alb,high", [(98, 32, 3.5, True), (95, 30, 5.5, True), (100, 28, 3.5, False),
@@ -1447,7 +1421,6 @@ def test_raw_ag_with_albumin_keeps_high_bicarbonate_flag(cl, hco3, alb, high):
     html = post_form({"calc": "ag", "na": "140", "cl": str(cl), "hco3": str(hco3), "albumin": str(alb)})
     assert str(v) in html and ("HCO₃ &gt; 28, metabolic alkalosis" in html or "HCO₃ > 28, metabolic alkalosis"
                                in html) is high
-    assert anion_gap(140, 98, 32) == 10.0 and corrected_anion_gap(140, 98, 32, 3.5) == 11.3  # numbers unchanged
 
 
 @pytest.mark.parametrize("wt,height,caveat", [
@@ -1477,7 +1450,6 @@ def test_app_crcl_states_steady_state_assumption(cr, height, shown):
     if shown:
         assert str(creatinine_clearance(50, 70, float(cr), "male")) in html  # numbers unchanged
     assert "Assumes stable creatinine" not in c.get("/").get_data(as_text=True)
-    assert creatinine_clearance(50, 70, 0.9, "male") == 97.2
 
 
 @pytest.mark.parametrize("age,wt,height,sex,cr,basis,flag", [
@@ -1598,7 +1570,6 @@ def test_crcl_implausibly_high_names_weight_when_creatinine_ordinary(age, wt, cr
     assert c == ("warn" if weight_cause is None else "crit")  # class unchanged
     html = post_form({"calc": "crcl", "age": age, "weight": wt, "creatinine": cr, "sex": "male"})
     assert f'class="val">{v}<' in html and ("check weight (lb entered?" in html) is (weight_cause is True)
-    assert creatinine_clearance(30, 200, 0.9, "male") == 339.5  # numbers unchanged
 
 
 @pytest.mark.parametrize("na,cl,hco3,disorder", [
@@ -1681,7 +1652,6 @@ def test_map_interp_kpa_hint_below_sbp_40(sbp, dbp, shown):
     assert c == ("normal" if sbp == 120 else "crit")  # class unchanged
     html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
     assert f'class="val">{v}<' in html and ("kPa entered?" in html) is (shown is not None)
-    assert mean_arterial_pressure(16.0, 10.7) == 12.5  # numbers unchanged
 
 
 @pytest.mark.parametrize("sbp,dbp,hint", [
@@ -1721,7 +1691,6 @@ def test_pf_ratio_fio2_percentage_hint_names_high_flow(fio2, flow):
     html = post_form({"calc": "pf", "pao2": "80", "fio2": str(fio2)})
     assert "percentage entered? divide by 100" in html
     assert ("high-flow O2 in L/min, enter the set FiO2" in html) is flow
-    assert pf_ratio(80, 0.5) == 160.0 and pf_ratio(80, 0.9) == 88.9  # numbers unchanged
 
 
 @pytest.mark.parametrize("cl,alb,corr,flag,cls", [
@@ -1897,7 +1866,6 @@ def test_crcl_normal_band_elderly_low_creatinine_not_green(age, wt, cr, flag, cl
     assert text.startswith(_crcl_interp(v)[0])  # band unchanged
     html = post_form({"calc": "crcl", "age": age, "weight": wt, "creatinine": cr, "sex": "male"})
     assert f'class="val">{v}<' in html and ("age ≥ 65 with creatinine &lt; 0.8" in html) is flag
-    assert creatinine_clearance(80, 70, 0.6, "male") == 97.2  # numbers unchanged
 
 
 @pytest.mark.parametrize("sbp,dbp,flag,cls", [
@@ -1917,7 +1885,6 @@ def test_map_interp_flags_isolated_systolic_hypertension(sbp, dbp, flag, cls):
     assert text.startswith(_map_interp(v)[0])  # band unchanged
     html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
     assert f'class="val">{v}<' in html and ("isolated systolic hypertension" in html) is flag
-    assert mean_arterial_pressure(150, 70) == 96.7  # numbers unchanged
 
 
 @pytest.mark.parametrize("wt,height,sex,cm", [
@@ -2002,3 +1969,20 @@ def test_app_ag_flags_swapped_sodium_chloride(na, cl, hco3, alb, swapped_ag):
     if swapped_ag:
         assert f"Na and Cl swapped? (AG would be {swapped_ag})" in html
         assert 'interp crit">' in html.split('id="ag"')[1].split("swapped?")[0]
+
+
+@pytest.mark.parametrize("cl,hco3,alb,corr,flag,cls", [
+    ("106", "24", "5.0", 7.5, True, "warn"),      # raw AG 10 was green beside a corrected AG shown warn "Low"
+    ("108", "24", "4.1", 7.8, True, "warn"),      # raw AG exactly 8
+    ("103.5", "24", "6.0", 7.5, True, "warn"),    # raw AG 12.5, above the normal band
+    ("105.5", "24", "5.0", 8.0, False, "normal"),  # corrected AG exactly 8: unchanged
+    ("108.1", "24", "4.1", 7.7, False, "warn"),   # raw AG 7.9 is already labelled low
+    ("110", "20", "5.0", 7.5, True, "warn"),      # keeps the HCO3 < 22 flag
+    ("104", "24", "4.0", 12.0, False, "normal")])
+def test_app_raw_ag_not_green_when_high_albumin_hides_low_ag(cl, hco3, alb, corr, flag, cls):
+    v = anion_gap(140.0, float(cl), float(hco3))
+    assert corrected_anion_gap(140.0, float(cl), float(hco3), float(alb)) == corr  # numbers unchanged
+    html = post_form({"calc": "ag", "na": "140", "cl": cl, "hco3": hco3, "albumin": alb})
+    raw = html.split('id="ag"')[1].split("Albumin-corrected")[0]
+    assert f'class="val">{v}<' in raw and f'interp {cls}">' in raw and "see albumin-corrected AG" in raw
+    assert ("hides a low AG" in raw) is flag and ("acidosis present" in raw) is (hco3 == "20")

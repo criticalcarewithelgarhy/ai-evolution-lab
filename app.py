@@ -424,6 +424,9 @@ def _ag_interp(v, corrected=False, hco3=None, albumin_known=False, corr=None):
     # 20.8 crit "high-AG acidosis + concurrent metabolic alkalosis?"); say so and show it warn, not green
     marked = corr is not None and corr <= 20 < v
     masked = corr is not None and v <= 12 < corr
+    # Mirror: albumin > 4 can lift a low AG into the normal band. Na 140, Cl 106, HCO3 24, albumin 5.0 -> raw AG 10
+    # was shown green "Uncorrected 8–12" beside corrected 7.5 warn "paraprotein, lithium/bromide or lab error?"
+    hidden = corr is not None and corr < 8 <= v
     # HCO3 > 28 is the mirror of HCO3 < 22: without albumin Na 140, Cl 98, HCO3 32 -> AG 10 reads warn "metabolic
     # alkalosis?", but entering albumin 3.5 turned the raw line green "Uncorrected 8–12" (likewise albumin 5.5,
     # Cl 95, HCO3 30 -> raw 15 green) beside a warn corrected line; keep the HCO3 flag and warn class
@@ -431,11 +434,12 @@ def _ag_interp(v, corrected=False, hco3=None, albumin_known=False, corr=None):
         low = hco3 is not None and hco3 < 22
         high = hco3 is not None and hco3 > 28
         return ("Low (< 8) — " if v < 8 and not masked else "Uncorrected ≤ 12 (low albumin masks a raised AG) — "
-                if masked else "Uncorrected 8–12 — " if v <= 12 else
+                if masked else "Uncorrected ≥ 8 (albumin > 4 hides a low AG) — " if hidden else
+                "Uncorrected 8–12 — " if v <= 12 else
                 "Uncorrected > 12 (albumin > 4 raises AG) — " if corr <= 12 else
                 "Uncorrected > 20 (albumin > 4 raises AG; corrected 12–20) — ") + ("HCO₃ < 22, acidosis present; "
                 if low else "HCO₃ > 28, metabolic alkalosis (or compensated respiratory acidosis)?; " if high else
-                "") + "see albumin-corrected AG", "warn" if v < 8 or low or high or marked or masked else "normal"
+                "") + "see albumin-corrected AG", "warn" if v < 8 or low or high or marked or masked or hidden else "normal"
     if v < 8 and hco3 is not None and hco3 < 22:
         return ("Low (< 8) but HCO₃ < 22 — acidosis present; " + ("paraprotein, lithium/bromide or lab error?"
                 if corrected else "hypoalbuminaemia may mask a high AG — enter albumin")), "warn"

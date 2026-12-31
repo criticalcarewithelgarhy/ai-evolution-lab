@@ -395,6 +395,7 @@ function lactateClearance(initial, repeat) {
 
 function urineOutputRate(volume, weight, hours) {
     // Urine output (mL/kg/h): volume[mL] / (weight[kg] × hours) — < 0.5 for ≥ 6 h meets KDIGO AKI stage 1 criterion
+    if (![volume, weight, hours].every(Number.isFinite)) throw new Error("Volume, weight and hours must be finite numbers");
     if (weight <= 0 || hours <= 0) throw new Error("Weight and hours must be > 0");
     if (volume < 0) throw new Error("Volume must be >= 0");
     return Math.round((volume / (weight * hours)) * 100) / 100;
@@ -531,6 +532,7 @@ function effectiveOsmolality(na, glucose) {
 
 function fluidOverloadPercent(intakeL, outputL, weight) {
     // Fluid overload % = (cumulative intake[L] − output[L]) / admission weight[kg] × 100 — >= 10% associated with worse outcomes
+    if (![intakeL, outputL, weight].every(Number.isFinite)) throw new Error("Intake, output and weight must be finite numbers");
     if (intakeL < 0 || outputL < 0) throw new Error("Intake and output must be >= 0");
     if (weight <= 0) throw new Error("Weight must be > 0");
     return Math.round(((intakeL - outputL) / weight * 100) * 10) / 10;

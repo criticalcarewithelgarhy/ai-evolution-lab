@@ -803,6 +803,7 @@ test.each([
     [sodiumDeficit, [120, 70, "male", 130], 3], [adrogueMadiasSodiumChange, [120, 513, 70, "male", 0], 4],
     [deltaRatio, [138, 98, 10]], [wintersExpectedPco2, [10]], [strongIonDifference, [140, 4, 115, 2], 3],
     [fib4Index, [50, 40, 25, 200]], [apriScore, [80, 200, 40], 2],
+    [urineOutputRate, [210, 70, 6]], [fluidOverloadPercent, [10, 3, 70]],
 ].map(([formula, args, optionalFrom = args.length]) => [formula.name, formula, args, optionalFrom]))("%s rejects missing values", (_, formula, args, optionalFrom) => {
     expect(() => formula(...args)).not.toThrow();
     for (let i = 0; i < args.length; i++) {

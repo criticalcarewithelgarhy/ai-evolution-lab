@@ -83,7 +83,8 @@ def pf_ratio(pao2: float, fio2: float) -> float:
     if 21 <= fio2 <= 100:
         raise ValueError("FiO2 looks like a percentage — enter it as a fraction (e.g. 0.5 for 50%)")
     if fio2 > 100:  # e.g. 210 (typo for 21%) or 500 got the generic "between 0 and 1, and at least 0.21"
-        raise ValueError("FiO2 above 100 is implausible even as a percentage — enter it as a fraction (e.g. 0.5 for 50%)")
+        extra = f"was an extra digit typed (e.g. {fio2:g} for {fio2 / 10:g}%)? Enter" if 210 <= fio2 <= 1000 else "enter"  # 500 (typo for 50%) was told only to use a fraction
+        raise ValueError(f"FiO2 above 100 is implausible even as a percentage — {extra} it as a fraction (e.g. 0.5 for 50%)")
     if 1 < fio2 < 21:  # e.g. "2" from 2 L/min nasal cannula typed into the FiO2 box; 5 (typo for 0.5) was told only about flow
         raise ValueError("FiO2 must be between 0 and 1 — values of 1–21 look like an O₂ flow in L/min, not FiO2" + (f"; or was the decimal point misplaced (e.g. {fio2:g} for {fio2 / 10:g})?" if 2.1 <= fio2 <= 10 else ""))
     if fio2 < 0.21:  # only 0 < FiO2 < 0.21 remains out of range here; e.g. 0.05 got the generic "between 0 and 1, and at least 0.21"

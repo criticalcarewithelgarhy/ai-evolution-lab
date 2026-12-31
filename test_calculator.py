@@ -2851,3 +2851,22 @@ def test_normal_ventilatory_ratio_does_not_hide_hypercapnia(monkeypatch):
     assert vr("7", "45")["vr_cls"] == "normal" and vr("7", "38")["vr_cls"] == "normal"
     assert "increased dead space" in vr("9", "50")["vr_interp"]
     assert vr("12", "60")["vr_cls"] == "crit"
+
+
+def test_mild_gcs_pupils_score_does_not_hide_unreactive_pupils(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def gcsp(gcs, pupils):
+        return client.post("/", data=dict(calc="gcsp", gcsp_gcs=gcs, gcsp_pupils=pupils)).get_json()
+
+    # GCS 14 with one fixed pupil (13) was shown in green as "mild"
+    low = gcsp("14", "1")
+    assert low["gcsp"] == 13 and low["gcsp_cls"] == "warn" and "one pupil unreactive" in low["gcsp_interp"]
+    assert gcsp("15", "2")["gcsp_cls"] == "warn" and "both pupils" in gcsp("15", "2")["gcsp_interp"]
+    # Reactive pupils keep their grading, and so does a score of 12 or less
+    assert gcsp("13", "0")["gcsp_cls"] == "normal" and gcsp("15", "0")["gcsp_cls"] == "normal"
+    assert gcsp("13", "1")["gcsp_cls"] == "warn" and "moderate" in gcsp("13", "1")["gcsp_interp"]
+    assert gcsp("9", "1")["gcsp_cls"] == "crit"

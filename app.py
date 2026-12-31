@@ -3539,7 +3539,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0163 · 2026-12-31 · Improved: ventilatory ratio now flags PaCO₂ above 45 mmHg when the ratio is normal</span>
+  <span>gen-wild-0164 · 2026-12-31 · Improved: GCS-Pupils now flags unreactive pupils when the score is in the mild range</span>
   <span>{{ disclaimer }}</span>
 </footer>
 <script>
@@ -3882,10 +3882,13 @@ def _four_interp(v):
     return "16 — fully responsive", "normal"
 
 
-def _gcsp_interp(v):
+def _gcsp_interp(v, unreactive):
     if v <= 2:  return f"{v} — extended low range (GCS 3–4 with unreactive pupils): very poor TBI prognosis", "crit"
     if v <= 8:  return f"{v} — severe", "crit"
     if v <= 12: return f"{v} — moderate", "warn"
+    # A high GCS absorbs the pupil points: GCS 14 with one fixed pupil (13) was shown in green
+    if unreactive:
+        return f"{v} — mild range, but {'both pupils' if unreactive == 2 else 'one pupil'} unreactive; not reassuring after TBI, exclude herniation or local eye injury now", "warn"
     return f"{v} — mild", "normal"
 
 
@@ -4765,8 +4768,9 @@ def index():
 
     elif calc == "gcsp":
         try:
-            v = gcs_pupils_score(float(form["gcsp_gcs"]), int(form.get("gcsp_pupils", 0)))
-            interp, cls = _gcsp_interp(v)
+            unreactive = int(form.get("gcsp_pupils", 0))
+            v = gcs_pupils_score(float(form["gcsp_gcs"]), unreactive)
+            interp, cls = _gcsp_interp(v, unreactive)
             results.update(gcsp=v, gcsp_interp=interp, gcsp_cls=cls)
         except Exception as e:
             results["gcsp_error"] = _error_text(e)

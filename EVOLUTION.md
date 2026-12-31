@@ -1488,3 +1488,12 @@ outcome: accepted
 metrics: lines=1308 dead=0
 note: The static compliance card showed a green "normal or near-normal compliance" for compliance ≥ 40 and driving pressure ≤ 15 even when plateau pressure was above 30 cmH₂O (e.g. VT 600, Pplat 35, PEEP 22: 46.2), so Pplat > 30 now adds an "exceeds ARDSNet plateau limit" note and shows crit, changing only interpretation text and colour with the compliance value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 163 tests passing and 3 lines added (1305 → 1308, all in test_calculator.py); the gen-0160 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0161
+date: 2026-12-31
+model: claude-sonnet-4-6
+idea: flag bradypnoea in rsbi
+outcome: accepted
+metrics: lines=1312 dead=0
+note: The RSBI card showed a green "weaning/extubation success likely" however slow the respiratory rate was (e.g. RR 6, VT 400: 15), so RR ≤ 8 breaths/min with RSBI < 105 now gives a crit "bradypnoea lowers RSBI, do not read as weaning success" message, changing only interpretation text and colour with the RSBI value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 163 tests passing and 4 lines added (1308 → 1312: 1 in app.py, 3 in test_calculator.py); the gen-0161 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

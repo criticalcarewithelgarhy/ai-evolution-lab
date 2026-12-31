@@ -2870,3 +2870,22 @@ def test_mild_gcs_pupils_score_does_not_hide_unreactive_pupils(monkeypatch):
     assert gcsp("13", "0")["gcsp_cls"] == "normal" and gcsp("15", "0")["gcsp_cls"] == "normal"
     assert gcsp("13", "1")["gcsp_cls"] == "warn" and "moderate" in gcsp("13", "1")["gcsp_interp"]
     assert gcsp("9", "1")["gcsp_cls"] == "crit"
+
+
+def test_normal_arterial_alveolar_ratio_does_not_hide_hypoxaemia(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def aar(pao2, paco2, fio2="0.21"):
+        return client.post("/", data=dict(calc="aa", aa_pao2=pao2, aa_paco2=paco2, aa_fio2=fio2)).get_json()
+
+    # PaO2 50 with PaCO2 75 on room air (0.89) was shown in green as "normal"
+    low = aar("50", "75")
+    assert low["aar"] == 0.89 and low["aar_cls"] == "crit" and "hypoventilation" in low["aar_interp"]
+    # Without hypercapnia the cause is a low inspired O2
+    assert "low inspired O₂" in aar("50", "30", "0.13")["aar_interp"]
+    # A PaO2 of 60 or more keeps its grading, and so does a ratio below 0.75
+    assert aar("90", "40")["aar_cls"] == "normal" and aar("60", "65")["aar_cls"] == "normal"
+    assert aar("50", "40")["aar_cls"] == "warn" and aar("50", "40", "1.0")["aar_cls"] == "crit"

@@ -3539,7 +3539,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0164 · 2026-12-31 · Improved: GCS-Pupils now flags unreactive pupils when the score is in the mild range</span>
+  <span>gen-wild-0165 · 2026-12-31 · Improved: a/A ratio now flags hypoxaemia when the ratio is in the normal range</span>
   <span>{{ disclaimer }}</span>
 </footer>
 <script>
@@ -4424,7 +4424,11 @@ def _fo_interp(v):
     return "Severe fluid overload (≥ 20%) — strongly consider fluid removal (diuretics or RRT)", "crit"
 
 
-def _aar_interp(v):
+def _aar_interp(v, pao2, paco2):
+    # A high PaCO2 lowers PaO2 and alveolar PO2 together: PaO2 50 with PaCO2 75 on room air (0.89) was shown in green
+    if v >= 0.75 and pao2 < 60:
+        cause = "alveolar hypoventilation (PaCO₂ > 45); assess ventilation now" if paco2 > 45 else "low inspired O₂; check the FiO₂ entered"
+        return f"≥ 0.75, but PaO₂ < 60 mmHg — hypoxaemia with a normal ratio suggests {cause}", "crit"
     if v >= 0.75: return "normal (≥ 0.75), FiO2-independent", "normal"
     if v >= 0.35: return "impaired gas exchange (0.35–0.75)", "warn"
     return "severe / refractory hypoxaemia (< 0.35)", "crit"
@@ -4622,7 +4626,7 @@ def index():
             results.update(aa=v, aa_interp=interp, aa_cls=cls)
             try:
                 r = arterial_alveolar_ratio(float(form["aa_pao2"]), float(form["aa_paco2"]), float(form["aa_fio2"]))
-                r_interp, r_cls = _aar_interp(r)
+                r_interp, r_cls = _aar_interp(r, pao2, paco2)
                 if v >= 0:  # a negative gradient means a/A > 1, which must not be shown as normal
                     results.update(aar=r, aar_interp=r_interp, aar_cls=r_cls)
             except ValueError:

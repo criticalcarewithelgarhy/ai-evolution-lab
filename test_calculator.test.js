@@ -805,6 +805,7 @@ test.each([
     [fib4Index, [50, 40, 25, 200]], [apriScore, [80, 200, 40], 2],
     [urineOutputRate, [210, 70, 6]], [fluidOverloadPercent, [10, 3, 70]],
     [absoluteNeutrophilCount, [4000, 40, 10], 2], [allowableBloodLoss, [70, 40, 30, 70], 3], [reticulocyteProductionIndex, [3, 30, 45], 2],
+    [cardiacPowerOutput, [60, 3]], [pulmonaryArteryPulsatilityIndex, [25, 10, 5]], [pulsePressure, [120, 80]],
 ].map(([formula, args, optionalFrom = args.length]) => [formula.name, formula, args, optionalFrom]))("%s rejects missing values", (_, formula, args, optionalFrom) => {
     expect(() => formula(...args)).not.toThrow();
     for (let i = 0; i < args.length; i++) {

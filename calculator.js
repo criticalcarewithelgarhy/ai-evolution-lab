@@ -284,6 +284,7 @@ function pulmonaryVascularResistance(mpap, pawp, co) {
 
 function cardiacPowerOutput(map, co) {
     // Cardiac power output (W): MAP[mmHg] × CO[L/min] / 451 — normal ~1.0; < 0.6 predicts mortality in cardiogenic shock
+    if (![map, co].every(Number.isFinite)) throw new Error("MAP and CO must be finite numbers");
     if (co <= 0) throw new Error("CO must be > 0");
     if (map < 0) throw new Error("MAP must be >= 0");
     return Math.round((map * co / 451) * 100) / 100;
@@ -291,6 +292,7 @@ function cardiacPowerOutput(map, co) {
 
 function pulmonaryArteryPulsatilityIndex(spap, dpap, cvp) {
     // PAPi: (sPAP − dPAP) / CVP (all mmHg) — < 0.9 suggests RV failure in inferior MI, < 1.85 predicts RV failure after LVAD; 2 dp
+    if (![spap, dpap, cvp].every(Number.isFinite)) throw new Error("sPAP, dPAP and CVP must be finite numbers");
     if (dpap < 0 || spap < dpap) throw new Error("PA pressures must satisfy 0 <= dPAP <= sPAP");
     if (cvp <= 0) throw new Error("CVP must be > 0");
     return Math.round(((spap - dpap) / cvp) * 100) / 100;
@@ -468,6 +470,7 @@ function correctedMinuteVentilation(ve, paco2) {
 
 function pulsePressure(sbp, dbp) {
     // Pulse pressure (mmHg): SBP − DBP — normal ~40; < 25% of SBP suggests low stroke volume, wide PP in sepsis/aortic regurgitation
+    if (![sbp, dbp].every(Number.isFinite)) throw new Error("SBP and DBP must be finite numbers");
     if (sbp < 0 || dbp < 0) throw new Error("SBP and DBP must be >= 0");
     if (dbp > sbp) throw new Error("DBP must be <= SBP");
     return Math.round((sbp - dbp) * 10) / 10;

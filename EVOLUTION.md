@@ -1536,3 +1536,13 @@ outcome: accepted
 metrics: lines=8910 dead=0
 note: Made _gcsp_interp() in app.py warn when any pupil is unreactive although GCS-P is 13 or more, because GCS 14 with one fixed pupil (13) was shown in green as "mild", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0164 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0165
+date: 2026-12-31
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag hypoxaemia with normal aa ratio
+outcome: accepted
+metrics: lines=8925 dead=0
+note: Made _aar_interp() in app.py flag a PaO2 below 60 mmHg when the a/A ratio is 0.75 or more, because PaO2 50 with PaCO2 75 on room air (0.89) was shown in green as "normal", with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviations: app.py, calculator.py and test_calculator.py were read in part, not in full, and git diff --stat was run on this generation's uncommitted change; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0165 tag push was refused with HTTP 403.
+---

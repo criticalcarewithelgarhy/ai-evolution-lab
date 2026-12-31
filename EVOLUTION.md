@@ -1497,3 +1497,12 @@ outcome: accepted
 metrics: lines=1312 dead=0
 note: The RSBI card showed a green "weaning/extubation success likely" however slow the respiratory rate was (e.g. RR 6, VT 400: 15), so RR ≤ 8 breaths/min with RSBI < 105 now gives a crit "bradypnoea lowers RSBI, do not read as weaning success" message, changing only interpretation text and colour with the RSBI value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 163 tests passing and 4 lines added (1308 → 1312: 1 in app.py, 3 in test_calculator.py); the gen-0161 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0162
+date: 2026-12-31
+model: claude-sonnet-4-6
+idea: flag raised lactate in sid
+outcome: accepted
+metrics: lines=1316 dead=0
+note: The strong ion difference card showed a green "normal SID" even when the lactate entered was dangerously high (e.g. Na 148, K 4, Cl 104, lactate 8: SID 40), so lactate > 2 mmol/L now adds a "hyperlactataemia, a normal or high SID does not exclude lactic acidosis" note and turns a green result to warn, changing only interpretation text and colour with the SID value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 163 tests passing and 4 lines added (1312 → 1316: 1 in app.py, 3 in test_calculator.py); the gen-0162 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

@@ -1567,3 +1567,13 @@ outcome: accepted
 metrics: lines=2261 dead=0
 note: Na and Cl typed into each other's field was never suspected (Na 104, Cl 140, HCO3 24 for Na 140, Cl 104 -> AG -60 read "bromide/iodide, lab error?" and "critical sodium; correct slowly" for a true AG of 12), so Cl above Na with Na ≤ 120 and Cl 120–160 now asks "Na and Cl swapped?" with the AG that would give, class unchanged, with tests at all cut-offs, after first folding ten validation-limit tests into the two existing tables (same 1,028 distinct calculator calls and results recorded before and after) because lines were ≥ 2250, leaving all AG numerical output unchanged (git tag push was refused with HTTP 403; commit is on the branch).
 ---
+
+---
+gen: accuracy-0162
+date: 2026-12-31
+model: runtime-selected
+idea: ag-high-albumin-hides-low-ag
+outcome: accepted
+metrics: lines=2244 dead=0
+note: Albumin above 4 can lift a low AG into the normal band, and the raw line was then green beside a warn corrected line (Na 140, Cl 106, HCO3 24, albumin 5.0 -> raw AG 10 "Uncorrected 8–12", corrected 7.5 "paraprotein, lithium/bromide or lab error?"), so a raw AG ≥ 8 with corrected AG < 8 now says albumin hides a low AG and is warn, with tests at both cut-offs, after first folding 67 constant-value assertion lines from the tests into the known-values table (same 1,040 distinct calculator calls and results recorded before and after) because lines were ≥ 2250, leaving all AG numerical output unchanged (git tag push was refused with HTTP 403; commit is on the branch).
+---

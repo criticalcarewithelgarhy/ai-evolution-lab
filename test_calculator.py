@@ -3773,3 +3773,32 @@ def test_lactate_clearance_bad_input():
                  (4, 3, 0), (4, 3, -2), (4, 3, nan)):
         with pytest.raises(ValueError):
             lactate_clearance(*args)
+
+
+from calculator import co2_gap
+
+
+def test_co2_gap_known_values():
+    # 1.34 x 10 x 0.30 + 0.003 x 60 = 4.2 mL/dL
+    assert co2_gap(46, 40, 10, 100, 70, 100, 40) == (6.0, 1.43)
+    assert co2_gap(44.2, 40, 10, 100, 70, 100, 40) == (4.2, 1.0)
+
+
+def test_co2_gap_ratio_rises_when_o2_difference_falls():
+    assert co2_gap(46, 40, 10, 100, 85, 100, 50)[1] > co2_gap(46, 40, 10, 100, 70, 100, 40)[1]
+
+
+def test_co2_gap_zero_or_negative():
+    assert co2_gap(40, 40, 10, 100, 70, 100, 40) == (0.0, 0.0)
+    assert co2_gap(35.8, 40, 10, 100, 70, 100, 40) == (-4.2, -1.0)
+
+
+def test_co2_gap_bad_input():
+    good = (46, 40, 10, 100, 70, 100, 40)
+    for i in range(7):
+        for bad in (0, -1, float("nan"), float("inf")):
+            with pytest.raises(ValueError):
+                co2_gap(*good[:i], bad, *good[i + 1:])
+    for args in ((46, 40, 10, 101, 70, 100, 40), (46, 40, 10, 70, 100, 40, 100), (46, 40, 10, 70, 70, 40, 40)):
+        with pytest.raises(ValueError):
+            co2_gap(*args)

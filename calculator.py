@@ -3353,3 +3353,25 @@ def lactate_clearance(initial: float, repeat: float, hours: float) -> tuple:
         raise ValueError("Repeat lactate must be non-negative")
     clearance = (initial - repeat) / initial * 100
     return round(clearance, 1), round(clearance / hours, 1)
+
+
+def co2_gap(pvco2: float, paco2: float, hemoglobin: float, sao2: float, svo2: float, pao2: float,
+            pvo2: float) -> tuple:
+    """
+    Venous-arterial CO2 gap (mmHg) = PvCO2 - PaCO2, and its ratio to the arteriovenous O2 content difference.
+    Ratio = gap / (CaO2 - CvO2), O2 content = 1.34 x Hb x saturation + 0.003 x PO2 (mL/dL), as in
+    arterial_oxygen_content. Hb g/dL, saturations %, pressures mmHg; samples drawn at the same time.
+    Gap >= 6 mmHg: flow may be too low for CO2 production, even when ScvO2 is normal.
+    Ratio > 1.4 mmHg/(mL/dL): associated with hyperlactataemia (Mekontso-Dessap 2002, mixed venous blood).
+    Returns (gap, ratio).
+    """
+    for name, v in (("PvCO2", pvco2), ("PaCO2", paco2), ("Haemoglobin", hemoglobin), ("PaO2", pao2), ("PvO2", pvo2)):
+        if not 0 < v < math.inf:
+            raise ValueError(f"{name} must be a positive number")
+    if not (0 < svo2 <= 100 and 0 < sao2 <= 100):
+        raise ValueError("Saturations must be percentages above 0 and up to 100")
+    o2_difference = 1.34 * hemoglobin * (sao2 - svo2) / 100 + 0.003 * (pao2 - pvo2)
+    if o2_difference <= 0:
+        raise ValueError("Arterial O2 content must exceed venous O2 content — check the samples")
+    gap = pvco2 - paco2
+    return round(gap, 1), round(gap / o2_difference, 2)

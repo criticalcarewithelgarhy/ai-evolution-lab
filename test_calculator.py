@@ -302,3 +302,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for rr, sbp, cls, flagged in (("6", "120", "crit", True), ("8", "90", "crit", True), ("9", "120", "normal", False), ("22", "90", "crit", False)):  # qSOFA scores only fast breathing; a dangerously slow rate must not read as low risk
         body = client.post("/", data={"calc": "qsofa", "qs_rr": rr, "qs_sbp": sbp, "qs_ams": "no"}).get_data(as_text=True)
         assert f'<div class="interp {cls}">' in body and ("bradypnoea" in body) == flagged, (rr, sbp)
+    for vt, pplat, peep, cls, flagged in (("600", "35", "22", "crit", True), ("600", "30", "17", "normal", False), ("400", "32", "20", "crit", True)):  # driving pressure <= 13 throughout; good compliance must not hide a plateau above 30
+        body = client.post("/", data={"calc": "cst", "cst_vt": vt, "cst_pplat": pplat, "cst_peep": peep}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">' in body and ("exceeds ARDSNet plateau limit" in body) == flagged, pplat

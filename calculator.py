@@ -72,6 +72,8 @@ def pf_ratio(pao2: float, fio2: float) -> float:
     if 0 < pao2 <= 1 and fio2 >= 20:  # e.g. pf_ratio(0.5, 100): values typed in each other's box got "was it entered in kPa?"
         raise ValueError("PaO2 at most 1 with FiO2 ≥ 20 — were the PaO2 and FiO2 fields swapped?")
     _require_positive("mmHg", PaO2=pao2)
+    if pao2 == fio2:  # P/F of exactly 1 is impossible; 0.5/0.5 got only "misplaced decimal (0.5 for 50)", 95/95 only "looks like a percentage"
+        raise ValueError("PaO2 and FiO2 are identical — was the same value entered in both fields? Enter PaO2 in mmHg and FiO2 as a fraction (e.g. 0.5 for 50%)")
     if pao2 < 20:  # 0.5 was asked "entered in kPa?"; 10 (typo for 100) was told only about kPa
         dropped = f", or was a digit dropped (e.g. {pao2:g} for {pao2 * 10:g})" if pao2 * 10 <= 800 * fio2 <= 800 else ""
         meant = f" point (e.g. {pao2:g} for {pao2 * 100:g})" if 20 <= pao2 * 100 <= 800 * fio2 <= 800 else ""  # 0.95 (typo for 95) got no example

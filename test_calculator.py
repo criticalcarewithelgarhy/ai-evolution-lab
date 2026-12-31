@@ -72,11 +72,11 @@ def test_pf_ratio_implausible_low_pao2():
     for pao2, fio2, msg in ((10, 0.21, r"in kPa, or was a digit dropped \(e.g. 10 for 100\)\?$"), (2, 0.21, "2 for 20"), (19.9, 0.5, "19.9 for 199"), (19, 0.21, r"in kPa\?$"), (10, 50, r"in kPa\?$"), (10, 0, r"in kPa\?$"), (0.95, 0.21, r"misplaced decimal point \(e.g. 0.95 for 95\)$"), (0.2, 0.21, "0.2 for 20"), (0.19, 0.21, "misplaced decimal$"), (1.68, 0.21, "1.68 for 168"), (1.69, 0.21, "misplaced decimal$"), (1.9, 1.0, "1.9 for 190"), (0.95, 0, "misplaced decimal$"), (0.95, 2, "misplaced decimal$")):  # 10 was told only about kPa; 190 on room air is impossible
         with pytest.raises(ValueError, match=msg):
             pf_ratio(pao2, fio2)
-    for pao2 in (0, -0.0, -80):  # previously asked "was it entered in kPa?"
-        with pytest.raises(ValueError, match="PaO2 must be above 0"):
-            pf_ratio(pao2, 0.5)
-    for pao2, fio2 in ((0.5, 100), (1, 21), (0.21, 80)):  # PaO2/FiO2 typed in each other's box got "was it entered in kPa?"
-        with pytest.raises(ValueError, match="PaO2 and FiO2 fields swapped"):
+    cases = [(v, 0.5, "PaO2 must be above 0") for v in (0, -0.0, -80)] + [(0, 0, "PaO2 must be above 0")]  # previously asked "was it entered in kPa?"
+    cases += [(p, f, "PaO2 and FiO2 fields swapped") for p, f in ((0.5, 100), (1, 21), (0.21, 80))]  # typed in each other's box got "was it entered in kPa?"
+    cases += [(v, v, r"PaO2 and FiO2 are identical — was the same value entered in both fields\?") for v in (0.21, 0.5, 1, 10, 95, 150)] + [(95, 95.0, "identical"), (95, 94, "percentage"), (0.5, 0.51, "misplaced decimal")]  # 0.5/0.5 got only "misplaced decimal", 95/95 only "percentage"
+    for pao2, fio2, msg in cases:
+        with pytest.raises(ValueError, match=msg):
             pf_ratio(pao2, fio2)
     assert pf_ratio(20, 0.5) == 40.0 and pf_ratio(60, 0.8) == 75.0  # 75: severe ARDS
 
@@ -112,15 +112,12 @@ def test_anion_gap_chloride_not_below_sodium():  # Na/Cl swaps previously gave a
 
 
 def test_crcl_implausible_creatinine():
-    for cr, msg in ((88, "entered in µmol/L"), (2700, "entered in µmol/L"), (5000, "even in µmol/L"), (88000, "even in µmol/L"), (0, "Creatinine must be above 0"), (-0.0, "Creatinine must be above 0"), (-1, "Creatinine must be above 0")):  # 5000 was asked "entered in µmol/L?"
+    for cr, msg in ((88, "entered in µmol/L"), (2700, "entered in µmol/L"), (5000, "even in µmol/L"), (88000, "even in µmol/L"), (0, "Creatinine must be above 0"), (-0.0, "Creatinine must be above 0"), (-1, "Creatinine must be above 0"), (0.02, "mmol/L"), (0.088, "mmol/L"), (0.01, "misplaced decimal")):  # 5000 was asked "entered in µmol/L?"; 0.088 mmol/L got only "misplaced decimal"
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(50, 70, cr, "male")  # µmol/L typed as mg/dL
     for age, w, cr, msg in ((50, 70, 70.0, r"µmol/L, or was the weight value typed again as creatinine\?$"), (50, 70, 50, "the age value typed again"), (70, 70, 70, "the age and weight value typed again"), (50, 70, 71, "71 for 0.71"), (50, 70, 120, r"in µmol/L, or was the decimal point left out \(e.g. 120 for 1.2\)\?$"), (50, 70, 31, "31 for 0.31"), (50, 70, 2700, "2700 for 27"), (50, 70, 2701, "check for a typo$"), (50, 70, 88.4, r"in µmol/L\?$"), (50, 5000, 5000, "even in µmol/L"), (18, 400, 0.1, "above 1000")):  # 70/70 was told only about µmol/L; 18/400/0.1: each input passes, CrCl 6778 cannot
         with pytest.raises(ValueError, match=msg):
             creatinine_clearance(age, w, cr, "male")
-    for cr, msg in ((0.02, "mmol/L"), (0.088, "mmol/L"), (0.01, "misplaced decimal")):  # mmol/L typed as mg/dL previously got only "misplaced decimal"; 0.01: typo for 0.1/1.0
-        with pytest.raises(ValueError, match=msg):
-            creatinine_clearance(50, 70, cr, "male")
     assert creatinine_clearance(50, 72, 0.1, "male") == 900.0 and creatinine_clearance(50, 70, 30, "male") == 2.9
 
 

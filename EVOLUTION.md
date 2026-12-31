@@ -1516,3 +1516,13 @@ outcome: accepted
 metrics: lines=8879 dead=0
 note: Made _cao2_interp() in app.py warn when SaO2 is below 90% although arterial O2 content is 16 mL/dL or more, because SaO2 75 with Hb 18 (18.2 mL/dL) was shown in green as "normal", with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviation: ran git show --stat on this generation's own commit; metrics.py still crashes on wild- gen labels (measured via its functions), the repo was re-added to session sources before the branch push, and the gen-wild-0162 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0163
+date: 2026-12-31
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag hypercapnia with normal ventilatory ratio
+outcome: accepted
+metrics: lines=8894 dead=0
+note: Made _vr_interp() in app.py warn when PaCO2 is above 45 mmHg although the ventilatory ratio is 1.5 or less, because PaCO2 80 with minute ventilation 4 L/min (ratio 1.22) was shown in green as "near-normal ventilatory efficiency", with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviation: app.py and test_calculator.py were read in part, not in full; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0163 tag push was refused with HTTP 403.
+---

@@ -1986,3 +1986,22 @@ def test_app_raw_ag_not_green_when_high_albumin_hides_low_ag(cl, hco3, alb, corr
     raw = html.split('id="ag"')[1].split("Albumin-corrected")[0]
     assert f'class="val">{v}<' in raw and f'interp {cls}">' in raw and "see albumin-corrected AG" in raw
     assert ("hides a low AG" in raw) is flag and ("acidosis present" in raw) is (hco3 == "20")
+
+
+@pytest.mark.parametrize("pao2,fio2,flag,cls", [
+    (85, "1", True, "crit"),       # 1 L/min typed as FiO2: P/F 85 "Severe" with no hint (about 354 at FiO2 0.24)
+    (85, "1.0", True, "crit"),     # genuine 100% O2 is the same number, so it is asked, not assumed
+    (120, "1", True, "warn"),      # moderate band stays warn
+    (146, "1", True, "warn"),      # upper cut-off: 0.24 x 713 - 25
+    (146.1, "1", False, "warn"),   # not plausible on 1 L/min
+    (30, "1", True, "crit"),       # lower cut-off
+    (29.9, "1", False, "crit"),    # keeps its kPa / venous note
+    (85, "0.99", False, "crit"),
+    (85, "0.24", False, "warn")])
+def test_pf_interp_fio2_1_asks_litre_flow(pao2, fio2, flag, cls):
+    v = pf_ratio(pao2, float(fio2))
+    text, c = _pf_interp(v, pao2, float(fio2))
+    assert ("1 L/min entered?" in text) is flag and c == cls
+    assert text.split(" ")[0] == _pf_interp(v)[0].split(" ")[0]  # band unchanged
+    html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
+    assert f'class="val">{v}<' in html and ("1 L/min entered?" in html) is flag  # numbers unchanged

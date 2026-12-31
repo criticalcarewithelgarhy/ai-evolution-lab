@@ -358,8 +358,13 @@ def _pf_interp(v, pao2=None, fio2=None):
     # past the < 30 kPa note; ask to verify only when the kPa reading is physically possible (× 7.5 ≤ FiO2 × 713)
     if rf and fio2 is not None and pao2 >= 30 and round(pao2 * 7.5, 6) <= round(713 * fio2, 6):
         rf += f" — kPa entered? (× 7.5 = {round(pao2 * 7.5, 1):g} mmHg is possible at FiO₂ {fio2:g})"
+    # O2 flow of 2-15 L/min typed as FiO2 is rejected with a hint, but 1 L/min is a valid FiO2 of 1.0: PaO2 85 on 1 L/min
+    # (FiO2 ~0.24, P/F ~354) read crit "Severe" P/F 85 with no hint. Ask only while the PaO2 is ordinary for FiO2 0.24
+    # (≤ 0.24 × 713 − 25 = 146, the "near ceiling" limit above); < 30 has its own entry-error note. Band and class kept
+    if pao2 is not None and fio2 == 1 and 30 <= pao2 <= 146:
+        rf += " — FiO₂ 1.0 means 100% O₂; 1 L/min entered? (roughly FiO₂ 0.24: enter the FiO₂, not the flow)"
     if v <= 100: return f"Severe {h} (≤ 100)" + c + rf, "crit"
-    if v <= 200: return f"Moderate {h} (100–200)" + c + rf, "crit" if rf else "warn"
+    if v <= 200: return f"Moderate {h} (100–200)" + c + rf, "crit" if pao2 is not None and pao2 < 60 else "warn"
     # PaO2 > 200 with P/F ≤ 300 (PaO2 250 on FiO2 1.0 -> P/F 250) read only "Mild oxygenation impairment", so the
     # > 200 mmHg target prompt of the > 300 band was missing exactly where FiO2 (> 0.66) is most toxic; add it
     ox = (" — PaO₂ > 200 mmHg: above usual target; titrate FiO₂ down to SpO₂ target (oxygen toxicity risk)"

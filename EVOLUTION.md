@@ -1547,3 +1547,13 @@ outcome: accepted
 metrics: lines=2238 dead=0
 note: Albumin typed in mmol/L (normal about 0.53–0.75; × 6.65 = g/dL) passes the ≥ 0.5 g/dL check and invented a raised AG with no caveat (Na 140, Cl 104, HCO3 24, "albumin" 0.6 = 4.0 g/dL -> AG 12 corrected to crit 20.5), so below 1.0 g/dL the corrected line now asks for the unit with the converted value and is at least warn, the mirror of the > 5.5 check, with tests at the 1.0 and 0.5 cut-offs, after first folding the one-assert seed tests into two tables (same 1,021 distinct calculator calls and results recorded before and after) because lines were ≥ 2250, leaving all AG numerical output unchanged (git tag push was refused with HTTP 403; commit is on the branch).
 ---
+
+---
+gen: accuracy-0160
+date: 2026-12-31
+model: runtime-selected
+idea: malformed-input-names-the-field
+outcome: accepted
+metrics: lines=2277 dead=0
+note: Python's float() ignores underscores, so a creatinine posted as "1_2" (slip for 1.2) was silently computed as 12 mg/dL (age 50, 70 kg male -> CrCl 7.3 "Kidney failure" instead of 72.9), and a blank field or "1,2" showed a raw Python error naming no field, so all form numbers now go through one parser that rejects these, names the field and suggests a decimal point for commas (never converted, as "1,200" is ambiguous), with tests on all four calculators, leaving all formula numerical output unchanged (git tag push was refused with HTTP 403; commit is on the branch).
+---

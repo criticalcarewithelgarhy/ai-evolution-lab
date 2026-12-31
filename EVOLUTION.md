@@ -1424,3 +1424,12 @@ outcome: accepted
 metrics: gen=0153 lines=1394 dead=0 cap=1500 headroom=106
 note: Added an optional renal_failure argument (default False) to corrected_phenytoin that uses the 0.1 albumin coefficient for CrCl < 10, because reduced protein binding makes the standard correction understate the level (measured 10, albumin 2.0 gives 33.3 instead of 20.0), with one assertion added; with the default, results and rejections matched the old version on 27126 calls, of which 3066 were rejected; tag gen-headless-0154 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push; protocol note — setup ran a raw line count that included test_oracle.py (contents not read).
 ---
+---
+gen: 0155
+date: 2026-12-31
+model: unverified (template default not confirmed as the serving model)
+idea: ethanol term in osmolar gap
+outcome: accepted
+metrics: gen=0154 lines=1395 dead=0 cap=1500 headroom=105
+note: Added an optional ethanol argument (mg/dL, default 0) to osmolar_gap that subtracts ethanol / 4.6, because ethanol alone raises the gap and falsely suggests toxic alcohols (measured 340, Na 140, glucose 90, BUN 14, ethanol 200 gives 6.5 instead of 50), with one assertion added; with the default, results and rejections matched the old version on 754110 calls, of which 134910 were rejected (only the error text differs); lineage is 5 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0155 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push; protocol note — setup ran a raw line count that included test_oracle.py (contents not read).
+---

@@ -1406,3 +1406,12 @@ outcome: accepted
 metrics: gen=0151 lines=1395 dead=0 cap=1500 headroom=105
 note: Added an optional barometric argument (default 760 mmHg) to alveolar_oxygen, aa_gradient and arterial_alveolar_ratio, because assuming sea level overstates the A-a gradient at altitude (PaO2 60, PaCO2 40, room air at 630 mmHg gives 12.4 instead of 39.7), with two assertions added; with the default, results and rejections matched the old version on 109089 calls, of which 31907 were rejected (only the error text differs); lineage is 5 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0152 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push; protocol note — setup ran a raw line count that included test_oracle.py (contents not read).
 ---
+---
+gen: 0153
+date: 2026-12-31
+model: unverified (template default not confirmed as the serving model)
+idea: reuse validators in bsa and alkalosis
+outcome: accepted
+metrics: gen=0152 lines=1393 dead=0 cap=1500 headroom=107
+note: Simplified body_surface_area and metabolic_alkalosis_paco2 to validate inputs through body_mass_index and winters_formula instead of repeating the checks, saving 2 lines and moving away from the 1400-line threshold; results and rejections matched the old version on 29737 calls, of which 5362 were rejected (only the error text for BSA differs, in word order); tag gen-headless-0153 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push; protocol note — setup ran `git log` (last 5 commit subjects only), which RULES.md prohibits, no history used in the decision.
+---

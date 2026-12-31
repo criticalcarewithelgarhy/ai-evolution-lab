@@ -308,3 +308,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for rr, cls, flagged in (("6", "crit", True), ("8", "crit", True), ("9", "normal", False), ("36", "crit", False)):  # RSBI < 105 throughout; a dangerously slow rate must not read as weanable
         body = client.post("/", data={"calc": "rsbi", "rsbi_rr": rr, "rsbi_vt": "400"}).get_data(as_text=True)
         assert f'<div class="interp {cls}">' in body and ("bradypnoea" in body) == flagged and ("success likely" in body) != flagged, rr
+    for na, lactate, cls, flagged in (("148", "8", "warn", True), ("142", "2", "normal", False), ("140", "", "normal", False)):  # SID 40 throughout; a high sodium must not hide a raised lactate
+        body = client.post("/", data={"calc": "sid", "sid_na": na, "sid_k": "4", "sid_cl": "104", "sid_lac": lactate}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">38–44' in body and ("hyperlactataemia" in body) == flagged, (na, lactate)

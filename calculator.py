@@ -89,7 +89,8 @@ def pf_ratio(pao2: float, fio2: float) -> float:
     if pao2 >= 1000 and 20 <= pao2 / 10 <= 800 * fio2:  # e.g. 1000 (extra digit for 100) got only "implausibly high for this FiO2"
         raise ValueError(f"PaO2 of 1000 mmHg or more is implausible — was an extra digit typed (e.g. {pao2:g} for {pao2 / 10:g})?")
     if pao2 > 800 * fio2:  # P/F above 800 exceeds inspired O2 at sea level
-        raise ValueError("PaO2 is implausibly high for this FiO2 (P/F > 800) — check both values")
+        extra = f", or was an extra digit typed (e.g. {pao2:g} for {pao2 / 10:g})?" if 200 <= pao2 < 1000 else ""  # 950 (typo for 95) on room air got only "check both values"
+        raise ValueError(f"PaO2 is implausibly high for this FiO2 (P/F > 800) — check both values{extra}")
     return round(pao2 / fio2, 1)
 
 

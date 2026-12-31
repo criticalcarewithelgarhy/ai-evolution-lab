@@ -1530,3 +1530,12 @@ outcome: accepted
 metrics: lines=719 dead=0
 note: Lines were 719 (below the 720 threshold) so no deletion was needed; made creatinine_clearance's "use a paediatric formula" error also ask "or was the decimal point misplaced (e.g. 0.5 for 50)?" for ages 0.18–1.2, where 100 times the age is a valid adult age, because 0.5 (typo for 50) was told only about a paediatric formula, with cases added at the edges; 614,520 calls compared before and after showed no numerical change and 6,180 differing, all in that message; lines are still 719, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip could not upgrade the system blinker so a virtual environment was used, the repo was attached with push access before cloning, the token insteadOf rewrite was not applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0162
+date: 2026-12-31
+model: claude-sonnet-4-6
+idea: explain-fio2-extra-digit
+outcome: accepted
+metrics: lines=720 dead=0
+note: Lines were 719 (below the 720 threshold) so no deletion was needed first; made pf_ratio's "FiO2 above 100 is implausible even as a percentage" error also ask "was an extra digit typed (e.g. 500 for 50%)?" for FiO2 of 210–1000, where a tenth of the value is a valid percentage, because 500 (typo for 50%) was told only to use a fraction, with cases added at the edges; 283,413 pf_ratio calls compared before and after showed no numerical change and 136,455 differing, all in that message; lines are now 720, at the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, the token insteadOf rewrite was applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

@@ -290,6 +290,8 @@ def test_serum_osmolality_bad_input():
 def test_osmolar_gap_elevated():
     # Measured 320, calculated 290 → gap 30
     assert osmolar_gap(320, 140, 90, 14) == 30.0
+    # Ethanol 200 mg/dL adds 43.5 mOsm: 340 - 290 - 43.5 = 6.5 (50 if ignored, falsely suggesting toxic alcohol)
+    assert osmolar_gap(340, 140, 90, 14, ethanol=200) == 6.5
 
 
 def test_osmolar_gap_bad_measured():

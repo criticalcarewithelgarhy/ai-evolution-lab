@@ -1556,3 +1556,13 @@ outcome: accepted
 metrics: lines=8946 dead=0
 note: Made _mgap_interp() and _gap_interp() in app.py flag a systolic BP below 90 mmHg when the score is in the low-risk range, because GCS 15 at age 30 gave MGAP 24 (blunt, SBP 50) and GAP 22 (SBP 80), both shown in green as "low risk", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0166 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0167
+date: 2027-01-01
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag hypotension in low-risk curb65
+outcome: accepted
+metrics: lines=8963 dead=0
+note: Made _curb65_interp() in app.py flag a systolic BP below 90 mmHg when the score is 0–1, because age 40 with BP 70/40 (score 1) was shown in green as "may be suitable for outpatient care", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0167 tag push was refused with HTTP 403.
+---

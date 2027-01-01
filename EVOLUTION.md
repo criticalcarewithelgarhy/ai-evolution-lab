@@ -1572,3 +1572,13 @@ outcome: accepted
 metrics: lines=11362 dead=0
 note: Added the venous–arterial CO2 gap (PvCO2 − PaCO2, high ≥ 6 mmHg) with its ratio to the arteriovenous O2 content difference (high > 1.4 mmHg/(mL/dL), Mekontso-Dessap 2002) with 4 tests and a Flask card following lactate clearance; both cut-offs were confirmed by a web search summary of secondary sources, but no source was opened, and the year and the mixed venous origin of the ratio cut-off are from model knowledge; the colour bands, the swapped-samples warning for a negative gap and the error when arterial O2 content does not exceed venous are implementation choices; calculator.py, test_calculator.py and app.py were read only in part, not in full; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and added to the git proxy scope, and the tag push was rejected (HTTP 403) so gen-breadth-0163 exists locally only.
 ---
+
+---
+gen: breadth-0164
+date: 2027-01-01
+model: claude-sonnet-4-6
+idea: add pulmonary artery pulsatility index
+outcome: accepted
+metrics: lines=11423 dead=0
+note: Added the pulmonary artery pulsatility index, PAPi = (systolic PAP − diastolic PAP) / right atrial pressure, with 4 tests and a Flask card following the CO2 gap; the formula, the ≤ 0.9 cut-off in acute inferior MI (Korabathina 2012, predicting death or need for right ventricular support) and the < 1.85 cut-off for right ventricular failure after LVAD (Morine 2016) were confirmed by web search summaries, but no paper was opened; using both cut-offs as colour bands for all patients is an implementation choice; calculator.py, test_calculator.py and app.py were read only in part, not in full; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be added to the git proxy scope, and the tag push was rejected (HTTP 403) so gen-breadth-0164 exists locally only.
+---

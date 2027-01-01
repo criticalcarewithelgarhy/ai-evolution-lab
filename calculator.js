@@ -210,12 +210,14 @@ function deadSpaceFraction(paco2, peco2) {
 
 function arterialOxygenContent(hb, sao2, pao2) {
     // Arterial O2 content (mL O2/dL): 1.34 × Hb[g/dL] × SaO2[%]/100 + 0.003 × PaO2[mmHg] — normal ~16–22
+    if (![hb, sao2, pao2].every(Number.isFinite)) throw new Error("Hb, SaO2 and PaO2 must be finite numbers");
     if (sao2 < 0 || sao2 > 100) throw new Error("SaO2 must be in [0, 100]");
     return Math.round((1.34 * hb * sao2 / 100 + 0.003 * pao2) * 10) / 10;
 }
 
 function oxygenDelivery(hb, sao2, pao2, co) {
     // Systemic O2 delivery DO2 (mL O2/min): CaO2[mL/dL] × CO[L/min] × 10 — normal ~900–1100
+    if (![hb, sao2, pao2, co].every(Number.isFinite)) throw new Error("Hb, SaO2, PaO2 and CO must be finite numbers");
     if (co <= 0) throw new Error("CO must be > 0");
     if (sao2 < 0 || sao2 > 100) throw new Error("SaO2 must be in [0, 100]");
     return Math.round((1.34 * hb * sao2 / 100 + 0.003 * pao2) * co * 10);
@@ -300,6 +302,7 @@ function pulmonaryArteryPulsatilityIndex(spap, dpap, cvp) {
 
 function rapidShallowBreathingIndex(rr, vt) {
     // RSBI (Yang–Tobin, breaths/min/L): RR / Vt[L] during spontaneous breathing trial — < 105 predicts weaning success
+    if (![rr, vt].every(Number.isFinite)) throw new Error("RR and Vt must be finite numbers");
     if (vt <= 0) throw new Error("Vt must be > 0");
     if (rr < 0) throw new Error("RR must be >= 0");
     return Math.round(rr / (vt / 1000));

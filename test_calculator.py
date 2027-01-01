@@ -311,3 +311,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for na, lactate, cls, flagged in (("148", "8", "warn", True), ("142", "2", "normal", False), ("140", "", "normal", False)):  # SID 40 throughout; a high sodium must not hide a raised lactate
         body = client.post("/", data={"calc": "sid", "sid_na": na, "sid_k": "4", "sid_cl": "104", "sid_lac": lactate}).get_data(as_text=True)
         assert f'<div class="interp {cls}">38–44' in body and ("hyperlactataemia" in body) == flagged, (na, lactate)
+    for sbp, dbp, cls, flagged in (("88", "75", "warn", True), ("85", "40", "crit", True), ("90", "75", "normal", False), ("120", "80", "normal", False)):  # MAP 79, 55, 80, 93: a normal MAP must not hide systolic hypotension
+        body = client.post("/", data={"calc": "map", "sbp": sbp, "dbp": dbp}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">' in body and ("systolic hypotension" in body) == flagged, (sbp, dbp)

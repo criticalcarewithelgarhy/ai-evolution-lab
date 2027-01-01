@@ -363,12 +363,13 @@ TEMPLATE = """{% macro result(key, unit="") %}
 </html>"""
 
 
-def _map_interp(v, pp=None):
+def _map_interp(v, pp=None, sbp=120):
     if pp is not None and pp <= 0: return "Systolic must exceed diastolic — check for swapped or mistyped BP values; MAP not interpretable", "crit"
     note = "" if pp is None else f" · pulse pressure {pp:.0f} mmHg" + (" (wide > 60)" if pp > 60 else " (narrow < 25)" if pp < 25 else "")
+    if sbp < 90: note += f" · SBP {sbp:g} < 90 mmHg — systolic hypotension; an adequate MAP does not exclude shock, check perfusion and lactate"
     if v < 65:   return "Below target — vasopressor threshold" + note, "crit"
     if v < 70:   return "Low — monitor closely" + note, "warn"
-    if v <= 100: return "Normal (65–100 mmHg)" + note, "normal"
+    if v <= 100: return "Normal (65–100 mmHg)" + note, "warn" if sbp < 90 else "normal"
     return "Elevated" + note, "warn"
 
 def _pf_interp(v, peep=None):
@@ -660,7 +661,7 @@ def _opt(f, k):
 
 # calc key -> (compute(form) -> value, interpret(value, *extras) -> (text, css class), *extras(form))
 CALCS = {
-    "map": (lambda f: mean_arterial_pressure(_n(f, "sbp"), _n(f, "dbp")), _map_interp, lambda f: _n(f, "sbp") - _n(f, "dbp")),
+    "map": (lambda f: mean_arterial_pressure(_n(f, "sbp"), _n(f, "dbp")), _map_interp, lambda f: _n(f, "sbp") - _n(f, "dbp"), lambda f: _n(f, "sbp")),
     "pf": (lambda f: pf_ratio(_n(f, "pao2"), _n(f, "fio2")), _pf_interp, lambda f: _opt(f, "pf_peep")),
     "ag": (lambda f: anion_gap(_n(f, "na"), _n(f, "cl"), _n(f, "hco3")), _ag_interp, lambda f: None, lambda f: _n(f, "hco3")),
     "cag": (lambda f: corrected_anion_gap(_n(f, "cag_na"), _n(f, "cag_cl"), _n(f, "cag_hco3"), _n(f, "albumin")), _ag_interp,

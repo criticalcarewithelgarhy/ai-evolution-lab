@@ -1602,3 +1602,13 @@ outcome: accepted
 metrics: lines=11542 dead=0
 note: Added the modified shock index (MSI, Liu 2012: heart rate / mean arterial pressure, higher = higher mortality in emergency patients) with 4 tests and a Flask card following the diastolic shock index; the formula and the ≥ 1.3 and > 1.7 cut-offs (each from a different later study, not from Liu 2012) were confirmed by web search summaries, but no paper was opened, and the often-quoted < 0.7 lower cut-off was left out because the search did not confirm it; the three colour bands are an implementation choice and the note on arrhythmia, rate-controlling drugs and vasopressors is from model knowledge; calculator.py, test_calculator.py and app.py were read only in part, not in full; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and added to the git proxy scope, and the tag push was rejected (HTTP 403) so gen-breadth-0166 exists locally only.
 ---
+
+---
+gen: breadth-0167
+date: 2027-01-01
+model: claude-sonnet-4-6
+idea: add tapse/pasp ratio
+outcome: accepted
+metrics: lines=11603 dead=0
+note: Added the TAPSE/PASP ratio (mm/mmHg), an echo surrogate of right ventricular–pulmonary arterial coupling, with 4 tests and a Flask card following the modified shock index; the < 0.31 uncoupling cut-off was confirmed by a web search summary of a review table, but no source was opened, and its attribution to Tello 2019 and the < 0.55 ESC/ERS 2022 echo sign are from model knowledge because the search did not confirm them; the three colour bands and the TAPSE < 4 mm unit check are implementation choices; calculator.py, test_calculator.py and app.py were read only in part, not in full, and only about the last 12 EVOLUTION.md entries were read; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and added to the git proxy scope, and the tag push was rejected so gen-breadth-0167 exists locally only.
+---

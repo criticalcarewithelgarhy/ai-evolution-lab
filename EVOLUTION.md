@@ -1524,3 +1524,12 @@ outcome: accepted
 metrics: lines=1324 dead=0
 note: The predicted body weight card showed a green "lung-protective VT" of about 8,750 mL when height was typed in millimetres (e.g. 1700), so a height above 250 cm now gives a crit "implausibly tall, check for millimetres or an extra digit" message with no VT, changing only interpretation text and colour with the PBW value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 163 tests passing and 4 lines added (1320 → 1324: 1 in app.py, 3 in test_calculator.py); the gen-0164 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
 ---
+---
+gen: 0165
+date: 2027-01-01
+model: claude-sonnet-4-6
+idea: flag hypotension in qsofa
+outcome: accepted
+metrics: lines=1328 dead=0
+note: The qSOFA card showed a green "low risk" when severe hypotension was the only criterion met (e.g. RR 18, SBP 70: score 1), so SBP < 90 mmHg now adds an "overt hypotension, assess for shock whatever the qSOFA" note and shows crit, changing only interpretation text and colour with the qSOFA score unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 163 tests passing and 4 lines added (1324 → 1328: 1 in app.py, 3 in test_calculator.py); the gen-0165 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), `git diff --stat` was run once by mistake on the uncommitted change, contrary to RULES.md (no history was read), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

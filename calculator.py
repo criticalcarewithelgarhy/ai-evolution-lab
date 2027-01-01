@@ -61,8 +61,8 @@ def mean_arterial_pressure(systolic: float, diastolic: float) -> float:
         raise ValueError(f"Diastolic exceeds systolic — were the SBP and DBP fields swapped{missed}?")
     if systolic - diastolic < 5:
         raise ValueError("Systolic and diastolic are identical — was the same value entered in both fields?" if systolic == diastolic else "Pulse pressure below 5 mmHg is implausible — check for a typo")  # 120/120 got only "below 5"
-    if systolic - diastolic > 200:  # e.g. 280/20, likely a typo for 180/20 or 280/120
-        raise ValueError("Pulse pressure above 200 mmHg is implausible — check for a typo")
+    if systolic - diastolic > 200:  # e.g. 280/20 (typo for 280/120) got only "check for a typo"; diastolic is always 15 to under 100 here
+        raise ValueError(f"Pulse pressure above 200 mmHg is implausible — check for a typo, or was the leading 1 left out of the diastolic (e.g. {diastolic:g} for {diastolic + 100:g})?")
     return round(diastolic + (systolic - diastolic) / 3, 1)
 
 

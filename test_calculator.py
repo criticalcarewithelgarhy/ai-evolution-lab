@@ -49,10 +49,10 @@ def test_map_implausible_diastolic(sbp, dbp):
 
 
 def test_map_implausibly_narrow_pulse_pressure():
-    for sbp, dbp, msg in ((120, 118, "below 5"), (120, 120, "identical — was the same value entered in both"), (90.0, 90, "identical"), (120, 119.9, "below 5"), (280, 20, "above 200")):  # 120/118: typo for 120/18 or 128/118; 280/20: for 180/20 or 280/120
+    for sbp, dbp, msg in ((120, 118, "below 5"), (120, 120, "identical — was the same value entered in both"), (90.0, 90, "identical"), (120, 119.9, "below 5"), (280, 20, r"above 200 mmHg is implausible — check for a typo, or was the leading 1 left out of the diastolic \(e.g. 20 for 120\)\?$"), (300, 99.9, "99.9 for 199.9"), (215.1, 15, "15 for 115")):  # 120/118: typo for 120/18 or 128/118; 280/20: for 180/20 or 280/120
         with pytest.raises(ValueError, match=msg):
             mean_arterial_pressure(sbp, dbp)
-    assert mean_arterial_pressure(85, 80) == 81.7 and mean_arterial_pressure(250, 50) == 116.7
+    assert mean_arterial_pressure(85, 80) == 81.7 and mean_arterial_pressure(250, 50) == 116.7 and mean_arterial_pressure(300, 100) == 166.7 and mean_arterial_pressure(215, 15) == 81.7
 
 
 def test_pf_ratio_pao2_exceeds_inspired_oxygen():

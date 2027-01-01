@@ -317,3 +317,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for ht, cls, valid in (("1700", "crit", False), ("251", "crit", False), ("250", "normal", True)):  # millimetres or an extra digit typed as cm give a huge VT
         body = client.post("/", data={"calc": "pbw", "pbw_ht": ht, "pbw_sex": "male"}).get_data(as_text=True)
         assert f'<div class="interp {cls}">' in body and ("Lung-protective VT" in body) == valid, ht
+    for rr, sbp, cls, flagged in (("18", "70", "crit", True), ("18", "90", "normal", False), ("24", "70", "crit", True)):  # severe hypotension alone scores only 1; it must not read as low risk in green
+        body = client.post("/", data={"calc": "qsofa", "qs_rr": rr, "qs_sbp": sbp, "qs_ams": "no"}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">' in body and ("overt hypotension" in body) == flagged, (rr, sbp)

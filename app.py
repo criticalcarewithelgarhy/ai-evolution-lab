@@ -468,10 +468,11 @@ def _rox_interp(v, hours=None, spo2=95):
     if v >= lo: return f"{lo}–4.88 — indeterminate, reassess in 1–2 h" + at, "warn"
     return f"< {lo} — high risk of HFNC failure, consider intubation" + at, "crit"
 
-def _qsofa_interp(v, met="", rr=18):
+def _qsofa_interp(v, met="", rr=18, sbp=120):
     note = (f" · met: {met}" if met else "") + (f" · RR {rr:g} ≤ 8 breaths/min — bradypnoea, not scored by qSOFA; assess airway and ventilation now (opioids, sedation, fatigue)" if rr <= 8 else "")
+    if sbp < 90: note += f" · SBP {sbp:g} < 90 mmHg — overt hypotension, scores only 1 point; assess for shock now whatever the qSOFA"
     if v >= 2: return "≥ 2 — high risk of poor outcome, assess for sepsis/organ dysfunction" + note, "crit"
-    return "< 2 — low risk, but does not exclude sepsis" + note, "crit" if rr <= 8 else "normal"
+    return "< 2 — low risk, but does not exclude sepsis" + note, "crit" if rr <= 8 or sbp < 90 else "normal"
 
 def _dp_interp(v, pplat=0):
     note = f" · Pplat {pplat:g} > 30 cmH₂O — exceeds ARDSNet plateau limit" if pplat > 30 else ""
@@ -684,7 +685,7 @@ CALCS = {
     "fwd": (lambda f: free_water_deficit(_n(f, "fwd_na"), _n(f, "fwd_wt"), f.get("fwd_sex", "male")), _fwd_interp, lambda f: _n(f, "fwd_na")),
     "rox": (lambda f: rox_index(_n(f, "rox_spo2"), _n(f, "rox_fio2"), _n(f, "rox_rr")), _rox_interp, lambda f: _opt(f, "rox_h"), lambda f: _n(f, "rox_spo2")),
     "qsofa": (lambda f: qsofa_score(_n(f, "qs_rr"), _n(f, "qs_sbp"), f.get("qs_ams") == "yes"), _qsofa_interp,
-              lambda f: ", ".join(c for c, m in (("RR ≥ 22", _n(f, "qs_rr") >= 22), ("SBP ≤ 100", _n(f, "qs_sbp") <= 100), ("altered mentation", f.get("qs_ams") == "yes")) if m), lambda f: _n(f, "qs_rr")),
+              lambda f: ", ".join(c for c, m in (("RR ≥ 22", _n(f, "qs_rr") >= 22), ("SBP ≤ 100", _n(f, "qs_sbp") <= 100), ("altered mentation", f.get("qs_ams") == "yes")) if m), lambda f: _n(f, "qs_rr"), lambda f: _n(f, "qs_sbp")),
     "dp": (lambda f: driving_pressure(_n(f, "dp_pplat"), _n(f, "dp_peep")), _dp_interp, lambda f: _n(f, "dp_pplat")),
     "oi": (lambda f: oxygenation_index(_n(f, "oi_fio2"), _n(f, "oi_mpaw"), _n(f, "oi_pao2")), _oi_interp, lambda f: pf_ratio(_n(f, "oi_pao2"), _n(f, "oi_fio2"))),
     "sf": (lambda f: sf_ratio(_n(f, "sf_spo2"), _n(f, "sf_fio2")), _sf_interp, lambda f: _n(f, "sf_spo2")),

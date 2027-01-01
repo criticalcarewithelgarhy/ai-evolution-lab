@@ -1557,3 +1557,12 @@ outcome: accepted
 metrics: lines=717 dead=0
 note: Lines were 717 (below the 720 threshold) so no deletion was needed; made creatinine_clearance's "Creatinine below 0.1 mg/dL is implausible — check for a misplaced decimal" error show the likely intended value (e.g. "0.012 for 1.2") for creatinines of 0.001 to under 0.02, because 0.012 (typo for 1.2) got no example, with cases added at the edges and the existing 0.019 and 0.01 test cases changed from the old message to the new one; 190,008 calls compared before and after showed no numerical change and 23,940 differing, all in that message; lines are still 717, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, the token insteadOf rewrite was applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0165
+date: 2027-01-01
+model: claude-sonnet-4-6
+idea: explain-diastolic-missing-leading-one
+outcome: accepted
+metrics: lines=717 dead=0
+note: Lines were 717 (below the 720 threshold) so no deletion was needed; made mean_arterial_pressure's "Pulse pressure above 200 mmHg" error also ask "or was the leading 1 left out of the diastolic (e.g. 20 for 120)?", because 280/20 (typo for 280/120) got only "check for a typo", with cases added at the edges; 281,600 calls compared before and after showed no numerical change and 14,535 differing, all in that message; lines are still 717, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before cloning, the token insteadOf rewrite was not applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

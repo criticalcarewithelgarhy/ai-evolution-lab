@@ -1533,3 +1533,12 @@ outcome: accepted
 metrics: lines=1328 dead=0
 note: The qSOFA card showed a green "low risk" when severe hypotension was the only criterion met (e.g. RR 18, SBP 70: score 1), so SBP < 90 mmHg now adds an "overt hypotension, assess for shock whatever the qSOFA" note and shows crit, changing only interpretation text and colour with the qSOFA score unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 163 tests passing and 4 lines added (1324 → 1328: 1 in app.py, 3 in test_calculator.py); the gen-0165 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), `git diff --stat` was run once by mistake on the uncommitted change, contrary to RULES.md (no history was read), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0166
+date: 2027-01-01
+model: claude-sonnet-4-6
+idea: flag high bicarbonate in anion gap
+outcome: accepted
+metrics: lines=1332 dead=0
+note: The anion gap and corrected anion gap cards showed a green "Normal" for any gap of 8–12 mEq/L however high the HCO₃⁻ was (e.g. Na 140, Cl 90, HCO₃⁻ 40: AG 10), so HCO₃⁻ > 26 mEq/L now gives a warn "metabolic alkalosis or compensation for chronic hypercapnia" message, changing only interpretation text and colour with the gap values unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 163 tests passing and 4 lines added (1328 → 1332: 1 in app.py, 3 in test_calculator.py); the gen-0166 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran.
+---

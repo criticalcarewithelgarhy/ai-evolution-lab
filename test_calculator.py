@@ -320,3 +320,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for rr, sbp, cls, flagged in (("18", "70", "crit", True), ("18", "90", "normal", False), ("24", "70", "crit", True)):  # severe hypotension alone scores only 1; it must not read as low risk in green
         body = client.post("/", data={"calc": "qsofa", "qs_rr": rr, "qs_sbp": sbp, "qs_ams": "no"}).get_data(as_text=True)
         assert f'<div class="interp {cls}">' in body and ("overt hypotension" in body) == flagged, (rr, sbp)
+    for key, hco3, cls, flagged in (("ag", "40", "warn", True), ("cag", "40", "warn", True), ("ag", "26", "normal", False), ("ag", "15", "warn", False)):  # AG 10 throughout; a normal gap must not hide a metabolic alkalosis
+        body = client.post("/", data={"calc": key, **{("" if key == "ag" else "cag_") + k: v for k, v in (("na", "140"), ("cl", str(130 - int(hco3))), ("hco3", hco3))}, "albumin": "4"}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">Normal' in body and ("metabolic alkalosis or" in body) == flagged, (key, hco3)

@@ -3389,3 +3389,16 @@ def pulmonary_artery_pulsatility_index(systolic_pap: float, diastolic_pap: float
     if not 0 <= diastolic_pap < systolic_pap < math.inf:
         raise ValueError("Systolic PAP must exceed diastolic PAP, and both must be non-negative")
     return round((systolic_pap - diastolic_pap) / rap, 2)
+
+
+def diastolic_shock_index(heart_rate: float, diastolic: float) -> float:
+    """
+    Diastolic shock index (DSI, Ospina-Tascon 2020) = heart rate / diastolic BP; higher = worse.
+    Heart rate /min, diastolic BP mmHg. In septic shock, a high value before or at the start of vasopressors
+    suggests severe vasodilation and is associated with higher mortality. > 2.2 is the cited cut-off;
+    >= 2.0 is also used, and none is universally agreed. shock_index uses the systolic BP instead.
+    """
+    for name, v in (("Heart rate", heart_rate), ("Diastolic BP", diastolic)):
+        if not 0 < v < math.inf:
+            raise ValueError(f"{name} must be a positive number")
+    return round(heart_rate / diastolic, 2)

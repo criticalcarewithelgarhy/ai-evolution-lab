@@ -3829,3 +3829,28 @@ def test_papi_bad_input():
                  (25, -1, 5), (nan, 10, 5), (25, nan, 5), (inf, 10, 5)):
         with pytest.raises(ValueError):
             pulmonary_artery_pulsatility_index(*args)
+
+
+from calculator import diastolic_shock_index
+
+
+def test_dsi_known_values():
+    assert diastolic_shock_index(80, 80) == 1.0
+    assert diastolic_shock_index(110, 50) == 2.2
+    assert diastolic_shock_index(130, 45) == 2.89
+
+
+def test_dsi_rises_with_heart_rate_and_falls_with_diastolic():
+    assert diastolic_shock_index(120, 50) == 2 * diastolic_shock_index(60, 50)
+    assert diastolic_shock_index(100, 40) == 2 * diastolic_shock_index(100, 80)
+
+
+def test_dsi_exceeds_systolic_shock_index():
+    assert diastolic_shock_index(100, 50) > shock_index(100, 90)
+
+
+def test_dsi_bad_input():
+    nan, inf = float("nan"), float("inf")
+    for args in ((0, 50), (-1, 50), (nan, 50), (inf, 50), (100, 0), (100, -5), (100, nan), (100, inf)):
+        with pytest.raises(ValueError):
+            diastolic_shock_index(*args)

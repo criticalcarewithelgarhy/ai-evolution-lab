@@ -1539,3 +1539,12 @@ outcome: accepted
 metrics: lines=720 dead=0
 note: Lines were 719 (below the 720 threshold) so no deletion was needed first; made pf_ratio's "FiO2 above 100 is implausible even as a percentage" error also ask "was an extra digit typed (e.g. 500 for 50%)?" for FiO2 of 210–1000, where a tenth of the value is a valid percentage, because 500 (typo for 50%) was told only to use a fraction, with cases added at the edges; 283,413 pf_ratio calls compared before and after showed no numerical change and 136,455 differing, all in that message; lines are now 720, at the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, the token insteadOf rewrite was applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0163
+date: 2027-01-01
+model: claude-sonnet-4-6
+idea: explain-creatinine-low-misplaced-decimal
+outcome: accepted
+metrics: lines=717 dead=0
+note: Simplified first (lines were 720, at the 720 threshold) by folding the separate kPa loop in test_calculator.py into the message-checked loop below it (16/10.7 kept, the duplicate 12/8 dropped), then made creatinine_clearance's "was it entered in mmol/L?" error also ask "or was the decimal point misplaced (e.g. 0.09 for 0.9)?" for creatinines of 0.02 to under 0.1, because 0.09 (typo for 0.9) was told only about mmol/L, with cases added at the edges; 186,384 calls compared before and after showed no numerical change and 21,120 differing, all in that message; lines are now 717, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before pushing, the token insteadOf rewrite was applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

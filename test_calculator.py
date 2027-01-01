@@ -2951,3 +2951,23 @@ def test_severe_corrected_sodium_is_critical(monkeypatch):
     # Milder values keep their grading
     assert cna("120")["cna_cls"] == "warn" and cna("160")["cna_cls"] == "warn"
     assert cna("135")["cna_cls"] == "normal" and cna("145")["cna_cls"] == "normal"
+
+
+def test_severe_corrected_calcium_is_critical(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def ca(calcium, albumin="4.0"):
+        return client.post("/", data=dict(calc="ca", calcium=calcium, ca_albumin=albumin)).get_json()
+
+    # 5.5 and 16 were shown in yellow, the same as 8.4 and 10.6
+    assert ca("5.5")["ca_cls"] == "crit" and "severe hypocalcaemia" in ca("5.5")["ca_interp"]
+    assert ca("16")["ca_cls"] == "crit" and "severe hypercalcaemia" in ca("16")["ca_interp"]
+    # The corrected value is graded, not the measured one: 7.0 with albumin 2.0 is 8.6, 13 is 14.6
+    assert ca("7.0", "2.0")["ca"] == 8.6 and ca("7.0", "2.0")["ca_cls"] == "normal"
+    assert ca("13", "2.0")["ca"] == 14.6 and ca("13", "2.0")["ca_cls"] == "crit"
+    # Milder values keep their grading
+    assert ca("7.6")["ca_cls"] == "warn" and ca("14")["ca_cls"] == "warn"
+    assert ca("8.5")["ca_cls"] == "normal" and ca("10.5")["ca_cls"] == "normal"

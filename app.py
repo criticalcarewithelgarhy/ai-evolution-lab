@@ -3539,7 +3539,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0168 · 2027-01-01 · Improved: corrected sodium now marks severe values (&lt; 120 or &gt; 160 mEq/L) as critical</span>
+  <span>gen-wild-0169 · 2027-01-01 · Improved: corrected calcium now marks severe values (&lt; 7.6 or &gt; 14 mg/dL) as critical</span>
   <span>{{ disclaimer }}</span>
 </footer>
 <script>
@@ -3596,6 +3596,9 @@ def _og_interp(v):
     return "Elevated — consider toxic alcohol", "crit"
 
 def _ca_interp(v):
+    # Emergency limits (1.9 and 3.5 mmol/L): 5.5 and 16 were shown in yellow, like 8.4 and 10.6
+    if v < 7.6:  return "< 7.6 — severe hypocalcaemia; risk of tetany, seizures and long QT, check ionised Ca²⁺ and ECG now", "crit"
+    if v > 14:   return "> 14 — severe hypercalcaemia (crisis range); risk of arrhythmia and coma, check ionised Ca²⁺ and ECG now", "crit"
     if v < 8.5:  return "Low — hypocalcaemia", "warn"
     if v <= 10.5: return "Normal (8.5–10.5 mg/dL)", "normal"
     return "Elevated — hypercalcaemia", "warn"

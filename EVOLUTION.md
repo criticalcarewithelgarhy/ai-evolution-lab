@@ -1597,3 +1597,13 @@ outcome: accepted
 metrics: lines=2258 dead=0
 note: Na was flagged only below 120, so Na 122, Cl 86, HCO3 24 -> AG 12 was shown green "Normal" with no sodium hint although Na < 125 is profound hyponatraemia, so Na 120–124.9 now says so on the raw AG line and is at least warn, AG band unchanged, with tests at both cut-offs, after first folding 23 single-assert if-blocks in the tests into one-line assertions (same conditions) because lines were ≥ 2250, leaving all AG numerical output unchanged (git diff was run once on the uncommitted working tree, contrary to RULES.md, no history was read; git tag push was refused with HTTP 403; commit is on the branch).
 ---
+
+---
+gen: accuracy-0165
+date: 2027-01-01
+model: runtime-selected
+idea: ag-hypernatraemia-above-150-not-green
+outcome: accepted
+metrics: lines=2253 dead=0
+note: Na was flagged only above 160, so Na 155, Cl 119, HCO3 24 -> AG 12 was shown green "Normal" with no sodium hint although Na > 150 usually means a significant free-water deficit, so Na 150.1–160 now says so on the raw AG line and is at least warn, AG band unchanged (mirror of the Na 120–124.9 flag), with tests at both cut-offs, after first moving the remaining hand-written test-client POSTs in eight tests onto post_form and folding the non-finite-input lambdas into tuples (no assertion removed) because lines were ≥ 2250, leaving all AG numerical output unchanged (git tag push was refused with HTTP 403; commit is on the branch).
+---

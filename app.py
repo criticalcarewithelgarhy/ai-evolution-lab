@@ -674,7 +674,15 @@ def index():
             if na < cl and na <= 120 <= cl <= 160:
                 hco3_note += (f" — Na and Cl swapped? (AG would be {anion_gap(cl, na, _num(form, 'hco3'))}); "
                               "re-enter before acting on the sodium or chloride")
-            interp, cls = interp + hco3_note, ("crit" if hco3_note else cls)
+            # Na 120–124.9 is profound hyponatraemia (European guideline: < 125; seizure/demyelination risk) but sits above
+            # the critical cut-off: Na 122, Cl 86, HCO3 24 -> AG 12 was shown green "Normal" with no sodium hint. Warn only
+            na_note = (" — Na < 125 mEq/L: profound hyponatraemia; verify, check symptoms and osmolality, "
+                       "avoid rapid correction") if 120 <= na < 125 else ""
+
+            def noted(text, c):
+                return text + hco3_note + na_note, "crit" if hco3_note or c == "crit" else "warn" if na_note else c
+
+            interp, cls = noted(interp, cls)
             results.update(ag=v, ag_interp=interp, ag_cls=cls,
                            ag_uncorrected_normal=8 <= v <= 12 and _num(form, "hco3") >= 22)
             if form.get("albumin", "").strip():
@@ -693,9 +701,7 @@ def index():
                     ci += (f" — albumin < 1.0 g/dL: rarely genuine (mmol/L entered? × 6.65 = {_num(form, 'albumin') * 6.65:.1f} "
                            "g/dL); verify, a falsely low albumin invents a raised AG")
                     cc = "crit" if cc == "crit" else "warn"
-                interp, cls = _ag_interp(v, hco3=_num(form, "hco3"), albumin_known=True, corr=c)
-                if hco3_note:
-                    interp, cls = interp + hco3_note, "crit"
+                interp, cls = noted(*_ag_interp(v, hco3=_num(form, "hco3"), albumin_known=True, corr=c))
                 results.update(ag_corr=c, ag_corr_interp=ci, ag_corr_cls=cc, ag_interp=interp, ag_cls=cls)
         except Exception as e:
             results["ag_error"] = str(e)

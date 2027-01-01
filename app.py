@@ -678,6 +678,11 @@ def index():
             # the critical cut-off: Na 122, Cl 86, HCO3 24 -> AG 12 was shown green "Normal" with no sodium hint. Warn only
             na_note = (" — Na < 125 mEq/L: profound hyponatraemia; verify, check symptoms and osmolality, "
                        "avoid rapid correction") if 120 <= na < 125 else ""
+            # Mirror: Na 150.1–160 sits below the other critical cut-off, so Na 155, Cl 119, HCO3 24 -> AG 12 was shown
+            # green "Normal" with no sodium hint although it usually means a significant free-water deficit. Warn only
+            if 150 < na <= 160:
+                na_note = (" — Na > 150 mEq/L: significant hypernatraemia (free-water deficit or sodium load?); "
+                           "verify, check volume status, avoid rapid correction")
 
             def noted(text, c):
                 return text + hco3_note + na_note, "crit" if hco3_note or c == "crit" else "warn" if na_note else c

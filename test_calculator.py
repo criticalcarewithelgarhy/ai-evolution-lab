@@ -137,30 +137,21 @@ def test_corrected_anion_gap():
 
 
 def test_corrected_anion_gap_in_app():
-    c = app.test_client()
-    html = c.post("/", data={"calc": "ag", "na": "140", "cl": "104", "hco3": "24",
-                             "albumin": "2.0"}).get_data(as_text=True)
+    data = {"calc": "ag", "na": "140", "cl": "104", "hco3": "24"}
+    html = post_form({**data, "albumin": "2.0"})
     assert "Albumin-corrected AG 17.0" in html and "12.0" in html
-    html = c.post("/", data={"calc": "ag", "na": "140", "cl": "104", "hco3": "24",
-                             "albumin": ""}).get_data(as_text=True)
-    assert "Albumin-corrected" not in html
+    assert "Albumin-corrected" not in post_form({**data, "albumin": ""})
 
 
 @pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
 def test_non_finite_inputs_rejected(bad):
     # float("nan") parses from form text and passes every range check silently
-    for call in (
-        lambda: mean_arterial_pressure(bad, 80),
-        lambda: mean_arterial_pressure(120, bad),
-        lambda: pf_ratio(bad, 0.5),
-        lambda: pf_ratio(100, bad),
-        lambda: anion_gap(bad, 104, 24),
-        lambda: anion_gap(140, 104, bad),
-        lambda: creatinine_clearance(50, bad, 1.0, "male"),
-        lambda: creatinine_clearance(50, 70, bad, "male"),
-    ):
+    for func, *args in (
+            (mean_arterial_pressure, bad, 80), (mean_arterial_pressure, 120, bad), (pf_ratio, bad, 0.5),
+            (pf_ratio, 100, bad), (anion_gap, bad, 104, 24), (anion_gap, 140, 104, bad),
+            (creatinine_clearance, 50, bad, 1.0, "male"), (creatinine_clearance, 50, 70, bad, "male")):
         with pytest.raises(ValueError):
-            call()
+            func(*args)
 
 
 @pytest.mark.parametrize("pf,label", [
@@ -183,9 +174,7 @@ def test_form_inputs_accept_any_decimal():
     html = app.test_client().get("/").get_data(as_text=True)
     inputs = re.findall(r'<input type="number"[^>]*>', html)
     assert inputs and all('step="any"' in i for i in inputs)
-    resp = app.test_client().post("/", data={
-        "calc": "crcl", "age": "50", "weight": "70", "creatinine": "0.85", "sex": "male"})
-    assert "102.9" in resp.get_data(as_text=True)
+    assert "102.9" in post_form({"calc": "crcl", "age": "50", "weight": "70", "creatinine": "0.85", "sex": "male"})
 
 
 def test_crcl_dosing_weight():
@@ -200,13 +189,12 @@ def test_crcl_dosing_weight():
 
 
 def test_crcl_adjusted_in_app():
-    c = app.test_client()
     data = {"calc": "crcl", "age": "50", "weight": "150", "creatinine": "1.0",
             "sex": "male", "height": "177.8"}
-    html = c.post("/", data=data).get_data(as_text=True)
+    html = post_form(data)
     assert "187.5" in html and "adjusted body weight 103.8 kg: CrCl 129.8" in html
     data["height"] = ""
-    assert "body weight" not in c.post("/", data=data).get_data(as_text=True)
+    assert "body weight" not in post_form(data)
 
 
 @pytest.mark.parametrize("v,label,cls", [
@@ -360,14 +348,11 @@ def test_app_shows_optional_input_error_with_raw_result(data, hint, raw):
 def test_app_crcl_sex_not_silently_male():
     # The sex select defaulted to Male and a missing sex fell back to "male", so a woman whose
     # sex was never chosen got the male CrCl (87.5 instead of 74.4, ~18% overestimate)
-    c = app.test_client()
-    html = c.get("/").get_data(as_text=True)
+    html = app.test_client().get("/").get_data(as_text=True)
     assert '<select name="sex" required>' in html and 'value="" disabled selected' in html
-    html = c.post("/", data={"calc": "crcl", "age": "50", "weight": "70",
-                             "creatinine": "1.0"}).get_data(as_text=True)
+    html = post_form({"calc": "crcl", "age": "50", "weight": "70", "creatinine": "1.0"})
     assert "87.5" not in html and "Sex must be" in html
-    html = c.post("/", data={"calc": "crcl", "age": "50", "weight": "70", "creatinine": "1.0",
-                             "sex": "female"}).get_data(as_text=True)
+    html = post_form({"calc": "crcl", "age": "50", "weight": "70", "creatinine": "1.0", "sex": "female"})
     assert "74.4" in html and 'value="female" selected' in html
 
 
@@ -509,8 +494,7 @@ def test_raw_ag_delta_ratio_defers_to_corrected_when_albumin_known(cl, hco3, alb
     (90, 0.21, False),
 ])
 def test_pf_interp_low_pao2_flags_kpa_or_venous(pao2, fio2, flag):
-    r = app.test_client().post("/", data={"calc": "pf", "pao2": pao2, "fio2": fio2})
-    html = r.get_data(as_text=True)
+    html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert str(pf_ratio(pao2, fio2)) in html
     assert ("kPa entered (× 7.5) or venous sample?" in html) == flag
 
@@ -578,12 +562,8 @@ def test_app_html_bounds_do_not_hide_unit_hints():
     for name in ("pao2", "albumin"):
         tag = re.search(rf'<input[^>]*name="{name}"[^>]*>', html).group(0)
         assert "min=" not in tag and "max=" not in tag
-    c = app.test_client()
-    r = c.post("/", data={"calc": "pf", "pao2": "12", "fio2": "0.21"}).get_data(as_text=True)
-    assert "multiply by 7.5" in r
-    r = c.post("/", data={"calc": "ag", "na": "140", "cl": "104", "hco3": "24",
-                          "albumin": "40"}).get_data(as_text=True)
-    assert "divide by 10" in r
+    assert "multiply by 7.5" in post_form({"calc": "pf", "pao2": "12", "fio2": "0.21"})
+    assert "divide by 10" in post_form({"calc": "ag", "na": "140", "cl": "104", "hco3": "24", "albumin": "40"})
 
 
 @pytest.mark.parametrize("wt, height, flag", [
@@ -996,10 +976,9 @@ def test_ag_interp_nagma_asks_for_albumin(v, hco3, corrected, flag):
     text, c = _ag_interp(v, corrected=corrected, hco3=hco3)
     assert ("check albumin" in text) is flag
     assert ("hyperchloraemic" in text) is (hco3 is not None and hco3 < 22) and c == ("warn" if hco3 and hco3 < 22 else "normal")
-    c = app.test_client()
-    html = c.post("/", data={"calc": "ag", "na": "140", "cl": "112", "hco3": "18"}).get_data(as_text=True)
+    html = post_form({"calc": "ag", "na": "140", "cl": "112", "hco3": "18"})
     assert "10.0" in html and "check albumin" in html
-    html = c.post("/", data={"calc": "ag", "na": "140", "cl": "112", "hco3": "18", "albumin": "2.0"}).get_data(as_text=True)
+    html = post_form({"calc": "ag", "na": "140", "cl": "112", "hco3": "18", "albumin": "2.0"})
     assert "check albumin" not in html and "15.0" in html
 
 
@@ -1424,13 +1403,11 @@ def test_app_crcl_rejected_height_keeps_weight_caveat(wt, height, caveat):
 def test_app_crcl_states_steady_state_assumption(cr, height, shown):
     # Age 50, 70 kg, Cr 0.9 -> CrCl 97.2 read green "Normal" with no hint that Cockcroft-Gault needs a stable
     # creatinine (early AKI: creatinine lags the GFR fall); shown once with any CrCl result, never without one
-    c = app.test_client()
-    html = c.post("/", data={"calc": "crcl", "age": "50", "weight": "70", "creatinine": cr,
-                             "sex": "male", "height": height}).get_data(as_text=True)
+    html = post_form({"calc": "crcl", "age": "50", "weight": "70", "creatinine": cr, "sex": "male", "height": height})
     assert html.count("Assumes stable creatinine: overestimates while creatinine is rising (AKI)") == int(shown)
     if shown:
         assert str(creatinine_clearance(50, 70, float(cr), "male")) in html  # numbers unchanged
-    assert "Assumes stable creatinine" not in c.get("/").get_data(as_text=True)
+    assert "Assumes stable creatinine" not in app.test_client().get("/").get_data(as_text=True)
 
 
 @pytest.mark.parametrize("age,wt,height,sex,cr,basis,flag", [
@@ -2000,3 +1977,20 @@ def test_app_ag_flags_profound_hyponatraemia(na, cl, hco3, alb, flag, cls):
     assert f'class="val">{anion_gap(float(na), float(cl), float(hco3))}<' in raw  # numbers unchanged
     assert f'interp {cls}">' in raw and html.count("profound hyponatraemia") == int(flag)
     assert ("critical sodium" in html) is (float(na) < 120)
+
+
+@pytest.mark.parametrize("na,cl,hco3,alb,flag,cls", [
+    ("155", "119", "24", "", True, "warn"),      # AG 12 was green "Normal" with no sodium hint
+    ("155", "119", "24", "4.0", True, "warn"),   # kept when the raw line defers to the corrected AG
+    ("150", "114", "24", "", False, "normal"),   # exactly 150: unchanged
+    ("150.1", "114.1", "24", "", True, "warn"),
+    ("160", "120", "28", "", True, "warn"),      # upper cut-off; above it the critical-sodium flag applies
+    ("160.1", "120", "28", "", False, "crit"),
+    ("155", "107", "24", "", True, "crit"),      # AG 24: a crit band stays crit
+    ("155", "125", "20", "", True, "crit")])     # added to the critical-chloride flag
+def test_app_ag_flags_hypernatraemia_above_150(na, cl, hco3, alb, flag, cls):
+    html = post_form({"calc": "ag", "na": na, "cl": cl, "hco3": hco3, "albumin": alb})
+    raw = html.split('id="ag"')[1].split("Albumin-corrected")[0]
+    assert f'class="val">{anion_gap(float(na), float(cl), float(hco3))}<' in raw  # numbers unchanged
+    assert f'interp {cls}">' in raw and html.count("significant hypernatraemia") == int(flag)
+    assert ("critical sodium" in html) is (float(na) > 160)

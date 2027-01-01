@@ -3539,7 +3539,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0166 · 2026-12-31 · Improved: MGAP and GAP now flag hypotension when the score is in the low-risk range</span>
+  <span>gen-wild-0167 · 2027-01-01 · Improved: CURB-65 now flags hypotension when the score is in the low-risk range</span>
   <span>{{ disclaimer }}</span>
 </footer>
 <script>
@@ -3721,10 +3721,13 @@ def _sirs_interp(v):
     return f"{v} — SIRS absent (< 2 criteria); does not exclude infection or sepsis", "normal"
 
 
-def _curb65_interp(v):
+def _curb65_interp(v, systolic):
     if v >= 4: return "4–5 — severe pneumonia (30-day mortality ~ 30–40%); consider ICU admission", "crit"
     if v == 3: return "3 — severe pneumonia (mortality ~ 15%); hospital admission, assess for ICU", "crit"
     if v == 2: return "2 — intermediate risk (mortality ~ 9%); consider hospital admission", "warn"
+    # Low blood pressure adds only one point: age 40 with SBP 70 (1) was shown in green as suitable for outpatient care
+    if systolic < 90:
+        return "0–1, but SBP < 90 mmHg — hypotension with pneumonia; not suitable for outpatient care, assess for sepsis and shock now", "crit"
     return "0–1 — low risk (mortality < 3%); may be suitable for outpatient care", "normal"
 
 
@@ -4902,9 +4905,10 @@ def index():
 
     elif calc == "curb65":
         try:
+            sbp, dbp = _blood_pressure(form["curb_sbp"], form["curb_dbp"])
             v = curb65_score(form.get("curb_conf") == "yes", float(form["curb_bun"]), float(form["curb_rr"]),
-                             *_blood_pressure(form["curb_sbp"], form["curb_dbp"]), float(form["curb_age"]))
-            interp, cls = _curb65_interp(v)
+                             sbp, dbp, float(form["curb_age"]))
+            interp, cls = _curb65_interp(v, sbp)
             results.update(curb65=v, curb65_interp=interp, curb65_cls=cls)
         except Exception as e:
             results["curb65_error"] = _error_text(e)

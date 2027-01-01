@@ -2911,3 +2911,23 @@ def test_low_risk_trauma_scores_do_not_hide_hypotension(monkeypatch):
         assert score(card, "15", "30", "130")[f"{card}_cls"] == "normal"
     assert "intermediate" in score("mgap", "10", "30", "80")["mgap_interp"]
     assert "moderate" in score("gap", "11", "30", "80")["gap_interp"]
+
+
+def test_low_curb65_does_not_hide_hypotension(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def curb(sbp, dbp, age="40", rr="20"):
+        data = dict(calc="curb65", curb_bun="15", curb_rr=rr, curb_sbp=sbp, curb_dbp=dbp, curb_age=age)
+        return client.post("/", data=data).get_json()
+
+    # Age 40 with BP 70/40 (score 1) was shown in green as "may be suitable for outpatient care"
+    low = curb("70", "40")
+    assert low["curb65"] == 1 and low["curb65_cls"] == "crit" and "SBP < 90" in low["curb65_interp"]
+    assert curb("89", "65")["curb65_cls"] == "crit"
+    # An SBP of 90 or more keeps its grading, and so does a score of 2 or more
+    assert curb("90", "65")["curb65_cls"] == "normal" and curb("120", "80")["curb65_cls"] == "normal"
+    assert "intermediate" in curb("80", "50", age="70")["curb65_interp"]
+    assert "severe" in curb("80", "50", age="70", rr="32")["curb65_interp"]

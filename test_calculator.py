@@ -817,6 +817,8 @@ def test_kdigo_aki_stage():
     assert kdigo_aki_stage(4.2, 4.2) == 0
     assert kdigo_aki_stage(5.0, 4.5) == 0
     assert kdigo_aki_stage(3.9, 4.2) == 3
+    # Starting RRT for AKI is stage 3 whatever the creatinine, which dialysis itself lowers (1.0 → 1.6 alone is stage 1)
+    assert kdigo_aki_stage(1.0, 1.6, rrt=True) == 3
 
 
 def test_kdigo_aki_stage_bad_input():

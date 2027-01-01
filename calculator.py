@@ -544,13 +544,13 @@ def oxygen_saturation_index(spo2: float, fio2: float, mean_airway_pressure: floa
     return oxygenation_index(spo2, fio2, mean_airway_pressure)
 
 
-def kdigo_aki_stage(baseline_cr: float, current_cr: float) -> int:
-    """KDIGO AKI creatinine stage: 1 if >= 1.5x or +0.3, 2 if >= 2x, 3 if >= 3x or AKI reaching >= 4.0 mg/dL"""
+def kdigo_aki_stage(baseline_cr: float, current_cr: float, rrt: bool = False) -> int:
+    """KDIGO AKI creatinine stage: 1 if >= 1.5x or +0.3, 2 if >= 2x, 3 if >= 3x, AKI at >= 4.0 mg/dL or RRT for AKI"""
     if baseline_cr <= 0 or current_cr <= 0:
         raise ValueError("Creatinine values must be positive")
     ratio = round(current_cr / baseline_cr, 6)  # rounding keeps float error from missing exact thresholds
     has_aki = ratio >= 1.5 or round(current_cr - baseline_cr, 6) >= 0.3
-    if ratio >= 3 or (has_aki and current_cr >= 4.0):
+    if rrt or ratio >= 3 or (has_aki and current_cr >= 4.0):
         return 3
     return 2 if ratio >= 2 else int(has_aki)
 

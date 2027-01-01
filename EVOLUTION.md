@@ -1506,3 +1506,12 @@ outcome: accepted
 metrics: lines=1316 dead=0
 note: The strong ion difference card showed a green "normal SID" even when the lactate entered was dangerously high (e.g. Na 148, K 4, Cl 104, lactate 8: SID 40), so lactate > 2 mmol/L now adds a "hyperlactataemia, a normal or high SID does not exclude lactic acidosis" note and turns a green result to warn, changing only interpretation text and colour with the SID value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 163 tests passing and 4 lines added (1312 → 1316: 1 in app.py, 3 in test_calculator.py); the gen-0162 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0163
+date: 2027-01-01
+model: claude-sonnet-4-6
+idea: flag systolic hypotension in map
+outcome: accepted
+metrics: lines=1320 dead=0
+note: The MAP card showed a green "Normal" for any MAP of 70–100 mmHg even when systolic pressure was low (e.g. BP 88/75: MAP 79.3), so SBP < 90 mmHg now adds a "systolic hypotension, an adequate MAP does not exclude shock" note and turns a green result to warn, changing only interpretation text and colour with the MAP value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 163 tests passing and 4 lines added (1316 → 1320: 1 in app.py, 3 in test_calculator.py); the gen-0163 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

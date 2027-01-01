@@ -528,8 +528,7 @@ def mechanical_power(
     """Simplified MP (J/min) = 0.098 * RR * VT(L) * (Ppeak - 0.5 * (Pplat - PEEP)); > 17 harmful"""
     if resp_rate <= 0 or tidal_volume_ml <= 0 or peak < plateau:
         raise ValueError("RR and VT must be positive and peak >= plateau")
-    dp = driving_pressure(plateau, peep)
-    return round(0.098 * resp_rate * tidal_volume_ml / 1000 * (peak - 0.5 * dp), 1)
+    return round(0.098 * resp_rate * tidal_volume_ml / 1000 * (peak - 0.5 * driving_pressure(plateau, peep)), 1)
 
 
 def oxygen_consumption(cardiac_output: float, hemoglobin: float, sao2: float, svo2: float) -> float:
@@ -763,8 +762,7 @@ def harris_benedict_bee(weight: float, height_cm: float, age: float, sex: str) -
 def mifflin_st_jeor(weight: float, height_cm: float, age: float, sex: str) -> int:
     """Resting energy expenditure (kcal/day), Mifflin-St Jeor equation"""
     harris_benedict_bee(weight, height_cm, age, sex)  # validates all inputs
-    offset = -161 if _is_female(sex) else 5
-    return round(10 * weight + 6.25 * height_cm - 5 * age + offset)
+    return round(10 * weight + 6.25 * height_cm - 5 * age + (-161 if _is_female(sex) else 5))
 
 
 def measured_creatinine_clearance(urine_cr: float, urine_volume_ml: float, plasma_cr: float,

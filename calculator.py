@@ -3375,3 +3375,17 @@ def co2_gap(pvco2: float, paco2: float, hemoglobin: float, sao2: float, svo2: fl
         raise ValueError("Arterial O2 content must exceed venous O2 content — check the samples")
     gap = pvco2 - paco2
     return round(gap, 1), round(gap / o2_difference, 2)
+
+
+def pulmonary_artery_pulsatility_index(systolic_pap: float, diastolic_pap: float, rap: float) -> float:
+    """
+    Pulmonary artery pulsatility index (PAPi) = (systolic PAP - diastolic PAP) / right atrial pressure.
+    Pressures in mmHg from a pulmonary artery catheter; no unit. Low = right ventricular dysfunction.
+    Cut-offs depend on the population: <= 0.9 in acute inferior MI (Korabathina 2012),
+    < 1.85 for right ventricular failure after LVAD (Morine 2016).
+    """
+    if not 0 < rap < math.inf:
+        raise ValueError("Right atrial pressure must be a positive number")
+    if not 0 <= diastolic_pap < systolic_pap < math.inf:
+        raise ValueError("Systolic PAP must exceed diastolic PAP, and both must be non-negative")
+    return round((systolic_pap - diastolic_pap) / rap, 2)

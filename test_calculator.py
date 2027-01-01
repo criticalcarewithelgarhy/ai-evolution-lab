@@ -3802,3 +3802,30 @@ def test_co2_gap_bad_input():
     for args in ((46, 40, 10, 101, 70, 100, 40), (46, 40, 10, 70, 100, 40, 100), (46, 40, 10, 70, 70, 40, 40)):
         with pytest.raises(ValueError):
             co2_gap(*args)
+
+
+from calculator import pulmonary_artery_pulsatility_index
+
+
+def test_papi_known_values():
+    assert pulmonary_artery_pulsatility_index(25, 10, 5) == 3.0
+    assert pulmonary_artery_pulsatility_index(30, 21, 10) == 0.9
+    assert pulmonary_artery_pulsatility_index(40, 21.5, 10) == 1.85
+
+
+def test_papi_falls_with_higher_rap_or_narrower_pulse_pressure():
+    base = pulmonary_artery_pulsatility_index(40, 20, 10)
+    assert pulmonary_artery_pulsatility_index(40, 20, 20) == base / 2
+    assert pulmonary_artery_pulsatility_index(30, 20, 10) == base / 2
+
+
+def test_papi_zero_diastolic_allowed():
+    assert pulmonary_artery_pulsatility_index(20, 0, 8) == 2.5
+
+
+def test_papi_bad_input():
+    nan, inf = float("nan"), float("inf")
+    for args in ((25, 10, 0), (25, 10, -2), (25, 10, nan), (25, 10, inf), (10, 25, 5), (10, 10, 5),
+                 (25, -1, 5), (nan, 10, 5), (25, nan, 5), (inf, 10, 5)):
+        with pytest.raises(ValueError):
+            pulmonary_artery_pulsatility_index(*args)

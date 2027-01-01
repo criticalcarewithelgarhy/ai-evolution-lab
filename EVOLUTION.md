@@ -1515,3 +1515,12 @@ outcome: accepted
 metrics: lines=1320 dead=0
 note: The MAP card showed a green "Normal" for any MAP of 70–100 mmHg even when systolic pressure was low (e.g. BP 88/75: MAP 79.3), so SBP < 90 mmHg now adds a "systolic hypotension, an adequate MAP does not exclude shock" note and turns a green result to warn, changing only interpretation text and colour with the MAP value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 163 tests passing and 4 lines added (1316 → 1320: 1 in app.py, 3 in test_calculator.py); the gen-0163 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
 ---
+---
+gen: 0164
+date: 2027-01-01
+model: claude-sonnet-4-6
+idea: flag implausibly tall height in pbw
+outcome: accepted
+metrics: lines=1324 dead=0
+note: The predicted body weight card showed a green "lung-protective VT" of about 8,750 mL when height was typed in millimetres (e.g. 1700), so a height above 250 cm now gives a crit "implausibly tall, check for millimetres or an extra digit" message with no VT, changing only interpretation text and colour with the PBW value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 163 tests passing and 4 lines added (1320 → 1324: 1 in app.py, 3 in test_calculator.py); the gen-0164 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not a verified record of the model that ran.
+---

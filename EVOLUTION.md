@@ -1617,3 +1617,13 @@ outcome: accepted
 metrics: lines=2236 dead=0
 note: At age ≥ 65 a creatinine of 0.6–0.79 was flagged as a possible low-muscle-mass overestimate only in the Normal and augmented bands, so age 80, 60 kg male, Cr 0.6 -> 83.3 had no hint although Cr 0.59 (84.7) does, and all bands below 90 now carry the caveat, band and class unchanged, with tests at both cut-offs, after first folding eight unit-hint/swapped-field tests into one table (every checked value and hint kept) because lines were ≥ 2250, leaving all CrCl numerical output unchanged (git tag push was refused with HTTP 403; commit is on the branch).
 ---
+
+---
+gen: accuracy-0167
+date: 2027-01-01
+model: runtime-selected
+idea: ag-expected-paco2-winters
+outcome: rejected
+metrics: lines=2236 dead=0
+note: REJECTED — tests failed — idea: ag-expected-paco2-winters; with HCO3 < 22 the AG card never states the PaCO2 to expect (Na 140, Cl 100, HCO3 14 -> AG 26, expected 29 ± 2 by Winter's formula, so a PaCO2 of 40 is an added respiratory acidosis), and a neutral line for HCO3 5–21.9 passed all 869 existing tests and 9 of its 10 new cases, but at HCO3 21.9 binary rounding gave 40.8 where the test expected 40.9 (exactly 40.85), so it was reverted per Step 6; the gap remains open and a retry can reuse the design with Decimal half-up rounding as in corrected_anion_gap.
+---

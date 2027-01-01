@@ -20,7 +20,8 @@ function anionGap(na, cl, hco3) {
 
 function correctedAnionGap(na, cl, hco3, albumin) {
     // Figge correction: AG + 2.5 × (4.0 − albumin[g/dL])
-    if (!(albumin > 0)) throw new Error("Albumin must be > 0");
+    if (![na, cl, hco3, albumin].every(Number.isFinite)) throw new Error("Na, Cl, HCO3 and albumin must be finite numbers");
+    if (albumin <= 0) throw new Error("Albumin must be > 0");
     return Math.round((na - cl - hco3 + 2.5 * (4.0 - albumin)) * 10) / 10;
 }
 
@@ -52,6 +53,7 @@ function osmolalGap(measuredOsm, na, glucose, bun) {
 
 function correctedSodium(na, glucose) {
     // Katz correction for hyperglycemia: Na + 1.6 × (glucose[mg/dL] − 100) / 100
+    if (![na, glucose].every(Number.isFinite)) throw new Error("Na and glucose must be finite numbers");
     return Math.round((na + 1.6 * (glucose - 100) / 100) * 10) / 10;
 }
 
@@ -85,7 +87,8 @@ function modifiedShockIndex(hr, map) {
 
 function correctedCalcium(calcium, albumin) {
     // Payne correction: Ca[mg/dL] + 0.8 × (4.0 − albumin[g/dL])
-    if (!(albumin > 0)) throw new Error("Albumin must be > 0");
+    if (![calcium, albumin].every(Number.isFinite)) throw new Error("Calcium and albumin must be finite numbers");
+    if (albumin <= 0) throw new Error("Albumin must be > 0");
     return Math.round((calcium + 0.8 * (4.0 - albumin)) * 10) / 10;
 }
 

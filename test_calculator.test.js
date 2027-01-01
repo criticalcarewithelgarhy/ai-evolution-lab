@@ -807,6 +807,7 @@ test.each([
     [absoluteNeutrophilCount, [4000, 40, 10], 2], [allowableBloodLoss, [70, 40, 30, 70], 3], [reticulocyteProductionIndex, [3, 30, 45], 2],
     [cardiacPowerOutput, [60, 3]], [pulmonaryArteryPulsatilityIndex, [25, 10, 5]], [pulsePressure, [120, 80]],
     [rapidShallowBreathingIndex, [30, 250]], [arterialOxygenContent, [15, 98, 100]], [oxygenDelivery, [15, 98, 100, 5]],
+    [correctedSodium, [130, 600]], [correctedCalcium, [7.6, 2.0]], [correctedAnionGap, [140, 104, 24, 2.0]],
 ].map(([formula, args, optionalFrom = args.length]) => [formula.name, formula, args, optionalFrom]))("%s rejects missing values", (_, formula, args, optionalFrom) => {
     expect(() => formula(...args)).not.toThrow();
     for (let i = 0; i < args.length; i++) {

@@ -808,6 +808,7 @@ test.each([
     [cardiacPowerOutput, [60, 3]], [pulmonaryArteryPulsatilityIndex, [25, 10, 5]], [pulsePressure, [120, 80]],
     [rapidShallowBreathingIndex, [30, 250]], [arterialOxygenContent, [15, 98, 100]], [oxygenDelivery, [15, 98, 100, 5]],
     [correctedSodium, [130, 600]], [correctedCalcium, [7.6, 2.0]], [correctedAnionGap, [140, 104, 24, 2.0]],
+    [meldScore, [2, 1.5, 1.8]], [meldNaScore, [1, 1, 1, 130]],
     [ckdEpi2021Egfr, [1.0, 50, "male"]], [correctedPhenytoin, [10, 2.0]], [glucoseInfusionRate, [10, 42, 7]], [bunCreatinineRatio, [40, 1.5]],
 ].map(([formula, args, optionalFrom = args.length]) => [formula.name, formula, args, optionalFrom]))("%s rejects missing values", (_, formula, args, optionalFrom) => {
     expect(() => formula(...args)).not.toThrow();

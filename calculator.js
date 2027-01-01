@@ -697,6 +697,7 @@ function meldRaw(bilirubin, inr, creatinine, dialysis) {
 function meldScore(bilirubin, inr, creatinine, dialysis = false) {
     // Original MELD = 3.78 ln(bili) + 11.2 ln(INR) + 9.57 ln(Cr) + 6.43, rounded to integer;
     // values < 1 set to 1, creatinine capped at 4 mg/dL (set to 4 if dialysed >= 2x in past week)
+    if (![bilirubin, inr, creatinine].every(Number.isFinite)) throw new Error("Bilirubin, INR and creatinine must be finite numbers");
     if (bilirubin <= 0 || inr <= 0 || creatinine <= 0) throw new Error("Bilirubin, INR and creatinine must be > 0");
     return Math.round(meldRaw(bilirubin, inr, creatinine, dialysis));
 }
@@ -704,6 +705,7 @@ function meldScore(bilirubin, inr, creatinine, dialysis = false) {
 function meldNaScore(bilirubin, inr, creatinine, sodium, dialysis = false) {
     // MELD-Na (UNOS 2016): MELD(i) = 3.78 ln(bili) + 11.2 ln(INR) + 9.57 ln(Cr) + 6.43 (same floors/caps as MELD, 1 dp);
     // if MELD(i) > 11: MELD(i) + 1.32 (137 - Na) - 0.033 MELD(i) (137 - Na), Na bounded 125-137 mEq/L; rounded to integer
+    if (![bilirubin, inr, creatinine, sodium].every(Number.isFinite)) throw new Error("Bilirubin, INR, creatinine and sodium must be finite numbers");
     if (bilirubin <= 0 || inr <= 0 || creatinine <= 0 || sodium <= 0) throw new Error("Bilirubin, INR, creatinine and sodium must be > 0");
     const meldI = Math.round(meldRaw(bilirubin, inr, creatinine, dialysis) * 10) / 10;
     if (meldI <= 11) return Math.round(meldI);

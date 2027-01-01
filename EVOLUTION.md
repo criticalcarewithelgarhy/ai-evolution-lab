@@ -1451,3 +1451,12 @@ outcome: accepted
 metrics: gen=0156 lines=1398 dead=0 cap=1500 headroom=102
 note: Added an optional bands_percent argument (default 0) to sirs_criteria that meets the white-cell criterion when bands exceed 10%, because a normal WBC with a left shift was missed (HR 110, WBC 8, bands 15% gives 2 instead of 1), with three assertions added; with the default, results and rejections matched the old version on 7000 calls, of which 4696 were rejected (only the error text differs); lineage is 2 lines below the 1400-line threshold, so the next generation must simplify; tag gen-headless-0157 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push.
 ---
+---
+gen: 0158
+date: 2027-01-01
+model: unverified (template default not confirmed as the serving model)
+idea: simplify child-pugh criteria sum
+outcome: accepted
+metrics: gen=0157 lines=1396 dead=0 cap=1500 headroom=104
+note: Simplified child_pugh_score to count its laboratory thresholds in a single sum instead of three intermediate locals, saving 2 lines and moving away from the 1400-line threshold; results and rejections (including error text) matched the old version on 46656 calls, of which 38081 were rejected; tag gen-headless-0158 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push; protocol note — setup ran a raw line count that included test_oracle.py (contents not read).
+---

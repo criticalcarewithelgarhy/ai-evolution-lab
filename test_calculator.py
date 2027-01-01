@@ -3882,3 +3882,29 @@ def test_msi_bad_input():
                  (90, 120, 0), (90, 120, -5), (90, nan, 80), (90, 120, nan), (90, inf, 80)):
         with pytest.raises(ValueError):
             modified_shock_index(*args)
+
+
+from calculator import tapse_pasp_ratio
+
+
+def test_tapse_pasp_known_values():
+    assert tapse_pasp_ratio(24, 24) == 1.0
+    assert tapse_pasp_ratio(22, 40) == 0.55
+    assert tapse_pasp_ratio(15, 75) == 0.2
+
+
+def test_tapse_pasp_rises_with_tapse_and_falls_with_pressure():
+    assert tapse_pasp_ratio(20, 50) == 2 * tapse_pasp_ratio(10, 50)
+    assert tapse_pasp_ratio(20, 40) == 2 * tapse_pasp_ratio(20, 80)
+
+
+def test_tapse_in_cm_rejected():
+    with pytest.raises(ValueError, match="mm, not cm"):
+        tapse_pasp_ratio(2.2, 40)
+
+
+def test_tapse_pasp_bad_input():
+    nan, inf = float("nan"), float("inf")
+    for args in ((0, 40), (-1, 40), (nan, 40), (inf, 40), (20, 0), (20, -5), (20, nan), (20, inf)):
+        with pytest.raises(ValueError):
+            tapse_pasp_ratio(*args)

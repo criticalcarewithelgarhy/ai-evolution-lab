@@ -3416,3 +3416,19 @@ def modified_shock_index(heart_rate: float, systolic: float, diastolic: float) -
     if not 0 < diastolic < systolic < math.inf:
         raise ValueError("Systolic BP must exceed diastolic BP, and both must be positive")
     return round(heart_rate / (diastolic + (systolic - diastolic) / 3), 2)
+
+
+def tapse_pasp_ratio(tapse: float, pasp: float) -> float:
+    """
+    TAPSE/PASP ratio (mm/mmHg) = tricuspid annular plane systolic excursion / systolic pulmonary artery pressure.
+    Echocardiographic surrogate of right ventricular-pulmonary arterial coupling; lower = worse.
+    TAPSE in mm (not cm), PASP in mmHg, usually estimated from the tricuspid regurgitation jet.
+    < 0.31 = uncoupling against invasive Ees/Ea in pulmonary hypertension (Tello 2019);
+    < 0.55 = an echo sign that supports pulmonary hypertension (ESC/ERS 2022). Other cut-offs are also in use.
+    """
+    for name, v in (("TAPSE", tapse), ("PASP", pasp)):
+        if not 0 < v < math.inf:
+            raise ValueError(f"{name} must be a positive number")
+    if tapse < 4:
+        raise ValueError("TAPSE must be in mm, not cm")
+    return round(tapse / pasp, 2)

@@ -1576,3 +1576,13 @@ outcome: accepted
 metrics: lines=8978 dead=0
 note: Made _cna_interp() in app.py mark a corrected sodium below 120 or above 160 mEq/L as critical, because 108 and 175 were shown in yellow like 134 and 146, with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0168 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0169
+date: 2027-01-01
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: grade severe corrected calcium
+outcome: accepted
+metrics: lines=8993 dead=0
+note: Made _ca_interp() in app.py mark a corrected calcium below 7.6 or above 14 mg/dL as critical, because 5.5 and 16 were shown in yellow like 8.4 and 10.6, with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0169 tag push was refused with HTTP 403.
+---

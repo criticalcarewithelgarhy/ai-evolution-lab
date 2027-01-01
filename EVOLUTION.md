@@ -1607,3 +1607,13 @@ outcome: accepted
 metrics: lines=2253 dead=0
 note: Na was flagged only above 160, so Na 155, Cl 119, HCO3 24 -> AG 12 was shown green "Normal" with no sodium hint although Na > 150 usually means a significant free-water deficit, so Na 150.1–160 now says so on the raw AG line and is at least warn, AG band unchanged (mirror of the Na 120–124.9 flag), with tests at both cut-offs, after first moving the remaining hand-written test-client POSTs in eight tests onto post_form and folding the non-finite-input lambdas into tuples (no assertion removed) because lines were ≥ 2250, leaving all AG numerical output unchanged (git tag push was refused with HTTP 403; commit is on the branch).
 ---
+
+---
+gen: accuracy-0166
+date: 2027-01-01
+model: runtime-selected
+idea: crcl-reduced-bands-elderly-low-creatinine
+outcome: accepted
+metrics: lines=2236 dead=0
+note: At age ≥ 65 a creatinine of 0.6–0.79 was flagged as a possible low-muscle-mass overestimate only in the Normal and augmented bands, so age 80, 60 kg male, Cr 0.6 -> 83.3 had no hint although Cr 0.59 (84.7) does, and all bands below 90 now carry the caveat, band and class unchanged, with tests at both cut-offs, after first folding eight unit-hint/swapped-field tests into one table (every checked value and hint kept) because lines were ≥ 2250, leaving all CrCl numerical output unchanged (git tag push was refused with HTTP 403; commit is on the branch).
+---

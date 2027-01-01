@@ -440,6 +440,7 @@ def _cca_interp(v, alb=4):
 
 def _pbw_interp(v, ht=170):
     if v <= 0: return f"Height {ht:g} cm gives a PBW ≤ 0 — not interpretable; check height is in cm (not metres or inches), do not set VT from this", "crit"
+    if ht > 250: return f"Height {ht:g} cm is implausibly tall (> 250) — check for millimetres or an extra digit; do not set VT from this PBW", "crit"
     note = f" · height {ht:g} < 152.4 cm — Devine formula extrapolated below 5 ft; PBW less reliable, check VT against compliance" if ht < 152.4 else ""
     return f"Lung-protective VT: {6 * v:.0f} mL (6 mL/kg) – {8 * v:.0f} mL (8 mL/kg)" + note, "warn" if note else "normal"
 

@@ -314,3 +314,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for sbp, dbp, cls, flagged in (("88", "75", "warn", True), ("85", "40", "crit", True), ("90", "75", "normal", False), ("120", "80", "normal", False)):  # MAP 79, 55, 80, 93: a normal MAP must not hide systolic hypotension
         body = client.post("/", data={"calc": "map", "sbp": sbp, "dbp": dbp}).get_data(as_text=True)
         assert f'<div class="interp {cls}">' in body and ("systolic hypotension" in body) == flagged, (sbp, dbp)
+    for ht, cls, valid in (("1700", "crit", False), ("251", "crit", False), ("250", "normal", True)):  # millimetres or an extra digit typed as cm give a huge VT
+        body = client.post("/", data={"calc": "pbw", "pbw_ht": ht, "pbw_sex": "male"}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">' in body and ("Lung-protective VT" in body) == valid, ht

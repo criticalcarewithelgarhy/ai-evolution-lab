@@ -3402,3 +3402,17 @@ def diastolic_shock_index(heart_rate: float, diastolic: float) -> float:
         if not 0 < v < math.inf:
             raise ValueError(f"{name} must be a positive number")
     return round(heart_rate / diastolic, 2)
+
+
+def modified_shock_index(heart_rate: float, systolic: float, diastolic: float) -> float:
+    """
+    Modified shock index (MSI, Liu 2012) = heart rate / mean arterial pressure; higher = worse.
+    Heart rate /min, pressures mmHg; MAP = diastolic + (systolic - diastolic) / 3, not rounded here.
+    Cut-offs for in-hospital mortality in emergency patients vary by study: >= 1.3 and > 1.7 are both reported.
+    shock_index uses the systolic BP and diastolic_shock_index the diastolic BP instead.
+    """
+    if not 0 < heart_rate < math.inf:
+        raise ValueError("Heart rate must be a positive number")
+    if not 0 < diastolic < systolic < math.inf:
+        raise ValueError("Systolic BP must exceed diastolic BP, and both must be positive")
+    return round(heart_rate / (diastolic + (systolic - diastolic) / 3), 2)

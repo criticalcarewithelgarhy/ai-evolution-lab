@@ -3854,3 +3854,31 @@ def test_dsi_bad_input():
     for args in ((0, 50), (-1, 50), (nan, 50), (inf, 50), (100, 0), (100, -5), (100, nan), (100, inf)):
         with pytest.raises(ValueError):
             diastolic_shock_index(*args)
+
+
+from calculator import modified_shock_index
+
+
+def test_msi_known_values():
+    assert modified_shock_index(70, 120, 75) == 0.78
+    assert modified_shock_index(91, 90, 60) == 1.3
+    assert modified_shock_index(120, 80, 50) == 2.0
+
+
+def test_msi_rises_with_heart_rate_and_falls_with_either_pressure():
+    base = modified_shock_index(100, 110, 70)
+    assert modified_shock_index(130, 110, 70) > base
+    assert modified_shock_index(100, 140, 70) < base
+    assert modified_shock_index(100, 110, 85) < base
+
+
+def test_msi_lies_between_systolic_and_diastolic_shock_index():
+    assert shock_index(110, 100) < modified_shock_index(110, 100, 55) < diastolic_shock_index(110, 55)
+
+
+def test_msi_bad_input():
+    nan, inf = float("nan"), float("inf")
+    for args in ((0, 120, 80), (-1, 120, 80), (nan, 120, 80), (inf, 120, 80), (90, 80, 120), (90, 80, 80),
+                 (90, 120, 0), (90, 120, -5), (90, nan, 80), (90, 120, nan), (90, inf, 80)):
+        with pytest.raises(ValueError):
+            modified_shock_index(*args)

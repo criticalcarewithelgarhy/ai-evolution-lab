@@ -1566,3 +1566,12 @@ outcome: accepted
 metrics: lines=717 dead=0
 note: Lines were 717 (below the 720 threshold) so no deletion was needed; made mean_arterial_pressure's "Pulse pressure above 200 mmHg" error also ask "or was the leading 1 left out of the diastolic (e.g. 20 for 120)?", because 280/20 (typo for 280/120) got only "check for a typo", with cases added at the edges; 281,600 calls compared before and after showed no numerical change and 14,535 differing, all in that message; lines are still 717, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before cloning, the token insteadOf rewrite was not applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0166
+date: 2027-01-01
+model: claude-sonnet-4-6
+idea: explain-fio2-transposed-decimals
+outcome: accepted
+metrics: lines=719 dead=0
+note: Lines were 717 (below the 720 threshold) so no deletion was needed first; made pf_ratio's "FiO2 below 0.21 is less than room air — check for a typo" error also ask "or were the two decimals typed in the wrong order (e.g. 0.12 for 0.21)?" for FiO2 of exactly 0.12–0.19, where the reversed digits give a valid FiO2, because 0.12 (typo for 0.21) got only "check for a typo", with cases added at the edges; 662,700 pf_ratio calls compared before and after showed no numerical change and 14,960 differing, all in that message; lines are now 719, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before cloning, the token insteadOf rewrite was not applied, git diff --stat was run once during checkout to confirm the working tree matched the branch, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

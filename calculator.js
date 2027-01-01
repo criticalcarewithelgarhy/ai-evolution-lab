@@ -521,6 +521,7 @@ function serumAscitesAlbuminGradient(serumAlb, ascitesAlb) {
 
 function bunCreatinineRatio(bun, creatinine) {
     // BUN:creatinine ratio (both mg/dL) — > 20 suggests prerenal azotaemia or upper GI bleed; 10–20 intrinsic renal
+    if (![bun, creatinine].every(Number.isFinite)) throw new Error("BUN and creatinine must be finite numbers");
     if (bun < 0) throw new Error("BUN must be >= 0");
     if (creatinine <= 0) throw new Error("Creatinine must be > 0");
     return Math.round((bun / creatinine) * 10) / 10;
@@ -724,6 +725,7 @@ function childPughScore(bilirubin, albumin, inr, ascites, encephalopathy) {
 function ckdEpi2021Egfr(creatinine, age, sex) {
     // CKD-EPI 2021 (race-free) eGFR, mL/min/1.73 m²: 142 × min(Scr/κ, 1)^α × max(Scr/κ, 1)^−1.200 × 0.9938^age × 1.012 [female];
     // κ = 0.7 female / 0.9 male, α = −0.241 female / −0.302 male; rounded to 1 dp
+    if (![creatinine, age].every(Number.isFinite)) throw new Error("Creatinine and age must be finite numbers");
     if (creatinine <= 0 || age < 0) throw new Error("Creatinine must be > 0 and age >= 0");
     const female = isFemale(sex), k = female ? 0.7 : 0.9, a = female ? -0.241 : -0.302, r = creatinine / k;
     const egfr = 142 * Math.min(r, 1) ** a * Math.max(r, 1) ** -1.2 * 0.9938 ** age * (female ? 1.012 : 1);
@@ -744,6 +746,7 @@ function apriScore(ast, platelets, astUln = 40) {
 
 function glucoseInfusionRate(dextrosePercent, rateMlPerHour, weightKg) {
     // GIR (mg/kg/min) = dextrose % × rate (mL/h) × 10 / (weight (kg) × 60); rounded to 2 dp
+    if (![dextrosePercent, rateMlPerHour, weightKg].every(Number.isFinite)) throw new Error("Dextrose %, rate and weight must be finite numbers");
     if (dextrosePercent < 0 || rateMlPerHour < 0 || weightKg <= 0) throw new Error("Dextrose % and rate must be >= 0, weight > 0");
     return Math.round((dextrosePercent * rateMlPerHour * 10) / (weightKg * 60) * 100) / 100;
 }
@@ -764,6 +767,7 @@ function allowableBloodLoss(weightKg, initialHct, targetHct, ebvMlPerKg = 70) {
 
 function correctedPhenytoin(measured, albumin, esrd = false) {
     // Sheiner-Tozer corrected total phenytoin (mg/L) = measured / (0.2 × albumin[g/dL] + 0.1), or 0.1 × albumin + 0.1 if CrCl < 10 / ESRD; 1 dp
+    if (![measured, albumin].every(Number.isFinite)) throw new Error("Measured phenytoin and albumin must be finite numbers");
     if (measured < 0 || albumin <= 0) throw new Error("Measured phenytoin must be >= 0 and albumin > 0");
     return Math.round(measured / ((esrd ? 0.1 : 0.2) * albumin + 0.1) * 10) / 10;
 }

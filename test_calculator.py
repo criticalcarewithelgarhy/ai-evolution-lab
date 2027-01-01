@@ -2971,3 +2971,23 @@ def test_severe_corrected_calcium_is_critical(monkeypatch):
     # Milder values keep their grading
     assert ca("7.6")["ca_cls"] == "warn" and ca("14")["ca_cls"] == "warn"
     assert ca("8.5")["ca_cls"] == "normal" and ca("10.5")["ca_cls"] == "normal"
+
+
+def test_low_aims65_does_not_hide_hypotension(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def aims(sbp, age="40", albumin="4.0"):
+        data = dict(calc="aims65", aims_alb=albumin, aims_inr="1.0", aims_sbp=sbp, aims_age=age)
+        return client.post("/", data=data).get_json()
+
+    # Age 40 with SBP 60 (score 1) was shown in green as "low risk"
+    low = aims("60")
+    assert low["aims65"] == 1 and low["aims65_cls"] == "crit" and "SBP < 90" in low["aims65_interp"]
+    assert aims("89")["aims65_cls"] == "crit"
+    # An SBP of 90 or more keeps its grading, and so does a score of 2 or more
+    assert aims("90")["aims65_cls"] == "normal" and aims("120")["aims65_cls"] == "normal"
+    assert aims("80", age="70")["aims65_cls"] == "warn"
+    assert "urgent endoscopy" in aims("80", age="70", albumin="2.5")["aims65_interp"]

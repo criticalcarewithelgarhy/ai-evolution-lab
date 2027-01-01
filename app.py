@@ -3539,7 +3539,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0169 · 2027-01-01 · Improved: corrected calcium now marks severe values (&lt; 7.6 or &gt; 14 mg/dL) as critical</span>
+  <span>gen-wild-0170 · 2027-01-01 · Improved: AIMS65 now flags a systolic BP below 90 mmHg when the score is in the low-risk range</span>
   <span>{{ disclaimer }}</span>
 </footer>
 <script>
@@ -3822,10 +3822,13 @@ def _gbs_interp(v):
     if v >= 2: return f"{v} — not low risk; admit for inpatient endoscopy", "warn"
     return f"{v} — very low risk (≤ 1); consider outpatient management and endoscopy", "normal"
 
-def _aims65_interp(v):
+def _aims65_interp(v, systolic):
     mort = ("0.3", "1.2", "5.3", "10.3", "16.5", "24.5")[v]
     if v >= 3: return f"{v} — high risk (in-hospital mortality ≈ {mort}%); urgent endoscopy, consider HDU/ICU", "crit"
     if v == 2: return f"{v} — high risk (in-hospital mortality ≈ {mort}%); close monitoring and early endoscopy", "warn"
+    # Low blood pressure adds only one point: age 40 with SBP 60 (1) was shown in green as low risk
+    if systolic < 90:
+        return f"{v} — low-risk AIMS65 range, but SBP < 90 mmHg — hypotension with GI bleeding; assume haemorrhagic shock, resuscitate and arrange urgent endoscopy", "crit"
     return f"{v} — low risk (in-hospital mortality ≈ {mort}%)", "normal"
 
 
@@ -5624,9 +5627,10 @@ def index():
 
     elif calc == "aims65":
         try:
+            sbp = float(form["aims_sbp"])
             v = aims65_score(float(form["aims_alb"]), float(form["aims_inr"]), form.get("aims_ams") == "yes",
-                             float(form["aims_sbp"]), float(form["aims_age"]))
-            interp, cls = _aims65_interp(v)
+                             sbp, float(form["aims_age"]))
+            interp, cls = _aims65_interp(v, sbp)
             results.update(aims65=v, aims65_interp=interp, aims65_cls=cls)
         except Exception as e:
             results["aims65_error"] = _error_text(e)

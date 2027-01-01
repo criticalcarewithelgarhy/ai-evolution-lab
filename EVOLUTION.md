@@ -1566,3 +1566,13 @@ outcome: accepted
 metrics: lines=8963 dead=0
 note: Made _curb65_interp() in app.py flag a systolic BP below 90 mmHg when the score is 0–1, because age 40 with BP 70/40 (score 1) was shown in green as "may be suitable for outpatient care", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0167 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0168
+date: 2027-01-01
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: grade severe corrected sodium
+outcome: accepted
+metrics: lines=8978 dead=0
+note: Made _cna_interp() in app.py mark a corrected sodium below 120 or above 160 mEq/L as critical, because 108 and 175 were shown in yellow like 134 and 146, with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0168 tag push was refused with HTTP 403.
+---

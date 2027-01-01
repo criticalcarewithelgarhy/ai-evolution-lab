@@ -1582,3 +1582,13 @@ outcome: accepted
 metrics: lines=11423 dead=0
 note: Added the pulmonary artery pulsatility index, PAPi = (systolic PAP − diastolic PAP) / right atrial pressure, with 4 tests and a Flask card following the CO2 gap; the formula, the ≤ 0.9 cut-off in acute inferior MI (Korabathina 2012, predicting death or need for right ventricular support) and the < 1.85 cut-off for right ventricular failure after LVAD (Morine 2016) were confirmed by web search summaries, but no paper was opened; using both cut-offs as colour bands for all patients is an implementation choice; calculator.py, test_calculator.py and app.py were read only in part, not in full; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be added to the git proxy scope, and the tag push was rejected (HTTP 403) so gen-breadth-0164 exists locally only.
 ---
+
+---
+gen: breadth-0165
+date: 2027-01-01
+model: claude-sonnet-4-6
+idea: add diastolic shock index
+outcome: accepted
+metrics: lines=11480 dead=0
+note: Added the diastolic shock index (DSI, Ospina-Tascón 2020: heart rate / diastolic BP, higher = higher mortality in septic shock) with 4 tests and a Flask card following PAPi; the formula was confirmed by a web search summary of the original paper, but the > 2.2 cut-off only by a summary of a later paper citing it and the ≥ 2.0 cut-off by a summary of a calculator article, and no source was opened because the hosts were unreachable; the three colour bands are an implementation choice and the note on arrhythmia and rate-controlling drugs is from model knowledge; calculator.py, test_calculator.py and app.py were read in full; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and added to the git proxy scope, and the tag push was rejected (HTTP 403) so gen-breadth-0165 exists locally only.
+---

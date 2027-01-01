@@ -676,11 +676,12 @@ def curb65_score(
     return sum(map(bool, (confused, urea_mmol > 7, respiratory_rate >= 30, systolic < 90 or diastolic <= 60, age >= 65)))
 
 
-def sirs_criteria(temp_c: float, heart_rate: float, respiratory_rate: float, wbc: float, paco2: float = None) -> int:
-    """SIRS (0-4): T > 38 or < 36 °C, HR > 90, RR > 20 or PaCO2 < 32, WBC > 12 or < 4 (x10^9/L)"""
-    if min(temp_c, heart_rate, respiratory_rate, wbc) <= 0 or (paco2 is not None and paco2 <= 0):
-        raise ValueError("All inputs must be positive")
-    return sum((temp_c > 38 or temp_c < 36, heart_rate > 90, respiratory_rate > 20 or (paco2 is not None and paco2 < 32), wbc > 12 or wbc < 4))
+def sirs_criteria(temp_c: float, heart_rate: float, respiratory_rate: float, wbc: float, paco2: float = None,
+                  bands_percent: float = 0) -> int:
+    """SIRS (0-4): T > 38 or < 36 °C, HR > 90, RR > 20 or PaCO2 < 32, WBC > 12 or < 4 (x10^9/L) or bands > 10%"""
+    if min(temp_c, heart_rate, respiratory_rate, wbc) <= 0 or (paco2 is not None and paco2 <= 0) or not (0 <= bands_percent <= 100):
+        raise ValueError("All inputs must be positive and bands 0-100%")
+    return sum((temp_c > 38 or temp_c < 36, heart_rate > 90, respiratory_rate > 20 or (paco2 is not None and paco2 < 32), wbc > 12 or wbc < 4 or bands_percent > 10))
 
 
 def cha2ds2_vasc_score(age: float, sex: str, chf: bool, hypertension: bool, diabetes: bool,

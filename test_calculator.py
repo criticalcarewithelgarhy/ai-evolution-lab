@@ -1021,11 +1021,16 @@ def test_sirs_criteria():
     # All four met (PaCO2 30 satisfies respiratory criterion) → 4; normal values → 0
     assert sirs_criteria(38.5, 110, 16, 15, paco2=30) == 4
     assert sirs_criteria(37, 80, 16, 8) == 0
+    # Normal WBC 8 with > 10 % bands still meets the white-cell criterion: HR 110 + bands 15 % → 2; 10 % is not > 10 %
+    assert sirs_criteria(37, 110, 16, 8, bands_percent=15) == 2
+    assert sirs_criteria(37, 110, 16, 8, bands_percent=10) == 1
 
 
 def test_sirs_criteria_bad_input():
     with pytest.raises(ValueError):
         sirs_criteria(37, 80, 16, 0)
+    with pytest.raises(ValueError):
+        sirs_criteria(37, 80, 16, 8, bands_percent=101)
 
 
 def test_alveolar_oxygen():

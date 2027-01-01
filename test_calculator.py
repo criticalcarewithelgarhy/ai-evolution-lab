@@ -278,43 +278,33 @@ def test_ag_interp_negative_not_hypoalbuminaemia(v, corrected):
     assert "-30.0" in html and "Negative AG" in html
 
 
-@pytest.mark.parametrize("alb,hint", [(40, "g/L"), (25, "g/L"), (10.1, "g/L"), (7, "total protein"),
-                                      (0, "at least 0.5"), (-4, "at least 0.5")])
-def test_corrected_anion_gap_albumin_unit_hint(alb, hint):
-    # Albumin in g/L (40 for 4.0 g/dL) previously got "between 0 and 10 g/dL" with no unit hint
-    with pytest.raises(ValueError, match=hint):
-        corrected_anion_gap(140, 104, 24, alb)
-
-
-@pytest.mark.parametrize("fio2, hint", [(21, True), (40, True), (100, True), (1.5, False), (0.1, False), (150, False)])
-def test_pf_ratio_fio2_percent_unit_hint(fio2, hint):
-    with pytest.raises(ValueError) as e:
-        pf_ratio(80, fio2)
-    assert ("divide by 100" in str(e.value)) is hint
-    assert "between 0.21" in str(e.value)
-
-
-@pytest.mark.parametrize("h,hint", [(1.75, "metres"), (2.5, "metres"), (69, "inches"),
-                                    (40, "inches"), (39, None), (300, None)])
-def test_crcl_dosing_weight_height_unit_hint(h, hint):
-    # Height in metres (1.75) or inches (69) was rejected with no hint of the fix
-    with pytest.raises(ValueError) as e:
-        crcl_dosing_weight(70, h, "male")
-    msg = str(e.value)
-    if hint:
-        assert hint in msg
-    else:
-        assert "entered?" not in msg
-
-
-@pytest.mark.parametrize("pao2,hint", [(12, True), (8, True), (2, True), (14.9, True),
-                                       (1.5, False), (1, False)])
-def test_pf_ratio_pao2_kpa_unit_hint(pao2, hint):
-    # PaO2 in kPa (12 for 90 mmHg) was rejected with a bare "at least 15 mmHg" and no hint
-    with pytest.raises(ValueError) as e:
-        pf_ratio(pao2, 0.21)
-    assert ("kPa entered?" in str(e.value)) is hint
-    assert "at least 15 mmHg" in str(e.value)
+@pytest.mark.parametrize("call,base,hint,hinted,bare", [
+    # albumin in g/L (40 for 4.0 g/dL) or total protein entered as albumin
+    (lambda x: corrected_anion_gap(140, 104, 24, x), "Albumin must", "g/L", (40, 25, 10.1), (7, 0, -4)),
+    (lambda x: corrected_anion_gap(140, 104, 24, x), "Albumin must", "total protein", (7,), (40, 0)),
+    (lambda x: corrected_anion_gap(140, 104, 24, x), "Albumin must", "at least 0.5", (0, -4), (40, 7)),
+    # FiO2 as a percentage or as an O2 flow
+    (lambda x: pf_ratio(80, x), "between 0.21", "divide by 100", (21, 40, 100), (1.5, 0.1, 150)),
+    (lambda x: pf_ratio(80, x), "between 0.21", "L/min", (2, 15, 1.01), (16, 0.1)),
+    # PaO2 in kPa (12 for 90 mmHg)
+    (lambda x: pf_ratio(x, 0.21), "at least 15 mmHg", "kPa entered?", (12, 8, 2, 14.9), (1.5, 1)),
+    # height in metres, inches or feet (5.9 for 5'9")
+    (lambda x: crcl_dosing_weight(70, x, "male"), "between 100 and 250 cm", "metres", (1.75, 2.5), (69, 39)),
+    (lambda x: crcl_dosing_weight(70, x, "male"), "between 100 and 250 cm", "inches", (69, 40), (39, 300)),
+    (lambda x: crcl_dosing_weight(70, x, "male"), "between 100 and 250 cm", "feet entered?", (5.75, 5.9, 3, 8), (2.9, 8.1)),
+    (lambda x: crcl_dosing_weight(70, x, "male"), "between 100 and 250 cm", "entered?", (1.75, 69), (39, 300)),
+    # BP in kPa (16/9.3 = 120/70 mmHg); not a dropped DBP digit, nor SBP < DBP
+    (lambda x: mean_arterial_pressure(*x), "at least 10 mmHg", "kPa entered? multiply by 7.5",
+     ((16, 9.3), (39.9, 4)), ((120, 8), (40, 9.3), (16, 3.9), (8, 9))),
+    # Cl and HCO3 swapped; 104 / 240 is an extra digit
+    (lambda x: anion_gap(140, *x), "must", "Cl and HCO3 swapped?", ((24, 104), (14, 110), (19.9, 80)),
+     ((19.9, 79.9), (50.1, 104), (104, 240), (10, 24)))])
+def test_rejection_names_the_likely_slip(call, base, hint, hinted, bare):
+    # Unit slips and swapped fields were once rejected with no hint of the fix
+    for x in hinted + bare:
+        with pytest.raises(ValueError) as e:
+            call(x)
+        assert base in str(e.value) and (hint in str(e.value)) is (x in hinted), x
 
 
 @pytest.mark.parametrize("alb,expected", [(3.1, 14.3), (3.3, 13.8), (2.9, 14.8), (1.7, 17.8),
@@ -323,13 +313,6 @@ def test_corrected_anion_gap_exact_half_up_rounding(alb, expected):
     # Binary floats made 2.5 * (4.0 - 3.1) = 2.2499999 and round() is half-even, so
     # AG 12 + albumin 3.1 reported 14.2 instead of 14.25 -> 14.3
     assert corrected_anion_gap(140, 104, 24, alb) == expected
-
-
-@pytest.mark.parametrize("fio2, hint", [(2, True), (15, True), (1.01, True), (16, False), (0.1, False)])
-def test_pf_ratio_fio2_o2_flow_unit_hint(fio2, hint):
-    with pytest.raises(ValueError) as e:
-        pf_ratio(80, fio2)
-    assert ("L/min" in str(e.value)) == hint
 
 
 @pytest.mark.parametrize("data,hint,raw", [
@@ -367,16 +350,6 @@ def test_crcl_interp_implausibly_high(v, label, cls):
     assert text.startswith(label) and c == cls
     html = post_form({"calc": "crcl", "age": "40", "weight": "70", "creatinine": "0.15", "sex": "male"})
     assert "648.1" in html and "Implausibly high" in html and "mmol/L" in html
-
-
-@pytest.mark.parametrize("h,hint", [(5.75, True), (5.9, True), (3, True), (8, True),
-                                    (2.9, False), (8.1, False)])
-def test_crcl_dosing_weight_height_feet_unit_hint(h, hint):
-    # Height in feet (5.75, or 5.9 for 5'9") was rejected with no hint of the fix
-    with pytest.raises(ValueError) as e:
-        crcl_dosing_weight(70, h, "male")
-    assert ("feet entered?" in str(e.value)) is hint
-    assert "between 100 and 250 cm" in str(e.value)
 
 
 @pytest.mark.parametrize("v,hco3,acidosis", [(16.0, 30, False), (16.0, 22, False), (16.0, 21.9, True),
@@ -1611,19 +1584,6 @@ def test_map_interp_kpa_hint_below_sbp_40(sbp, dbp, shown):
     assert f'class="val">{v}<' in html and ("kPa entered?" in html) is (shown is not None)
 
 
-@pytest.mark.parametrize("sbp,dbp,hint", [
-    (16, 9.3, True),     # 120/70 mmHg in kPa was rejected with no hint of the fix
-    (39.9, 4, True),
-    (120, 8, False),     # dropped digit in DBP alone, not a unit slip
-    (40, 9.3, False),
-    (16, 3.9, False),
-    (8, 9, False)])      # SBP < DBP: not a consistent kPa reading
-def test_map_dbp_rejection_kpa_hint(sbp, dbp, hint):
-    with pytest.raises(ValueError, match="at least 10 mmHg") as e:
-        mean_arterial_pressure(sbp, dbp)
-    assert ("kPa entered? multiply by 7.5" in str(e.value)) is hint
-
-
 @pytest.mark.parametrize("cl,hco3,alb,acid,alk", [
     ("104", "4", "", True, False),       # HCO3 5–9.9 named the acidaemia, the more extreme 4 did not
     ("104", "4.9", "3.0", True, False),  # kept when the raw line defers to the corrected AG
@@ -1708,15 +1668,6 @@ def test_app_ag_flags_swapped_chloride_bicarbonate(cl, hco3, alb, flag):
     assert f'class="val">{anion_gap(140.0, float(cl), float(hco3))}<' in html  # numbers unchanged
     assert html.count("Cl and HCO₃ swapped?") == int(flag)
     assert not flag or 'interp crit">' in html.split('id="ag"')[1].split("swapped?")[0]
-
-
-@pytest.mark.parametrize("cl,hco3,hint", [(24, 104, True), (14, 110, True), (19.9, 80, True), (19.9, 79.9, False),
-                                          (50.1, 104, False), (104, 240, False), (10, 24, False)])
-def test_anion_gap_rejection_names_swapped_fields(cl, hco3, hint):
-    # Swapped entries beyond the limits were rejected with no hint of the cause; 104 / 240 is an extra digit
-    with pytest.raises(ValueError) as e:
-        anion_gap(140, cl, hco3)
-    assert ("Cl and HCO3 swapped?" in str(e.value)) is hint
 
 
 @pytest.mark.parametrize("data,hint", [
@@ -1994,3 +1945,23 @@ def test_app_ag_flags_hypernatraemia_above_150(na, cl, hco3, alb, flag, cls):
     assert f'class="val">{anion_gap(float(na), float(cl), float(hco3))}<' in raw  # numbers unchanged
     assert f'interp {cls}">' in raw and html.count("significant hypernatraemia") == int(flag)
     assert ("critical sodium" in html) is (float(na) > 160)
+
+
+@pytest.mark.parametrize("age,wt,cr,height,count,cls", [
+    (80, 60, 0.6, "", 1, "warn"),      # 83.3 had no overestimate hint although Cr 0.59 has one
+    (80, 40, 0.7, "", 1, "warn"),      # 47.6
+    (110, 40, 0.7, "", 1, "crit"),     # 23.8: a crit band stays crit
+    (65, 60, 0.79, "", 1, "warn"),     # both cut-offs: age 65, creatinine just below 0.8
+    (65, 60, 0.8, "", 0, "warn"),
+    (64.9, 60, 0.79, "", 0, "warn"),
+    (80, 60, 0.59, "", 0, "warn"),     # < 0.6 keeps its own caveat
+    (80, 70, 0.6, "", 0, "warn"),      # 97.2: the Normal band has its own label
+    (80, 60, 0.6, "170", 2, "warn"),   # also on the weight-adjusted line
+    (80, 70, 0.6, "160", 1, "warn")])  # raw 97.2 Normal, dosing CrCl 86.3 on adjusted weight
+def test_app_crcl_reduced_bands_elderly_low_creatinine_caveat(age, wt, cr, height, count, cls):
+    v = creatinine_clearance(age, wt, cr, "male")
+    text, c = _crcl_interp(v, cr, age)
+    assert text.startswith(_crcl_interp(v)[0]) and c == cls  # band unchanged
+    html = post_form({"calc": "crcl", "age": age, "weight": wt, "creatinine": cr, "sex": "male", "height": height})
+    assert f'class="val">{v}<' in html  # number unchanged
+    assert html.count("creatinine &lt; 0.8 mg/dL at age ≥ 65: CG can overestimate") == count

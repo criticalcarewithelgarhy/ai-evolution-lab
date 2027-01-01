@@ -552,10 +552,14 @@ def _crcl_interp(v, creatinine=None, age=None):
         return _crcl_interp(v)[0] + " — creatinine > 20 mg/dL: µmol/L entered? (÷ 88.4 for mg/dL)", "crit"
     # Renal-dosing bands (FDA). Not CKD stages: staging needs eGFR persisting > 3 months,
     # and a single ICU creatinine (e.g. in AKI) is not at steady state
-    if v < 15:   return "Kidney failure range (< 15 mL/min)", "crit"
-    if v < 30:   return "Severely reduced (15–29.9 mL/min)", "crit"
-    if v < 60:   return "Moderately reduced (30–59.9 mL/min)", "warn"
-    if v < 90:   return "Mildly reduced (60–89.9 mL/min)", "warn"
+    # The elderly creatinine < 0.8 caveat below covered only the Normal band: age 80, 60 kg male, Cr 0.6 -> 83.3 had no hint
+    # while Cr 0.59 (84.7) does; an overestimate near 60 or 30 mL/min skips a dose reduction. Band and class kept
+    low = (" — creatinine < 0.8 mg/dL at age ≥ 65: CG can overestimate (low muscle mass?), so true clearance may be lower; "
+           "consider measured urine CrCl") if None not in (age, creatinine) and age >= 65 and creatinine < 0.8 else ""
+    if v < 15:   return "Kidney failure range (< 15 mL/min)" + low, "crit"
+    if v < 30:   return "Severely reduced (15–29.9 mL/min)" + low, "crit"
+    if v < 60:   return "Moderately reduced (30–59.9 mL/min)" + low, "warn"
+    if v < 90:   return "Mildly reduced (60–89.9 mL/min)" + low, "warn"
     # ≥ 130 is augmented renal clearance (common in young septic/trauma ICU patients):
     # standard beta-lactam/vancomycin doses then give subtherapeutic levels, so not "Normal"
     # > 250 exceeds even reported augmented clearance; CG overestimates at very low creatinine

@@ -1586,3 +1586,13 @@ outcome: accepted
 metrics: lines=8993 dead=0
 note: Made _ca_interp() in app.py mark a corrected calcium below 7.6 or above 14 mg/dL as critical, because 5.5 and 16 were shown in yellow like 8.4 and 10.6, with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0169 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0170
+date: 2027-01-01
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag hypotension in low-risk aims65
+outcome: accepted
+metrics: lines=9010 dead=0
+note: Made _aims65_interp() in app.py flag a systolic BP below 90 mmHg when the score is 0–1, because age 40 with SBP 60 (score 1) was shown in green as "low risk", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0170 tag push was refused with HTTP 403.
+---

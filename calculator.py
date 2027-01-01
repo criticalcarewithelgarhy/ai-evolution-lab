@@ -151,8 +151,8 @@ def creatinine_clearance(
     """
     _require_finite(age, weight, creatinine)
     _require_positive("mg/dL", Creatinine=creatinine)
-    if creatinine < 0.1:  # 0.02–0.1 is likely mmol/L, e.g. 0.088 mmol/L (= 1.0 mg/dL)
-        raise ValueError("Creatinine below 0.1 mg/dL" + (" — was it entered in mmol/L? Enter mg/dL (1 mg/dL ≈ 0.088 mmol/L)" if creatinine >= 0.02 else " is implausible — check for a misplaced decimal"))
+    if creatinine < 0.1:  # 0.02–0.1 is likely mmol/L, e.g. 0.088 mmol/L (= 1.0 mg/dL); 0.09 (typo for 0.9) was told only about mmol/L
+        raise ValueError("Creatinine below 0.1 mg/dL" + (f" — was it entered in mmol/L, or was the decimal point misplaced (e.g. {creatinine:g} for {creatinine * 10:g})? Enter mg/dL (1 mg/dL ≈ 0.088 mmol/L)" if creatinine >= 0.02 else " is implausible — check for a misplaced decimal"))
     if 0 < weight < 20 and 20 <= creatinine <= 400:  # e.g. weight 1.0, Cr 70: values in each other's box got "was it entered in µmol/L?"
         raise ValueError("Weight below 20 kg with creatinine ≥ 20 — were the weight and creatinine fields swapped?")
     if 0 < age < 18 and 18 <= creatinine <= 120:  # e.g. age 1.2, Cr 65: values in each other's box got "was it entered in µmol/L?"

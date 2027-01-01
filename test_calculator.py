@@ -2931,3 +2931,23 @@ def test_low_curb65_does_not_hide_hypotension(monkeypatch):
     assert curb("90", "65")["curb65_cls"] == "normal" and curb("120", "80")["curb65_cls"] == "normal"
     assert "intermediate" in curb("80", "50", age="70")["curb65_interp"]
     assert "severe" in curb("80", "50", age="70", rr="32")["curb65_interp"]
+
+
+def test_severe_corrected_sodium_is_critical(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def cna(na, glucose="100"):
+        return client.post("/", data=dict(calc="cna", cna_na=na, cna_glucose=glucose)).get_json()
+
+    # 108 and 175 were shown in yellow, the same as 134 and 146
+    assert cna("108")["cna_cls"] == "crit" and "severe true hyponatraemia" in cna("108")["cna_interp"]
+    assert cna("175")["cna_cls"] == "crit" and "severe hypernatraemia" in cna("175")["cna_interp"]
+    # The corrected value is graded, not the measured one: Na 155 with glucose 600 is 163
+    assert cna("155", "600")["cna"] == 163.0 and cna("155", "600")["cna_cls"] == "crit"
+    assert cna("115", "600")["cna_cls"] == "warn"
+    # Milder values keep their grading
+    assert cna("120")["cna_cls"] == "warn" and cna("160")["cna_cls"] == "warn"
+    assert cna("135")["cna_cls"] == "normal" and cna("145")["cna_cls"] == "normal"

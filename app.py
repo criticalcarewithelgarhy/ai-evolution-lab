@@ -3539,7 +3539,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0167 · 2027-01-01 · Improved: CURB-65 now flags hypotension when the score is in the low-risk range</span>
+  <span>gen-wild-0168 · 2027-01-01 · Improved: corrected sodium now marks severe values (&lt; 120 or &gt; 160 mEq/L) as critical</span>
   <span>{{ disclaimer }}</span>
 </footer>
 <script>
@@ -3649,6 +3649,9 @@ def _aa_interp(v, pao2, paco2, age=None):
     return "Markedly elevated — significant shunt or V/Q mismatch", "crit"
 
 def _cna_interp(v):
+    # Same severe limits as the deficit cards: 108 and 175 were shown in yellow, like 134 and 146
+    if v < 120:  return "< 120 — severe true hyponatraemia; risk of seizures and cerebral oedema, assess symptoms now", "crit"
+    if v > 160:  return "> 160 — severe hypernatraemia / free water deficit; correct slowly and recheck Na often", "crit"
     if v < 135:  return "Low — true hyponatraemia", "warn"
     if v <= 145: return "Normal (135–145 mEq/L)", "normal"
     return "Elevated — hypernatraemia / free water deficit", "warn"

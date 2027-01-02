@@ -1478,3 +1478,12 @@ outcome: accepted
 metrics: gen=0159 lines=1395 dead=0 cap=1500 headroom=105
 note: Simplified winters_formula and metabolic_alkalosis_paco2 to build their ± 2 mmHg range in one expression instead of an intermediate local, saving 2 lines and moving away from the 1400-line threshold; results and rejections (including error text) matched the old version on 22002 calls, of which 2002 were rejected; tag gen-headless-0160 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push; protocol note — setup ran a raw line count that included test_oracle.py (contents not read).
 ---
+---
+gen: 0161
+date: 2027-01-02
+model: unverified (template default not confirmed as the serving model)
+idea: add target to water deficit
+outcome: accepted
+metrics: gen=0160 lines=1398 dead=0 cap=1500 headroom=102
+note: Added an optional target sodium argument (default 140) to free_water_deficit, matching sodium_deficit and bicarbonate_deficit, so a staged correction can be calculated (Na 160, 70 kg male to target 150 gives 2.8 L instead of 6.0 L), with two assertions added; with the default, results and rejections matched the old version on 51987 calls, of which 42307 were rejected (only the error text differs); lineage is 2 lines below the 1400-line threshold, so the next generation must simplify; tag gen-headless-0161 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push; protocol note — the change was compared with a saved copy of the old calculator.py, no git history used.
+---

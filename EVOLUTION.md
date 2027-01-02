@@ -1596,3 +1596,13 @@ outcome: accepted
 metrics: lines=9010 dead=0
 note: Made _aims65_interp() in app.py flag a systolic BP below 90 mmHg when the score is 0–1, because age 40 with SBP 60 (score 1) was shown in green as "low risk", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0170 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0171
+date: 2027-01-02
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag bradypnoea in low hacor
+outcome: accepted
+metrics: lines=9026 dead=0
+note: Made _hacor_interp() in app.py flag a respiratory rate below 8/min when the score is 5 or less, because HACOR gives no points for a slow rate and RR 4 (score 0) was shown in green as "low risk of NIV failure", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0171 tag push was refused with HTTP 403.
+---

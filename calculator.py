@@ -3432,3 +3432,20 @@ def tapse_pasp_ratio(tapse: float, pasp: float) -> float:
     if tapse < 4:
         raise ValueError("TAPSE must be in mm, not cm")
     return round(tapse / pasp, 2)
+
+
+def age_adjusted_d_dimer(age: float, d_dimer: float) -> tuple:
+    """
+    Age-adjusted D-dimer cut-off for suspected pulmonary embolism (ADJUST-PE, Righini 2014).
+    Cut-off = age x 10 ug/L from 50 years, 500 ug/L below; negative = D-dimer strictly below the cut-off.
+    D-dimer in ug/L (= ng/mL) fibrinogen-equivalent units (FEU); not valid for results reported in D-dimer units (DDU).
+    Use only when the clinical probability is not high / PE is unlikely (e.g. wells_pe <= 4, revised_geneva <= 10).
+    3-month failure rate with a value between 500 and the adjusted cut-off: 1 of 331 patients (0.3 %).
+    Returns (cut-off ug/L, negative).
+    """
+    if not 18 <= age <= 120:
+        raise ValueError("Age must be between 18 and 120 years")
+    if not 0 <= d_dimer < math.inf:
+        raise ValueError("D-dimer must be a non-negative number")
+    cutoff = round(age * 10, 1) if age >= 50 else 500
+    return cutoff, d_dimer < cutoff

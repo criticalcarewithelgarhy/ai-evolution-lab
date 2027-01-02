@@ -3908,3 +3908,27 @@ def test_tapse_pasp_bad_input():
     for args in ((0, 40), (-1, 40), (nan, 40), (inf, 40), (20, 0), (20, -5), (20, nan), (20, inf)):
         with pytest.raises(ValueError):
             tapse_pasp_ratio(*args)
+
+
+from calculator import age_adjusted_d_dimer
+
+
+def test_age_adjusted_d_dimer_cutoffs():
+    assert [age_adjusted_d_dimer(a, 100)[0] for a in (18, 49, 50, 51, 78)] == [500, 500, 500, 510, 780]
+
+
+def test_age_adjusted_d_dimer_boundary_is_not_negative():
+    assert age_adjusted_d_dimer(78, 779) == (780, True)
+    assert age_adjusted_d_dimer(78, 780) == (780, False)
+    assert age_adjusted_d_dimer(40, 500) == (500, False)
+
+
+def test_age_adjusted_d_dimer_changes_result_only_in_older_patients():
+    assert age_adjusted_d_dimer(75, 600)[1] and not age_adjusted_d_dimer(45, 600)[1]
+
+
+def test_age_adjusted_d_dimer_bad_input():
+    nan, inf = float("nan"), float("inf")
+    for args in ((17, 400), (121, 400), (nan, 400), (60, -1), (60, nan), (60, inf)):
+        with pytest.raises(ValueError):
+            age_adjusted_d_dimer(*args)

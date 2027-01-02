@@ -132,13 +132,17 @@ def corrected_anion_gap(
 
 
 def expected_paco2(bicarbonate: float) -> float:
-    """Winter's formula: PaCO2 (mmHg, +/- 2) expected in a compensated metabolic acidosis = 1.5 * HCO3 + 8."""
+    """
+    PaCO2 (mmHg) expected from respiratory compensation. HCO3 < 22, metabolic acidosis (Winter's formula):
+    1.5 * HCO3 + 8, +/- 2. HCO3 > 28, metabolic alkalosis: 0.7 * (HCO3 - 24) + 40, +/- 5 (less predictable).
+    """
     _require_finite(bicarbonate=bicarbonate)
-    if not (5 <= bicarbonate < 22):
-        # Not an acidosis from 22 up; below 5 the HCO3 is under most labs' reportable range
-        raise ValueError("Winter's formula applies to bicarbonate from 5 to below 22 mEq/L")
+    if not (5 <= bicarbonate < 22 or 28 < bicarbonate <= 50):
+        # 22-28 is no metabolic disorder; below 5 and above 50 the HCO3 is outside most labs' reportable range
+        raise ValueError("Expected PaCO2 applies to bicarbonate from 5 to below 22 or above 28 to 50 mEq/L")
     # Exact decimal half-up as in corrected_anion_gap: HCO3 21.9 is exactly 40.85 -> 40.9, binary floats gave 40.8
-    c = Decimal("1.5") * Decimal(repr(float(bicarbonate))) + 8
+    b = Decimal(repr(float(bicarbonate)))
+    c = Decimal("1.5") * b + 8 if b < 22 else Decimal("0.7") * (b - 24) + 40
     return float(c.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
 
 

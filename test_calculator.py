@@ -23,6 +23,18 @@ def post_form(data):
     return app.test_client().post("/", data=data).get_data(as_text=True)
 
 
+def pf_case(pao2, fio2):
+    """P/F value, its label and class, and the page shown for the same input."""
+    v = pf_ratio(pao2, fio2)
+    return v, *_pf_interp(v, pao2, fio2), post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
+
+
+def map_case(sbp, dbp):
+    """MAP value, its label and class, and the page shown for the same input."""
+    v = mean_arterial_pressure(sbp, dbp)
+    return v, *_map_interp(v, sbp, dbp), post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
+
+
 @pytest.mark.parametrize("func,args,expected", [
     (mean_arterial_pressure, (120, 80), 93.3),
     (mean_arterial_pressure, (90, 60), 70.0),
@@ -615,14 +627,12 @@ def test_raw_high_ag_defers_to_corrected_when_albumin_high(cl, hco3, alb, cls):
 ])
 def test_pf_interp_pao2_above_alveolar_maximum(pao2, fio2, flag):
     # PaO2 cannot exceed FiO2 x (760 - 47) at sea level, yet validation allows up to FiO2 x 800
-    v = pf_ratio(pao2, fio2)
-    text, cls = _pf_interp(v, pao2, fio2)
+    v, text, cls, html = pf_case(pao2, fio2)
     assert ("above the sea-level alveolar maximum" in text) == flag
     assert text.startswith(_pf_interp(v, pao2)[0])
     # 149 on room air is within 25 mmHg of the alveolar maximum: warn (gen 81), not crit
     near = not flag and pao2 > 713 * fio2 - 25
     assert cls == ("crit" if flag else "warn" if near else _pf_interp(v, pao2)[1])
-    html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert str(v) in html and ("air bubble in sample" in html) == flag
 
 
@@ -636,12 +646,10 @@ def test_pf_interp_pao2_above_alveolar_maximum(pao2, fio2, flag):
     (25, 0.21, False),    # PaO2 < 30 kPa/venous flag keeps precedence
 ])
 def test_pf_interp_pao2_near_alveolar_maximum(pao2, fio2, flag):
-    v = pf_ratio(pao2, fio2)
-    text, cls = _pf_interp(v, pao2, fio2)
+    v, text, cls, html = pf_case(pao2, fio2)
     assert ("no A–a gradient" in text) == flag
     assert text.startswith(_pf_interp(v, pao2)[0]) or not flag  # PaO2 < 30 now keeps the room-air note
     assert not flag or (cls == "warn" and "above the sea-level alveolar maximum" not in text)
-    html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert str(v) in html and ("no A–a gradient" in html) == flag
 
 
@@ -661,11 +669,9 @@ def test_ag_interp_flags_hco3_below_reportable_range(hco3, alb, flag):
                                               (120, 80, False, "normal")])
 def test_map_interp_flags_low_diastolic(sbp, dbp, flag, cls):
     # SBP 160 / DBP 35 -> MAP 76.7 was shown green "Normal" despite a diastolic < 40 mmHg
-    v = mean_arterial_pressure(sbp, dbp)
-    text, k = _map_interp(v, sbp, dbp)
+    v, text, k, html = map_case(sbp, dbp)
     assert ("DBP < 40 mmHg" in text) is flag and k == cls
     assert text.startswith(_map_interp(v)[0])
-    html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
     assert str(v) in html and ("low diastolic pressure" in html) is flag
 
 
@@ -674,12 +680,10 @@ def test_map_interp_flags_low_diastolic(sbp, dbp, flag, cls):
 def test_pf_interp_pao2_below_60_flags_respiratory_failure(pao2, fio2, flag):
     # PaO2 55 on room air (P/F 261.9) read only warn "Mild hypoxaemia" although PaO2 < 60 mmHg
     # is hypoxaemic respiratory failure; the band is kept, the reading is flagged crit
-    v = pf_ratio(pao2, fio2)
-    text, c = _pf_interp(v, pao2, fio2)
+    v, text, c, html = pf_case(pao2, fio2)
     assert ("respiratory failure" in text) is flag
     assert text.split(" ")[0] == _pf_interp(v)[0].split(" ")[0]  # same Berlin band
     assert c == ("crit" if flag else _pf_interp(v)[1])
-    html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert str(v) in html and ("hypoxaemic respiratory failure" in html) is flag
 
 
@@ -699,11 +703,9 @@ def test_ag_interp_normal_ag_high_hco3_flags_alkalosis(v, hco3, alk):
                                               (120, 80, False, "normal")])
 def test_map_interp_flags_systolic_hypotension(sbp, dbp, flag, cls):
     # SBP 88 / DBP 70 -> MAP 76 was shown green "Normal" although SBP < 90 mmHg is hypotension
-    v = mean_arterial_pressure(sbp, dbp)
-    text, k = _map_interp(v, sbp, dbp)
+    v, text, k, html = map_case(sbp, dbp)
     assert ("SBP < 90 mmHg" in text) is flag and k == cls
     assert text.startswith(_map_interp(v)[0])
-    html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
     assert str(v) in html and ("systolic hypotension" in html) is flag
 
 
@@ -736,13 +738,11 @@ def test_ag_interp_low_ag_high_hco3_flags_alkalosis(v, hco3, corrected, flag):
                                             (120, 0.3, False), (100, 0.21, False), (250, 0.5, False)])
 def test_pf_interp_flags_hyperoxaemia(pao2, fio2, flag):
     # PaO2 400 on FiO2 1.0 -> P/F 400 was shown green "Normal" despite hyperoxaemia (PaO2 > 300)
-    v = pf_ratio(pao2, fio2)
-    text, c = _pf_interp(v, pao2, fio2)
+    v, text, c, html = pf_case(pao2, fio2)
     assert ("hyperoxaemia" in text) is flag
     assert text.startswith(_pf_interp(v)[0].split(" —")[0])  # same band
     assert not flag or c == "warn"
     assert "hyperoxaemia" not in _pf_interp(v)[0]  # unchanged without PaO2
-    html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert str(v) in html and ("hyperoxaemia" in html) is flag
 
 
@@ -762,13 +762,11 @@ def test_app_crcl_raw_defers_to_weight_adjusted_band(wt, height, sex, flag):
                                           (120, 80, False), (200, 90, True)])
 def test_map_interp_flags_wide_pulse_pressure(sbp, dbp, flag):
     # SBP 170 / DBP 60 -> MAP 96.7 was shown green "Normal" despite a pulse pressure of 110 mmHg
-    v = mean_arterial_pressure(sbp, dbp)
-    text, c = _map_interp(v, sbp, dbp)
+    v, text, c, html = map_case(sbp, dbp)
     assert ("pulse pressure > 100" in text) is flag
     assert text.startswith(_map_interp(v)[0])  # same band
     assert not flag or c in ("warn", "crit")
     assert c == "crit" if sbp > 180 else True
-    html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
     assert str(v) in html and ("pulse pressure &gt; 100" in html) is flag
 
 
@@ -777,12 +775,10 @@ def test_map_interp_flags_wide_pulse_pressure(sbp, dbp, flag):
 def test_pf_interp_room_air_berlin_not_applicable(pao2, fio2, room_air):
     # Berlin ARDS requires PEEP/CPAP >= 5 cmH2O, impossible on room air, yet PaO2 55 on FiO2 0.21
     # (P/F 261.9) read "Berlin ARDS range if PEEP >= 5"; the band and class are kept, the caveat changes
-    v = pf_ratio(pao2, fio2)
-    text, c = _pf_interp(v, pao2, fio2)
+    v, text, c, html = pf_case(pao2, fio2)
     assert ("not applicable" in text) is room_air
     assert ("Berlin ARDS range if" in text) is (v <= 300 and not room_air)
     assert text.split(" ")[0] == _pf_interp(v)[0].split(" ")[0] and c == _pf_interp(v, pao2)[1]
-    html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert str(v) in html and ("on room air" in html) is room_air
 
 
@@ -842,11 +838,9 @@ def test_crcl_interp_creatinine_above_20_umol_slip(cr, flag):
                                               (70, 55, True, "crit"), (100, 92, False, "warn")])
 def test_map_interp_flags_narrow_proportional_pulse_pressure(sbp, dbp, flag, cls):
     # SBP 100 / DBP 85 -> MAP 90 was shown green "Normal" although PP / SBP < 25% means low stroke volume
-    v = mean_arterial_pressure(sbp, dbp)
-    text, k = _map_interp(v, sbp, dbp)
+    v, text, k, html = map_case(sbp, dbp)
     assert ("pulse pressure < 25% of SBP" in text) is flag and k == cls
     assert text.startswith(_map_interp(v)[0])
-    html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
     assert str(v) in html and ("pulse pressure &lt; 25% of SBP" in html) is flag
 
 
@@ -923,12 +917,10 @@ def test_ag_interp_flags_critical_bicarbonate(cl, hco3, alb, flag):
 def test_pf_interp_flags_high_fio2_wean(pao2, fio2, flag):
     # PaO2 200 on FiO2 0.6 -> P/F 333 was shown green "Normal" although FiO2 ≥ 0.6 with a PaO2 above
     # target risks oxygen toxicity; the > 300 band now prompts FiO2 weaning (warn), P/F numbers unchanged
-    v = pf_ratio(pao2, fio2)
-    text, c = _pf_interp(v, pao2, fio2)
+    v, text, c, html = pf_case(pao2, fio2)
     assert ("wean FiO₂" in text) is flag and text.split()[0] == _pf_interp(v)[0].split()[0]  # same band
     assert not flag or c == "warn"
     assert _pf_interp(v)[0] == _pf_interp(v)[0].split(" — FiO₂")[0]  # unchanged without PaO2/FiO2
-    html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert str(v) in html and ("wean FiO₂" in html) is flag
 
 
@@ -1036,11 +1028,9 @@ def test_app_crcl_age_above_92_beyond_cg_cohort(age, height, flag):
 def test_map_interp_above_130_autoregulation_flag(sbp, dbp, flag, cls):
     # SBP 175 / DBP 115 -> MAP 135 (below the SBP 180 / DBP 120 crisis cut-offs) read only warn
     # "Elevated" although MAP > 130 exceeds cerebral autoregulation; now crit, MAP unchanged
-    v = mean_arterial_pressure(sbp, dbp)
-    text, k = _map_interp(v, sbp, dbp)
+    v, text, k, html = map_case(sbp, dbp)
     assert text.startswith("Elevated (> 100 mmHg)") and ("MAP > 130" in text) is flag and k == cls
     assert _map_interp(130.0) == ("Elevated (> 100 mmHg)", "warn") and _map_interp(130.1)[1] == "crit"
-    html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
     assert str(v) in html and ("MAP &gt; 130" in html) is flag
 
 
@@ -1059,11 +1049,9 @@ def test_crcl_adj_bmi_above_80_entry_check(wt, ht, flag):
                                               (70, 63, False, "warn"), (75, 70, False, "warn")])
 def test_map_interp_flags_severe_systolic_hypotension(sbp, dbp, flag, cls):
     # SBP 68 / DBP 64 -> MAP 65.3 read only warn "Low" although SBP < 70 mmHg is peri-arrest hypotension
-    v = mean_arterial_pressure(sbp, dbp)
-    text, k = _map_interp(v, sbp, dbp)
+    v, text, k, html = map_case(sbp, dbp)
     assert ("SBP < 70 mmHg" in text) is flag and k == cls
     assert text.startswith(_map_interp(v)[0]) and "SBP < 90 mmHg" in text
-    html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
     assert str(v) in html and ("severe hypotension" in html) is flag
 
 
@@ -1137,14 +1125,12 @@ def test_band_labels_contain_one_decimal_value(v):
 def test_map_interp_pulse_pressure_exact_tie_not_flagged(sbp, dbp, phrase):
     # Binary float subtraction put exact-tie pulse pressures across the cut-off (137.7 − 127.7 =
     # 9.999…; 156.3 − 56.3 = 100.000…1; PP 26.3 vs 0.25 × 105.2), flagging values that sit on the edge
-    v = mean_arterial_pressure(sbp, dbp)
-    text, _ = _map_interp(v, sbp, dbp)
+    v, text, _, html = map_case(sbp, dbp)
     assert phrase not in text
     # just past each cut-off still flags
     s2, d2 = {"pulse pressure < 10": (137.6, 127.7), "pulse pressure > 100": (156.4, 56.3),
               "pulse pressure < 25%": (105.2, 79.0)}[phrase]
     assert phrase in _map_interp(mean_arterial_pressure(s2, d2), s2, d2)[0]
-    html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
     assert str(v) in html and phrase.replace("<", "&lt;").replace(">", "&gt;") not in html
 
 
@@ -1320,12 +1306,10 @@ def test_raw_normal_ag_masked_by_low_albumin_not_green(cl, hco3, alb, masked):
 def test_pf_interp_mid_low_pao2_kpa_hint_when_possible(pao2, fio2, hint):
     # PaO2 in kPa on O2 (45 kPa = 337.5 mmHg on FiO2 1.0) landed in 30–59.9 and read "Severe" with no unit
     # hint; the hint appears only when × 7.5 does not exceed the alveolar maximum FiO2 × 713
-    v = pf_ratio(pao2, fio2)
-    text, cls = _pf_interp(v, pao2, fio2)
+    v, text, cls, html = pf_case(pao2, fio2)
     assert ("kPa entered? (× 7.5 =" in text) is hint
     assert text.split(" ")[0] == _pf_interp(v)[0].split(" ")[0]  # same Berlin band
     assert not (pao2 < 60) or cls == "crit"
-    html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert str(v) in html and ("kPa entered? (× 7.5 =" in html) is hint
 
 
@@ -1335,12 +1319,10 @@ def test_pf_interp_mid_low_pao2_kpa_hint_when_possible(pao2, fio2, hint):
 def test_pf_low_pao2_kpa_note_only_when_possible(pao2, fio2, kpa):
     # PaO2 25 on room air read "kPa entered (× 7.5)?", yet 187.5 mmHg exceeds the room-air alveolar
     # maximum (FiO2 × 713 = 149.7); the kPa hint is now offered only when the converted value is possible
-    v = pf_ratio(pao2, fio2)
-    text, cls = _pf_interp(v, pao2, fio2)
+    v, text, cls, html = pf_case(pao2, fio2)
     assert ("kPa entered (× 7.5) or venous sample?" in text) is kpa
     assert ("venous sample or entry error? (not kPa" in text) is (not kpa)
     assert cls == "crit" and "hypoxaemic respiratory failure" in text
-    html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert str(v) in html and ("not kPa: × 7.5 = " in html) is (not kpa)
 
 
@@ -1429,10 +1411,8 @@ def test_app_crcl_raw_line_shares_bmi_caution_on_actual_weight(wt, height, cr, c
     (250, 0.6, False, "warn"),     # FiO2 >= 0.6 keeps its own weaning prompt
     (310, 0.5, False, "warn")])    # > 300 keeps its hyperoxaemia label
 def test_pf_interp_flags_pao2_above_200_below_fio2_06(pao2, fio2, flag, cls):
-    v = pf_ratio(pao2, fio2)
-    text, c = _pf_interp(v, pao2, fio2)
+    v, text, c, html = pf_case(pao2, fio2)
     assert ("PaO₂ > 200 mmHg" in text) is flag and c == cls and text.startswith("Normal (> 300)")
-    html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert f'class="val">{v}<' in html and ("above usual target" in html) is flag  # numbers unchanged
 
 
@@ -1444,11 +1424,9 @@ def test_pf_interp_flags_pao2_above_200_below_fio2_06(pao2, fio2, flag, cls):
     (150, 0.6, False),     # P/F 250 with PaO2 at an ordinary level: unchanged
     (55, 0.21, False)])    # hypoxaemic mild band: unchanged
 def test_pf_interp_mild_band_flags_pao2_above_200(pao2, fio2, flag):
-    v = pf_ratio(pao2, fio2)
-    text, c = _pf_interp(v, pao2, fio2)
+    v, text, c, html = pf_case(pao2, fio2)
     assert text.startswith("Mild") and ("titrate FiO₂ down" in text) is flag
     assert c == ("crit" if pao2 < 60 else "warn")  # class unchanged
-    html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert f'class="val">{v}<' in html and ("titrate FiO₂ down" in html) is flag  # numbers unchanged
 
 
@@ -1460,11 +1438,9 @@ def test_pf_interp_mild_band_flags_pao2_above_200(pao2, fio2, flag):
     (428, 0.6, False, "crit"),     # a bubble (~150-160 mmHg) would lower this PaO2, not raise it
     (240, 0.35, False, "warn")])   # near the ceiling (249.55)
 def test_pf_interp_air_bubble_only_when_it_could_raise_pao2(pao2, fio2, bubble, cls):
-    v = pf_ratio(pao2, fio2)
-    text, c = _pf_interp(v, pao2, fio2)
+    v, text, c, html = pf_case(pao2, fio2)
     assert ("not an air bubble" in text) is (not bubble) and c == cls
     assert "air bubble" in text and "FiO₂ underestimated" in text
-    html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert f'class="val">{v}<' in html and ("not an air bubble" in html) is (not bubble)  # numbers unchanged
 
 
@@ -1478,11 +1454,9 @@ def test_pf_interp_air_bubble_only_when_it_could_raise_pao2(pao2, fio2, bubble, 
     (150, 0.21, False, "crit"),    # ordinary PaO2 above the room-air ceiling: unchanged
     (220, 0.35, True, "warn")])    # below the ceiling flags: already prompted, once only
 def test_pf_interp_ceiling_flags_keep_pao2_above_200_prompt(pao2, fio2, flag, cls):
-    v = pf_ratio(pao2, fio2)
-    text, c = _pf_interp(v, pao2, fio2)
+    v, text, c, html = pf_case(pao2, fio2)
     assert text.count("PaO₂ > 200 mmHg: above usual target") == int(flag) and c == cls
     assert ("FiO₂ × 713" in text) is (pao2 != 220) and ("hyperoxaemia" in text) is (pao2 > 300)
-    html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert f'class="val">{v}<' in html and ("above usual target" in html) is flag  # numbers unchanged
 
 
@@ -1577,11 +1551,9 @@ def test_app_normal_ag_without_albumin_states_uncorrected(na, cl, hco3, alb, fla
     (68.0, 40.0, None),
     (120.0, 80.0, None)])
 def test_map_interp_kpa_hint_below_sbp_40(sbp, dbp, shown):
-    v = mean_arterial_pressure(sbp, dbp)
-    text, c = _map_interp(v, sbp, dbp)
+    v, text, c, html = map_case(sbp, dbp)
     assert ("kPa entered?" in text) is (shown is not None) and (shown is None or shown in text)
     assert c == ("normal" if sbp == 120 else "crit")  # class unchanged
-    html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
     assert f'class="val">{v}<' in html and ("kPa entered?" in html) is (shown is not None)
 
 
@@ -1697,10 +1669,8 @@ def test_app_html_bounds_do_not_hide_dbp_and_chloride_hints(data, hint):
     (79, 0.25, False, "warn"),      # PaO2 < 80 keeps its hypoxaemia label
     (200, 0.6, False, "warn")])     # FiO2 >= 0.6 keeps its weaning prompt
 def test_pf_interp_flags_300_to_400_on_supplemental_oxygen(pao2, fio2, flag, cls):
-    v = pf_ratio(pao2, fio2)
-    text, c = _pf_interp(v, pao2, fio2)
+    v, text, c, html = pf_case(pao2, fio2)
     assert ("mildly impaired oxygenation" in text) is flag and c == cls
-    html = post_form({"calc": "pf", "pao2": pao2, "fio2": fio2})
     assert f'class="val">{v}<' in html and ("mildly impaired oxygenation" in html) is flag  # numbers unchanged
 
 
@@ -1785,11 +1755,9 @@ def test_crcl_normal_band_elderly_low_creatinine_not_green(age, wt, cr, flag, cl
     (140, 34, False, "warn"),     # MAP 69.3: below the Normal band
     (120, 80, False, "normal")])
 def test_map_interp_flags_isolated_systolic_hypertension(sbp, dbp, flag, cls):
-    v = mean_arterial_pressure(sbp, dbp)
-    text, c = _map_interp(v, sbp, dbp)
+    v, text, c, html = map_case(sbp, dbp)
     assert ("isolated systolic hypertension" in text) is flag and c == cls
     assert text.startswith(_map_interp(v)[0])  # band unchanged
-    html = post_form({"calc": "map", "sbp": sbp, "dbp": dbp})
     assert f'class="val">{v}<' in html and ("isolated systolic hypertension" in html) is flag
 
 
@@ -1987,3 +1955,24 @@ def test_app_ag_states_expected_paco2(cl, hco3, alb, paco2):
             expected_paco2(float(hco3))
     else:
         assert expected_paco2(float(hco3)) == paco2 and f"expected PaCO₂ is {paco2} ± 2 mmHg" in html
+
+
+@pytest.mark.parametrize("cl,hco3,alb,paco2", [
+    ("95", "40", "", 51.2),       # AG 5: "metabolic alkalosis (or compensated respiratory acidosis)?" with no PaCO2
+    ("95", "40", "3.0", 51.2),    # once only when the corrected line is shown
+    ("85", "30", "", 44.2),       # AG 25, concurrent alkalosis
+    ("98", "28.5", "", 43.2),     # exactly 43.15, rounded half-up
+    ("98", "28.1", "", 42.9),     # lower cut-off
+    ("98", "28", "", None),
+    ("88", "50", "", 58.2),       # upper cut-off; above it the HCO3 is asked to be verified
+    ("88", "50.1", "", None)])
+def test_app_ag_states_expected_paco2_in_alkalosis(cl, hco3, alb, paco2):
+    html = post_form({"calc": "ag", "na": "140", "cl": cl, "hco3": hco3, "albumin": alb})
+    assert f'class="val">{anion_gap(140.0, float(cl), float(hco3))}<' in html  # numbers unchanged
+    assert html.count("metabolic alkalosis, expected PaCO₂ is") == int(paco2 is not None)
+    assert "metabolic acidosis, expected PaCO₂" not in html
+    if paco2 is None:
+        with pytest.raises(ValueError):
+            expected_paco2(float(hco3))
+    else:
+        assert expected_paco2(float(hco3)) == paco2 and f"expected PaCO₂ is {paco2} ± 5 mmHg" in html

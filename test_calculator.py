@@ -241,6 +241,8 @@ def test_corrected_sodium_bad_input():
 def test_free_water_deficit_hypernatraemia():
     # Na 160, 70 kg male → 0.6 × 70 × (160/140 − 1) = 6.0 L
     assert free_water_deficit(160, 70, "male") == 6.0
+    # Staged correction to Na 150 → 42 × (160/150 − 1) = 2.8 L, not the full 6.0 L
+    assert free_water_deficit(160, 70, "male", target=150) == 2.8
 
 
 def test_free_water_deficit_bad_sex():
@@ -253,6 +255,8 @@ def test_free_water_deficit_needs_high_sodium():
     assert free_water_deficit(140, 70, "male") == 0.0
     with pytest.raises(ValueError):
         free_water_deficit(130, 70, "male")
+    with pytest.raises(ValueError):
+        free_water_deficit(150, 70, "male", target=0)
 
 
 def test_corrected_calcium_low_albumin():

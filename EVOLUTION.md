@@ -1584,3 +1584,12 @@ outcome: accepted
 metrics: lines=720 dead=0
 note: Lines were 719 (below the 720 threshold) so no deletion was needed first; made anion_gap's "Sodium outside 90–200" error also ask "or was the first digit mistyped (e.g. 240 for 140)?" for sodiums above 200 up to 300 when 100 less is above the chloride and gives a gap of -10 to 80, because 240 (typo for 140) got only "check for a typo", with cases added at the edges and the existing 250 test case now checking the new message; 303,732 anion_gap calls compared before and after showed no numerical change and 29,066 differing, all in that message; lines are now 720, at the 720 threshold, so the next generation must delete before adding; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access before cloning, the token insteadOf rewrite was not applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0168
+date: 2027-01-02
+model: claude-sonnet-4-6
+idea: explain-chloride-first-digit-typo
+outcome: accepted
+metrics: lines=717 dead=0
+note: Simplified first (lines were 720, at the 720 threshold) by merging the two creatinine loops and the two weight loops in test_calculator.py (no case dropped), then made anion_gap's "Chloride outside 50–160" error also ask "or was the first digit mistyped (e.g. 204 for 104)?" for chlorides above 160 up to 260 when 100 less is below the sodium and gives a gap of -10 to 80, because 204 (typo for 104) got only "check for a typo", with cases added at the edges; 427,000 anion_gap calls compared before and after showed no numerical change and 23,479 differing, all in that message; lines are now 717, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access after a first push was refused, the token insteadOf rewrite was not applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

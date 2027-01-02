@@ -12,6 +12,7 @@ from calculator import (
     corrected_anion_gap,
     creatinine_clearance,
     crcl_dosing_weight,
+    expected_paco2,
     DISCLAIMER,
 )
 from app import app, _map_interp, _pf_interp, _ag_interp, _crcl_interp
@@ -1965,3 +1966,24 @@ def test_app_crcl_reduced_bands_elderly_low_creatinine_caveat(age, wt, cr, heigh
     html = post_form({"calc": "crcl", "age": age, "weight": wt, "creatinine": cr, "sex": "male", "height": height})
     assert f'class="val">{v}<' in html  # number unchanged
     assert html.count("creatinine &lt; 0.8 mg/dL at age ≥ 65: CG can overestimate") == count
+
+
+@pytest.mark.parametrize("cl,hco3,alb,paco2", [
+    ("100", "14", "", 29.0),      # AG 26: a "normal" PaCO2 of 40 is an added respiratory acidosis, never stated
+    ("100", "14", "2.0", 29.0),   # once only when the corrected line is shown
+    ("100", "14", "40", 29.0),    # kept when the albumin is rejected
+    ("115", "15", "", 30.5),      # normal-AG acidosis
+    ("104", "21.9", "", 40.9),    # upper cut-off; exactly 40.85, binary floats gave 40.8
+    ("104", "22", "", None),
+    ("104", "5", "", 15.5),       # lower cut-off
+    ("104", "4.9", "", None),
+    ("104", "24", "", None)])
+def test_app_ag_states_expected_paco2(cl, hco3, alb, paco2):
+    html = post_form({"calc": "ag", "na": "140", "cl": cl, "hco3": hco3, "albumin": alb})
+    assert f'class="val">{anion_gap(140.0, float(cl), float(hco3))}<' in html  # numbers unchanged
+    assert html.count("expected PaCO₂ is") == int(paco2 is not None)
+    if paco2 is None:
+        with pytest.raises(ValueError):
+            expected_paco2(float(hco3))
+    else:
+        assert expected_paco2(float(hco3)) == paco2 and f"expected PaCO₂ is {paco2} ± 2 mmHg" in html

@@ -131,6 +131,17 @@ def corrected_anion_gap(
     return float(c.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
 
 
+def expected_paco2(bicarbonate: float) -> float:
+    """Winter's formula: PaCO2 (mmHg, +/- 2) expected in a compensated metabolic acidosis = 1.5 * HCO3 + 8."""
+    _require_finite(bicarbonate=bicarbonate)
+    if not (5 <= bicarbonate < 22):
+        # Not an acidosis from 22 up; below 5 the HCO3 is under most labs' reportable range
+        raise ValueError("Winter's formula applies to bicarbonate from 5 to below 22 mEq/L")
+    # Exact decimal half-up as in corrected_anion_gap: HCO3 21.9 is exactly 40.85 -> 40.9, binary floats gave 40.8
+    c = Decimal("1.5") * Decimal(repr(float(bicarbonate))) + 8
+    return float(c.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+
+
 def creatinine_clearance(
     age: float, weight: float, creatinine: float, sex: str
 ) -> float:

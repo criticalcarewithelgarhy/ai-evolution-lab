@@ -10,7 +10,7 @@ import math
 from flask import Flask, request, render_template_string
 from calculator import (
     mean_arterial_pressure, pf_ratio, anion_gap,
-    creatinine_clearance, corrected_anion_gap, crcl_dosing_weight, DISCLAIMER,
+    creatinine_clearance, corrected_anion_gap, crcl_dosing_weight, expected_paco2, DISCLAIMER,
 )
 
 app = Flask(__name__)
@@ -153,6 +153,10 @@ TEMPLATE = """<!DOCTYPE html>
          line, band kept; low AG and HCO3 < 22 already ask for albumin. A rejected albumin counts as missing #}
       {% elif results.ag_uncorrected_normal %}
       <div class="interp">Not corrected for albumin: each 1 g/dL below 4.0 lowers the AG by 2.5 mEq/L, so low albumin can hide a raised AG</div>
+      {% endif %}
+      {# the labels ask for a PaCO2 but never said what to expect: HCO3 14 -> 29 ± 2, so a "normal" 40 is a second disorder #}
+      {% if results.ag_paco2 is defined %}
+      <div class="interp">If this is a metabolic acidosis, expected PaCO₂ is {{ results.ag_paco2 }} ± 2 mmHg (Winter's formula): higher suggests an added respiratory acidosis, lower an added respiratory alkalosis</div>
       {% endif %}
     </div>
     {% endif %}
@@ -694,6 +698,8 @@ def index():
             interp, cls = noted(interp, cls)
             results.update(ag=v, ag_interp=interp, ag_cls=cls,
                            ag_uncorrected_normal=8 <= v <= 12 and _num(form, "hco3") >= 22)
+            if 5 <= _num(form, "hco3") < 22:
+                results["ag_paco2"] = expected_paco2(_num(form, "hco3"))
             if form.get("albumin", "").strip():
                 c = corrected_anion_gap(_num(form, "na"), _num(form, "cl"),
                                         _num(form, "hco3"), _num(form, "albumin"))

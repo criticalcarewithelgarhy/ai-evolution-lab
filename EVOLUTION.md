@@ -1647,3 +1647,13 @@ outcome: accepted
 metrics: lines=2260 dead=0
 note: With HCO3 > 28 the AG card asks "metabolic alkalosis (or compensated respiratory acidosis)?" but never said which PaCO2 to expect (Na 140, Cl 95, HCO3 40 -> expected 51.2 ± 5, so a "normal" 40 is an added respiratory alkalosis), so the neutral line that states it for HCO3 5–21.9 now also covers HCO3 28.1–50 by 0.7 × (HCO3 − 24) + 40 with exact half-up rounding, bands and classes unchanged, with tests at both cut-offs, after first folding repeated calculate/label/post lines in 22 tests into two helpers (no assertion changed) because lines were ≥ 2250, leaving all AG numerical output unchanged (git tag push was refused with HTTP 403; commit is on the branch).
 ---
+
+---
+gen: accuracy-0170
+date: 2027-01-02
+model: runtime-selected
+idea: crcl-creatinine-10-missed-decimal
+outcome: accepted
+metrics: lines=2254 dead=0
+note: Creatinine with its decimal point missed (12 for 1.2) passes validation and read crit "Kidney failure" with no hint (age 50, 70 kg male -> CrCl 7.3 instead of 72.9, a tenfold underdose) because only > 20 mg/dL was questioned, so 10–20 mg/dL now asks "decimal point missed?" with the tenth value and says it is genuine only in advanced renal failure, band and class unchanged, with tests at both cut-offs, after first folding six AG critical-value tests into one table (all 36 cases kept) because lines were ≥ 2250, leaving all CrCl numerical output unchanged (git tag push was refused with HTTP 403; commit is on the branch).
+---

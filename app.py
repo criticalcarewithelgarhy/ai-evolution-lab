@@ -3539,7 +3539,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0170 · 2027-01-01 · Improved: AIMS65 now flags a systolic BP below 90 mmHg when the score is in the low-risk range</span>
+  <span>gen-wild-0171 · 2027-01-02 · Improved: HACOR now flags a respiratory rate below 8/min when the score is in the low-risk range</span>
   <span>{{ disclaimer }}</span>
 </footer>
 <script>
@@ -3987,7 +3987,10 @@ def _rox_interp(v, rr):
     if v >= 3.85: return "3.85–4.88 — intermediate, reassess in 1–2 h", "warn"
     return "< 3.85 — high risk of HFNC failure / intubation", "crit"
 
-def _hacor_interp(v):
+def _hacor_interp(v, rr):
+    # The score gives points only for a fast rate: respiratory depression at RR 4 was shown in green as low risk
+    if rr < 8 and v <= 5:
+        return "≤ 5, but RR < 8 — bradypnoea scores no points (sedation, opioids, fatigue); not low risk, assess ventilation and PaCO₂ now", "crit"
     if v <= 5: return "≤ 5 — low risk of NIV failure, continue NIV and reassess", "normal"
     return "> 5 — high risk of NIV failure, consider early intubation", "crit"
 
@@ -5043,7 +5046,7 @@ def index():
         try:
             keys = ("hr", "ph", "gcs", "pao2", "fio2", "rr")
             v = hacor_score(*(float(form[f"hacor_{k}"]) for k in keys))
-            interp, cls = _hacor_interp(v)
+            interp, cls = _hacor_interp(v, float(form["hacor_rr"]))
             results.update(hacor=v, hacor_interp=interp, hacor_cls=cls)
         except Exception as e:
             results["hacor_error"] = _error_text(e)

@@ -2991,3 +2991,23 @@ def test_low_aims65_does_not_hide_hypotension(monkeypatch):
     assert aims("90")["aims65_cls"] == "normal" and aims("120")["aims65_cls"] == "normal"
     assert aims("80", age="70")["aims65_cls"] == "warn"
     assert "urgent endoscopy" in aims("80", age="70", albumin="2.5")["aims65_interp"]
+
+
+def test_low_hacor_does_not_hide_bradypnoea(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def hacor(rr, gcs="15"):
+        data = dict(calc="hacor", hacor_hr="90", hacor_ph="7.36", hacor_gcs=gcs, hacor_pao2="110",
+                    hacor_fio2="0.5", hacor_rr=rr)
+        return client.post("/", data=data).get_json()
+
+    # RR 4 (score 0) was shown in green as "low risk of NIV failure"
+    low = hacor("4")
+    assert low["hacor"] == 0 and low["hacor_cls"] == "crit" and "RR < 8" in low["hacor_interp"]
+    assert hacor("7")["hacor_cls"] == "crit"
+    # A rate of 8 or more keeps its grading, and so does a score above 5
+    assert hacor("8")["hacor_cls"] == "normal" and hacor("24")["hacor_cls"] == "normal"
+    assert "high risk" in hacor("4", gcs="8")["hacor_interp"]

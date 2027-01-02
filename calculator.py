@@ -3449,3 +3449,29 @@ def age_adjusted_d_dimer(age: float, d_dimer: float) -> tuple:
         raise ValueError("D-dimer must be a non-negative number")
     cutoff = round(age * 10, 1) if age >= 50 else 500
     return cutoff, d_dimer < cutoff
+
+
+YEARS_ITEMS = [
+    ("years_dvt", "Clinical signs of deep vein thrombosis"),
+    ("years_haemoptysis", "Haemoptysis"),
+    ("years_likely", "PE is the most likely diagnosis"),
+]
+
+
+def years_algorithm(items: dict, d_dimer: float) -> tuple:
+    """
+    YEARS algorithm for suspected pulmonary embolism in adults (van der Hulle 2017).
+    items maps the YEARS_ITEMS keys to true/false; every key is required.
+    D-dimer cut-off = 1000 ug/L with no item present, 500 ug/L with one or more.
+    PE is excluded without CT only if the D-dimer is strictly below the cut-off.
+    D-dimer in ug/L (= ng/mL) fibrinogen-equivalent units (FEU), not D-dimer units (DDU).
+    3-month VTE rate after PE was ruled out at baseline: 18 of 2946 patients (0.61 %).
+    Returns (number of items, cut-off ug/L, PE excluded).
+    """
+    if set(items) != {key for key, _ in YEARS_ITEMS}:
+        raise ValueError("All three YEARS items are required")
+    if not 0 <= d_dimer < math.inf:
+        raise ValueError("D-dimer must be a non-negative number")
+    count = sum(bool(v) for v in items.values())
+    cutoff = 500 if count else 1000
+    return count, cutoff, d_dimer < cutoff

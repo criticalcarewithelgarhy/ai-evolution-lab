@@ -3932,3 +3932,34 @@ def test_age_adjusted_d_dimer_bad_input():
     for args in ((17, 400), (121, 400), (nan, 400), (60, -1), (60, nan), (60, inf)):
         with pytest.raises(ValueError):
             age_adjusted_d_dimer(*args)
+
+
+from calculator import years_algorithm, YEARS_ITEMS
+
+
+def _years(*present):
+    return {key: key in present for key, _ in YEARS_ITEMS}
+
+
+def test_years_no_items_uses_1000():
+    assert years_algorithm(_years(), 999) == (0, 1000, True)
+    assert years_algorithm(_years(), 1000) == (0, 1000, False)
+
+
+def test_years_any_single_item_uses_500():
+    for key, _ in YEARS_ITEMS:
+        assert years_algorithm(_years(key), 499) == (1, 500, True)
+        assert years_algorithm(_years(key), 500) == (1, 500, False)
+
+
+def test_years_all_items():
+    assert years_algorithm(_years(*(key for key, _ in YEARS_ITEMS)), 700) == (3, 500, False)
+
+
+def test_years_bad_input():
+    for d in (-1, float("nan"), float("inf")):
+        with pytest.raises(ValueError):
+            years_algorithm(_years(), d)
+    for items in ({}, {"years_dvt": True}, {**_years(), "other": True}):
+        with pytest.raises(ValueError):
+            years_algorithm(items, 400)

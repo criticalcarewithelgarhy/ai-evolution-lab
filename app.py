@@ -3539,7 +3539,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0171 · 2027-01-02 · Improved: HACOR now flags a respiratory rate below 8/min when the score is in the low-risk range</span>
+  <span>gen-wild-0172 · 2027-01-02 · Improved: MAP of 140 mmHg or more is now graded as severe hypertension</span>
   <span>{{ disclaimer }}</span>
 </footer>
 <script>
@@ -3573,6 +3573,8 @@ def _map_interp(v):
     if v < 65:   return "Below target — vasopressor threshold", "crit"
     if v < 70:   return "Low — monitor closely", "warn"
     if v <= 100: return "Normal (65–100 mmHg)", "normal"
+    # 180/120 gives 140: MAP 180 was shown in yellow, like 101
+    if v >= 140: return "≥ 140 — severe hypertension (≈ 180/120 or above); assess now for acute organ damage (brain, heart, aorta, kidney)", "crit"
     return "Elevated", "warn"
 
 def _pf_interp(v):

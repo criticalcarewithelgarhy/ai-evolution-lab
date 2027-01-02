@@ -3011,3 +3011,21 @@ def test_low_hacor_does_not_hide_bradypnoea(monkeypatch):
     # A rate of 8 or more keeps its grading, and so does a score above 5
     assert hacor("8")["hacor_cls"] == "normal" and hacor("24")["hacor_cls"] == "normal"
     assert "high risk" in hacor("4", gcs="8")["hacor_interp"]
+
+
+def test_severe_hypertension_map_is_critical(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def mean(sbp, dbp):
+        return client.post("/", data=dict(calc="map", sbp=sbp, dbp=dbp)).get_json()
+
+    # 240/150 (MAP 180) was shown in yellow, the same as 101
+    high = mean("240", "150")
+    assert high["map"] == 180.0 and high["map_cls"] == "crit" and "severe hypertension" in high["map_interp"]
+    assert mean("180", "120")["map"] == 140.0 and mean("180", "120")["map_cls"] == "crit"
+    # Other values keep their grading
+    assert mean("179", "120")["map_cls"] == "warn" and mean("141", "81")["map_cls"] == "warn"
+    assert mean("140", "80")["map_cls"] == "normal" and mean("90", "50")["map_cls"] == "crit"

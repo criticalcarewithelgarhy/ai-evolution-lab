@@ -810,6 +810,11 @@ test.each([
     [correctedSodium, [130, 600]], [correctedCalcium, [7.6, 2.0]], [correctedAnionGap, [140, 104, 24, 2.0]],
     [meldScore, [2, 1.5, 1.8]], [meldNaScore, [1, 1, 1, 130]],
     [ckdEpi2021Egfr, [1.0, 50, "male"]], [correctedPhenytoin, [10, 2.0]], [glucoseInfusionRate, [10, 42, 7]], [bunCreatinineRatio, [40, 1.5]],
+    [sfRatio, [94, 0.4]], [roxIndex, [92, 0.5, 20]], [hendersonHasselbalchPh, [24, 40]], [alkalosisExpectedPco2, [34]],
+    [respiratoryAcidosisExpectedHco3, [60]], [respiratoryAlkalosisExpectedHco3, [30]],
+    [idealBodyWeight, [175, "male"]], [protectiveTidalVolume, [175, "male", 6], 2], [tidalVolumePerKg, [500, 175, "male"]], [adjustedBodyWeight, [175, "male", 100]],
+    [bodySurfaceArea, [180, 80]], [bodyMassIndex, [175, 70]], [cardiacIndex, [5, 180, 80]], [parklandFluid, [70, 40]], [maintenanceFluidRate, [70]],
+    [qtcBazett, [400, 100]], [qtcFridericia, [400, 100]], [pulsePressureVariation, [55, 45]], [strokeVolume, [5.0, 70]],
 ].map(([formula, args, optionalFrom = args.length]) => [formula.name, formula, args, optionalFrom]))("%s rejects missing values", (_, formula, args, optionalFrom) => {
     expect(() => formula(...args)).not.toThrow();
     for (let i = 0; i < args.length; i++) {

@@ -59,7 +59,7 @@ function correctedSodium(na, glucose) {
 
 function sfRatio(spo2, fio2) {
     // SpO2/FiO2 ratio — non-invasive P/F surrogate (S/F 315 ≈ P/F 300; valid only when SpO2 ≤ 97%)
-    if (fio2 <= 0 || fio2 > 1) throw new Error("FiO2 must be in (0, 1]");
+    if (!(fio2 > 0 && fio2 <= 1)) throw new Error("FiO2 must be in (0, 1]");
     if (!(spo2 > 0 && spo2 <= 100)) throw new Error("SpO2 must be in (0, 100]");
     return Math.round((spo2 / fio2) * 10) / 10;
 }
@@ -108,8 +108,8 @@ function freeWaterDeficit(na, weight, sex) {
 
 function roxIndex(spo2, fio2, rr) {
     // ROX index: (SpO2 / FiO2) / RR — HFNC success predictor (≥ 4.88 favourable)
-    if (fio2 <= 0 || fio2 > 1) throw new Error("FiO2 must be in (0, 1]");
-    if (rr <= 0) throw new Error("RR must be > 0");
+    if (!(fio2 > 0 && fio2 <= 1)) throw new Error("FiO2 must be in (0, 1]");
+    if (!(rr > 0)) throw new Error("RR must be > 0");
     if (!(spo2 > 0 && spo2 <= 100)) throw new Error("SpO2 must be in (0, 100]");
     return Math.round((spo2 / fio2 / rr) * 100) / 100;
 }
@@ -124,7 +124,7 @@ function oxygenationIndex(fio2, mpaw, pao2) {
 
 function idealBodyWeight(heightCm, sex) {
     // Devine IBW (kg): 50 (male) or 45.5 (female) + 2.3 × (height[in] − 60) — used for lung-protective tidal volume
-    if (heightCm <= 0) throw new Error("Height must be > 0");
+    if (!(heightCm > 0)) throw new Error("Height must be > 0");
     const base = isFemale(sex) ? 45.5 : 50;
     const ibw = Math.round((base + 2.3 * (heightCm / 2.54 - 60)) * 10) / 10;
     if (ibw <= 0) throw new Error("Height too short for the Devine formula (IBW must be > 0)");
@@ -133,19 +133,19 @@ function idealBodyWeight(heightCm, sex) {
 
 function protectiveTidalVolume(heightCm, sex, mlPerKg = 6) {
     // Lung-protective tidal volume (mL): mlPerKg (default 6, ARDSNet range 4–8) × Devine IBW
-    if (mlPerKg < 4 || mlPerKg > 8) throw new Error("mL/kg must be in [4, 8]");
+    if (!(mlPerKg >= 4 && mlPerKg <= 8)) throw new Error("mL/kg must be in [4, 8]");
     return Math.round(mlPerKg * idealBodyWeight(heightCm, sex));
 }
 
 function tidalVolumePerKg(vt, heightCm, sex) {
     // Tidal volume per kg predicted body weight (mL/kg): Vt[mL] / Devine IBW — ARDSNet target ≤ 6–8; > 8 risks volutrauma
-    if (vt <= 0) throw new Error("Vt must be > 0");
+    if (!(vt > 0)) throw new Error("Vt must be > 0");
     return Math.round((vt / idealBodyWeight(heightCm, sex)) * 10) / 10;
 }
 
 function adjustedBodyWeight(heightCm, sex, weightKg) {
     // Adjusted body weight (kg): IBW + 0.4 × (actual − IBW) — dosing weight for obese patients (e.g. aminoglycosides)
-    if (weightKg <= 0) throw new Error("Weight must be > 0");
+    if (!(weightKg > 0)) throw new Error("Weight must be > 0");
     const ibw = idealBodyWeight(heightCm, sex);
     return Math.round((ibw + 0.4 * (weightKg - ibw)) * 10) / 10;
 }
@@ -255,19 +255,19 @@ function fickCardiacOutput(vo2, hb, sao2, svo2) {
 
 function bodySurfaceArea(heightCm, weightKg) {
     // Mosteller BSA (m²): √(height[cm] × weight[kg] / 3600) — used for cardiac index and drug dosing
-    if (heightCm <= 0 || weightKg <= 0) throw new Error("Height and weight must be > 0");
+    if (!(heightCm > 0) || !(weightKg > 0)) throw new Error("Height and weight must be > 0");
     return Math.round(Math.sqrt(heightCm * weightKg / 3600) * 100) / 100;
 }
 
 function bodyMassIndex(heightCm, weightKg) {
     // Body mass index (kg/m²): weight[kg] / height[m]² — ≥ 30 obese; flags need for IBW/ABW-based dosing
-    if (heightCm <= 0 || weightKg <= 0) throw new Error("Height and weight must be > 0");
+    if (!(heightCm > 0) || !(weightKg > 0)) throw new Error("Height and weight must be > 0");
     return Math.round((weightKg / (heightCm / 100) ** 2) * 10) / 10;
 }
 
 function cardiacIndex(co, heightCm, weightKg) {
     // Cardiac index (L/min/m²): CO[L/min] / Mosteller BSA — normal 2.5–4.0, < 2.2 suggests cardiogenic shock
-    if (co <= 0) throw new Error("CO must be > 0");
+    if (!(co > 0)) throw new Error("CO must be > 0");
     return Math.round((co / bodySurfaceArea(heightCm, weightKg)) * 100) / 100;
 }
 
@@ -330,23 +330,23 @@ function sodiumDeficit(na, weight, sex, target = 130) {
 
 function parklandFluid(weight, tbsa) {
     // Parkland burn resuscitation (mL crystalloid, first 24 h): 4 × weight[kg] × %TBSA — half in first 8 h from injury
-    if (weight <= 0) throw new Error("Weight must be > 0");
-    if (tbsa <= 0 || tbsa > 100) throw new Error("TBSA must be in (0, 100]");
+    if (!(weight > 0)) throw new Error("Weight must be > 0");
+    if (!(tbsa > 0 && tbsa <= 100)) throw new Error("TBSA must be in (0, 100]");
     const total = Math.round(4 * weight * tbsa);
     return { total, first8h: Math.round(total / 2) };
 }
 
 function qtcBazett(qt, hr) {
     // Bazett-corrected QT (ms): QT[ms] / √(RR[s]), RR = 60 / HR — > 500 ms high torsades risk
-    if (hr <= 0) throw new Error("HR must be > 0");
-    if (qt <= 0) throw new Error("QT must be > 0");
+    if (!(hr > 0)) throw new Error("HR must be > 0");
+    if (!(qt > 0)) throw new Error("QT must be > 0");
     return Math.round(qt / Math.sqrt(60 / hr));
 }
 
 function qtcFridericia(qt, hr) {
     // Fridericia-corrected QT (ms): QT[ms] / ∛(RR[s]), RR = 60 / HR — less over-correction than Bazett at high HR
-    if (hr <= 0) throw new Error("HR must be > 0");
-    if (qt <= 0) throw new Error("QT must be > 0");
+    if (!(hr > 0)) throw new Error("HR must be > 0");
+    if (!(qt > 0)) throw new Error("QT must be > 0");
     return Math.round(qt / Math.cbrt(60 / hr));
 }
 
@@ -411,15 +411,15 @@ function urineOutputRate(volume, weight, hours) {
 
 function pulsePressureVariation(ppMax, ppMin) {
     // Pulse pressure variation (%): (PPmax − PPmin) / ((PPmax + PPmin) / 2) × 100 — > 13% predicts fluid responsiveness (controlled ventilation, sinus rhythm, Vt ≥ 8 mL/kg)
-    if (ppMin <= 0) throw new Error("PPmin must be > 0");
-    if (ppMax < ppMin) throw new Error("PPmax must be >= PPmin");
+    if (!(ppMin > 0)) throw new Error("PPmin must be > 0");
+    if (!(ppMax >= ppMin)) throw new Error("PPmax must be >= PPmin");
     return Math.round(((ppMax - ppMin) / ((ppMax + ppMin) / 2)) * 100 * 10) / 10;
 }
 
 function strokeVolume(co, hr) {
     // Stroke volume (mL/beat): CO[L/min] × 1000 / HR — normal 60–100; low SV with tachycardia suggests hypovolaemia or pump failure
-    if (hr <= 0) throw new Error("HR must be > 0");
-    if (co <= 0) throw new Error("CO must be > 0");
+    if (!(hr > 0)) throw new Error("HR must be > 0");
+    if (!(co > 0)) throw new Error("CO must be > 0");
     return Math.round((co * 1000 / hr) * 10) / 10;
 }
 
@@ -445,7 +445,7 @@ function pco2Gap(pvco2, paco2) {
 
 function hendersonHasselbalchPh(hco3, paco2) {
     // Calculated pH: 6.1 + log10(HCO3 / (0.03 × PaCO2)) — checks internal consistency of a blood gas
-    if (hco3 <= 0 || paco2 <= 0) throw new Error("HCO3 and PaCO2 must be > 0");
+    if (!(hco3 > 0) || !(paco2 > 0)) throw new Error("HCO3 and PaCO2 must be > 0");
     return Math.round((6.1 + Math.log10(hco3 / (0.03 * paco2))) * 100) / 100;
 }
 
@@ -529,7 +529,7 @@ function bunCreatinineRatio(bun, creatinine) {
 
 function maintenanceFluidRate(weight) {
     // Holliday-Segar 4-2-1 rule (mL/h): 4/kg for first 10 kg, 2/kg for next 10 kg, 1/kg thereafter
-    if (weight <= 0) throw new Error("Weight must be > 0");
+    if (!(weight > 0)) throw new Error("Weight must be > 0");
     const rate = weight <= 10 ? 4 * weight : weight <= 20 ? 40 + 2 * (weight - 10) : 60 + (weight - 20);
     return Math.round(rate * 10) / 10;
 }
@@ -559,7 +559,7 @@ function pfpRatio(pao2, fio2, peep) {
 
 function alkalosisExpectedPco2(hco3) {
     // Expected PaCO2 in metabolic alkalosis (mmHg): 0.7 × HCO3 + 21 (± 2) — measured above range suggests concurrent respiratory acidosis
-    if (hco3 <= 0) throw new Error("HCO3 must be > 0");
+    if (!(hco3 > 0)) throw new Error("HCO3 must be > 0");
     return Math.round((0.7 * hco3 + 21) * 10) / 10;
 }
 
@@ -574,14 +574,14 @@ function adrogueMadiasSodiumChange(na, infusateNa, weight, sex, infusateK = 0) {
 
 function respiratoryAcidosisExpectedHco3(paco2, chronic = false) {
     // Expected HCO3 (mEq/L) in respiratory acidosis: 24 + k × (PaCO2 − 40), k = 0.1 acute or 0.35 chronic — deviation suggests a mixed disorder
-    if (paco2 <= 0) throw new Error("PaCO2 must be > 0");
+    if (!(paco2 > 0)) throw new Error("PaCO2 must be > 0");
     const k = chronic ? 0.35 : 0.1;
     return Math.round((24 + k * (paco2 - 40)) * 10) / 10;
 }
 
 function respiratoryAlkalosisExpectedHco3(paco2, chronic = false) {
     // Expected HCO3 (mEq/L) in respiratory alkalosis: 24 − k × (40 − PaCO2), k = 0.2 acute or 0.4 chronic — deviation suggests a mixed disorder
-    if (paco2 <= 0) throw new Error("PaCO2 must be > 0");
+    if (!(paco2 > 0)) throw new Error("PaCO2 must be > 0");
     const k = chronic ? 0.4 : 0.2;
     return Math.round((24 - k * (40 - paco2)) * 10) / 10;
 }

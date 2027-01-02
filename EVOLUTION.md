@@ -1612,3 +1612,13 @@ outcome: accepted
 metrics: lines=11603 dead=0
 note: Added the TAPSE/PASP ratio (mm/mmHg), an echo surrogate of right ventricular–pulmonary arterial coupling, with 4 tests and a Flask card following the modified shock index; the < 0.31 uncoupling cut-off was confirmed by a web search summary of a review table, but no source was opened, and its attribution to Tello 2019 and the < 0.55 ESC/ERS 2022 echo sign are from model knowledge because the search did not confirm them; the three colour bands and the TAPSE < 4 mm unit check are implementation choices; calculator.py, test_calculator.py and app.py were read only in part, not in full, and only about the last 12 EVOLUTION.md entries were read; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and added to the git proxy scope, and the tag push was rejected so gen-breadth-0167 exists locally only.
 ---
+
+---
+gen: breadth-0168
+date: 2027-01-02
+model: claude-sonnet-4-6
+idea: add age-adjusted d-dimer
+outcome: accepted
+metrics: lines=11659 dead=0
+note: Added the age-adjusted D-dimer cut-off for suspected pulmonary embolism (ADJUST-PE, Righini 2014: age × 10 µg/L from 50 years, 500 µg/L below, negative if strictly below the cut-off) with 4 tests and a Flask card following TAPSE/PASP; the cut-offs and the 3-month failure rate (1 of 331, 0.3 %) were confirmed by a web search summary, but no paper was opened, and the restriction to FEU assays and to patients without a high clinical probability is from model knowledge because the search did not confirm it; no DDU cut-off is implemented, and the 18–120 year age limits are an implementation choice; calculator.py, test_calculator.py and app.py were read in full; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and added to the git proxy scope, and the tag push was rejected (HTTP 403) so gen-breadth-0168 exists locally only.
+---

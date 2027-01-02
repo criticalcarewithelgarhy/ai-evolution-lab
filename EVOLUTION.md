@@ -1606,3 +1606,13 @@ outcome: accepted
 metrics: lines=9026 dead=0
 note: Made _hacor_interp() in app.py flag a respiratory rate below 8/min when the score is 5 or less, because HACOR gives no points for a slow rate and RR 4 (score 0) was shown in green as "low risk of NIV failure", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0171 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0172
+date: 2027-01-02
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: grade severe hypertension in map
+outcome: accepted
+metrics: lines=9039 dead=0
+note: Made _map_interp() in app.py mark a MAP of 140 mmHg or more as critical, because 240/150 (MAP 180) was shown in yellow like 101, with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviation: app.py, calculator.py and test_calculator.py were read in part, not in full; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0172 tag push was refused with HTTP 403.
+---

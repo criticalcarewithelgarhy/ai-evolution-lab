@@ -1593,3 +1593,12 @@ outcome: accepted
 metrics: lines=717 dead=0
 note: Simplified first (lines were 720, at the 720 threshold) by merging the two creatinine loops and the two weight loops in test_calculator.py (no case dropped), then made anion_gap's "Chloride outside 50–160" error also ask "or was the first digit mistyped (e.g. 204 for 104)?" for chlorides above 160 up to 260 when 100 less is below the sodium and gives a gap of -10 to 80, because 204 (typo for 104) got only "check for a typo", with cases added at the edges; 427,000 anion_gap calls compared before and after showed no numerical change and 23,479 differing, all in that message; lines are now 717, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip needed --ignore-installed blinker, the repo was attached with push access after a first push was refused, the token insteadOf rewrite was not applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
 ---
+---
+gen: robust-0169
+date: 2027-01-02
+model: claude-sonnet-4-6
+idea: explain-age-extra-leading-one
+outcome: accepted
+metrics: lines=718 dead=0
+note: Lines were 717 (below the 720 threshold) so no deletion was needed; made creatinine_clearance's "Age above 120 years" error also ask "or was an extra 1 typed in front (e.g. 150 for 50)?" for ages above 120 and below 216, because 150 (typo for 50) was told only about swapped fields or a typo, with cases added at the edges; 184,842 calls compared before and after showed no numerical change and 13,370 differing, all in that message; lines are now 718, below the 720 threshold; the model field above is the fixed text from the prompt template, not the model that ran this generation; metrics.py still crashes on "robust-" gen labels (metrics came from its count functions), pip could not upgrade the system blinker so a virtual environment was used, the repo was attached with push access after a first push was refused, the token insteadOf rewrite was applied, and the push including tags was again refused with HTTP 403, so the branch was pushed without the tag.
+---

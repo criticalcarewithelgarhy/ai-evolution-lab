@@ -323,3 +323,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for key, hco3, cls, flagged in (("ag", "40", "warn", True), ("cag", "40", "warn", True), ("ag", "26", "normal", False), ("ag", "15", "warn", False)):  # AG 10 throughout; a normal gap must not hide a metabolic alkalosis
         body = client.post("/", data={"calc": key, **{("" if key == "ag" else "cag_") + k: v for k, v in (("na", "140"), ("cl", str(130 - int(hco3))), ("hco3", hco3))}, "albumin": "4"}).get_data(as_text=True)
         assert f'<div class="interp {cls}">Normal' in body and ("metabolic alkalosis or" in body) == flagged, (key, hco3)
+    for hco3, paco2, cls, flagged in (("4", "14", "crit", True), ("4", "", "crit", True), ("10", "23", "normal", False), ("4", "8", "crit", True)):  # appropriate compensation must not hide a severe acidosis
+        body = client.post("/", data={"calc": "win", "win_hco3": hco3, "win_paco2": paco2}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">' in body and ("severe metabolic acidosis" in body) == flagged, (hco3, paco2)

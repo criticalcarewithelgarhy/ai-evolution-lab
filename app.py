@@ -397,13 +397,14 @@ def _cna_interp(v, hillier=None, glucose=100):
     if v <= 150: return "Mild hypernatraemia" + note, warn
     return "Severe hypernatraemia (> 150 mEq/L)" + note, "crit"
 
-def _win_interp(expected, measured, inapplicable=""):
+def _win_interp(expected, measured, inapplicable="", severe=""):
     if inapplicable: return f"{inapplicable} — compensation formula does not apply", "warn"
     rng = f"expected range {expected - 2:.1f}–{expected + 2:.1f} mmHg"
-    if measured is None: return "E" + rng[1:], "normal"
-    if measured > expected + 2: return f"PaCO₂ {measured:g} above {rng} — concomitant respiratory acidosis", "crit"
-    if measured < expected - 2: return f"PaCO₂ {measured:g} below {rng} — concomitant respiratory alkalosis", "warn"
-    return f"Appropriate respiratory compensation ({rng})", "normal"
+    ok = "crit" if severe else "normal"
+    if measured is None: return "E" + rng[1:] + severe, ok
+    if measured > expected + 2: return f"PaCO₂ {measured:g} above {rng} — concomitant respiratory acidosis" + severe, "crit"
+    if measured < expected - 2: return f"PaCO₂ {measured:g} below {rng} — concomitant respiratory alkalosis" + severe, "crit" if severe else "warn"
+    return f"Appropriate respiratory compensation ({rng})" + severe, ok
 
 def _dr_interp(v, ag=None, hco3=10):
     note = "" if ag is None else f" · AG {ag:.1f}" + (" — AG not elevated (≤ 12), Δ/Δ not applicable" if ag <= 12 else "")
@@ -672,7 +673,8 @@ CALCS = {
     "cna": (lambda f: corrected_sodium(_n(f, "cna_na"), _n(f, "glucose")), _cna_interp,
             lambda f: corrected_sodium(_n(f, "cna_na"), _n(f, "glucose"), 2.4), lambda f: _n(f, "glucose")),
     "win": (lambda f: winters_formula(_n(f, "win_hco3")), _win_interp, lambda f: _opt(f, "win_paco2"),
-            lambda f: "HCO₃⁻ ≥ 22 mEq/L, no metabolic acidosis" if _n(f, "win_hco3") >= 22 else ""),
+            lambda f: "HCO₃⁻ ≥ 22 mEq/L, no metabolic acidosis" if _n(f, "win_hco3") >= 22 else "",
+            lambda f: f" · HCO₃⁻ {_n(f, 'win_hco3'):g} < 10 mEq/L — severe metabolic acidosis even if compensated, check pH and AG" if _n(f, "win_hco3") < 10 else ""),
     "malk": (lambda f: alkalosis_expected_paco2(_n(f, "malk_hco3")), _win_interp, lambda f: _opt(f, "malk_paco2"),
              lambda f: "HCO₃⁻ ≤ 26 mEq/L, no metabolic alkalosis" if _n(f, "malk_hco3") <= 26 else ""),
     "dr": (lambda f: delta_ratio(_n(f, "dr_na"), _n(f, "dr_cl"), _n(f, "dr_hco3")), _dr_interp,

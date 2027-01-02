@@ -556,6 +556,12 @@ def _crcl_interp(v, creatinine=None, age=None):
     # age 80, 50 kg -> CrCl 1.2 "Kidney failure" instead of ~104, a false renal-failure underdosing)
     if creatinine is not None and creatinine > 20:
         return _crcl_interp(v)[0] + " — creatinine > 20 mg/dL: µmol/L entered? (÷ 88.4 for mg/dL)", "crit"
+    # A missed decimal point lands at 10–20 (12 for 1.2: age 50, 70 kg male -> CrCl 7.3 "Kidney failure" instead of 72.9, a
+    # tenfold underdose) with no hint; genuine in advanced renal failure, so ask to verify, band and class kept
+    if creatinine is not None and creatinine >= 10:
+        text, cls = _crcl_interp(v, age=age)
+        return text + (f" — creatinine ≥ 10 mg/dL: decimal point missed? ({creatinine / 10:.3g} mg/dL would give a tenfold "
+                       "higher CrCl); verify, genuine only in advanced renal failure"), cls
     # Renal-dosing bands (FDA). Not CKD stages: staging needs eGFR persisting > 3 months,
     # and a single ICU creatinine (e.g. in AKI) is not at steady state
     # The elderly creatinine < 0.8 caveat below covered only the Normal band: age 80, 60 kg male, Cr 0.6 -> 83.3 had no hint

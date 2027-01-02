@@ -89,15 +89,13 @@ def winters_formula(bicarbonate: float) -> tuple:
     """Expected PaCO2 in metabolic acidosis = 1.5 * HCO3 + 8 (± 2), mmHg"""
     if bicarbonate <= 0:
         raise ValueError("Bicarbonate must be positive")
-    expected = 1.5 * bicarbonate + 8
-    return (round(expected - 2, 1), round(expected + 2, 1))
+    return tuple(round(1.5 * bicarbonate + 8 + margin, 1) for margin in (-2, 2))
 
 
 def metabolic_alkalosis_paco2(bicarbonate: float) -> tuple:
     """Expected PaCO2 in metabolic alkalosis = 0.7 * HCO3 + 21 (± 2), mmHg"""
     winters_formula(bicarbonate)  # validates HCO3
-    expected = 0.7 * bicarbonate + 21
-    return (round(expected - 2, 1), round(expected + 2, 1))
+    return tuple(round(0.7 * bicarbonate + 21 + margin, 1) for margin in (-2, 2))
 
 
 def delta_ratio(sodium: float, chloride: float, bicarbonate: float, albumin: float = 4.0) -> float:

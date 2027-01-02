@@ -3475,3 +3475,21 @@ def years_algorithm(items: dict, d_dimer: float) -> tuple:
     count = sum(bool(v) for v in items.values())
     cutoff = 500 if count else 1000
     return count, cutoff, d_dimer < cutoff
+
+
+def occlusion_pressure_effort(delta_pocc: float, peak_pressure: float, peep: float) -> tuple:
+    """
+    Inspiratory effort and lung stress in assisted ventilation from the occlusion pressure (Bertoni 2019).
+    delta_pocc = size of the airway pressure drop below PEEP during an end-expiratory occlusion, as a positive number.
+    Predicted Pmus = 3/4 x delta_pocc.
+    Predicted dynamic transpulmonary driving pressure = (peak pressure - PEEP) + 2/3 x delta_pocc.
+    Peak pressure comes from a normal, non-occluded breath. All pressures in cmH2O.
+    Studied detection limits: Pmus > 10 and transpulmonary driving pressure > 15 cmH2O.
+    Detects likely excess; too imprecise to replace oesophageal manometry.
+    Returns (predicted Pmus, predicted dynamic transpulmonary driving pressure).
+    """
+    if not 0 <= delta_pocc < math.inf:
+        raise ValueError("Occlusion pressure must be entered as a non-negative number")
+    if not 0 <= peep <= peak_pressure < math.inf:
+        raise ValueError("Peak pressure must be at least PEEP, and PEEP must be non-negative")
+    return round(0.75 * delta_pocc, 1), round(peak_pressure - peep + 2 / 3 * delta_pocc, 1)

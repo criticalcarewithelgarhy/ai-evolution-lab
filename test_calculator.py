@@ -3963,3 +3963,30 @@ def test_years_bad_input():
     for items in ({}, {"years_dvt": True}, {**_years(), "other": True}):
         with pytest.raises(ValueError):
             years_algorithm(items, 400)
+
+
+from calculator import occlusion_pressure_effort
+
+
+def test_pocc_known_values():
+    # Pmus = 0.75 x 12 = 9; transpulmonary = (20 - 8) + 8 = 20
+    assert occlusion_pressure_effort(12, 20, 8) == (9.0, 20.0)
+    assert occlusion_pressure_effort(20, 15, 5) == (15.0, 23.3)
+
+
+def test_pocc_without_effort_equals_airway_driving_pressure():
+    assert occlusion_pressure_effort(0, 18, 8) == (0.0, 10.0)
+    assert occlusion_pressure_effort(9, 5, 5) == (6.8, 6.0)
+
+
+def test_pocc_support_changes_only_lung_stress():
+    low, high = occlusion_pressure_effort(12, 15, 5), occlusion_pressure_effort(12, 20, 5)
+    assert low[0] == high[0] and high[1] - low[1] == 5
+
+
+def test_pocc_bad_input():
+    nan, inf = float("nan"), float("inf")
+    for args in ((-12, 20, 8), (nan, 20, 8), (inf, 20, 8), (12, 7, 8), (12, 20, -1), (12, nan, 8), (12, 20, nan),
+                 (12, inf, 8)):
+        with pytest.raises(ValueError):
+            occlusion_pressure_effort(*args)

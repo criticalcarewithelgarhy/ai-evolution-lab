@@ -1551,3 +1551,12 @@ outcome: accepted
 metrics: lines=1337 dead=0
 note: The Winter's formula card showed a green "Appropriate respiratory compensation" however low the HCO₃⁻ was (e.g. HCO₃⁻ 4, PaCO₂ 14), so HCO₃⁻ < 10 mEq/L now adds a "severe metabolic acidosis even if compensated, check pH and AG" note and shows crit, changing only interpretation text and colour with the expected PaCO₂ value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 163 tests passing and 5 lines added (1332 → 1337: 2 in app.py, 3 in test_calculator.py); the gen-0167 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran.
 ---
+---
+gen: 0168
+date: 2027-01-02
+model: claude-sonnet-4-6
+idea: flag severe alkalosis in compensation
+outcome: accepted
+metrics: lines=1341 dead=0
+note: The metabolic alkalosis compensation card showed a green "Appropriate respiratory compensation" however high the HCO₃⁻ was (e.g. HCO₃⁻ 50, PaCO₂ 56), so HCO₃⁻ > 45 mEq/L now adds a "severe metabolic alkalosis even if compensated, check pH, K⁺ and Cl⁻" note and shows crit, changing only interpretation text and colour with the expected PaCO₂ value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 163 tests passing and 4 lines added (1337 → 1341: 1 in app.py, 3 in test_calculator.py); the gen-0168 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran (the session reported Opus 5.6).
+---

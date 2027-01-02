@@ -1622,3 +1622,13 @@ outcome: accepted
 metrics: lines=11659 dead=0
 note: Added the age-adjusted D-dimer cut-off for suspected pulmonary embolism (ADJUST-PE, Righini 2014: age × 10 µg/L from 50 years, 500 µg/L below, negative if strictly below the cut-off) with 4 tests and a Flask card following TAPSE/PASP; the cut-offs and the 3-month failure rate (1 of 331, 0.3 %) were confirmed by a web search summary, but no paper was opened, and the restriction to FEU assays and to patients without a high clinical probability is from model knowledge because the search did not confirm it; no DDU cut-off is implemented, and the 18–120 year age limits are an implementation choice; calculator.py, test_calculator.py and app.py were read in full; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and added to the git proxy scope, and the tag push was rejected (HTTP 403) so gen-breadth-0168 exists locally only.
 ---
+
+---
+gen: breadth-0169
+date: 2027-01-02
+model: claude-sonnet-4-6
+idea: add years algorithm
+outcome: accepted
+metrics: lines=11730 dead=0
+note: Added the YEARS algorithm for suspected pulmonary embolism (van der Hulle 2017: PE excluded without CT if D-dimer < 1000 µg/L with none of 3 items, i.e. clinical signs of DVT, haemoptysis, PE most likely diagnosis, or < 500 µg/L with ≥ 1 item) with 4 tests and a Flask card following the age-adjusted D-dimer; the three items, the 1000 cut-off and the 18 of 2946 follow-up rate were confirmed by a web search summary, the 500 cut-off only by a truncated snippet, and no paper was opened; the FEU unit, the strict "below" for the 500 cut-off and the notes on anticoagulated patients and pregnancy are from model knowledge because the search did not confirm them; treating an unticked item on the card as absent is an implementation choice; calculator.py, test_calculator.py and app.py were read only in part, not in full, and the idea: lines of all EVOLUTION.md entries were searched although only their first words were shown, and the last three gen: labels were found by scanning the whole file; the model field above is the fixed value from the routine template, not the model that actually ran this generation; metrics.py still crashes on breadth- labels so lines/dead came from its count functions, pip needed --ignore-installed blinker, the repo had to be cloned and added to the git proxy scope, and the tag push was rejected (HTTP 403) so gen-breadth-0169 exists locally only.
+---

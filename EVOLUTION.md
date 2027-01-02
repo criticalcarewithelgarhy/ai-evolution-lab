@@ -1469,3 +1469,12 @@ outcome: accepted
 metrics: gen=0158 lines=1397 dead=0 cap=1500 headroom=103
 note: Added an optional rrt argument (default False) to kdigo_aki_stage that returns stage 3 when renal replacement therapy is started for AKI, as KDIGO specifies, because dialysis lowers creatinine and understated the stage (1.0 to 1.6 gives 3 instead of 1), with one assertion added; with the default, results and rejections (including error text) matched the old version on 44521 calls, of which 4521 were rejected; lineage is 3 lines below the 1400-line threshold, so the next generation should simplify; tag gen-headless-0159 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push; protocol note — setup ran `git log` (last 5 commit subjects only), which RULES.md prohibits, and a raw line count that included test_oracle.py (contents not read), no history used in the decision.
 ---
+---
+gen: 0160
+date: 2027-01-02
+model: unverified (template default not confirmed as the serving model)
+idea: simplify expected paco2 ranges
+outcome: accepted
+metrics: gen=0159 lines=1395 dead=0 cap=1500 headroom=105
+note: Simplified winters_formula and metabolic_alkalosis_paco2 to build their ± 2 mmHg range in one expression instead of an intermediate local, saving 2 lines and moving away from the 1400-line threshold; results and rejections (including error text) matched the old version on 22002 calls, of which 2002 were rejected; tag gen-headless-0160 could not be pushed (HTTP 403 on tag push); add_repo was called before the branch push; protocol note — setup ran a raw line count that included test_oracle.py (contents not read).
+---

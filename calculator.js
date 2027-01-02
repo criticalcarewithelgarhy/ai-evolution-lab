@@ -670,9 +670,19 @@ function sofaCnsScore(gcs) {
     return gcs < 6 ? 4 : gcs < 10 ? 3 : gcs < 13 ? 2 : gcs < 15 ? 1 : 0;
 }
 
-function sofaCardiovascularScore(map, { dopamine = 0, dobutamine = 0, epinephrine = 0, norepinephrine = 0 } = {}) {
+const VASOACTIVE_DRUGS = ["dopamine", "dobutamine", "epinephrine", "norepinephrine", "phenylephrine", "vasopressin", "angiotensin2"];
+
+function checkDrugNames(doses) {
+    // Internal: a misspelled or unsupported drug (e.g. "noradrenaline") throws instead of silently counting as no drug
+    const unknown = Object.keys(doses).filter((name) => !VASOACTIVE_DRUGS.includes(name));
+    if (unknown.length > 0) throw new Error(`Unknown drug: ${unknown.join(", ")} (expected ${VASOACTIVE_DRUGS.join(", ")})`);
+}
+
+function sofaCardiovascularScore(map, doses = {}) {
     // SOFA cardiovascular (0-4), doses in ug/kg/min: MAP >= 70 → 0, MAP < 70 → 1, dopamine <= 5 or any dobutamine → 2,
-    // dopamine > 5 or epi/norepi <= 0.1 → 3, dopamine > 15 or epi/norepi > 0.1 → 4
+    // dopamine > 5 or epi/norepi <= 0.1 → 3, dopamine > 15 or epi/norepi > 0.1 → 4; other known vasopressors do not score
+    checkDrugNames(doses);
+    const { dopamine = 0, dobutamine = 0, epinephrine = 0, norepinephrine = 0 } = doses;
     if ([map, dopamine, dobutamine, epinephrine, norepinephrine].some((v) => !Number.isFinite(v) || v < 0)) throw new Error("MAP and vasopressor doses must be >= 0");
     const catechol = Math.max(epinephrine, norepinephrine);
     if (dopamine > 15 || catechol > 0.1) return 4;
@@ -681,8 +691,10 @@ function sofaCardiovascularScore(map, { dopamine = 0, dobutamine = 0, epinephrin
     return map < 70 ? 1 : 0;
 }
 
-function norepinephrineEquivalentDose({ norepinephrine = 0, epinephrine = 0, dopamine = 0, phenylephrine = 0, vasopressin = 0, angiotensin2 = 0 } = {}) {
-    // NEE (ug/kg/min, Goradia 2021): NE + Epi + dopamine/100 + phenylephrine/10 + 2.5 × vasopressin[U/min] + 10 × angiotensin II (others in ug/kg/min); 3 dp
+function norepinephrineEquivalentDose(doses = {}) {
+    // NEE (ug/kg/min, Goradia 2021): NE + Epi + dopamine/100 + phenylephrine/10 + 2.5 × vasopressin[U/min] + 10 × angiotensin II (others in ug/kg/min); dobutamine does not count; 3 dp
+    checkDrugNames(doses);
+    const { norepinephrine = 0, epinephrine = 0, dopamine = 0, phenylephrine = 0, vasopressin = 0, angiotensin2 = 0 } = doses;
     if (![norepinephrine, epinephrine, dopamine, phenylephrine, vasopressin, angiotensin2].every((v) => Number.isFinite(v) && v >= 0)) throw new Error("Vasopressor doses must be >= 0");
     return Math.round((norepinephrine + epinephrine + dopamine / 100 + phenylephrine / 10 + 2.5 * vasopressin + 10 * angiotensin2) * 1000) / 1000;
 }

@@ -670,6 +670,18 @@ test("norepinephrine equivalent dose", () => {
     }
 });
 
+test("vasoactive drug doses reject unknown drug names", () => {
+    // noradrenaline 0.5 at MAP 65 previously scored SOFA 1 instead of 4, and a norepinephrine equivalent of 0
+    for (const name of ["noradrenaline", "Norepinephrine", "norepinephrin", "milrinone"]) {
+        expect(() => sofaCardiovascularScore(65, { [name]: 0.5 })).toThrow(name);
+        expect(() => norepinephrineEquivalentDose({ dopamine: 5, [name]: 0.5 })).toThrow(name);
+    }
+    // one dose list works for both: known drugs that a formula does not use are ignored
+    const doses = { norepinephrine: 0.2, dobutamine: 5, vasopressin: 0.04 };
+    expect(sofaCardiovascularScore(65, doses)).toBe(4);
+    expect(norepinephrineEquivalentDose(doses)).toBe(0.3);
+});
+
 test("SOFA total score sums subscores", () => {
     expect(sofaTotalScore({ respiratory: 0, coagulation: 0, liver: 0, cardiovascular: 0, cns: 0, renal: 0 })).toBe(0);
     expect(sofaTotalScore({ respiratory: 2, coagulation: 1, liver: 0, cardiovascular: 3, cns: 1, renal: 2 })).toBe(9);

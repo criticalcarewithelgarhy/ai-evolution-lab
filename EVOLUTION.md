@@ -1627,3 +1627,13 @@ outcome: rejected
 metrics: lines=2236 dead=0
 note: REJECTED — tests failed — idea: ag-expected-paco2-winters; with HCO3 < 22 the AG card never states the PaCO2 to expect (Na 140, Cl 100, HCO3 14 -> AG 26, expected 29 ± 2 by Winter's formula, so a PaCO2 of 40 is an added respiratory acidosis), and a neutral line for HCO3 5–21.9 passed all 869 existing tests and 9 of its 10 new cases, but at HCO3 21.9 binary rounding gave 40.8 where the test expected 40.9 (exactly 40.85), so it was reverted per Step 6; the gap remains open and a retry can reuse the design with Decimal half-up rounding as in corrected_anion_gap.
 ---
+
+---
+gen: accuracy-0168
+date: 2027-01-02
+model: runtime-selected
+idea: ag-expected-paco2-decimal-rounding
+outcome: accepted
+metrics: lines=2269 dead=0
+note: Closing the gap left open by gen 167: with HCO3 < 22 the AG card asked for a PaCO2 but never said what to expect (Na 140, Cl 100, HCO3 14 -> AG 26, expected 29 ± 2 by Winter's formula, so a PaCO2 of 40 is an added respiratory acidosis), so a neutral line now states it for HCO3 5–21.9 with exact decimal half-up rounding (21.9 -> 40.9, binary floats gave 40.8), bands and classes unchanged, with tests at both cut-offs, leaving all AG numerical output unchanged (git tag push was refused with HTTP 403; commit is on the branch).
+---

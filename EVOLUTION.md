@@ -1542,3 +1542,12 @@ outcome: accepted
 metrics: lines=1332 dead=0
 note: The anion gap and corrected anion gap cards showed a green "Normal" for any gap of 8–12 mEq/L however high the HCO₃⁻ was (e.g. Na 140, Cl 90, HCO₃⁻ 40: AG 10), so HCO₃⁻ > 26 mEq/L now gives a warn "metabolic alkalosis or compensation for chronic hypercapnia" message, changing only interpretation text and colour with the gap values unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 163 tests passing and 4 lines added (1328 → 1332: 1 in app.py, 3 in test_calculator.py); the gen-0166 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran.
 ---
+---
+gen: 0167
+date: 2027-01-02
+model: claude-sonnet-4-6
+idea: flag severe acidosis in winters
+outcome: accepted
+metrics: lines=1337 dead=0
+note: The Winter's formula card showed a green "Appropriate respiratory compensation" however low the HCO₃⁻ was (e.g. HCO₃⁻ 4, PaCO₂ 14), so HCO₃⁻ < 10 mEq/L now adds a "severe metabolic acidosis even if compensated, check pH and AG" note and shows crit, changing only interpretation text and colour with the expected PaCO₂ value unchanged, a regression assertion added to the smoke test (confirmed failing without the fix), all 163 tests passing and 5 lines added (1332 → 1337: 2 in app.py, 3 in test_calculator.py); the gen-0167 tag was NOT pushed (HTTP 403 on the combined push, main then pushed alone once the repo was attached to the session), and the model field above is the routine's fixed template value, not the model that ran.
+---

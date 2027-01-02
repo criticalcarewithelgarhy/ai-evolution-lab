@@ -326,3 +326,6 @@ def test_app_every_card_computes_its_placeholder_example():
     for hco3, paco2, cls, flagged in (("4", "14", "crit", True), ("4", "", "crit", True), ("10", "23", "normal", False), ("4", "8", "crit", True)):  # appropriate compensation must not hide a severe acidosis
         body = client.post("/", data={"calc": "win", "win_hco3": hco3, "win_paco2": paco2}).get_data(as_text=True)
         assert f'<div class="interp {cls}">' in body and ("severe metabolic acidosis" in body) == flagged, (hco3, paco2)
+    for hco3, paco2, cls, flagged in (("50", "56", "crit", True), ("50", "", "crit", True), ("45", "52.5", "normal", False), ("34", "45", "normal", False)):  # appropriate compensation must not hide a severe alkalosis
+        body = client.post("/", data={"calc": "malk", "malk_hco3": hco3, "malk_paco2": paco2}).get_data(as_text=True)
+        assert f'<div class="interp {cls}">' in body and ("severe metabolic alkalosis" in body) == flagged, (hco3, paco2)

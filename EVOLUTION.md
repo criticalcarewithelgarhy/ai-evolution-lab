@@ -1616,3 +1616,13 @@ outcome: accepted
 metrics: lines=9039 dead=0
 note: Made _map_interp() in app.py mark a MAP of 140 mmHg or more as critical, because 240/150 (MAP 180) was shown in yellow like 101, with a test, plus refreshed the footer; no calculator.py formula changed; protocol deviation: app.py, calculator.py and test_calculator.py were read in part, not in full; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0172 tag push was refused with HTTP 403.
 ---
+
+---
+gen: wild-0173
+date: 2027-01-02
+model: runtime-selected, not claude-sonnet-4-6 (see commit trailer)
+idea: flag abnormal ph in abg consistency
+outcome: accepted
+metrics: lines=9061 dead=0
+note: Made _hh_interp() in app.py grade the pH when the blood gas values agree, because PaCO2 80 with HCO3 10 (pH 6.72) was shown in green as "Consistent", with a test, plus refreshed the footer; no calculator.py formula changed; metrics.py still crashes on wild- gen labels (measured via its functions), the branch push needed the repo re-added to session sources, and the gen-wild-0173 tag push was refused with HTTP 403.
+---

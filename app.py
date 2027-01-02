@@ -3539,7 +3539,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 
 <footer>
-  <span>gen-wild-0172 · 2027-01-02 · Improved: MAP of 140 mmHg or more is now graded as severe hypertension</span>
+  <span>gen-wild-0173 · 2027-01-02 · Improved: ABG consistency card now flags acidaemia and alkalaemia</span>
   <span>{{ disclaimer }}</span>
 </footer>
 <script>
@@ -4308,16 +4308,27 @@ def _nb_interp(v):
     return "Severely negative — marked hypercatabolism (e.g. sepsis, trauma, burns)", "crit"
 
 
+def _ph_grade(ph):
+    if ph < 7.20: return "; severe acidaemia (pH < 7.20), assess now", "crit"
+    if ph > 7.60: return "; severe alkalaemia (pH > 7.60), assess now", "crit"
+    if ph < 7.35: return "; acidaemia (pH < 7.35)", "warn"
+    if ph > 7.45: return "; alkalaemia (pH > 7.45)", "warn"
+    return "", "normal"
+
+
 def _hh_interp(v, ph):
     implied = round(9 - math.log10(v), 2)
     if ph is None:
-        return f"Implied pH {implied} — enter measured pH to check ABG consistency", "normal"
+        note, cls = _ph_grade(implied)
+        return f"Implied pH {implied} — enter measured pH to check ABG consistency{note}", cls
     if not (6.5 <= ph <= 8.0):
         raise ValueError("pH must be between 6.5 and 8.0")
     diff = abs(v - 10 ** (9 - ph)) / (10 ** (9 - ph)) * 100
     if diff > 10:
         return f"Inconsistent — implied pH {implied} vs measured {ph} ({round(diff)}% [H⁺] mismatch); recheck sample/transcription", "crit"
-    return f"Consistent — implied pH {implied} vs measured {ph} ({round(diff)}% [H⁺] mismatch)", "normal"
+    # Values that agree can still be dangerous: PaCO2 80 with HCO3 10 (pH 6.72) was shown in green
+    note, cls = _ph_grade(ph)
+    return f"Consistent — implied pH {implied} vs measured {ph} ({round(diff)}% [H⁺] mismatch){note}", cls
 
 
 def _abl_interp(v, ebv):

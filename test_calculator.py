@@ -3029,3 +3029,24 @@ def test_severe_hypertension_map_is_critical(monkeypatch):
     # Other values keep their grading
     assert mean("179", "120")["map_cls"] == "warn" and mean("141", "81")["map_cls"] == "warn"
     assert mean("140", "80")["map_cls"] == "normal" and mean("90", "50")["map_cls"] == "crit"
+
+
+def test_consistent_abg_does_not_hide_abnormal_ph(monkeypatch):
+    pytest.importorskip("flask")
+    import app as web
+    monkeypatch.setattr(web, "render_template_string", lambda _, results, **kw: results)
+    client = web.app.test_client()
+
+    def hh(paco2, hco3, ph=""):
+        return client.post("/", data=dict(calc="hh", hh_paco2=paco2, hh_hco3=hco3, hh_ph=ph)).get_json()
+
+    # PaCO2 80 with HCO3 10 (pH 6.72) was shown in green, with or without the measured pH
+    for ph in ("", "6.72"):
+        low = hh("80", "10", ph)
+        assert low["hh"] == 192.0 and low["hh_cls"] == "crit" and "severe acidaemia" in low["hh_interp"]
+    assert hh("20", "24", "7.70")["hh_cls"] == "crit" and "severe alkalaemia" in hh("20", "24")["hh_interp"]
+    # Milder changes are a warning, and a normal pH keeps its grading
+    assert hh("60", "26")["hh_cls"] == "warn" and hh("30", "24", "7.52")["hh_cls"] == "warn"
+    assert hh("40", "24")["hh_cls"] == "normal" and hh("40", "24", "7.40")["hh_cls"] == "normal"
+    # Values that do not agree are still reported as inconsistent
+    assert "Inconsistent" in hh("80", "10", "7.40")["hh_interp"] and hh("80", "10", "7.40")["hh_cls"] == "crit"

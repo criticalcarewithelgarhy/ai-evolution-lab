@@ -1637,3 +1637,13 @@ outcome: accepted
 metrics: lines=2269 dead=0
 note: Closing the gap left open by gen 167: with HCO3 < 22 the AG card asked for a PaCO2 but never said what to expect (Na 140, Cl 100, HCO3 14 -> AG 26, expected 29 ± 2 by Winter's formula, so a PaCO2 of 40 is an added respiratory acidosis), so a neutral line now states it for HCO3 5–21.9 with exact decimal half-up rounding (21.9 -> 40.9, binary floats gave 40.8), bands and classes unchanged, with tests at both cut-offs, leaving all AG numerical output unchanged (git tag push was refused with HTTP 403; commit is on the branch).
 ---
+
+---
+gen: accuracy-0169
+date: 2027-01-02
+model: runtime-selected
+idea: ag-expected-paco2-metabolic-alkalosis
+outcome: accepted
+metrics: lines=2260 dead=0
+note: With HCO3 > 28 the AG card asks "metabolic alkalosis (or compensated respiratory acidosis)?" but never said which PaCO2 to expect (Na 140, Cl 95, HCO3 40 -> expected 51.2 ± 5, so a "normal" 40 is an added respiratory alkalosis), so the neutral line that states it for HCO3 5–21.9 now also covers HCO3 28.1–50 by 0.7 × (HCO3 − 24) + 40 with exact half-up rounding, bands and classes unchanged, with tests at both cut-offs, after first folding repeated calculate/label/post lines in 22 tests into two helpers (no assertion changed) because lines were ≥ 2250, leaving all AG numerical output unchanged (git tag push was refused with HTTP 403; commit is on the branch).
+---
